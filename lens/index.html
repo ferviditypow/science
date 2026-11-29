@@ -30,9 +30,10 @@
   overflow: hidden;
 }
 .bench svg { display: block; width: 100%; height: auto; user-select: none; -webkit-user-select: none; }
-#obj, #obj2 { cursor: grab; touch-action: pinch-zoom; outline: none; -webkit-tap-highlight-color: transparent; }
-html[data-touch="scroll"] #obj, html[data-touch="scroll"] #obj2 { touch-action: pan-y pinch-zoom; }
-#obj:active, #obj2:active { cursor: grabbing; }
+/* 觸控規則都設在 <svg> 上（SVG 裡的 <g> 在手機 Chrome 不吃 touch-action）：
+   直向滑動可以捲動頁面、兩指縮放整頁；手指按在物體上時由程式攔下來拖曳。 */
+#scene { touch-action: pan-y pinch-zoom; -webkit-tap-highlight-color: transparent; }
+#obj, #obj2 { outline: none; }
 #obj:focus-visible .grip, #obj2:focus-visible .grip { stroke: var(--ink); stroke-width: 3; }
 /* 字級由程式依螢幕寬度設定，手機上會自動放大 */
 .svg-label { font-family: var(--f-mono); fill: var(--ink); }
@@ -314,7 +315,7 @@ const objEls = {
   hitCircle: mk('circle', { fill: 'transparent' }),   // 觸控範圍（箭頭尖端）
   stem: mk('line', { 'stroke-linecap': 'round' }),
   head: mk('polygon', { 'stroke-linejoin': 'round' }),
-  grip: mk('circle', { class: 'grip', opacity: '0.3' }),
+  grip: mk('circle', { class: 'grip', opacity: '0.42' }),
   label: mk('text', { class: 'svg-label', 'text-anchor': 'middle' }),
 };
 objEls.label.textContent = '物體';
@@ -324,10 +325,12 @@ const obj2Els = {
   hitCircle: mk('circle', { fill: 'transparent' }, obj2G),
   stem: mk('line', { 'stroke-linecap': 'round' }, obj2G),
   head: mk('polygon', { 'stroke-linejoin': 'round' }, obj2G),
-  grip: mk('circle', { class: 'grip', opacity: '0.3' }, obj2G),
+  grip: mk('circle', { class: 'grip', opacity: '0.42' }, obj2G),
   label: mk('text', { class: 'svg-label', 'text-anchor': 'middle' }, obj2G),
 };
 obj2Els.label.textContent = '乙';
+// 抓取點的半徑：至少 13 CSS px，手機上才看得見、按得準
+function gripR() { const w = svg.clientWidth || 1000; return Math.max(10 * K, 13 * (1000 / w)); }
 function updateArrowEls(E, xo, yo, color, lab) {
   const hit = 34 * K;
   const head = Math.min(14 * K, Math.abs(AY - yo) * 0.6);
@@ -336,7 +339,7 @@ function updateArrowEls(E, xo, yo, color, lab) {
   setAttrs(E.hitCircle, { cx: xo, cy: yo, r: hit });
   setAttrs(E.stem, { x1: xo, y1: AY, x2: xo, y2: baseHead, stroke: color, 'stroke-width': 4 * Math.sqrt(K) });
   setAttrs(E.head, { points: `${xo},${yo} ${xo - half},${baseHead} ${xo + half},${baseHead}`, fill: color, stroke: color, 'stroke-width': 2 * Math.sqrt(K) });
-  setAttrs(E.grip, { cx: xo, cy: yo, r: 10 * K, fill: color });
+  setAttrs(E.grip, { cx: xo, cy: yo, r: gripR(), fill: color });
   setAttrs(E.label, { x: xo, y: yo - 14 * K, 'font-size': 15 * K, style: `fill:${color}` });
   E.label.textContent = lab;
 }
@@ -348,7 +351,7 @@ function updateObject(xo, yo, color) {
   setAttrs(objEls.hitCircle, { cx: xo, cy: yo, r: hit });
   setAttrs(objEls.stem, { x1: xo, y1: AY, x2: xo, y2: baseHead, stroke: color, 'stroke-width': 4 * Math.sqrt(K) });
   setAttrs(objEls.head, { points: `${xo},${yo} ${xo - half},${baseHead} ${xo + half},${baseHead}`, fill: color, stroke: color, 'stroke-width': 2 * Math.sqrt(K) });
-  setAttrs(objEls.grip, { cx: xo, cy: yo, r: 10 * K, fill: color });
+  setAttrs(objEls.grip, { cx: xo, cy: yo, r: gripR(), fill: color });
   setAttrs(objEls.label, { x: xo, y: yo - 14 * K, 'font-size': 15 * K, style: `fill:${color}` });
   objEls.label.textContent = two ? '甲（物體）' : '物體';
 }
@@ -620,11 +623,6 @@ function updateReadout(r) {
 }
 
 // ===== 拖曳物體（滑鼠與手指都適用）=====
-function svgPoint(evt) {
-  const pt = svg.createSVGPoint();
-  pt.x = evt.clientX; pt.y = evt.clientY;
-  return pt.matrixTransform(svg.getScreenCTM().inverse());
-}
 // 靠近 F 或 2F 時吸附過去
 function snap(p) {
   for (const t of [state.f, 2 * state.f]) if (Math.abs(p - t) < 2) return t;
@@ -637,54 +635,82 @@ function setObject(p, h) {
   scheduleRender();
 }
 
-let drag = null;
-objG.addEventListener('pointerdown', e => {
-  const pt = svgPoint(e);
-  // 記住手指與箭頭尖端的距離，拖曳時才不會跳動
-  drag = { dx: (LX - state.p * S) - pt.x, dy: (AY - state.h * S) - pt.y };
-  objG.setPointerCapture(e.pointerId);
-  objG.focus({ preventScroll: true });
-  e.preventDefault();
-});
-objG.addEventListener('pointermove', e => {
-  if (!drag) return;
-  const pt = svgPoint(e);
-  const tipX = pt.x + drag.dx, tipY = pt.y + drag.dy;
-  setObject((LX - tipX) / S, lockH ? state.h : (AY - tipY) / S);
-});
-const endDrag = () => { drag = null; };
-objG.addEventListener('pointerdown', () => stopSweep(), true);
-objG.addEventListener('pointerup', endDrag);
-objG.addEventListener('pointercancel', endDrag);
-// 手指按在物體上時，讓瀏覽器不要捲動頁面
-objG.addEventListener('touchstart', e => { if (e.touches.length === 1) e.preventDefault(); }, { passive: false });
-objG.addEventListener('touchmove', e => { if (e.touches.length === 1) e.preventDefault(); }, { passive: false });
-
-// ----- 第二個物體（乙）也可以拖曳 -----
-let drag2 = null;
+/* ── 拖曳物體（滑鼠、觸控筆、手指）─────────────────────────────────
+   事件綁在 <svg> 本身，不綁在 <g id="obj"> 上。
+   手機壞掉的原因：Chrome 只對「有自己版面盒」的元素正確登記 touch-action
+   與「會攔截觸控的區域」，SVG 裡的 <g> 不算。手指一動，合成執行緒會先
+   判定成捲動頁面並送出 pointercancel，拖曳就斷掉；滑鼠不經過這條判定，
+   所以電腦正常、只有手機壞。改成在 <svg> 上判斷手指落點離哪一支箭頭近。*/
 function setObject2(p, h) {
   state2.p = snap(Math.min(240, Math.max(5, p)));
   state2.h = Math.min(80, Math.max(10, h));
   scheduleRender();
 }
-obj2G.addEventListener('pointerdown', e => {
-  const pt = svgPoint(e);
-  drag2 = { dx: (LX - state2.p * S) - pt.x, dy: (AY - state2.h * S) - pt.y };
-  obj2G.setPointerCapture(e.pointerId);
-  obj2G.focus({ preventScroll: true });
+
+// 抓取半徑：手指至少 28 CSS px、滑鼠 16 px，換算成 SVG 單位（手機上畫面縮小，要放大半徑）
+function grabR(coarse) {
+  const w = svg.clientWidth || 1000;
+  return (coarse ? 28 : 16) * (1000 / w);
+}
+// 落點離哪一支箭頭最近？距離算整支箭頭（光軸到箭尖的線段），不只箭尖
+function hitObj(pt, coarse) {
+  const R = grabR(coarse);
+  const cand = [['a', LX - state.p * S, AY - state.h * S]];
+  if (two) cand.push(['b', LX - state2.p * S, AY - state2.h * S]);
+  let best = null, bd = Infinity;
+  for (const [k, x, y] of cand) {
+    const top = Math.min(y, AY), bot = Math.max(y, AY);
+    const dy = pt.y < top ? top - pt.y : (pt.y > bot ? pt.y - bot : 0);
+    const d = Math.hypot(pt.x - x, dy);
+    if (d < R && d < bd) { bd = d; best = k; }
+  }
+  return best;
+}
+function ptOf(src) {
+  const pt = svg.createSVGPoint();
+  pt.x = src.clientX; pt.y = src.clientY;
+  return pt.matrixTransform(svg.getScreenCTM().inverse());
+}
+
+let drag = null;
+svg.addEventListener('pointerdown', e => {
+  const pt = ptOf(e);
+  const k = hitObj(pt, e.pointerType !== 'mouse');
+  if (!k) return;                 // 沒碰到物體：不攔，手指在空白處照樣可以捲動頁面
+  stopSweep();
+  const tipX = LX - (k === 'a' ? state.p : state2.p) * S;
+  const tipY = AY - (k === 'a' ? state.h : state2.h) * S;
+  // 記住手指與箭尖的距離，拖曳時才不會跳動
+  drag = { k, dx: tipX - pt.x, dy: tipY - pt.y, id: e.pointerId };
+  try { svg.setPointerCapture(e.pointerId); } catch (err) {}
+  if (e.pointerType === 'mouse') (k === 'a' ? objG : obj2G).focus({ preventScroll: true });
+  svg.style.cursor = 'grabbing';
   e.preventDefault();
 });
-obj2G.addEventListener('pointermove', e => {
-  if (!drag2) return;
-  const pt = svgPoint(e);
-  setObject2((LX - (pt.x + drag2.dx)) / S, lockH ? state2.h : (AY - (pt.y + drag2.dy)) / S);
+svg.addEventListener('pointermove', e => {
+  if (!drag || e.pointerId !== drag.id) {
+    // 還沒拖的時候：滑鼠靠近物體就變手掌，讓人知道這裡可以拖
+    if (!drag && e.pointerType === 'mouse') svg.style.cursor = hitObj(ptOf(e), false) ? 'grab' : '';
+    return;
+  }
+  const pt = ptOf(e);
+  const p = (LX - (pt.x + drag.dx)) / S, h = (AY - (pt.y + drag.dy)) / S;
+  if (drag.k === 'a') setObject(p, lockH ? state.h : h);
+  else setObject2(p, lockH ? state2.h : h);
 });
-const endDrag2 = () => { drag2 = null; };
-obj2G.addEventListener('pointerdown', () => stopSweep(), true);
-obj2G.addEventListener('pointerup', endDrag2);
-obj2G.addEventListener('pointercancel', endDrag2);
-obj2G.addEventListener('touchstart', e => { if (e.touches.length === 1) e.preventDefault(); }, { passive: false });
-obj2G.addEventListener('touchmove', e => { if (e.touches.length === 1) e.preventDefault(); }, { passive: false });
+const endDrag = e => {
+  if (drag && e && e.pointerId !== undefined && e.pointerId !== drag.id) return;
+  drag = null; svg.style.cursor = '';
+};
+['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t => svg.addEventListener(t, endDrag));
+/* 手指按在物體上時不讓瀏覽器捲動頁面；按在空白處照舊可以捲動。
+   這個 preventDefault 必須掛在 <svg>（而且非 passive）Chrome 才會認。 */
+svg.addEventListener('touchstart', e => {
+  if (e.touches.length === 1 && hitObj(ptOf(e.touches[0]), true)) e.preventDefault();
+}, { passive: false });
+svg.addEventListener('touchmove', e => {
+  if (drag && e.touches.length === 1) e.preventDefault();
+}, { passive: false });
 obj2G.addEventListener('keydown', e => {
   const step = e.shiftKey ? 10 : 2;
   const moves = { ArrowLeft: [step, 0], ArrowRight: [-step, 0], ArrowUp: [0, step], ArrowDown: [0, -step] };
