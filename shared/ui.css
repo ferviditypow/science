@@ -128,3 +128,23 @@ td,th{border:1px solid var(--line);padding:5px 10px;text-align:left}
 th{background:var(--accent-soft);font-weight:700}
 
 @media (max-width:600px){body{font-size:16px}.wrap{gap:10px}}
+
+/* ── 手機：把動畫往上推到第一個畫面（2026-11-30 總檢查）─────────────────
+   實驗台選單原本會折成三四列（九個實驗台佔 224px），改成一列、可以左右滑；
+   各頁自己的 <style> 寫在這份之後，所以這裡要用 html 開頭把權重拉高。 */
+@media (max-width:700px){
+  html .benchbar,html .panebar{flex-wrap:nowrap;gap:6px;padding:6px 8px;position:relative}
+  html .benchbar>.tlabel,html .panebar>.tlabel{display:none}
+  html .benchbar>.seg,html .panebar>.seg{display:flex;flex-wrap:nowrap;flex:1 1 auto;min-width:0;overflow-x:auto;overscroll-behavior-x:contain;
+    scrollbar-width:none;-webkit-overflow-scrolling:touch;
+    -webkit-mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 26px),transparent 100%);
+            mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 26px),transparent 100%)}
+  html .benchbar>.seg::-webkit-scrollbar,html .panebar>.seg::-webkit-scrollbar{display:none}
+  html .benchbar>.seg.at-end,html .panebar>.seg.at-end{-webkit-mask-image:none;mask-image:none}
+  html .benchbar>.seg button,html .panebar>.seg button{flex:none;white-space:nowrap;min-height:42px;padding:0 13px}
+}
+/* 觸控裝置：滑桿與沒有樣式的小按鈕把可按範圍加高（畫面看起來不變，只是比較好按） */
+@media (pointer:coarse){
+  input[type=range]{min-height:36px}
+  button:not([class]){min-height:36px}
+}

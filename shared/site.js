@@ -27,6 +27,7 @@
   header>p.sitefold.open{display:block}
 }
 header .foldbtn{display:none}
+@media (max-width:600px){header>p.sitefold:not(.open){display:none}header{gap:4px}}
 @media (max-width:600px){header .foldbtn{display:inline-flex;align-items:center;min-height:32px;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--muted);font-size:.85rem;cursor:pointer;margin-top:2px}}
 .grpnav{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:8px 10px}
 .grpnav .units{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
@@ -93,7 +94,16 @@ header .foldbtn{display:none}
     border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--ink);
     font:500 .84rem/1 var(--f-body);box-shadow:0 2px 10px rgba(0,0,0,.14);cursor:pointer;opacity:.78}
   .fsfix:hover{opacity:1}
-  @media print{.stepbar,.fsbtn,.fsfix{display:none}}
+  @media print{.stepbar,.fsbtn,.fsfix,.fabtog{display:none}}
+  .fabtog{display:none}
+  @media (max-width:700px){
+    .fabtog{display:block;position:fixed;right:8px;bottom:10px;z-index:61;width:42px;height:42px;padding:0;border-radius:50%;
+      border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:20px;line-height:1;
+      box-shadow:0 2px 10px rgba(0,0,0,.16);cursor:pointer;opacity:.86}
+    .fabtog[aria-expanded="true"]{background:var(--ink);color:var(--panel);border-color:var(--ink);opacity:1}
+    html:not([data-fab="1"]) .fsfix,html:not([data-fab="1"]) .stepbar,html:not([data-fab="1"]) .touchbtn{display:none!important}
+    .touchbtn{bottom:60px}.stepbar{bottom:108px}.fsfix{bottom:156px}
+  }
 `;
   const st = document.createElement('style');
   st.textContent = css;
@@ -106,12 +116,11 @@ header .foldbtn{display:none}
       if (p.classList.contains('sitefold')) return;
       p.classList.add('sitefold');
       const b = document.createElement('button');
-      b.type = 'button'; b.className = 'foldbtn'; b.textContent = '展開說明 ▾';
-      b.addEventListener('click', () => { const o = p.classList.toggle('open'); b.textContent = o ? '收起說明 ▴' : '展開說明 ▾'; });
+      b.type = 'button'; b.className = 'foldbtn'; b.textContent = '說明 ▾';
+      b.addEventListener('click', () => { const o = p.classList.toggle('open'); b.textContent = o ? '收起 ▴' : '說明 ▾'; });
       p.insertAdjacentElement('afterend', b);
       // 文字本來就不超過兩行時不顯示按鈕
-      const chk = () => { if (innerWidth > 600) return; const open = p.classList.contains('open'); if (!open) b.hidden = p.scrollHeight <= p.clientHeight + 2; };
-      requestAnimationFrame(chk); addEventListener('resize', chk);
+      
     });
   }
 
@@ -251,7 +260,7 @@ header .foldbtn{display:none}
     // ---- 全螢幕裡的雙指縮放／平移（瀏覽器在全螢幕時會鎖住原生 pinch-zoom，只能自己來）----
     const Z = { s: 1, tx: 0, ty: 0, wrap: null, pts: new Map(), d0: 0, s0: 1, mx: 0, my: 0, tx0: 0, ty0: 0 };
     window.__fsZoom = Z;                                   // 手寫層要用同一組變換才會對齊
-    const SKIP = '.stepbar,.touchbtn,.fsfix,.fsz11,#inkCv,#inkGo,#inkBar';
+    const SKIP = '.stepbar,.touchbtn,.fsfix,.fsz11,.fabtog,#inkCv,#inkGo,#inkBar';
     Z.ix = 0; Z.iy = 0; Z.is = 1;                          // 墨水層上一次「真的重畫」時的變換
     let zq = 0;
     function zApply(now) {                                 // now=true：立刻套用（手勢結束、重設）
@@ -355,7 +364,7 @@ header .foldbtn{display:none}
       }
       // 全螢幕時只有該元素的子孫會顯示，所以把浮動按鈕搬進去
       const host = fe || document.body;
-      document.querySelectorAll('.stepbar,.touchbtn,.fsfix,.fsz11,#inkCv,#inkGo,#inkBar').forEach(el => host.appendChild(el));
+      document.querySelectorAll('.stepbar,.touchbtn,.fsfix,.fsz11,.fabtog,#inkCv,#inkGo,#inkBar').forEach(el => host.appendChild(el));
       FS.k = 1;
       [0, 60].forEach(d => setTimeout(() => dispatchEvent(new Event('resize')), d));
       setTimeout(() => fsSolve(0), 200);
@@ -584,6 +593,28 @@ header .foldbtn{display:none}
     sync();
   }
 
-  function init() { fold(); nav(); touchMode(); zoomRedraw(); fsBtns(); frameStep(); inkLayer(); }
+  // 手機：右下角的「全螢幕／逐幀／單指操作」平常收成一顆 ⋯，點了才展開，免得蓋住畫面
+  function fab() {
+    if (embedded) return;
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'fabtog'; b.textContent = '⋯'; b.title = '全螢幕、逐幀、觸控模式';
+    b.setAttribute('aria-expanded', 'false');
+    b.addEventListener('click', () => { const o = document.documentElement.dataset.fab !== '1';
+      document.documentElement.dataset.fab = o ? '1' : ''; b.setAttribute('aria-expanded', String(o)); b.textContent = o ? '✕' : '⋯'; });
+    document.body.appendChild(b);
+  }
+  // 手機：實驗台選單是一列橫向捲動，把目前的實驗台捲到看得見的位置
+  function benchScroll() {
+    document.querySelectorAll('.benchbar > .seg, .panebar > .seg').forEach(seg => {
+      const edge = () => seg.classList.toggle('at-end', seg.scrollLeft + seg.clientWidth >= seg.scrollWidth - 4);
+      const show = () => { const on = seg.querySelector('button[aria-pressed="true"]'); if (!on || seg.scrollWidth <= seg.clientWidth) { edge(); return; }
+        seg.scrollLeft = Math.max(0, on.offsetLeft - (seg.clientWidth - on.offsetWidth) / 2); edge(); };
+      seg.addEventListener('scroll', edge, { passive: true });
+      seg.addEventListener('click', () => setTimeout(show, 30));
+      addEventListener('resize', edge);
+      setTimeout(show, 80); setTimeout(show, 600);
+    });
+  }
+  function init() { fold(); nav(); touchMode(); zoomRedraw(); fsBtns(); frameStep(); inkLayer(); fab(); benchScroll(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
