@@ -54,7 +54,7 @@ dl.fk dd{margin:0;font-family:var(--f-mono);font-weight:600;text-align:right}
       <div class="eyebrow"><a href="../">自然科模擬動畫</a> · 國二 第五章 溫度與熱</div>
       <h1>溫度與熱</h1>
     </div>
-    <p>四個實驗台：自製溫度計（錐形瓶可以自己拖進拖出水槽）、三種溫標的對照與換算、熱量與比熱（兩杯一起加熱、混合後的熱平衡）、加熱曲線（冰→水→水蒸氣，兩段水平線）。橘色的東西可以拖曳。</p>
+    <p>六個實驗台：自製溫度計（錐形瓶可以自己拖進拖出水槽）、三種溫標的對照與換算、熱量與比熱（兩杯一起加熱、混合後的熱平衡）、加熱曲線（冰→水→水蒸氣，兩段水平線）、熱的傳播（海陸風、煙囪、保溫瓶剖面）、熱膨脹（三種口徑的玻璃管、水的反膨脹）。橘色的東西可以拖曳。</p>
   </header>
 
   <nav class="panel benchbar" aria-label="實驗台">
@@ -64,6 +64,8 @@ dl.fk dd{margin:0;font-family:var(--f-mono);font-weight:600;text-align:right}
       <button data-v="scale" aria-pressed="false"><span class="n">2</span>三種溫標</button>
       <button data-v="heat" aria-pressed="false"><span class="n">3</span>熱量與比熱</button>
       <button data-v="curve" aria-pressed="false"><span class="n">4</span>加熱曲線</button>
+      <button data-v="spread" aria-pressed="false"><span class="n">5</span>熱的傳播</button>
+      <button data-v="exp" aria-pressed="false"><span class="n">6</span>熱膨脹</button>
     </span>
   </nav>
 
@@ -239,6 +241,83 @@ dl.fk dd{margin:0;font-family:var(--f-mono);font-weight:600;text-align:right}
     </div>
   </section>
 
+
+  <!-- ============ 5 熱的傳播 ============ -->
+  <section class="bench" id="b-spread" hidden>
+    <section class="panel">
+      <div class="toolbar">
+        <span class="tlabel">情境</span>
+        <span class="seg" id="spScene">
+          <button data-v="sea" aria-pressed="true">海風與陸風</button>
+          <button data-v="chim" aria-pressed="false">煙囪</button>
+          <button data-v="vac" aria-pressed="false">保溫瓶</button>
+        </span>
+        <button class="btn primary" id="spPlay">⏸ 暫停</button>
+      </div>
+      <div class="toolbar" id="spBarSea">
+        <span class="seg" id="spDay"><button data-v="day" aria-pressed="true">☀ 白天</button><button data-v="night" aria-pressed="false">☾ 晚上</button></span>
+        <label class="tog"><input type="checkbox" id="spTemp" checked> 顯示溫度</label>
+        <label class="tog"><input type="checkbox" id="spFlow" checked> 顯示氣流</label>
+      </div>
+      <div class="toolbar" id="spBarChim" hidden>
+        <div class="slider"><span class="tlabel">煙囪高度</span><input type="range" id="spH" min="1" max="10" step="0.5" value="4"><output id="spHo"></output></div>
+        <label class="tog"><input type="checkbox" id="spVent" checked> 爐門打開（進風口）</label>
+        <label class="tog"><input type="checkbox" id="spArr" checked> 顯示氣流</label>
+      </div>
+      <div class="toolbar" id="spBarVac" hidden>
+        <span class="seg" id="spFill"><button data-v="hot" aria-pressed="true">裝 90 ℃ 熱水</button><button data-v="ice" aria-pressed="false">裝 0 ℃ 冰水</button></span>
+        <span class="tlabel">保溫設計</span>
+        <label class="tog"><input type="checkbox" id="spVacuum" checked> 真空夾層</label>
+        <label class="tog"><input type="checkbox" id="spSilver" checked> 鍍銀內壁</label>
+        <label class="tog"><input type="checkbox" id="spCap" checked> 絕熱瓶蓋</label>
+        <span class="seg" id="spSpd"><button data-v="1" aria-pressed="true">×1</button><button data-v="4" aria-pressed="false">×4</button></span>
+        <button class="btn" id="spRe">⟲ 重新計時</button>
+      </div>
+    </section>
+
+    <section class="panel">
+      <p class="ptitle" id="spTitle">海風與陸風</p>
+      <div class="grid2" id="spGrid">
+        <div class="cbox" style="padding:0"><canvas class="cv" id="cvSp" aria-label="熱的傳播"></canvas></div>
+        <div class="cbox" style="padding:0"><canvas class="cv" id="cvSpG" aria-label="輔助圖"></canvas></div>
+      </div>
+      <p class="hint" id="spHint"></p>
+    </section>
+    <div class="verdict" id="spSay"></div>
+  </section>
+
+  <!-- ============ 6 熱膨脹 ============ -->
+  <section class="bench" id="b-exp" hidden>
+    <section class="panel">
+      <div class="toolbar">
+        <span class="tlabel">情境</span>
+        <span class="seg" id="exScene">
+          <button data-v="tube" aria-pressed="true">三種口徑的玻璃管</button>
+          <button data-v="water" aria-pressed="false">水的反膨脹</button>
+        </span>
+      </div>
+      <div class="toolbar" id="exBarTube">
+        <span class="tlabel">放進</span>
+        <span class="seg" id="exBath"><button data-v="0" aria-pressed="false">冰水 0 ℃</button><button data-v="10" aria-pressed="false">冷水 10 ℃</button><button data-v="40" aria-pressed="false">溫水 40 ℃</button><button data-v="70" aria-pressed="true">熱水 70 ℃</button></span>
+        <label class="tog"><input type="checkbox" id="exLine" checked> 畫出等高線</label>
+      </div>
+      <div class="toolbar" id="exBarWater" hidden>
+        <div class="slider"><span class="tlabel">水溫</span><input type="range" id="exT" min="0" max="10" step="0.1" value="4"><output id="exTo"></output></div>
+        <label class="tog"><input type="checkbox" id="exLake" checked> 看冬天的湖</label>
+      </div>
+    </section>
+
+    <section class="panel">
+      <p class="ptitle" id="exTitle">三種口徑的玻璃管</p>
+      <div class="grid2">
+        <div class="cbox" style="padding:0"><canvas class="cv" id="cvEx" aria-label="熱膨脹"></canvas></div>
+        <div class="cbox" style="padding:0"><canvas class="cv" id="cvExG" aria-label="輔助圖"></canvas></div>
+      </div>
+      <p class="hint" id="exHint"></p>
+    </section>
+    <div class="verdict" id="exSay"></div>
+  </section>
+
   <section class="panel" id="qpanel">
     <p class="ptitle">題目情境 <small>常見題型；之後補上講義頁碼與考古題題號</small></p>
     <div class="cbox" id="qbox"></div>
@@ -290,7 +369,7 @@ let G=9.8;
 function sliderBind(id,fn,fmt){const el=$(id),o=$(id+'o');const up=()=>{o.textContent=fmt(+el.value);};el.addEventListener('input',()=>{fn(+el.value);up();hideStory();kick();});up();return v=>{el.value=v;o.textContent=fmt(v);};}
 
 // ================= 實驗台切換與迴圈 =================
-let bench='flask';const BENCHES=['flask','scale','heat','curve'];
+let bench='flask';const BENCHES=['flask','scale','heat','curve','spread','exp'];
 const DRAW={},TICK={},UI={};
 function setBench(b,noHash){if(!BENCHES.includes(b))b='flask';bench=b;segSet($('benchSeg'),b);
   BENCHES.forEach(k=>$('b-'+k).hidden=k!==b);if(!noHash)history.replaceState(null,'','#'+b);UI[b]&&UI[b]();kick();}
@@ -813,8 +892,426 @@ $('qbox').addEventListener('click',e=>{const b=e.target.closest('.qchip');if(!b)
   document.querySelectorAll('#qbox .qchip').forEach(x=>x.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed','true');
   showStory(q[0],q[2]);});
 
+// ======================================================================
+// 5 熱的傳播：海風陸風（對流）、煙囪（對流）、保溫瓶（三種方式一起擋）
+// ======================================================================
+const SP={sc:'sea',run:true,t:0,
+          day:'day',temp:true,flow:true,              // 海陸風
+          h:4,vent:true,arr:true,                     // 煙囪
+          fill:'hot',vac:true,sil:true,cap:true,spd:1,hr:0};   // 保溫瓶
+const VK={base:.061,rad:.090,air:.350,cap:.500};      // 每小時的冷卻常數（分項相加）
+const vacK=(v=SP.vac,s=SP.sil,c=SP.cap)=>VK.base+(s?0:VK.rad)+(v?0:VK.air)+(c?0:VK.cap);
+const VENV=25, vacT0=()=>SP.fill==='hot'?90:0;
+const vacT=(hr,k=vacK())=>VENV+(vacT0()-VENV)*Math.exp(-k*hr);
+const VHR=12;                                          // 模擬 12 小時
+
+UI.spread=()=>{
+  $('spBarSea').hidden=SP.sc!=='sea';$('spBarChim').hidden=SP.sc!=='chim';$('spBarVac').hidden=SP.sc!=='vac';
+  $('spTitle').textContent=SP.sc==='sea'?'海風與陸風：陸地和海水的比熱差很多':SP.sc==='chim'?'煙囪：熱空氣上升，冷空氣補進來':'保溫瓶：三種熱傳播方式各擋一層';
+  $('spPlay').textContent=SP.run?'⏸ 暫停':'▶ 播放';
+  segSet($('spScene'),SP.sc);segSet($('spDay'),SP.day);segSet($('spFill'),SP.fill);segSet($('spSpd'),String(SP.spd));
+};
+segOn($('spScene'),v=>{SP.sc=v;SP.run=true;hideStory();UI.spread();kick();});
+$('spPlay').addEventListener('click',()=>{SP.run=!SP.run;hideStory();UI.spread();kick();});
+segOn($('spDay'),v=>{SP.day=v;hideStory();UI.spread();kick();});
+segOn($('spFill'),v=>{SP.fill=v;SP.hr=0;hideStory();UI.spread();kick();});
+segOn($('spSpd'),v=>{SP.spd=+v;hideStory();UI.spread();kick();});
+$('spRe').addEventListener('click',()=>{SP.hr=0;SP.run=true;hideStory();UI.spread();kick();});
+[['spTemp','temp'],['spFlow','flow'],['spVent','vent'],['spArr','arr'],['spVacuum','vac'],['spSilver','sil'],['spCap','cap']]
+  .forEach(([id,k])=>$(id).addEventListener('change',e=>{SP[k]=e.target.checked;hideStory();kick();}));
+sliderBind('spH',v=>SP.h=v,v=>nf(v,1)+' 公尺');
+
+TICK.spread=dt=>{if(!SP.run)return false;const st=Math.min(.1,dt);SP.t+=st;
+  if(SP.sc==='vac'){SP.hr=Math.min(VHR,SP.hr+st*SP.spd*VHR/40);if(SP.hr>=VHR){SP.run=false;UI.spread();return false;}}
+  return true;};
+
+/* ---- 海風與陸風 ---- */
+const SEA={day:{land:34,sea:26,sky1:'#9fd4f0',sky2:'#e6f4fc',lab:'海風'},
+           night:{land:18,sea:24,sky1:'#1d2d4a',sky2:'#43597d',lab:'陸風'}};
+function drawSea(g,W,H){
+  const S0=SEA[SP.day],GY=H*.70,day=SP.day==='day';
+  const sky=g.createLinearGradient(0,0,0,GY);sky.addColorStop(0,S0.sky1);sky.addColorStop(1,S0.sky2);
+  g.fillStyle=sky;g.fillRect(0,0,W,GY);
+  // 太陽或月亮
+  g.fillStyle=day?'#ffd43b':'#eef1f5';g.beginPath();g.arc(W*.84,H*.14,H*.055,0,TAU);g.fill();
+  if(!day){g.fillStyle=S0.sky1;g.beginPath();g.arc(W*.868,H*.122,H*.05,0,TAU);g.fill();}
+  // 海（左）與陸地（右）
+  const SX=W*.46;
+  g.fillStyle=day?'#2d7fa3':'#1d4f68';g.fillRect(0,GY,SX,H-GY);
+  g.strokeStyle=day?'#5ba8c7':'#3a7a97';g.lineWidth=1.6;
+  for(let i=0;i<4;i++){const y=GY+10+i*13;g.beginPath();for(let x=0;x<=SX;x+=6)g[x?'lineTo':'moveTo'](x,y+Math.sin((x/26)+SP.t*1.1+i)*2.4);g.stroke();}
+  g.fillStyle=day?'#caa36a':'#6b5637';g.beginPath();g.moveTo(SX,GY);
+  for(let x=SX;x<=W;x+=4)g.lineTo(x,GY-Math.max(0,Math.sin((x-SX)/(W-SX)*Math.PI))*H*.07);
+  g.lineTo(W,H);g.lineTo(SX,H);g.closePath();g.fill();
+  line(g,0,GY,W,GY,day?'rgba(0,0,0,.18)':'rgba(255,255,255,.18)',1.4);
+  // 對流胞
+  if(SP.flow){
+    const cx=W*.5,cy=GY-H*.30,rx=W*.30,ry=H*.21,dir=day?-1:1;
+    g.strokeStyle=day?'rgba(255,255,255,.55)':'rgba(255,255,255,.35)';g.lineWidth=2;g.setLineDash([6,7]);
+    g.beginPath();g.ellipse(cx,cy,rx,ry,0,0,TAU);g.stroke();g.setLineDash([]);
+    const N=16;
+    for(let i=0;i<N;i++){const ph=((SP.t*.13+i/N)%1),th=dir*TAU*ph;
+      const x=cx+rx*Math.cos(th),y=cy+ry*Math.sin(th);
+      const tx=-rx*Math.sin(th)*dir,ty=ry*Math.cos(th)*dir,a=Math.atan2(ty,tx);
+      g.fillStyle=day?'#fff':'#dbe4f0';g.globalAlpha=.9;
+      head(g,x,y,a,g.fillStyle,9);g.globalAlpha=1;}
+    // 文字標示
+    const up=day?W*.72:W*.22, dn=day?W*.22:W*.72;
+    text(g,'空氣上升',up,cy-ry-8,{col:'#fff',size:13,bold:true,align:'center',bg:'rgba(0,0,0,.35)'});
+    text(g,'空氣下沉',dn,cy-ry-8,{col:'#fff',size:13,bold:true,align:'center',bg:'rgba(0,0,0,.35)'});
+    text(g,S0.lab+'（地面附近）',cx,cy+ry+16,{col:'#fff',size:14,bold:true,align:'center',bg:'rgba(0,0,0,.4)'});
+  }
+  if(SP.temp){
+    text(g,'海水 '+S0.sea+' ℃',SX*.5,GY+28,{col:'#fff',size:15,bold:true,align:'center',bg:'rgba(0,0,0,.35)'});
+    text(g,'陸地 '+S0.land+' ℃',(SX+W)/2,GY+28,{col:'#fff',size:15,bold:true,align:'center',bg:'rgba(0,0,0,.35)'});
+  }
+  text(g,day?'白天':'晚上',12,22,{col:day?'#1b4a63':'#e8eef6',size:15,bold:true});
+}
+/* 一天之內陸地與海水的溫度（比熱差異） */
+const Tl24=t=>26+8*Math.sin((t-9)/24*TAU), Ts24=t=>25+1.1*Math.sin((t-11)/24*TAU);
+function drawSeaG(g,W,H){
+  const L=44,R=W-12,T=26,B=H-32,px=t=>L+(R-L)*t/24,py=v=>B-(B-T)*(v-15)/22;
+  g.fillStyle=C.accent+'22';g.fillRect(px(6),T,px(18)-px(6),B-T);
+  text(g,'白天',(px(6)+px(18))/2,T+13,{col:C.muted,size:12,align:'center'});
+  line(g,L,B,R,B,C.line,1.4);line(g,L,T,L,B,C.line,1.4);
+  for(let v=20;v<=34;v+=5){line(g,L,py(v),R,py(v),C.line,1,[3,5]);text(g,v+'',L-6,py(v),{col:C.muted,size:11,align:'right',base:'middle',mono:true});}
+  for(let t=0;t<=24;t+=6){text(g,t+'時',px(t),B+15,{col:C.muted,size:11,align:'center',mono:true});}
+  for(const[f,col,nm]of[[Tl24,C.red,'陸地'],[Ts24,C.blue,'海水']]){
+    g.strokeStyle=col;g.lineWidth=2.6;g.beginPath();
+    for(let t=0;t<=24;t+=.25)g[t?'lineTo':'moveTo'](px(t),py(f(t)));g.stroke();
+    text(g,nm,R-4,py(f(23.2))-9,{col,size:12,bold:true,align:'right'});}
+  const now=SP.day==='day'?14:2;
+  line(g,px(now),T,px(now),B,C.accent,2);
+  g.fillStyle=C.accent;g.beginPath();g.arc(px(now),py(Tl24(now)),4.5,0,TAU);g.fill();
+  g.beginPath();g.arc(px(now),py(Ts24(now)),4.5,0,TAU);g.fill();
+  text(g,'溫度（℃）',L-6,T-10,{col:C.muted,size:11});
+  text(g,'陸地比熱小 → 白天升得快、晚上降得快；海水比熱大 → 一整天幾乎不變',L,H-6,{col:C.muted,size:11.5});
+}
+
+/* ---- 煙囪 ---- */
+const chimFlow=()=>SP.vent?Math.sqrt(SP.h/4):.12;
+function drawChim(g,W,H){
+  const GY=H*.90,bh=Math.max(58,H*.19),unit=(GY-bh-H*.045)/10,cw=Math.max(20,W*.06);
+  const bw=Math.max(110,W*.26),bx=W*.46-bw/2,by=GY-bh;                   // 爐子
+  const cx=bx+bw*.62,top=by-SP.h*unit,fl=chimFlow();
+  const sky=g.createLinearGradient(0,0,0,GY);sky.addColorStop(0,'#dceaf4');sky.addColorStop(1,'#f1f6fa');
+  g.fillStyle=sky;g.fillRect(0,0,W,GY);
+  g.fillStyle='#d8d2c6';g.fillRect(0,GY,W,H-GY);
+  line(g,0,GY,W,GY,'rgba(0,0,0,.25)',2);
+  // 煙囪
+  g.fillStyle='#b9b2a6';g.strokeStyle='#6c655b';g.lineWidth=1.6;
+  g.fillRect(cx-cw/2,top,cw,by-top+4);g.strokeRect(cx-cw/2,top,cw,by-top+4);
+  // 爐body
+  g.fillStyle='#8d867a';g.strokeStyle='#4a453d';g.lineWidth=2;
+  g.fillRect(bx,by,bw,bh);g.strokeRect(bx,by,bw,bh);
+  // 爐門
+  const dw=Math.max(20,bw*.26),dy=by+bh-Math.max(16,bh*.34);
+  g.fillStyle=SP.vent?'#f3efe8':'#2f2b26';g.fillRect(bx+6,dy,dw,bh-(dy-by)-6);
+  g.strokeStyle='#4a453d';g.lineWidth=1.6;g.strokeRect(bx+6,dy,dw,bh-(dy-by)-6);
+  text(g,SP.vent?'爐門開':'爐門關',bx+6+dw/2,dy-6,{col:'#2f2b26',size:11.5,bold:true,align:'center'});
+  // 火焰
+  const fs=.4+fl*.85;
+  for(let i=0;i<3;i++){const fx=bx+bw*(.42+i*.17),fh=bh*.42*fs*(1+.14*Math.sin(SP.t*7+i*2));
+    g.fillStyle=i===1?'#ffd43b':'#fd7e14';g.beginPath();
+    g.moveTo(fx-7,by+bh-8);g.quadraticCurveTo(fx-9,by+bh-8-fh*.6,fx,by+bh-8-fh);
+    g.quadraticCurveTo(fx+9,by+bh-8-fh*.6,fx+7,by+bh-8);g.closePath();g.fill();}
+  // 煙（在煙囪裡上升，出口擴散）
+  const N=20;
+  for(let i=0;i<N;i++){const ph=((SP.t*(.07+fl*.22)+i/N)%1);
+    const y=by-ph*(by-top+40),out=y<top;
+    const sp=out?(top-y)*.5:0,x=cx+Math.sin(ph*9+i)*(out?sp*.8:cw*.22);
+    g.fillStyle='#71695f';g.globalAlpha=out?Math.max(0,.5-sp/120):.45;
+    g.beginPath();g.arc(x,y,out?5+sp*.07:4,0,TAU);g.fill();}
+  g.globalAlpha=1;
+  // 進風
+  if(SP.arr&&SP.vent){const n=3;for(let i=0;i<n;i++){const ph=((SP.t*(.35+fl*.5)+i/n)%1);
+    const x0=bx-72+ph*64;arrow(g,x0,dy+10,x0+24,dy+10,'#1864ab',2.4);}
+    text(g,'冷空氣進來',bx-74,dy-8,{col:'#1864ab',size:12.5,bold:true});}
+  // 標示
+  line(g,cx+cw*.75,top,cx+cw*.75,by,'#b86b2e',1.4,[4,4]);
+  text(g,nf(SP.h,1)+' m',cx+cw*.75+7,(top+by)/2,{col:'#b86b2e',size:13,bold:true,base:'middle',mono:true});
+  arrow(g,cx,top+42,cx,top+10,'#c92a2a',2.4);
+  text(g,'熱空氣（輕）往上',cx-cw,top+34,{col:'#c92a2a',size:12.5,bold:true,align:'right'});
+}
+function drawChimG(g,W,H){
+  const L=52,R=W-14,T=24,B=H-44,px=h=>L+(R-L)*(h-1)/9,py=v=>B-(B-T)*v/2.6;
+  line(g,L,B,R,B,C.line,1.4);line(g,L,T,L,B,C.line,1.4);
+  for(let v=0;v<=2.5;v+=.5){line(g,L,py(v),R,py(v),C.line,1,[3,5]);text(g,nf(v,1),L-6,py(v),{col:C.muted,size:11,align:'right',base:'middle',mono:true});}
+  for(let h=2;h<=10;h+=2)text(g,h+' m',px(h),B+15,{col:C.muted,size:11,align:'center',mono:true});
+  g.strokeStyle=C.red;g.lineWidth=2.6;g.beginPath();
+  for(let h=1;h<=10;h+=.1)g[h>1?'lineTo':'moveTo'](px(h),py(h/4));g.stroke();
+  text(g,'抽力 ∝ 煙囪高度',px(7),py(7/4)-10,{col:C.red,size:12,bold:true,align:'center'});
+  g.strokeStyle=C.blue;g.lineWidth=2.6;g.setLineDash([5,5]);g.beginPath();
+  for(let h=1;h<=10;h+=.1)g[h>1?'lineTo':'moveTo'](px(h),py(Math.sqrt(h/4)));g.stroke();g.setLineDash([]);
+  text(g,'進風量',px(9.4),py(Math.sqrt(9.4/4))+16,{col:C.blue,size:12,bold:true,align:'right'});
+  const f=chimFlow();line(g,px(SP.h),T,px(SP.h),B,C.accent,2);
+  g.fillStyle=C.accent;g.beginPath();g.arc(px(SP.h),py(SP.h/4),4.5,0,TAU);g.fill();
+  g.beginPath();g.arc(px(SP.h),py(f),4.5,0,TAU);g.fill();
+  text(g,'以 4 公尺的煙囪為 1.00 倍',L,T-8,{col:C.muted,size:11});
+  text(g,'煙囪裡的熱空氣密度小，被兩側的冷空氣擠上去；柱子愈高，擠的力量愈大。',L-38,H-8,{col:C.muted,size:11.5});
+}
+
+/* ---- 保溫瓶 ---- */
+function drawVac(g,W,H){
+  const hot=SP.fill==='hot',T=vacT(SP.hr);
+  const bw=Math.min(W*.40,H*.46),bx=W*.46-bw/2,bh=H*.76,by=H*.14;
+  const gap=Math.max(9,bw*.09),wall=Math.max(5,bw*.05);
+  g.fillStyle=C.bg;g.fillRect(0,0,W,H);
+  // 外殼
+  g.fillStyle=C.bench;g.strokeStyle=C.ink;g.lineWidth=2;
+  rr(g,bx,by,bw,bh,10);g.fill();g.stroke();
+  // 夾層
+  g.fillStyle=SP.vac?(C.panel):'#cfe3ef';
+  rr(g,bx+wall,by+wall,bw-2*wall,bh-2*wall,8);g.fill();g.stroke();
+  // 內壁
+  const ix=bx+wall+gap,iy=by+wall+gap,iw=bw-2*(wall+gap),ih=bh-2*(wall+gap);
+  g.fillStyle=SP.sil?'#dfe6ec':C.panel;g.strokeStyle=SP.sil?'#9aa7b3':C.ink;g.lineWidth=SP.sil?4:2;
+  rr(g,ix,iy,iw,ih,7);g.fill();g.stroke();
+  // 內容物
+  const lv=iy+ih*.14;
+  g.fillStyle=hot?'rgba(201,42,42,.30)':'rgba(28,126,214,.30)';
+  g.beginPath();g.rect(ix+3,lv,iw-6,ih-(lv-iy)-3);g.fill();
+  text(g,nf(T,1)+' ℃',ix+iw/2,lv+(ih-(lv-iy))/2,{col:hot?C.hot:C.cold,size:Math.max(18,iw*.22),bold:true,align:'center',base:'middle',mono:true});
+  // 瓶蓋
+  g.fillStyle=SP.cap?'#8d6e4f':C.panel;g.strokeStyle=C.ink;g.lineWidth=2;
+  rr(g,bx+bw*.16,by-Math.max(13,bh*.045),bw*.68,Math.max(15,bh*.05)+6,5);g.fill();g.stroke();
+  // 漏熱箭頭（往外或往內）
+  const out=hot?1:-1,ax=bx+bw+14,mid=by+bh*.55;
+  let say=[];
+  if(!SP.vac){ for(let i=0;i<3;i++){const y=mid-30+i*30;
+      arrow(g,ax+(out>0?0:54),y,ax+(out>0?54:0),y,C.red,2.6);}
+    text(g,'傳導＋對流',ax+58,mid-40,{col:C.red,size:12.5,bold:true});
+    say.push('夾層有空氣 → 熱可以用<b>傳導</b>和<b>對流</b>穿過去');}
+  if(!SP.sil){ const y0=mid+58;
+    g.strokeStyle=C.purple;g.lineWidth=2.4;g.beginPath();
+    for(let i=0;i<3;i++){const y=y0+i*16;g.moveTo(out>0?ax:ax+54,y);
+      for(let k=0;k<=54;k+=3){const xx=(out>0?ax+k:ax+54-k);g.lineTo(xx,y+Math.sin(k/4.2)*3.4);}}
+    g.stroke();head(g,out>0?ax+56:ax-2,y0+16,out>0?0:Math.PI,C.purple,9);
+    text(g,'輻射',ax+58,y0+10,{col:C.purple,size:12.5,bold:true});
+    say.push('沒有鍍銀 → 擋不住<b>輻射</b>');}
+  if(!SP.cap){ for(let i=0;i<3;i++){const x=bx+bw*.3+i*bw*.2;
+      arrow(g,x,by+(out>0?6:-34),x,by+(out>0?-34:6),C.red,2.6);}
+    text(g,hot?'熱從瓶口跑掉':'熱從瓶口進來',bx+bw*.5,by-42,{col:C.red,size:12.5,bold:true,align:'center'});
+    say.push('瓶蓋不絕熱 → 熱直接從瓶口<b>傳導、對流</b>'+(hot?'出去':'進來'));}
+  // 標示
+  const lab=[[by+wall*.5,by+bh*.12,'外殼',C.muted],
+             [by+wall+gap*.5,by+bh*.30,SP.vac?'真空夾層':'夾層有空氣',SP.vac?C.green:C.red],
+             [iy+2,by+bh*.48,SP.sil?'鍍銀內壁':'沒有鍍銀',SP.sil?C.green:C.red],
+             [by-Math.max(6,bh*.022),by-26,SP.cap?'絕熱瓶蓋':'瓶蓋不絕熱',SP.cap?C.green:C.red]];
+  lab.forEach(([ya,yb,s,col])=>{g.strokeStyle=C.muted;g.lineWidth=1;g.setLineDash([3,3]);
+    g.beginPath();g.moveTo(bx-8,yb);g.lineTo(bx-4,yb);g.lineTo(bx+wall+gap*.5,ya);g.stroke();g.setLineDash([]);
+    text(g,s,bx-11,yb,{col,size:12.5,bold:true,align:'right',base:'middle'});});
+  text(g,'室溫 '+VENV+' ℃',W-10,H-10,{col:C.muted,size:12,align:'right'});
+  text(g,'第 '+nf(SP.hr,1)+' 小時',W-10,H-28,{col:C.ink,size:14,bold:true,align:'right',mono:true});
+  SP._say=say;
+}
+function rr(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();}
+function drawVacG(g,W,H){
+  const L=46,R=W-14,T=24,B=H-40,hot=SP.fill==='hot';
+  const lo=hot?20:-5,hi=hot?95:30;
+  const px=h=>L+(R-L)*h/VHR,py=v=>B-(B-T)*(v-lo)/(hi-lo);
+  line(g,L,B,R,B,C.line,1.4);line(g,L,T,L,B,C.line,1.4);
+  for(let v=Math.ceil(lo/20)*20;v<=hi;v+=20){line(g,L,py(v),R,py(v),C.line,1,[3,5]);text(g,v+'',L-6,py(v),{col:C.muted,size:11,align:'right',base:'middle',mono:true});}
+  for(let h=0;h<=VHR;h+=3)text(g,h+' 時',px(h),B+15,{col:C.muted,size:11,align:'center',mono:true});
+  line(g,L,py(VENV),R,py(VENV),C.muted,1.2,[6,4]);
+  text(g,'室溫 '+VENV+' ℃',R-2,py(VENV)-7,{col:C.muted,size:11,align:'right'});
+  // 全部都有的對照
+  const full=vacK(true,true,true);
+  g.strokeStyle=C.ghost;g.lineWidth=2;g.setLineDash([5,5]);g.beginPath();
+  for(let h=0;h<=VHR;h+=.1)g[h?'lineTo':'moveTo'](px(h),py(VENV+(vacT0()-VENV)*Math.exp(-full*h)));g.stroke();g.setLineDash([]);
+  // 目前設定
+  const k=vacK();
+  g.strokeStyle=hot?C.hot:C.cold;g.lineWidth=3;g.beginPath();
+  for(let h=0;h<=VHR;h+=.1)g[h?'lineTo':'moveTo'](px(h),py(VENV+(vacT0()-VENV)*Math.exp(-k*h)));g.stroke();
+  g.fillStyle=C.accent;g.beginPath();g.arc(px(SP.hr),py(vacT(SP.hr)),5,0,TAU);g.fill();
+  text(g,'完整的保溫瓶',R-4,py(VENV+(vacT0()-VENV)*Math.exp(-full*11))+(hot?-9:14),{col:C.ghost,size:11.5,bold:true,align:'right'});
+  text(g,'溫度（℃）',L-6,T-9,{col:C.muted,size:11});
+  const t6=VENV+(vacT0()-VENV)*Math.exp(-k*6);
+  text(g,'6 小時後：'+nf(t6,1)+' ℃（完整的保溫瓶是 '+nf(VENV+(vacT0()-VENV)*Math.exp(-full*6),1)+' ℃）',L-34,H-8,{col:C.ink,size:12,bold:true});
+}
+
+DRAW.spread=()=>{
+  const cv=$('cvSp'),g=cv.getContext('2d');
+  const r=SP.sc==='vac'?.95:.62,{W,H}=fit(cv,r,260,SP.sc==='vac'?430:340);
+  g.clearRect(0,0,W,H);
+  if(SP.sc==='sea')drawSea(g,W,H);else if(SP.sc==='chim')drawChim(g,W,H);else drawVac(g,W,H);
+  const cv2=$('cvSpG'),g2=cv2.getContext('2d'),d2=fit(cv2,r,260,SP.sc==='vac'?430:340);
+  g2.clearRect(0,0,d2.W,d2.H);
+  if(SP.sc==='sea')drawSeaG(g2,d2.W,d2.H);else if(SP.sc==='chim')drawChimG(g2,d2.W,d2.H);else drawVacG(g2,d2.W,d2.H);
+  // 文字
+  if(SP.sc==='sea'){
+    const day=SP.day==='day';
+    $('spHint').textContent='左圖：地面附近的風向。右圖：陸地與海水一天之內的溫度。';
+    $('spSay').innerHTML=day
+      ? '白天太陽同時照射海陸，但<b>陸地的比熱小</b>，升溫快（34 ℃）、海水慢（26 ℃）。陸地上的空氣受熱膨脹變輕而上升，海面上較冷的空氣就補過來 —— 風由海吹向陸地，叫做<b>海風</b>。這是<b>對流</b>。'
+      : '晚上不再受太陽照射，<b>陸地降溫也快</b>（18 ℃），海水還留著白天的熱（24 ℃）。這次換海面上的空氣上升，陸地上的空氣補過去 —— 風由陸地吹向海，叫做<b>陸風</b>。白天海風、晚上陸風，原因都是<b>比熱不同</b>。';
+  }else if(SP.sc==='chim'){
+    const f=chimFlow();
+    $('spHint').textContent='左圖：煙囪與爐子。右圖：抽力與進風量跟煙囪高度的關係。';
+    $('spSay').innerHTML=SP.vent
+      ? '煙囪裡是熱空氣，密度比外面的冷空氣小，所以被擠著往上跑；跑掉的空氣由爐門補進來，火就燒得旺。煙囪愈高，這根「輕柱子」愈長，<b>抽力</b>愈大 —— 現在 '+nf(SP.h,1)+' 公尺，抽力是 4 公尺時的 <b>'+nf(SP.h/4,2)+' 倍</b>，進風量 '+nf(f,2)+' 倍。這就是加高煙囪能讓燃燒更完全的原因，屬於<b>對流</b>。'
+      : '爐門關起來，空氣進不來，煙囪再高也沒有用（進風量只剩 '+nf(f,2)+' 倍），火就快熄了。<b>對流要能「循環」</b>：有熱空氣出去，就要有冷空氣進來。';
+  }else{
+    const parts=SP._say||[];
+    $('spHint').textContent='左圖：保溫瓶剖面，把任何一層關掉，就會看到對應的熱跑出去。右圖：溫度隨時間變化，灰色虛線是完整保溫瓶的對照。';
+    const base=SP.fill==='hot'
+      ? '熱水要保溫，就要同時擋住三條路：<b>真空夾層</b>沒有物質，傳導和對流都走不了；<b>鍍銀內壁</b>把輻射反射回去；<b>絕熱瓶蓋</b>堵住瓶口。'
+      : '裝冰水時熱是<b>從外面往裡面跑</b>，但要擋的還是同樣三條路，所以<b>保溫瓶一樣可以用來保冷</b> —— 這是考題很愛問的一點。';
+    $('spSay').innerHTML=base+(parts.length?'<br>現在少了：'+parts.join('；')+'。':'<br>三層都在，'+(SP.fill==='hot'?'降溫':'升溫')+'非常慢。');
+  }
+};
+
+// ======================================================================
+// 6 熱膨脹：三種口徑的玻璃管、水的反膨脹
+// ======================================================================
+const EX={sc:'tube',bath:70,line:true,T:4,lake:true};
+const BORES=[[.071,'細'],[.196,'中'],[.5,'粗']];
+const exH=A=>V0*((EX.bath-T0)*(BL-BG))/A*10;          // mm，和實驗台 1 同一條式子
+UI.exp=()=>{$('exBarTube').hidden=EX.sc!=='tube';$('exBarWater').hidden=EX.sc!=='water';
+  $('exTitle').textContent=EX.sc==='tube'?'三種口徑的玻璃管：哪一根水柱升得高？':'水的反膨脹：4 ℃ 時體積最小';
+  segSet($('exScene'),EX.sc);segSet($('exBath'),String(EX.bath));};
+segOn($('exScene'),v=>{EX.sc=v;hideStory();UI.exp();kick();});
+segOn($('exBath'),v=>{EX.bath=+v;hideStory();UI.exp();kick();});
+$('exLine').addEventListener('change',e=>{EX.line=e.target.checked;hideStory();kick();});
+$('exLake').addEventListener('change',e=>{EX.lake=e.target.checked;hideStory();kick();});
+sliderBind('exT',v=>EX.T=v,v=>nf(v,1)+' ℃');
+
+function drawTube(g,W,H){
+  const dT=EX.bath-T0,hs=BORES.map(b=>exH(b[0]));
+  const maxH=Math.max(...hs.map(Math.abs),1),GY=H*.93,bathY=H*.50;
+  g.fillStyle=C.bg;g.fillRect(0,0,W,H);
+  // 水槽
+  g.fillStyle=EX.bath>=40?'rgba(201,42,42,.16)':EX.bath<=10?'rgba(28,126,214,.16)':'rgba(45,127,163,.14)';
+  g.fillRect(8,bathY,W-16,GY-bathY);
+  g.strokeStyle=C.line;g.lineWidth=2;g.strokeRect(8,bathY,W-16,GY-bathY);
+  text(g,'水槽 '+EX.bath+' ℃',W-14,GY-8,{col:C.muted,size:12,align:'right'});
+  const topRoom=bathY-14,scale=Math.min(1,(topRoom-26)/maxH);
+  BORES.forEach(([A,nm],i)=>{
+    const cx=W*(.2+i*.3),fw=Math.min(W*.21,88),fh=(GY-bathY)*.70;
+    const fy=GY-10-fh;
+    // 錐形瓶
+    g.fillStyle=C.panel;g.strokeStyle=C.glassc;g.lineWidth=2.2;
+    g.beginPath();g.moveTo(cx-fw/2,fy+fh);g.lineTo(cx-fw*.17,fy+fh*.40);g.lineTo(cx-fw*.17,fy);
+    g.lineTo(cx+fw*.17,fy);g.lineTo(cx+fw*.17,fy+fh*.40);g.lineTo(cx+fw/2,fy+fh);g.closePath();
+    g.fill();g.stroke();
+    g.fillStyle='rgba(45,127,163,.45)';g.beginPath();
+    g.moveTo(cx-fw/2+3,fy+fh-3);g.lineTo(cx-fw*.17+1,fy+fh*.40);g.lineTo(cx-fw*.17+1,fy+3);
+    g.lineTo(cx+fw*.17-1,fy+3);g.lineTo(cx+fw*.17-1,fy+fh*.40);
+    g.lineTo(cx+fw/2-3,fy+fh-3);g.closePath();g.fill();
+    // 玻璃管
+    const tw=Math.max(3,22*Math.sqrt(A/.196)),ty=fy-(topRoom-26)-10,th=fy-ty;
+    g.fillStyle=C.panel;g.strokeStyle=C.glassc;g.lineWidth=2;
+    g.fillRect(cx-tw/2,ty,tw,th);g.strokeRect(cx-tw/2,ty,tw,th);
+    // 水柱
+    const h0=fy-10,hh=hs[i]*scale,yTop=h0-hh;
+    g.fillStyle=C.liq;g.fillRect(cx-tw/2+1.5,Math.min(h0,yTop),tw-3,Math.abs(hh)+1);
+    line(g,cx-tw/2-5,h0,cx+tw/2+5,h0,C.muted,1.2,[3,3]);
+    if(EX.line)line(g,10,yTop,W-10,yTop,C.accent,1.2,[5,5]);
+    g.fillStyle=C.accent;g.beginPath();g.arc(cx,yTop,3.5,0,TAU);g.fill();
+    text(g,nm+'（'+A+' cm²）',cx,GY+0,{col:C.ink,size:12.5,bold:true,align:'center'});
+    text(g,nf(hs[i],0)+' mm',cx,yTop-9,{col:C.liq,size:13.5,bold:true,align:'center',mono:true,bg:C.panel});
+  });
+  text(g,'一開始的水位',12,GY-10-((GY-bathY)*.66)-4,{col:C.muted,size:11});
+  text(g,'水和玻璃都是同樣的瓶子、同樣 100 mL 的水，只有玻璃管的口徑不同',12,18,{col:C.muted,size:12});
+}
+function drawTubeG(g,W,H){
+  const dT=EX.bath-T0,hs=BORES.map(b=>exH(b[0])),mx=Math.max(...hs.map(Math.abs),1);
+  const L=60,R=W-18,T=36,B=H-88,bw=(R-L)/3*.5;
+  g.fillStyle=C.bg;g.fillRect(0,0,W,H);
+  text(g,'水柱高度（mm）',L-44,20,{col:C.muted,size:12});
+  line(g,L-6,B,R,B,C.line,1.4);
+  BORES.forEach(([A,nm],i)=>{const cx=L+(R-L)*(i+.5)/3,h=hs[i]/mx*(B-T);
+    g.fillStyle=i===1?C.accent:C.blue;g.globalAlpha=i===1?1:.65;
+    g.fillRect(cx-bw/2,h>=0?B-h:B,bw,Math.abs(h));g.globalAlpha=1;
+    text(g,nf(hs[i],0),cx,(h>=0?B-h:B+Math.abs(h))-7,{col:C.ink,size:13,bold:true,align:'center',mono:true});
+    text(g,nm,cx,B+17,{col:C.ink,size:12.5,bold:true,align:'center'});
+    text(g,'A＝'+A,cx,B+33,{col:C.muted,size:11,align:'center',mono:true});});
+  text(g,'ｈ ＝ V₀ ×（β水 − β玻）× ΔT ÷ A',L-44,H-30,{col:C.ink,size:13,bold:true});
+  text(g,'ΔT ＝ '+nf(dT,0)+' ℃；口徑 A 在分母 → 管子愈細，水柱愈高、溫度計愈靈敏',L-44,H-8,{col:C.muted,size:11.5});
+}
+
+const RHO=[.999840,.999899,.999940,.999964,.999972,.999964,.999940,.999901,.999848,.999781,.999699];
+const rhoT=T=>{const t=clamp(T,0,10),i=Math.min(9,Math.floor(t));return RHO[i]+(RHO[i+1]-RHO[i])*(t-i);};
+const ppmT=T=>(1/rhoT(T)-1)*1e6;
+function drawWater(g,W,H){
+  g.fillStyle=C.bg;g.fillRect(0,0,W,H);
+  if(EX.lake){
+    const SY=H*.17;
+    g.fillStyle='#cfe6f2';g.fillRect(0,0,W,SY);
+    text(g,'氣溫 −10 ℃',12,22,{col:'#3b5566',size:13,bold:true});
+    // 冰層
+    g.fillStyle='#e8f4fa';g.strokeStyle='#a9c9da';g.lineWidth=2;
+    g.fillRect(0,SY,W,H*.075);g.strokeRect(0,SY,W,H*.075);
+    text(g,'冰（浮在水面上）',W/2,SY+H*.0375,{col:'#44657a',size:13,bold:true,align:'center',base:'middle'});
+    // 水層
+    const y0=SY+H*.075,hh=H-y0-24,layers=[[0,'0 ℃'],[1,'1 ℃'],[2,'2 ℃'],[3,'3 ℃'],[4,'4 ℃（最重，沉在底部）']];
+    layers.forEach(([T,lb],i)=>{const ly=y0+hh*i/layers.length,lh=hh/layers.length;
+      const a=.18+i*.11;g.fillStyle='rgba(29,79,104,'+a+')';g.fillRect(0,ly,W,lh);
+      text(g,lb,10,ly+lh/2,{col:i>2?'#eaf3f8':'#17384a',size:12.5,bold:i===4,base:'middle'});});
+    arrow(g,W*.78,y0+10,W*.78,y0+hh-10,C.accent,2.6);
+    text(g,'4 ℃ 的水最重，會沉下去',W*.76,y0+hh/2,{col:C.accent,size:12.5,bold:true,align:'right',base:'middle',bg:C.panel});
+    g.fillStyle='#355';g.beginPath();g.ellipse(W*.42,y0+hh*.86,11,6,0,0,TAU);g.fill();
+    g.beginPath();g.moveTo(W*.42-11,y0+hh*.86);g.lineTo(W*.42-19,y0+hh*.86-5);g.lineTo(W*.42-19,y0+hh*.86+5);g.closePath();g.fill();
+    text(g,'湖從上面開始結冰，底下還是 4 ℃ 的水，魚才活得下去',12,H-8,{col:C.muted,size:11.5});
+  }else{
+    // 量筒：水位隨溫度（放大）
+    const cw=Math.min(W*.3,120),cx=W*.5,cy=H*.92,ch=H*.74;
+    g.fillStyle=C.panel;g.strokeStyle=C.glassc;g.lineWidth=2.4;
+    g.fillRect(cx-cw/2,cy-ch,cw,ch);g.strokeRect(cx-cw/2,cy-ch,cw,ch);
+    const base=cy-ch*.35,amp=ch*.42,p=ppmT(EX.T),pmin=ppmT(4),pmax=ppmT(10);
+    const y=base-(p-pmin)/(pmax-pmin)*amp;
+    g.fillStyle='rgba(45,127,163,.45)';g.fillRect(cx-cw/2+3,y,cw-6,cy-y-3);
+    line(g,cx-cw/2-10,base,cx+cw/2+10,base,C.muted,1.4,[4,4]);
+    text(g,'4 ℃ 的水位（最低）',cx-cw/2-14,base,{col:C.muted,size:12,align:'right',base:'middle'});
+    line(g,cx-cw/2-10,y,cx+cw/2+10,y,C.accent,2);
+    text(g,nf(EX.T,1)+' ℃',cx+cw/2+14,y,{col:C.accent,size:14,bold:true,base:'middle',mono:true});
+    text(g,'水位變化已放大數千倍，實際上非常小',12,H-8,{col:C.muted,size:11.5});
+    text(g,'同樣 1 公克的水，溫度改變時體積怎麼變',12,20,{col:C.muted,size:12});
+  }
+}
+function drawWaterG(g,W,H){
+  const L=62,R=W-16,T=30,B=H-52,lo=0,hi=320;
+  const px=t=>L+(R-L)*t/10,py=v=>B-(B-T)*(v-lo)/(hi-lo);
+  g.fillStyle=C.bg;g.fillRect(0,0,W,H);
+  line(g,L,B,R,B,C.line,1.4);line(g,L,T,L,B,C.line,1.4);
+  for(let v=0;v<=300;v+=100){line(g,L,py(v),R,py(v),C.line,1,[3,5]);text(g,v+'',L-6,py(v),{col:C.muted,size:11,align:'right',base:'middle',mono:true});}
+  for(let t=0;t<=10;t+=2)text(g,t+' ℃',px(t),B+16,{col:C.muted,size:11,align:'center',mono:true});
+  g.strokeStyle=C.water;g.lineWidth=3;g.beginPath();
+  for(let t=0;t<=10;t+=.05)g[t?'lineTo':'moveTo'](px(t),py(ppmT(t)));g.stroke();
+  line(g,px(4),T,px(4),B,C.green,1.6,[5,4]);
+  text(g,'4 ℃ 體積最小、密度最大',px(4)+6,T+12,{col:C.green,size:12,bold:true});
+  const t=EX.T;line(g,px(t),T,px(t),B,C.accent,2);
+  g.fillStyle=C.accent;g.beginPath();g.arc(px(t),py(ppmT(t)),5,0,TAU);g.fill();
+  text(g,nf(ppmT(t),0)+' ppm',px(t)+(t>7?-8:8),py(ppmT(t))-10,{col:C.accent,size:12.5,bold:true,align:t>7?'right':'left',mono:true});
+  text(g,'體積（比 4 ℃ 多出幾百萬分之幾）',L-50,20,{col:C.muted,size:11.5});
+  text(g,'0 ℃ 的水比 4 ℃ 的水「大」，所以比較輕會浮在上面；結成冰時體積再暴增約 9 ％。',L-50,H-8,{col:C.muted,size:11.5});
+}
+DRAW.exp=()=>{
+  const cv=$('cvEx'),g=cv.getContext('2d'),{W,H}=fit(cv,.78,300,420);
+  g.clearRect(0,0,W,H);
+  if(EX.sc==='tube')drawTube(g,W,H);else drawWater(g,W,H);
+  const cv2=$('cvExG'),g2=cv2.getContext('2d'),d2=fit(cv2,.78,300,420);
+  g2.clearRect(0,0,d2.W,d2.H);
+  if(EX.sc==='tube')drawTubeG(g2,d2.W,d2.H);else drawWaterG(g2,d2.W,d2.H);
+  if(EX.sc==='tube'){
+    const hs=BORES.map(b=>exH(b[0])),r=hs.map(h=>nf(h/hs[1],2));
+    $('exHint').textContent='左圖：三個一模一樣的錐形瓶，只有玻璃管口徑不同。右圖：水柱高度的比較。';
+    $('exSay').innerHTML=(EX.bath>T0
+      ? '放進 '+EX.bath+' ℃ 的水裡，水和玻璃都膨脹，但<b>水膨脹得多很多</b>（約 8 倍），多出來的體積被擠進玻璃管，水柱就上升。'
+      : '放進 '+EX.bath+' ℃ 的水裡，水收縮得比玻璃多，所以水柱<b>下降</b>。')
+      +'同樣多出來的體積，管子愈細、分到的高度愈多：細管 '+nf(hs[0],0)+' mm、中管 '+nf(hs[1],0)+' mm、粗管 '+nf(hs[2],0)
+      +' mm，比例 '+r[0]+'：'+r[1]+'：'+r[2]+'。所以<b>口徑大的那一根，水柱反而比較矮</b>（題目常寫成「Ra ＞ Rb，則 ha ＜ hb」），而溫度計要做得靈敏就要用細管。';
+  }else{
+    const p=ppmT(EX.T);
+    $('exHint').textContent=EX.lake?'左圖：冬天的湖。右圖：1 公克的水在 0～10 ℃ 的體積。':'左圖：水位隨溫度變化（已放大）。右圖：1 公克的水在 0～10 ℃ 的體積。';
+    $('exSay').innerHTML='大部分物質都是熱脹冷縮，<b>水在 0～4 ℃ 之間卻反過來</b>：溫度升高體積反而變小，到 <b>4 ℃ 體積最小、密度最大</b>，4 ℃ 以上才開始正常膨脹。現在 '
+      +nf(EX.T,1)+' ℃，體積比 4 ℃ 時多 '+nf(p-ppmT(4),0)+' ppm。因為這個特性，冬天湖水降到 4 ℃ 時會沉到底，表面的水繼續變冷、結冰浮在上面，<b>湖是從上往下結冰</b>，底下維持 4 ℃，水中的生物才能活下去。'
+      +(EX.T<4?'（現在的水比 4 ℃ 的水輕，會浮在上層。）':'');
+  }
+};
+
 // ================= 啟動 =================
-fReset();UI.flask();UI.heat();UI.curve();
+fReset();UI.flask();UI.heat();UI.curve();UI.spread();UI.exp();
 setBench((location.hash||'').replace('#','')||'flask',true);
 kick();
 })();
