@@ -84,7 +84,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--lens); outl
       <h1>透鏡成像</h1>
       <p class="formula sh-only">1/f = 1/p + 1/q　　m = −q / p</p>
     </div>
-    <p>先選凸透鏡或凹透鏡，再拖曳綠色箭頭（物體）：左右改變物距，上下改變高度；也可以用下方拉桿調整。靠近 F 或 2F 時會自動吸附。</p>
+    <p>先選凸透鏡或凹透鏡，再拖曳綠色箭頭（物體）：左右改變物距，上下改變高度；也可以用下方拉桿調整。靠近 F 或 2F 時會自動吸附。<b>透鏡本身也能左右拖曳</b>（抓頂端的橘色把手）：這時物體留在原地，改變的是透鏡到物體的距離。</p>
     <p class="rotate-hint">手機橫拿，畫面會更大。</p>
   </header>
 
@@ -231,7 +231,8 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--lens); outl
 <script>
 // ===== 基本設定 =====
 const S = 2;              // 比例：1 公分 = 2 個 SVG 單位
-const LX = 500;           // 透鏡在畫面中的 x 座標
+const LX0 = 500;          // 透鏡的預設位置
+let LX = LX0;             // 透鏡在畫面中的 x 座標（可以拖曳）
 const AY = 250;           // 光軸的 y 座標
 const W = 1000, H = 500;  // 畫面大小
 const FAR = 2000;         // 光線延伸到畫面外的距離
@@ -295,7 +296,7 @@ const fmt = (v, d = 1) => (Math.round(v * 10 ** d) / 10 ** d).toFixed(d);
 const colors = {};
 function readColors() {
   const st = getComputedStyle(document.documentElement);
-  for (const n of ['axis', 'lens', 'lens-fill', 'zone', 'obj', 'img', 'ray1', 'ray2', 'ray3', 'ink', 'panel']) {
+  for (const n of ['axis', 'lens', 'lens-fill', 'zone', 'obj', 'img', 'ray1', 'ray2', 'ray3', 'ink', 'panel', 'accent', 'muted']) {
     colors[n] = st.getPropertyValue(`--${n}`).trim();
   }
 }
@@ -387,9 +388,11 @@ function render() {
   // 刻度尺（距離透鏡的公分數）；手機上只標 0、100、200
   const RY = 462;
   const labelEvery = K > 1.5 ? 100 : 50;
-  for (let cm = 0; cm * S <= LX; cm += 10) {
+  const ruler = Math.max(LX, W - LX);
+  for (let cm = 0; cm * S <= ruler; cm += 10) {
     for (const side of cm === 0 ? [0] : [-1, 1]) {
       const x = LX + side * cm * S;
+      if (x < 2 || x > W - 2) continue;
       const big = cm % 50 === 0;
       out += line(x, RY, x, RY - (big ? 10 : 5) * K, css('axis'), { width: 1 });
       if (cm % labelEvery === 0) out += text(x, RY + 4 + 12 * K, cm, 'svg-small');
@@ -407,6 +410,10 @@ function render() {
     ? `M${LX - bulge},${AY - 175} L${LX + bulge},${AY - 175} Q${LX - bulge + 2},${AY} ${LX + bulge},${AY + 175} L${LX - bulge},${AY + 175} Q${LX + bulge - 2},${AY} ${LX - bulge},${AY - 175} Z`
     : `M${LX},${AY - 175} Q${LX + bulge * 2},${AY} ${LX},${AY + 175} Q${LX - bulge * 2},${AY} ${LX},${AY - 175} Z`;
   out += `<path d="${lensPath}" fill="${css('lens-fill')}" stroke="${css('lens')}" stroke-width="${2.5 * Math.sqrt(K)}"/>`;
+  // 透鏡頂端的橘色把手：告訴使用者這片透鏡可以左右拖曳
+  const gw = Math.max(26, 13 * (1000 / (svg.clientWidth || 1000))) * 1.5, gy = AY - 175;
+  out += `<rect x="${LX - gw}" y="${gy - 9 * K}" width="${2 * gw}" height="${11 * K}" rx="${5 * K}" fill="${css('accent')}" opacity="0.5"/>`;
+  out += text(LX, gy - 14 * K, '↔ 透鏡', 'svg-small', { color: css('accent') });
 
   // F 與 2F 標記（左右兩側）
   for (const side of [-1, 1]) {
@@ -599,7 +606,7 @@ function updateReadout(r) {
     verdict.innerHTML = '<span class="chip">折射光互相平行，不成像</span>';
     return;
   }
-  const offscreen = Math.abs(r.q * S) > LX || Math.abs(r.hi * S) > AY;
+  const offscreen = LX + r.q * S < 4 || LX + r.q * S > W - 4 || Math.abs(r.hi * S) > AY;
   document.getElementById('qOut').textContent =
     `${fmt(r.q)} 公分${r.q < 0 ? '（物體同側）' : ''}`;
   document.getElementById('hiOut').textContent = `${fmt(r.hi)} 公分`;
@@ -664,7 +671,11 @@ function hitObj(pt, coarse) {
     const d = Math.hypot(pt.x - x, dy);
     if (d < R && d < bd) { bd = d; best = k; }
   }
-  return best;
+  if (best) return best;
+  // 箭頭都沒抓到才判透鏡（整片鏡身與頂端的把手都可以拖）
+  const dyL = pt.y < AY - 190 ? AY - 190 - pt.y : (pt.y > AY + 175 ? pt.y - AY - 175 : 0);
+  if (Math.hypot(pt.x - LX, dyL) < R) return 'L';
+  return null;
 }
 function ptOf(src) {
   const pt = svg.createSVGPoint();
@@ -672,12 +683,33 @@ function ptOf(src) {
   return pt.matrixTransform(svg.getScreenCTM().inverse());
 }
 
+/* 拖曳透鏡：真實世界裡移動透鏡時，蠟燭不會跟著走。
+   所以這裡把兩個物體的畫面位置固定住，只讓物距 p 跟著改變；
+   p 夾在 5～240 公分，所以透鏡推到底會自己停下來，物體不會被推出畫面。 */
+function setLens(x) {
+  const ox = LX - state.p * S, ox2 = LX - state2.p * S;
+  let lo = ox + 5 * S, hi = ox + 240 * S;
+  if (two) { lo = Math.max(lo, ox2 + 5 * S); hi = Math.min(hi, ox2 + 240 * S); }
+  LX = Math.min(Math.max(x, Math.max(90, lo)), Math.min(W - 90, hi));
+  state.p = (LX - ox) / S;
+  if (two) state2.p = (LX - ox2) / S;   // 乙沒放上去時不要動它，否則會被算成負的
+  inf = false;
+  scheduleRender();
+}
+
 let drag = null;
 svg.addEventListener('pointerdown', e => {
   const pt = ptOf(e);
   const k = hitObj(pt, e.pointerType !== 'mouse');
-  if (!k) return;                 // 沒碰到物體：不攔，手指在空白處照樣可以捲動頁面
+  if (!k) return;                 // 沒碰到物體或透鏡：不攔，手指在空白處照樣可以捲動頁面
   stopSweep();
+  if (k === 'L') {
+    drag = { k, dx: LX - pt.x, dy: 0, id: e.pointerId };
+    try { svg.setPointerCapture(e.pointerId); } catch (err) {}
+    svg.style.cursor = 'grabbing';
+    e.preventDefault();
+    return;
+  }
   const tipX = LX - (k === 'a' ? state.p : state2.p) * S;
   const tipY = AY - (k === 'a' ? state.h : state2.h) * S;
   // 記住手指與箭尖的距離，拖曳時才不會跳動
@@ -694,6 +726,7 @@ svg.addEventListener('pointermove', e => {
     return;
   }
   const pt = ptOf(e);
+  if (drag.k === 'L') { setLens(pt.x + drag.dx); return; }
   const p = (LX - (pt.x + drag.dx)) / S, h = (AY - (pt.y + drag.dy)) / S;
   if (drag.k === 'a') setObject(p, lockH ? state.h : h);
   else setObject2(p, lockH ? state2.h : h);
@@ -737,7 +770,7 @@ const hSlider = document.getElementById('hSlider');
 fSlider.addEventListener('input', () => { state.f = Number(fSlider.value); trailPts = []; scheduleRender(); });
 const POS = { far: f => Math.min(240, 2.6 * f), on2: f => 2 * f, mid: f => 1.5 * f, onF: f => f, in: f => 0.55 * f };
 document.getElementById('posChips').addEventListener('click', e => {
-  const b = e.target.closest('.chip'); if (!b) return; stopSweep(); trailPts = [];
+  const b = e.target.closest('.chip'); if (!b) return; stopSweep(); trailPts = []; LX = LX0;
   if (b.dataset.k === 'inf') { inf = true; scheduleRender(); return; }
   setObject(POS[b.dataset.k](state.f), state.h);
 });
@@ -768,7 +801,7 @@ document.getElementById('sweep').addEventListener('click', () => {
     state.p = Math.max(state.f * 0.3, state.p - dt * 24);
     if (lastMark - state.p >= 16 || state.p <= state.f * 0.3) {
       lastMark = state.p; const r = solve();
-      if (!r.none && Math.abs(r.q * S) < LX && Math.abs(r.hi * S) < AY) trailPts.push([LX + r.q * S, AY - r.hi * S, r.q < 0]);
+      if (!r.none && LX + r.q * S > 4 && LX + r.q * S < W - 4 && Math.abs(r.hi * S) < AY) trailPts.push([LX + r.q * S, AY - r.hi * S, r.q < 0]);
     }
     render();
     if (state.p <= state.f * 0.3) { stopSweep(); return; }
@@ -783,6 +816,7 @@ document.getElementById('reset').addEventListener('click', () => {
   stopSweep(); inf = false; trailPts = []; mask = 'none'; document.querySelectorAll('#maskSeg button').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.v === 'none')));
   document.getElementById('fan').checked = false;
   state = { ...DEFAULT };
+  LX = LX0;
   fSlider.value = DEFAULT.f;
   ['r1', 'r2', 'r3'].forEach(id => document.getElementById(id).checked = true);
   render();
@@ -1022,7 +1056,7 @@ render();
 // ===== 講義題目情境（翰林自然(3) 4-4） =====
 (() => {
   const $ = id => document.getElementById(id);
-  const b1 = o => () => { setPane('2d'); stopSweep(); trailPts = []; inf = false; setType(o.type || 'convex');
+  const b1 = o => () => { setPane('2d'); stopSweep(); trailPts = []; inf = false; LX = LX0; setType(o.type || 'convex');
     mask = o.mask || 'none'; document.querySelectorAll('#maskSeg button').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.v === mask)));
     document.getElementById('fan').checked = !!o.fan;
     if (o.f) { state.f = o.f; fSlider.value = o.f; }
