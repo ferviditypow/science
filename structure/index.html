@@ -297,7 +297,7 @@ function makeView(cv){const ren=new THREE.WebGLRenderer({canvas:cv,antialias:tru
   const ctl=new OrbitControls(cam,cv);ctl.enableDamping=true;ctl.dampingFactor=.12;ctl.rotateSpeed=.9;
   const root=new THREE.Group();scene.add(root);const V_={ren,scene,cam,ctl,root,cv,w:0,h:0};
   ctl.addEventListener('change',()=>kick());return V_;}
-function sizeView(v,ratio,minH,maxH){const w=v.cv.parentElement.clientWidth;const full=document.fullscreenElement===v.cv.parentElement;const h=full?innerHeight:Math.round(Math.max(minH,Math.min(maxH,w*ratio)));
+function sizeView(v,ratio,minH,maxH){const w=v.cv.parentElement.clientWidth;const full=document.fullscreenElement===v.cv.parentElement;let h=full?innerHeight:Math.round(Math.max(minH,Math.min(maxH,w*ratio)));if(!full&&window.FSK)h=FSK(v.cv,h);
   if(w===v.w&&h===v.h)return;v.w=w;v.h=h;v.ren.setSize(w,h,false);v.cv.style.height=h+'px';v.cam.aspect=w/h;v.cam.updateProjectionMatrix();}
 function fitCam(v,R,dir=V(0,0,1),Rh=R){const t=Math.tan(deg(v.cam.fov/2));const d=Math.max(R/t,Rh/(t*v.cam.aspect))+R*.35;v.ctl.target.set(0,0,0);v.cam.position.copy(dir.clone().normalize().multiplyScalar(d));v.cam.up.set(0,1,0);v.ctl.update();}
 function clear(g){while(g.children.length){const o=g.children.pop();o.traverse(x=>{if(x.geometry)x.geometry.dispose();if(x.material){(Array.isArray(x.material)?x.material:[x.material]).forEach(m=>{if(m.map)m.map.dispose();m.dispose();});}});}}
@@ -553,6 +553,7 @@ function loop(t){raf=0;const dt=lt?Math.min(.05,(t-lt)/1000):0;lt=t;let more=fal
     if(bench==='xtal'&&VX){if(XS.rot){VX.root.rotation.y+=dt*.3;}more=xTick(dt)||more;VX.ctl.update();VX.ren.setClearColor(C.panel);VX.ren.render(VX.scene,VX.cam);}}catch(e){console.error(e);}
   if(more&&!raf)raf=requestAnimationFrame(loop);else if(!more)lt=0;}
 new ResizeObserver(()=>resize()).observe(document.querySelector('.wrap'));
+addEventListener('resize',()=>resize());
 [['mFull','cvM'],['xFull','cvX']].forEach(([b,c])=>$(b).addEventListener('click',()=>{const el=$(c).parentElement;if(document.fullscreenElement)document.exitFullscreen();else el.requestFullscreen&&el.requestFullscreen();}));
 document.addEventListener('fullscreenchange',()=>{if(VM)VM.w=0;if(VX)VX.w=0;setTimeout(resize,60);});
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{readColors();if(VM){Object.values(cache).forEach(M=>M._lw=null);molAll();}if(VX)xDraw();});

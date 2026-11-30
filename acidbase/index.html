@@ -220,7 +220,7 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{readCo
 new MutationObserver(()=>{readColors();kick();}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 const DPR=()=>Math.min(3,(devicePixelRatio||1)*((window.visualViewport&&visualViewport.scale)||1));
 function fit(cv,ratio,minH,maxH){const w=cv.parentElement.clientWidth,dpr=DPR();
-  const mh=window.FSH?FSH(cv,maxH):maxH;const h=Math.round(clamp(w*ratio,minH,mh));
+  let h=Math.round(clamp(w*ratio,minH,maxH));if(window.FSK)h=FSK(cv,h);
   if(Math.abs((cv._w||0)-w)>2||Math.abs((cv._h||0)-h)>2){cv._w=w;cv._h=h;
     cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);cv.style.height=h+'px';}
   else if(Math.abs(cv.width-w*dpr)>2){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);}

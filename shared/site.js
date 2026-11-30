@@ -73,6 +73,10 @@ header .foldbtn{display:none}
     border:1.5px solid var(--line);background:var(--panel);color:var(--ink);font-size:16px;line-height:1;cursor:pointer;opacity:.85}
   .fsbtn:hover,.fsbtn:focus-visible{opacity:1;border-color:var(--accent);color:var(--ink)}
   :fullscreen{overflow:auto}
+  .wrap:fullscreen{max-width:none;width:100vw;height:100vh;margin:0;padding:10px 18px 18px;background:var(--bg)}
+  .wrap:fullscreen header,.wrap:fullscreen .notes,.wrap:fullscreen .optnav,.wrap:fullscreen #qpanel,.wrap:fullscreen .foldbtn{display:none!important}
+  .wrap:fullscreen svg#scene{max-height:58vh}
+  :fullscreen #rig{max-height:78vh}
   .panel:fullscreen,.cbox:fullscreen{background:var(--panel);border-radius:0;max-width:none;width:100vw;height:100vh;padding:8px 14px 14px}
   .stepbar{position:fixed;right:10px;bottom:58px;z-index:60;display:flex;gap:6px;align-items:center}
   .stepbar button{padding:8px 12px;min-height:40px;border:1px solid var(--line);border-radius:999px;
@@ -158,7 +162,39 @@ header .foldbtn{display:none}
 
 
   // ---- 全螢幕：每個畫布右上角一顆 ⛶，把整個實驗台放大到全螢幕 ----
-  window.FSH = function (cv, maxH) {       // 各頁的 fit() 會呼叫：全螢幕時畫布可以變高
+  /* 全螢幕版面：各頁照平常算出畫布高度 h，再交給 FSK(cv,h)。
+     全螢幕時回傳 h×倍率，倍率由 fsSolve() 量出來：內容比螢幕矮就放大、比螢幕高就縮小，
+     讓「工具列＋畫布＋說明」剛好填滿一個螢幕，不留白也不用捲。 */
+  const FS = { k: 1, t: 0 };
+  window.FSK = function (cv, h) {
+    cv._usesFit = true; cv._fsk = true;
+    const fe = document.fullscreenElement;
+    if (!fe || fe === cv || !fe.contains(cv)) return h;
+    return Math.max(120, Math.round(h * FS.k));
+  };
+  function fsSolve(pass) {
+    const fe = document.fullscreenElement;
+    if (!fe) { if (FS.k !== 1) { FS.k = 1; dispatchEvent(new Event('resize')); } return; }
+    const wrap = fe.querySelector(':scope > .fszoom'); if (!wrap) return;
+    if (window.__fsZoom && window.__fsZoom.s !== 1) return;          // 使用者正在放大看，不要動版面
+    const cvs = [...wrap.querySelectorAll('canvas')].filter(c => c._fsk && c.clientHeight > 0 && c.getClientRects().length);
+    if (!cvs.length) return;
+    // 並排的畫布算同一列，取最高的那一張
+    const rs = cvs.map(c => c.getBoundingClientRect()).sort((a, b) => a.top - b.top);
+    let R = 0, top = -1e9, bot = -1e9;
+    rs.forEach(r => { if (r.top >= bot - 4) { R += bot - top > 0 && top > -1e8 ? bot - top : 0; top = r.top; bot = r.bottom; } else bot = Math.max(bot, r.bottom); });
+    R += bot - top;
+    if (R < 60) return;
+    const cs = getComputedStyle(fe);
+    const avail = fe.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - 2;
+    const k = Math.min(3.2, Math.max(.42, FS.k * (R + avail - wrap.offsetHeight) / R));
+    if (Math.abs(k - FS.k) > .012) { FS.k = k; dispatchEvent(new Event('resize')); }
+    if ((pass || 0) < 4) { clearTimeout(FS.t); FS.t = setTimeout(() => fsSolve((pass || 0) + 1), 140); }
+  }
+  window.__fsSolve = () => { clearTimeout(FS.t); FS.t = setTimeout(() => fsSolve(0), 120); };
+  // 全螢幕裡切換實驗台、勾選項目都可能改變內容高度，重新算一次
+  ['click', 'change'].forEach(t => addEventListener(t, () => { if (document.fullscreenElement) window.__fsSolve(); }, true));
+  window.FSH = function (cv, maxH) {       // 舊介面，保留給還沒改的頁面
     cv._usesFit = true;
     const fe = document.fullscreenElement;
     if (!fe || !fe.contains(cv)) { cv._fsTop = null; return maxH; }
@@ -201,7 +237,12 @@ header .foldbtn{display:none}
         if (r.width < 180 || r.bottom < 0 || r.top > innerHeight) return;
         const vis = Math.min(r.bottom, innerHeight) - Math.max(r.top, 0);
         const a = r.width * Math.max(0, vis); if (a > ba) { ba = a; best = el; } });
-      return best && (best.closest('.panel') || best.closest('.cbox') || best); };
+      if (!best) return null;
+      // 較早做的五個頁面（透鏡、針孔、橫波…）畫布不在面板裡，控制項散在頁面各處，
+      // 所以改成整頁進全螢幕（標題與說明收起來），不然全螢幕裡沒有東西可以調
+      const pg = location.pathname.replace(/index\.html$/, '').split('/').filter(Boolean).pop();
+      if (['lens', 'pinhole', 'wave', 'wavetype', 'ripple'].includes(pg) && !best.closest('.panel')) return document.querySelector('.wrap');
+      return best.closest('.panel') || best.closest('.cbox') || best; };
     fx.addEventListener('click', () => {
       if (document.fullscreenElement) { document.exitFullscreen(); return; }
       const el = biggest(); if (el && el.requestFullscreen) el.requestFullscreen(); });
@@ -315,7 +356,9 @@ header .foldbtn{display:none}
       // 全螢幕時只有該元素的子孫會顯示，所以把浮動按鈕搬進去
       const host = fe || document.body;
       document.querySelectorAll('.stepbar,.touchbtn,.fsfix,.fsz11,#inkCv,#inkGo,#inkBar').forEach(el => host.appendChild(el));
-      [0, 60, 260, 600].forEach(d => setTimeout(() => dispatchEvent(new Event('resize')), d));
+      FS.k = 1;
+      [0, 60].forEach(d => setTimeout(() => dispatchEvent(new Event('resize')), d));
+      setTimeout(() => fsSolve(0), 200);
     });
   }
 

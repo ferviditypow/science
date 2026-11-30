@@ -258,7 +258,7 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{readCo
 new MutationObserver(()=>{readColors();build3D();kick();}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 
 function fit(cv,ratio,minH,maxH){const w=cv.parentElement.clientWidth;const dpr=Math.min(2,devicePixelRatio||1);
-  const full=document.fullscreenElement===cv.parentElement;const h=full?innerHeight:Math.round(clamp(w*ratio,minH,maxH));
+  const full=document.fullscreenElement===cv.parentElement;let h=full?innerHeight:Math.round(clamp(w*ratio,minH,maxH));if(!full&&window.FSK)h=FSK(cv,h);
   if(cv._w!==w||cv._h!==h){cv._w=w;cv._h=h;cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);cv.style.height=h+'px';}
   const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,w,h);return {g,w,h};}
 function text(g,s,x,y,col,size=13,al='left',bold=600,mono=false){g.fillStyle=col;g.textAlign=al;g.textBaseline='middle';
@@ -406,7 +406,7 @@ function makeView(cv){const ren=new THREE.WebGLRenderer({canvas:cv,antialias:tru
   return {ren,scene,cam,ctl,root,cv,w:0,h:0};}
 function sizeView(v,ratio,minH,maxH){const w=v.cv.parentElement.clientWidth;
   const full=document.fullscreenElement===v.cv.parentElement;
-  const h=full?innerHeight:Math.round(clamp(w*ratio,minH,maxH));
+  let h=full?innerHeight:Math.round(clamp(w*ratio,minH,maxH));if(!full&&window.FSK)h=FSK(v.cv,h);
   if(w===v.w&&h===v.h)return;v.w=w;v.h=h;v.ren.setSize(w,h,false);v.cv.style.height=h+'px';
   v.cam.aspect=w/h;v.cam.updateProjectionMatrix();}
 function clearG(g){while(g.children.length){const o=g.children.pop();

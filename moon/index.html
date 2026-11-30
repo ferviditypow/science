@@ -249,7 +249,7 @@ function eclipse(t){
 const dpr=()=>Math.min(window.devicePixelRatio||1,2.5);
 function mk(id,ratio,maxH,minH){const c=$(id);return{c,ctx:c.getContext('2d'),W:0,H:0,ratio,maxH,minH:minH||0};}
 const CV={top:mk('top',.9,640,300),sky:mk('sky',.6,420,200),phase:mk('phase',1,170),lSide:mk('lSide',.4,440,300),lFace:mk('lFace',.82,380,250),lView:mk('lView',.82,380,250),lOrbit:mk('lOrbit',.55,360,230),tide:mk('tide',.32,260,180)};
-function size(o){const w=o.c.clientWidth;if(!w)return false;const h=Math.max(o.minH,Math.min(o.maxH,Math.round(w*o.ratio)));
+function size(o){const w=o.c.clientWidth;if(!w)return false;let h=Math.max(o.minH,Math.min(o.maxH,Math.round(w*o.ratio)));if(window.FSK)h=FSK(o.c,h);
   const r=dpr();if(o.W!==w||o.H!==h||o.r!==r){o.c.style.height=h+'px';o.c.width=Math.round(w*r);o.c.height=Math.round(h*r);o.W=w;o.H=h;o.r=r;}
   o.ctx.setTransform(r,0,0,r,0,0);return true;}
 const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();

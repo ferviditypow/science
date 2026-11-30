@@ -250,7 +250,7 @@ function specialDay(d){const x=Math.round(mod(d,365));const M={79:'春分',172:'
 const dpr=()=>Math.min(window.devicePixelRatio||1,2);
 function mk(id,ratio,maxH,minH){return{c:$(id),ctx:$(id).getContext('2d'),W:0,H:0,ratio,maxH,minH:minH||0};}
 const CV={orbit:mk('orbit',.66,520,260),sky:mk('sky',.7,540,270),globe:mk('globe',.78,560,280),chart:mk('chart',.62,460,240),energy:mk('energy',.6,380,220)};
-function size(o){const w=o.c.clientWidth;if(!w)return false;const h=Math.max(o.minH,Math.min(o.maxH,Math.round(w*o.ratio)));const r=dpr();
+function size(o){const w=o.c.clientWidth;if(!w)return false;let h=Math.max(o.minH,Math.min(o.maxH,Math.round(w*o.ratio)));if(window.FSK)h=FSK(o.c,h);const r=dpr();
   if(o.W!==w||o.H!==h||o.r!==r){o.c.style.height=h+'px';o.c.width=Math.round(w*r);o.c.height=Math.round(h*r);o.W=w;o.H=h;o.r=r;}
   o.ctx.setTransform(r,0,0,r,0,0);return true;}
 const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
@@ -751,6 +751,7 @@ function applyPreset(it){
 
 syncUI();
 new ResizeObserver(req).observe(document.querySelector('.wrap'));
+addEventListener('resize',req);
 render();
 })();
 </script>

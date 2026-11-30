@@ -467,12 +467,14 @@ function resize(){
   dpr = Math.min(2, window.devicePixelRatio || 1);
   W = cv.parentElement.clientWidth;
   H = Math.round(W < 560 ? W * 0.78 : Math.min(470, Math.max(300, W * 0.42)));
+  if (window.FSK) H = FSK(cv, H);
   cv.width = W*dpr; cv.height = H*dpr; cv.style.height = H+'px';
   sc = W / WW; WH = H / sc;
   const hw = hc.parentElement.clientWidth - 28;
   hc.width = hw*dpr; hc.height = 150*dpr;
 }
 new ResizeObserver(resize).observe(cv.parentElement);
+addEventListener('resize', resize);
 resize();
 
 /* ---------- 初始化 / 情境 ---------- */
@@ -1066,7 +1068,8 @@ new MutationObserver(() => { readC(); redrawAll(); }).observe(document.documentE
 function fit(cv, h){
   const dpr = Math.min(2, devicePixelRatio || 1), w = cv.parentElement.clientWidth - (cv.parentElement.classList.contains('cbox') ? 20 : 0);
   if (w <= 0) return null;
-  const hh = typeof h === 'function' ? h(w) : h;
+  let hh = typeof h === 'function' ? h(w) : h;
+  if (window.FSK) hh = FSK(cv, hh);
   if (cv.width !== Math.round(w*dpr) || cv.height !== Math.round(hh*dpr)){ cv.width = Math.round(w*dpr); cv.height = Math.round(hh*dpr); }
   cv.style.height = hh + 'px';
   const x = cv.getContext('2d'); x.setTransform(dpr,0,0,dpr,0,0);

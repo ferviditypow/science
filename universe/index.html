@@ -207,7 +207,7 @@ const dpr=()=>Math.min(window.devicePixelRatio||1,2);
 const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const FONT=(s,w)=>`${w||500} ${s}px "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif`;
 function mk(id,ratio,maxH,minH){return{c:$(id),ctx:$(id).getContext('2d'),W:0,H:0,ratio,maxH,minH:minH||0};}
-function size(o){const w=o.c.clientWidth;if(!w)return false;const h=Math.max(o.minH,Math.min(o.maxH,Math.round(w*o.ratio)));const r=dpr();
+function size(o){const w=o.c.clientWidth;if(!w)return false;let h=Math.max(o.minH,Math.min(o.maxH,Math.round(w*o.ratio)));if(window.FSK)h=FSK(o.c,h);const r=dpr();
   if(o.W!==w||o.H!==h||o.r!==r){o.c.style.height=h+'px';o.c.width=Math.round(w*r);o.c.height=Math.round(h*r);o.W=w;o.H=h;o.r=r;}o.ctx.setTransform(r,0,0,r,0,0);return true;}
 const STARS=Array.from({length:160},(_,i)=>{const h=k=>{const s=Math.sin(i*12.9898+k*78.233)*43758.5453;return s-Math.floor(s);};return[h(1),h(2),h(3)];});
 function starfield(ctx,W,H,a){ctx.fillStyle=`rgba(255,255,255,${a})`;for(const[u,v,z]of STARS)ctx.fillRect(u*W,v*H,z>.9?1.6:1,z>.9?1.6:1);}
@@ -561,6 +561,7 @@ function applyPreset(it){setPlay(false);it.a();syncUI();drawTable();$('story').h
 
 syncUI();drawTable();clsUpdate();
 new ResizeObserver(req).observe(document.querySelector('.wrap'));
+addEventListener('resize',req);
 render();
 })();
 </script>

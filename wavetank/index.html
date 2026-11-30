@@ -288,7 +288,7 @@ function readColors(){const s=getComputedStyle(document.documentElement);
   ['bg','panel','ink','muted','line','accent','accent-soft','blue','green','red','purple','ray','inc','out','water','glass'].forEach(k=>C[k]=s.getPropertyValue('--'+k).trim());}
 readColors();
 function fit(cv,ratio,minH,maxH){const w=Math.max(10,cv.clientWidth);if(!cv.clientWidth&&cv.width>20){const d=DPR();return{W:cv.width/d,H:cv.height/d};}
-  let h=Math.round(clamp(w*ratio,minH,(window.FSH?FSH(cv,maxH):maxH)));
+  let h=Math.round((window.FSK?FSK(cv,clamp(w*ratio,minH,maxH)):clamp(w*ratio,minH,maxH)));
   if(cv._fh&&Math.abs(h-cv._fh)<=2)h=cv._fh;cv._fh=h;   // 遲滯：避免和捲軸互相拉扯
   cv.style.height=h+'px';const d=DPR();
   if(cv.width!==Math.round(w*d)||cv.height!==Math.round(h*d)){cv.width=Math.round(w*d);cv.height=Math.round(h*d);}
@@ -492,7 +492,7 @@ async function init3S(){if(S3D.ren||S3D.loading||S3D.fail)return;S3D.loading=tru
     Object.assign(S3D,R);$('load3').hidden=true;size3S();cam3S();kick();}
   catch(e){console.warn('3D 無法啟動，改用 2D',e);S3D.fail=true;S1.view='2d';UI.setup();kick();}
   S3D.loading=false;}
-function size3S(){if(!S3D.ren)return;const st=$('st3'),fs=document.fullscreenElement===st,w=Math.max(200,st.clientWidth),h=fs?Math.min(innerHeight,Math.round(w*.62)):w<600?clamp(Math.round(w*1.2),340,560):clamp(Math.round(w*.74),380,780);
+function size3S(){if(!S3D.ren)return;const st=$('st3'),fs=document.fullscreenElement===st,w=Math.max(200,st.clientWidth),h0=fs?Math.min(innerHeight,Math.round(w*.62)):w<600?clamp(Math.round(w*1.2),340,560):clamp(Math.round(w*.74),380,780),h=(!fs&&window.FSK)?FSK(S3D.cv,h0):h0;
   S3D.ren.setSize(w,h,false);S3D.cv.style.height=h+'px';S3D.cam.aspect=w/h;S3D.cam.updateProjectionMatrix();S3D.w=w;S3D.h=h;}
 const dep3=()=>Math.max(.65,S1.h*1.7);   // 水深也放大，讓水看起來是一塊有厚度的水體
 function ext3S(){const M=(S1.Hl+S1.Hs)/S1.Hl,yL=S1.Hl*K3,yP=-(dep3()+S1.Hs*K3),wd=M*TL*K3,dp=M*TZ*K3;return{M,yL,yP,wd,dp};}
@@ -880,7 +880,7 @@ async function initGW(){if(GW.ren||GW.loading||GW.fail)return;GW.loading=true;
 function hostGW(){if(!GW.ren)return;const st=$('st3'+{refr:'r',refl:'m',two:'t'}[bench]);if(!st)return;
   if(GW.cv.parentNode!==st)st.insertBefore(GW.cv,st.firstChild);GW.host=st;$('load3'+{refr:'r',refl:'m',two:'t'}[bench]).hidden=true;sizeGW();camGW();}
 function sizeGW(){if(!GW.ren||!GW.host)return;const fs=document.fullscreenElement===GW.host,w=Math.max(200,GW.host.clientWidth);
-  const h=fs?Math.min(innerHeight,Math.round(w*.6)):w<600?clamp(Math.round(w*.95),300,520):clamp(Math.round(w*.56),320,620);
+  let h=fs?Math.min(innerHeight,Math.round(w*.6)):w<600?clamp(Math.round(w*.95),300,520):clamp(Math.round(w*.56),320,620);if(!fs&&window.FSK)h=FSK(GW.cv,h);
   GW.ren.setSize(w,h,false);GW.cv.style.height=h+'px';GW.cam.aspect=w/h;GW.cam.updateProjectionMatrix();GW.w=w;GW.h=h;}
 function camGW(){if(!GW.ren)return;const tw=bench==='two',d=tw?5.6:2.2,t34=Math.tan(18*D2R),a=GW.cam.aspect||1.6,tg=[0,tw?-2.3:-1.1,0];
   const P={tilt:[.42,.52,.74],top:[0,1,.0001],low:[.1,.16,1]}[GW.pre]||[.42,.52,.74];
