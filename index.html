@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>自然科模擬動畫</title>
+<meta name="description" content="國中、高中自然科的互動模擬：光學、波動、聲音、電學、力學、熱學、化學、地科、生物。可以拖曳、調整、一格一格播放，手機、平板、觸控螢幕都能用。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="自然科模擬動畫">
+<meta property="og:description" content="國中、高中自然科的互動模擬，可以拖曳、調整、一格一格播放。">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700;900&display=swap">
 <link rel="stylesheet" href="shared/ui.css">
 <style>
@@ -52,6 +56,14 @@
   #chem{--c:var(--chem);--soft:var(--chem-soft)}
   #earth{--c:var(--earth);--soft:var(--earth-soft)}
   #bio{--c:var(--bio);--soft:var(--bio-soft)}
+  .card .d{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .card{min-height:0}
+  .tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
+  .find{flex:1 1 220px;max-width:340px;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--ink);font:inherit}
+  .find:focus{outline:none;border-color:var(--accent)}
+  #byGrade section{--c:var(--accent);--soft:var(--accent-soft)}
+  #byGrade .shead .ico{font-family:var(--f-display);font-weight:900;font-size:1.05rem}
+  .nores{margin:0;padding:18px;border:2px dashed var(--line);border-radius:12px;color:var(--muted)}
   footer{color:var(--muted);font-size:.85rem;border-top:1px solid var(--line);padding-top:14px}
 </style>
 </head>
@@ -61,57 +73,65 @@
     <div class="eyebrow">互動教學 · 手機、平板、觸控螢幕都能用</div>
     <h1>自然科模擬動畫</h1>
     <p>選一個單元開始操作：拖曳、調整、播放，親眼看看課本裡的現象怎麼發生。</p>
-    <nav aria-label="科目">
+    <nav aria-label="科目" id="subjNav">
       <a href="#phy" style="--c:var(--phy)"><span class="dot"></span>物理<span class="n" data-count="phy"></span></a>
       <a href="#chem" style="--c:var(--chem)"><span class="dot"></span>化學<span class="n" data-count="chem"></span></a>
       <a href="#earth" style="--c:var(--earth)"><span class="dot"></span>地科<span class="n" data-count="earth"></span></a>
       <a href="#bio" style="--c:var(--bio)"><span class="dot"></span>生物<span class="n" data-count="bio"></span></a>
     </nav>
-    <div class="lvbar"><span class="tlabel">程度</span><span class="seg" id="lv" role="group" aria-label="程度"><button type="button" data-lv="all" aria-pressed="true">全部</button><button type="button" data-lv="jh" aria-pressed="false">國中</button><button type="button" data-lv="sh" aria-pressed="false">高中</button></span><span class="hint" id="lvhint"></span></div>
+    <nav aria-label="年級" id="gradeNav" hidden></nav>
+    <div class="tools">
+      <span class="seg" id="view" role="group" aria-label="排列方式"><button type="button" data-v="grade" aria-pressed="true">依年級</button><button type="button" data-v="subj" aria-pressed="false">依科目</button></span>
+      <input class="find" id="find" type="search" placeholder="搜尋：例如 透鏡、pH、月相" aria-label="搜尋模擬">
+    </div>
+    <div class="lvbar" id="lvbar"><span class="tlabel">程度</span><span class="seg" id="lv" role="group" aria-label="程度"><button type="button" data-lv="all" aria-pressed="true">全部</button><button type="button" data-lv="jh" aria-pressed="false">國中</button><button type="button" data-lv="sh" aria-pressed="false">高中</button></span><span class="hint" id="lvhint"></span></div>
   </header>
 
   <!-- 新增模擬：在對應單元（h3.grp）下面的 <div class="cards"> 裡插入一張卡片，不要整頁覆蓋：
-       <div class="card" data-lv="jh 或 sh 或 jh sh"><span class="tag">年級 · 章節</span><strong><a class="main" href="資料夾/">名稱</a></strong><span class="d">說明</span><span class="go">開始 →</span></div>
+       <div class="card" data-lv="jh 或 sh 或 jh sh" data-g="國2:4.1（年級:排序用的章節數字；跨年級用空白隔開）" data-k="搜尋用的關鍵字"><span class="tag">國2 · 4-1</span><strong><a class="main" href="資料夾/">名稱</a></strong><span class="d">一行說明（30 字以內）</span><span class="go">開始 →</span></div>
        沒有合適的單元就新增一組 <h3 class="grp">單元名稱<span class="n"></span></h3> ＋ <div class="cards">。另一個版本的連結放在 <span class="alt">另有 <a href="…">…</a></span>。 -->
+
+  <div id="byGrade" style="display:none"></div>
+  <p class="nores" id="nores" hidden>找不到符合的模擬，換個關鍵字試試。</p>
 
   <section id="phy" aria-labelledby="h-phy">
     <div class="shead">
       <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><ellipse cx="12" cy="12" rx="3.2" ry="9"/><path d="M2 12h20M5 7l14 10M5 17l14-10" opacity=".55"/></svg></span>
       <h2 id="h-phy">物理</h2><span class="count" data-count="phy"></span>
     </div>
-    <h3 class="grp">光學<span class="n"></span></h3>
-    <div class="cards">
-      <div class="card" data-lv="jh"><span class="tag">國二 · 4-1</span><strong><a class="main" href="pinhole/">針孔成像與點光源成像</a></strong><span class="d">針孔成像看倒立實像，點光源模式看手電筒照人在牆上形成的影子；光源、物體、屏幕都能拖曳。</span><span class="go">開始 →</span></div>
-      <div class="card" data-lv="jh sh"><span class="tag">國二 4-2／高一 2-3</span><strong><a class="main" href="reflection/">光的反射</a></strong><span class="d">反射定律、鏡面反射與漫反射、平面鏡成像、全身鏡、凹面鏡與凸面鏡、光槓桿；頁首可切換國中／高中。</span><span class="go">開始 →</span></div>
-      <div class="card" data-lv="jh sh"><span class="tag">國二 4-3／高一 2-4</span><strong><a class="main" href="refraction/">光的折射</a></strong><span class="d">空氣到水的折射與全反射、波前轉彎、視深（硬幣、筷子、魚和鳥）、光纖、色散與平行玻璃板、救生員問題。</span><span class="go">開始 →</span></div>
-      <div class="card" data-lv="jh"><span class="tag">國二 · 4-4</span><strong><a class="main" href="lens/">透鏡成像</a></strong><span class="d">凸透鏡、凹透鏡切換，拖曳物體看六種物距的成像與應用（照相機、投影機、放大鏡）；物體由遠移近留下像的軌跡、遮住半片透鏡；立體視角；眼睛與照相機（近視、遠視、老花配鏡）。附講義題目情境。</span><span class="go">開始 →</span></div>
-      <div class="card" data-lv="jh"><span class="tag">國二 · 4-5</span><strong><a class="main" href="color/">色光與顏色</a></strong><span class="d">三稜鏡色散（單色光不色散、倒放稜鏡合成白光）與彩虹何時往哪看；紅綠藍聚光燈混色、彩色影子、螢幕畫素；暗箱色紙在各色光下的顏色與反推真正顏色；玻璃紙濾光、有色眼鏡、溫室玻璃。附講義與考古題情境。</span><span class="go">開始 →</span></div>
-      <div class="card" data-lv="sh"><span class="tag">高一 · 1-1～1-4</span><strong><a class="main" href="emwave/">電磁波</a></strong><span class="d">加速的電荷怎麼發出電磁波、可旋轉的 3D 電磁波與右手定則、赫茲的火花實驗、可拖曳的電磁波譜與 c＝fλ 計算機；內含講義題目情境。</span><span class="go">開始 →</span></div>
-      <div class="card" data-lv="sh"><span class="tag">高一 · 2-5、2-6</span><strong><a class="main" href="interference/">繞射與干涉</a></strong><span class="d">照講義順序：惠更斯作圖（直線波、狹縫、反射、折射，2D／3D 水槽）、繞射（寬縫與窄縫並排比較、擋板邊緣、圓盤影子的阿拉戈亮點）、疊加原理、兩波源的節線與腹線（含兩個喇叭）、狹縫作圖（課本畫法）、楊氏雙狹縫（3D 實驗裝置、白光、三色光與單縫比較圖、數據表）、薄膜干涉、光的本質之爭與斐索齒輪，另有可畫牆、放波源的自由波槽；內含講義與一中、二中考古題情境。</span><span class="go">開始 →</span></div>
-    </div>
     <h3 class="grp">波動與聲音<span class="n"></span></h3>
     <div class="cards">
-      <div class="card" data-lv="jh"><span class="tag">國二 · 3-1</span><strong><a class="main" href="wavetype/">橫波與縱波：繩波、彈簧波</a></strong><span class="d">每 ¼ 週期一格一格推進、放慢播放、留下參考波形，追蹤質點看它在原地振動；可切繩波、彈簧橫波、彈簧縱波。</span><span class="go">開始 →</span></div>
-      <div class="card" data-lv="jh"><span class="tag">國二 · 3-1</span><strong><a class="main" href="wave3d/">3D 水波剖面</a></strong><span class="d">可旋轉的 3D 剖面水塊，看波峰、波谷、波前，追蹤浮標判斷橫波；頁首可切換側視版與石頭漣漪版。</span><span class="alt">另有 <a href="wave/">側視版</a>、<a href="ripple/">漣漪</a></span><span class="go">開始 →</span></div>
-      <div class="card" data-lv="sh"><span class="tag">高一 · 波動</span><strong><a class="main" href="wavetank/">水波槽實驗</a></strong><span class="d">水波槽的裝置與白紙上亮暗紋的成因（波峰像凸透鏡、投影放大率）；深水區與淺水區的折射（玻璃板、三角形、透鏡形淺水區）；直線與拋物面擋板的反射；兩點波源干涉時白紙上不動的灰線（節線）。附一中、二中考古題情境。</span><span class="go">開始 →</span></div>
-      <div class="card" data-lv="jh"><span class="tag">國二 · 3-2～3-4</span><strong><a class="main" href="sound/">聲音：產生、聲速、三要素、回聲</a></strong><span class="d">七個實驗台：音叉與空氣分子、波以耳真空鈴；各種介質聲速賽跑、先看到後聽到、百米計時、傳進另一種介質；示波器比較響度音調音色、分貝；弦樂器、瓶子試管、敲管吹管、共鳴；回聲測距；可聽範圍與分貝；<b>耳朵年齡測驗</b>（拖橫桿發出 20～20000 Hz，找出自己聽得到的最高頻率）。可以真的聽，附講義與考古題情境。</span><span class="go">開始 →</span></div>
-      <div class="card" data-lv="jh sh"><span class="tag">延伸</span><strong><a class="main" href="doppler/">都卜勒效應</a></strong><span class="d">聲源與觀察者可等速、等加速度或圓周運動，聽音高、看波長疏密；頻率–時間圖（火車過平交道、圓周運動的切點）；反射體與風（超音波血流計、雷達）；光的紅移、藍移。附一中、二中考古題情境。</span><span class="go">開始 →</span></div>
+      <div class="card" data-lv="jh" data-g="國2:3.10" data-k="每 ¼ 週期一格一格推進、放慢播放、留下參考波形，追蹤質點看它在原地振動；可切繩波、彈簧橫波、彈簧縱波。"><span class="tag">國2 · 3-1</span><strong><a class="main" href="wavetype/">橫波與縱波：繩波、彈簧波</a></strong><span class="d">繩波與彈簧波一格一格推進，追蹤質點分辨橫波與縱波。</span><span class="go">開始 →</span></div>
+      <div class="card" data-lv="jh" data-g="國2:3.11" data-k="可旋轉的 3D 剖面水塊，看波峰、波谷、波前，追蹤浮標判斷橫波；頁首可切換側視版與石頭漣漪版。"><span class="tag">國2 · 3-1</span><strong><a class="main" href="wave3d/">3D 水波剖面</a></strong><span class="d">可旋轉的 3D 水波剖面，看波峰、波谷、波前與浮標。</span><span class="alt">另有 <a href="wave/">側視版</a>、<a href="ripple/">漣漪</a></span><span class="go">開始 →</span></div>
+      <div class="card" data-lv="sh" data-g="高1:4.1" data-k="水波槽的裝置與白紙上亮暗紋的成因（波峰像凸透鏡、投影放大率）；深水區與淺水區的折射（玻璃板、三角形、透鏡形淺水區）；直線與拋物面擋板的反射；兩點波源干涉時白紙上不動的灰線（節線）。附一中、二中考古題情境。"><span class="tag">高1 · 波動</span><strong><a class="main" href="wavetank/">水波槽實驗</a></strong><span class="d">水波槽的亮暗紋、深淺水折射、擋板反射、干涉的灰線。</span><span class="go">開始 →</span></div>
+      <div class="card" data-lv="jh" data-g="國2:3.2" data-k="七個實驗台：音叉與空氣分子、波以耳真空鈴；各種介質聲速賽跑、先看到後聽到、百米計時、傳進另一種介質；示波器比較響度音調音色、分貝；弦樂器、瓶子試管、敲管吹管、共鳴；回聲測距；可聽範圍與分貝；耳朵年齡測驗（拖橫桿發出 20～20000 Hz，找出自己聽得到的最高頻率）。可以真的聽，附講義與考古題情境。"><span class="tag">國2 · 3-2～3-4</span><strong><a class="main" href="sound/">聲音：產生、聲速、三要素、回聲</a></strong><span class="d">發聲與介質、聲速、響度音調音色、回聲、耳朵年齡測驗。</span><span class="go">開始 →</span></div>
+      <div class="card" data-lv="jh sh" data-g="高1:4.2 國2:3.9" data-k="聲源與觀察者可等速、等加速度或圓周運動，聽音高、看波長疏密；頻率–時間圖（火車過平交道、圓周運動的切點）；反射體與風（超音波血流計、雷達）；光的紅移、藍移。附一中、二中考古題情境。"><span class="tag">高1 · 都卜勒／國2 延伸</span><strong><a class="main" href="doppler/">都卜勒效應</a></strong><span class="d">聲源或觀察者移動時的音高、頻率–時間圖、紅移與藍移。</span><span class="go">開始 →</span></div>
     </div>
-    <h3 class="grp">功與能<span class="n"></span></h3>
+    <h3 class="grp">光學<span class="n"></span></h3>
     <div class="cards">
-      <div class="card" data-lv="jh sh"><span class="tag">國三 · 3-1～3-3／高一 功與能量</span><strong><a class="main" href="energy/">功與能</a></strong><span class="d">作功：拖曳施力箭頭改大小與方向，斜面、摩擦、推牆、提著走，各力作的功與力–位移圖；功率：起重機比快慢；動能與位能實驗：小車撞木塊、鋼球打木樁、彈簧推木塊並畫圖；力學能守恆：單擺、光滑軌道、斜面、上拋、彈簧，能量長條圖與熱能。附講義與考古題情境。</span><span class="go">開始 →</span></div>
-      <div class="card" data-lv="jh"><span class="tag">國三 · 2-5、3-4</span><strong><a class="main" href="torque/">力矩、槓桿與簡單機械</a></strong><span class="d">力矩：拖曳施力點與方向，看力臂 r sinθ 怎麼變（扳手、推門、腳踏板），可記錄數據做控制變因；槓桿平衡：支點與砝碼都能拖，左右力矩表與長條圖；三類槓桿：十二種器具與判斷練習；滑輪：定滑輪、動滑輪、滑輪組（看繩子段數），比較手拉的長度與重物上升的高度；斜面與輪軸：省力倍數、摩擦與效率。每一台都比較「手作的功」和「重物得到的功」。</span><span class="go">開始 →</span></div>
-    </div>
-    <h3 class="grp">電學<span class="n"></span></h3>
-    <div class="cards">
-      <div class="card" data-lv="jh"><span class="tag">國三 · 4-1</span><strong><a class="main" href="static/">靜電與電量</a></strong><span class="d">摩擦起電（毛皮、絲絹、氣球、銅棒）與小紙片；金屬球、兩球、三球、驗電器的靜電感應、接觸起電、感應起電與接地電子流向；庫侖定律兩、三個電荷的分力與合力、接觸平分；電量與電子數、Q＝It、mAh、e 的整數倍。附講義與考古題情境。</span><span class="go">開始 →</span></div>
-      <div class="card" data-lv="jh"><span class="tag">國三 · 4-2～4-4</span><strong><a class="main" href="circuit/">電路：電流、電壓與歐姆定律</a></strong><span class="d">電子流與電流方向、導體與絕緣體、通路斷路短路、電荷帶的能量；燈泡與電阻的串聯、並聯、混聯、滑線變阻器、電池串並聯，可拔燈泡、跨接導線、用伏特計探棒量任兩點；安培計與伏特計的正確與錯誤接法、量程端子與讀刻度練習；V–I 圖、非歐姆的燈泡、R＝ρL／A、電表內接外接。附講義與考古題情境。</span><span class="go">開始 →</span></div>
+      <div class="card" data-lv="jh" data-g="國2:4.1" data-k="針孔成像看倒立實像，點光源模式看手電筒照人在牆上形成的影子；光源、物體、屏幕都能拖曳。"><span class="tag">國2 · 4-1</span><strong><a class="main" href="pinhole/">針孔成像與點光源成像</a></strong><span class="d">針孔成像的倒立實像、點光源照出的影子，光源與屏幕都能拖。</span><span class="go">開始 →</span></div>
+      <div class="card" data-lv="jh sh" data-g="國2:4.2 高1:3.2" data-k="反射定律、鏡面反射與漫反射、平面鏡成像、全身鏡、凹面鏡與凸面鏡、光槓桿；頁首可切換國中／高中。"><span class="tag">國2 · 4-2／高1 · 2-3</span><strong><a class="main" href="reflection/">光的反射</a></strong><span class="d">反射定律、平面鏡成像、全身鏡、凹凸面鏡、光槓桿。</span><span class="go">開始 →</span></div>
+      <div class="card" data-lv="jh sh" data-g="國2:4.3 高1:3.3" data-k="空氣到水的折射與全反射、波前轉彎、視深（硬幣、筷子、魚和鳥）、光纖、色散與平行玻璃板、救生員問題。"><span class="tag">國2 · 4-3／高1 · 2-4</span><strong><a class="main" href="refraction/">光的折射</a></strong><span class="d">折射與全反射、視深、光纖、色散、救生員問題。</span><span class="go">開始 →</span></div>
+      <div class="card" data-lv="jh" data-g="國2:4.4" data-k="凸透鏡、凹透鏡切換，拖曳物體看六種物距的成像與應用（照相機、投影機、放大鏡）；物體由遠移近留下像的軌跡、遮住半片透鏡；立體視角；眼睛與照相機（近視、遠視、老花配鏡）。附講義題目情境。"><span class="tag">國2 · 4-4</span><strong><a class="main" href="lens/">透鏡成像</a></strong><span class="d">凸凹透鏡成像，物體和透鏡都能拖；立體視角、眼睛與照相機。</span><span class="go">開始 →</span></div>
+      <div class="card" data-lv="jh" data-g="國2:4.5" data-k="三稜鏡色散（單色光不色散、倒放稜鏡合成白光）與彩虹何時往哪看；紅綠藍聚光燈混色、彩色影子、螢幕畫素；暗箱色紙在各色光下的顏色與反推真正顏色；玻璃紙濾光、有色眼鏡、溫室玻璃。附講義與考古題情境。"><span class="tag">國2 · 4-5</span><strong><a class="main" href="color/">色光與顏色</a></strong><span class="d">稜鏡色散與彩虹、三原色光混合、色紙在各色光下的顏色。</span><span class="go">開始 →</span></div>
+      <div class="card" data-lv="sh" data-g="高1:3.1" data-k="加速的電荷怎麼發出電磁波、可旋轉的 3D 電磁波與右手定則、赫茲的火花實驗、可拖曳的電磁波譜與 c＝fλ 計算機；內含講義題目情境。"><span class="tag">高1 · 1-1～1-4</span><strong><a class="main" href="emwave/">電磁波</a></strong><span class="d">加速電荷發出電磁波、3D 電磁波、赫茲實驗、電磁波譜。</span><span class="go">開始 →</span></div>
+      <div class="card" data-lv="sh" data-g="高1:3.4" data-k="照講義順序：惠更斯作圖（直線波、狹縫、反射、折射，2D／3D 水槽）、繞射（寬縫與窄縫並排比較、擋板邊緣、圓盤影子的阿拉戈亮點）、疊加原理、兩波源的節線與腹線（含兩個喇叭）、狹縫作圖（課本畫法）、楊氏雙狹縫（3D 實驗裝置、白光、三色光與單縫比較圖、數據表）、薄膜干涉、光的本質之爭與斐索齒輪，另有可畫牆、放波源的自由波槽；內含講義與一中、二中考古題情境。"><span class="tag">高1 · 2-5、2-6</span><strong><a class="main" href="interference/">繞射與干涉</a></strong><span class="d">惠更斯作圖、繞射、兩波源干涉、楊氏雙狹縫、薄膜干涉。</span><span class="go">開始 →</span></div>
     </div>
     <h3 class="grp">溫度與熱<span class="n"></span></h3>
     <div class="cards">
-      <div class="card" data-lv="jh"><span class="tag">國二 · 第五章</span><strong><a class="main" href="thermo/">溫度與熱</a></strong><span class="d">自製溫度計：錐形瓶插吸管，可以自己拖進拖出水槽，玻璃先膨脹讓水位先下降、水再膨脹讓水位回升；三種溫標：攝氏、華氏、絕對同高對照與自訂 X 溫標；熱量與比熱：兩杯一起加熱比升溫快慢、倒在一起算熱平衡終溫；加熱曲線：冰→水→水蒸氣的兩段水平線與粒子模型；熱的傳播：海風陸風、煙囪抽力、保溫瓶剖面（三層各自可以關掉看熱怎麼跑）；熱膨脹：三種口徑的玻璃管比靈敏度、水在 4 ℃ 體積最小與冬天的湖。</span><span class="go">開始 →</span></div>
+      <div class="card" data-lv="jh" data-g="國2:5.0" data-k="自製溫度計：錐形瓶插吸管，可以自己拖進拖出水槽，玻璃先膨脹讓水位先下降、水再膨脹讓水位回升；三種溫標：攝氏、華氏、絕對同高對照與自訂 X 溫標；熱量與比熱：兩杯一起加熱比升溫快慢、倒在一起算熱平衡終溫；加熱曲線：冰→水→水蒸氣的兩段水平線與粒子模型；熱的傳播：海風陸風、煙囪抽力、保溫瓶剖面（三層各自可以關掉看熱怎麼跑）；熱膨脹：三種口徑的玻璃管比靈敏度、水在 4 ℃ 體積最小與冬天的湖。"><span class="tag">國2 · 第 5 章</span><strong><a class="main" href="thermo/">溫度與熱</a></strong><span class="d">溫度計與溫標、熱量與比熱、加熱曲線、熱的傳播、熱膨脹。</span><span class="go">開始 →</span></div>
     </div>
-    <p class="empty">這個程度目前沒有模擬。</p>
+        <h3 class="grp">功與能<span class="n"></span></h3>
+    <div class="cards">
+      <div class="card" data-lv="jh sh" data-g="國3:3.1 高1:5.1" data-k="作功：拖曳施力箭頭改大小與方向，斜面、摩擦、推牆、提著走，各力作的功與力–位移圖；功率：起重機比快慢；動能與位能實驗：小車撞木塊、鋼球打木樁、彈簧推木塊並畫圖；力學能守恆：單擺、光滑軌道、斜面、上拋、彈簧，能量長條圖與熱能。附講義與考古題情境。"><span class="tag">國3 · 3-1～3-3／高1 · 功與能</span><strong><a class="main" href="energy/">功與能</a></strong><span class="d">作功、功率、動能與位能實驗、力學能守恆。</span><span class="go">開始 →</span></div>
+      <div class="card" data-lv="jh" data-g="國3:2.5" data-k="力矩：拖曳施力點與方向，看力臂 r sinθ 怎麼變（扳手、推門、腳踏板），可記錄數據做控制變因；槓桿平衡：支點與砝碼都能拖，左右力矩表與長條圖；三類槓桿：十二種器具與判斷練習；滑輪：定滑輪、動滑輪、滑輪組（看繩子段數），比較手拉的長度與重物上升的高度；斜面與輪軸：省力倍數、摩擦與效率。每一台都比較「手作的功」和「重物得到的功」。"><span class="tag">國3 · 2-5、3-4</span><strong><a class="main" href="torque/">力矩、槓桿與簡單機械</a></strong><span class="d">力矩、槓桿平衡、三類槓桿、滑輪、斜面與輪軸。</span><span class="go">開始 →</span></div>
+    </div>
+    <h3 class="grp">電學<span class="n"></span></h3>
+    <div class="cards">
+      <div class="card" data-lv="jh" data-g="國3:4.1" data-k="摩擦起電（毛皮、絲絹、氣球、銅棒）與小紙片；金屬球、兩球、三球、驗電器的靜電感應、接觸起電、感應起電與接地電子流向；庫侖定律兩、三個電荷的分力與合力、接觸平分；電量與電子數、Q＝It、mAh、e 的整數倍。附講義與考古題情境。"><span class="tag">國3 · 4-1</span><strong><a class="main" href="static/">靜電與電量</a></strong><span class="d">摩擦起電、靜電感應、驗電器、庫侖定律、電量。</span><span class="go">開始 →</span></div>
+      <div class="card" data-lv="jh" data-g="國3:4.2" data-k="電子流與電流方向、導體與絕緣體、通路斷路短路、電荷帶的能量；燈泡與電阻的串聯、並聯、混聯、滑線變阻器、電池串並聯，可拔燈泡、跨接導線、用伏特計探棒量任兩點；安培計與伏特計的正確與錯誤接法、量程端子與讀刻度練習；V–I 圖、非歐姆的燈泡、R＝ρL／A、電表內接外接。附講義與考古題情境。"><span class="tag">國3 · 4-2～4-4</span><strong><a class="main" href="circuit/">電路：電流、電壓與歐姆定律</a></strong><span class="d">電流與電壓、串並聯、安培計伏特計、歐姆定律；可自己接電路。</span><span class="go">開始 →</span></div>
+    </div>
+<p class="empty">這個程度目前沒有模擬。</p>
   </section>
 
   <section id="chem" aria-labelledby="h-chem">
@@ -121,18 +141,18 @@
     </div>
     <h3 class="grp">化學式與化學鍵<span class="n"></span></h3>
     <div class="cards">
-      <div class="card" data-lv="sh"><span class="tag">高一 · 2-2</span><strong><a class="main" href="combustion/">燃燒分析法</a></strong><span class="d">組裝燃燒分析裝置（CuO、過氯酸鎂、NaOH 擺哪裡）、點火看 C、H、O 原子各跑去哪、甲乙對調或拿掉 CuO 會算錯什麼；一步一步算實驗式與分子式，可隨機出題。附一中、二中、中女中考古題情境與考點快問。</span><span class="go">開始 →</span></div>
-      <div class="card" data-lv="sh"><span class="tag">高一 · 電解質、酸鹼、pH 值</span><strong><a class="main" href="acidbase/">電解質、pH 值與酸鹼中和</a></strong><span class="d">四個實驗台：①接上 1.5 V 電池、安培計與燈泡，把九種物質分別以固態／熔融態／水溶液放進去，看離子能不能自由移動、電流差幾百倍（強電解質 vs 弱電解質 vs 非電解質）；②可拖曳的 pH 尺標出 18 種常見物質，附「給 [H⁺] 求 pH」逐步算式與五種指示劑的變色帶；③拉溫度看 K<sub>w</sub> 怎麼變，中性點從 25 ℃ 的 7.00 移到 100 ℃ 的 6.13，說明為什麼「pH＜7 就是酸性」只在 25 ℃ 成立；④一滴一滴中和，看 H⁺ 與 OH⁻ 配對成水、溫度上升、即時滴定曲線與指示劑變色，四種強弱組合的當量點各在 7.00／8.72／5.28／7.00。附講義 39 個例題情境。</span><span class="go">開始 →</span></div>
-      <div class="card" data-lv="sh"><span class="tag">高一 · 2-1、2-2</span><strong><a class="main" href="structure/">分子與晶體結構 3D</a></strong><span class="d">44 種分子的 3D 模型＋路易斯結構（孤對電子、八隅體、鍵角），自動標出官能基，兩個分子並排判斷同分異構物；NaCl、鑽石、石墨、C₆₀、石英、銅、乾冰、冰的晶體結構，可數鄰居、敲打看碎裂或延展。附一中、二中、立人考古題情境。</span><span class="go">開始 →</span></div>
+      <div class="card" data-lv="sh" data-g="高1:1.2" data-k="組裝燃燒分析裝置（CuO、過氯酸鎂、NaOH 擺哪裡）、點火看 C、H、O 原子各跑去哪、甲乙對調或拿掉 CuO 會算錯什麼；一步一步算實驗式與分子式，可隨機出題。附一中、二中、中女中考古題情境與考點快問。"><span class="tag">高1 · 化學 2-2</span><strong><a class="main" href="combustion/">燃燒分析法</a></strong><span class="d">組裝燃燒分析裝置，一步一步算實驗式與分子式。</span><span class="go">開始 →</span></div>
+      <div class="card" data-lv="sh" data-g="高1:6.1" data-k="四個實驗台：①接上 1.5 V 電池、安培計與燈泡，把九種物質分別以固態／熔融態／水溶液放進去，看離子能不能自由移動、電流差幾百倍（強電解質 vs 弱電解質 vs 非電解質）；②可拖曳的 pH 尺標出 18 種常見物質，附「給 [H⁺] 求 pH」逐步算式與五種指示劑的變色帶；③拉溫度看 Kw 怎麼變，中性點從 25 ℃ 的 7.00 移到 100 ℃ 的 6.13，說明為什麼「pH＜7 就是酸性」只在 25 ℃ 成立；④一滴一滴中和，看 H⁺ 與 OH⁻ 配對成水、溫度上升、即時滴定曲線與指示劑變色，四種強弱組合的當量點各在 7.00／8.72／5.28／7.00。附講義 39 個例題情境。"><span class="tag">高1 · 化學 酸鹼</span><strong><a class="main" href="acidbase/">電解質、pH 值與酸鹼中和</a></strong><span class="d">電解質導電、pH 尺與計算、水的解離與溫度、中和滴定。</span><span class="go">開始 →</span></div>
+      <div class="card" data-lv="sh" data-g="高1:1.1" data-k="44 種分子的 3D 模型＋路易斯結構（孤對電子、八隅體、鍵角），自動標出官能基，兩個分子並排判斷同分異構物；NaCl、鑽石、石墨、C₆₀、石英、銅、乾冰、冰的晶體結構，可數鄰居、敲打看碎裂或延展。附一中、二中、立人考古題情境。"><span class="tag">高1 · 化學 2-1、2-2</span><strong><a class="main" href="structure/">分子與晶體結構 3D</a></strong><span class="d">44 種分子的 3D 模型與路易斯結構、八種晶體結構。</span><span class="go">開始 →</span></div>
     </div>
     <h3 class="grp">溶液<span class="n"></span></h3>
     <div class="cards">
-      <div class="card" data-lv="sh"><span class="tag">高二 · 選修化學 溶液</span><strong><a class="main" href="colligative/">溶液的依數性質</a></strong><span class="d">粒子模型看蒸氣壓下降（液面被溶質佔走）與密閉容器裡幾杯溶液的水量變化；蒸氣壓曲線看沸點上升、凝固點下降；冰水交界面的凝固與熔化速率、冷卻曲線與外插；過冷與冰核臨界大小（冰晶、搖晃、灰塵）；半透膜兩方向的水分子、U 形管液面差與逆滲透、紅血球與雞蛋。附講義題目情境 40 題。</span><span class="go">開始 →</span></div>
+      <div class="card" data-lv="sh" data-g="高2:1.0" data-k="粒子模型看蒸氣壓下降（液面被溶質佔走）與密閉容器裡幾杯溶液的水量變化；蒸氣壓曲線看沸點上升、凝固點下降；冰水交界面的凝固與熔化速率、冷卻曲線與外插；過冷與冰核臨界大小（冰晶、搖晃、灰塵）；半透膜兩方向的水分子、U 形管液面差與逆滲透、紅血球與雞蛋。附講義題目情境 40 題。"><span class="tag">高2 · 選修化學 溶液</span><strong><a class="main" href="colligative/">溶液的依數性質</a></strong><span class="d">蒸氣壓下降、沸點上升、凝固點下降、過冷、滲透壓。</span><span class="go">開始 →</span></div>
     </div>
     <h3 class="grp">原子結構與光譜<span class="n"></span></h3>
     <div class="cards">
-      <div class="card" data-lv="sh"><span class="tag">高二 原子結構 · 高一 近代物理</span><strong><a class="main" href="spectrum/">原子光譜與能階</a></strong><span class="d">可以動手的光譜儀：光源、狹縫、三稜鏡／光柵、底片都能拖，底片拉遠譜線就分得更開，還能量位置反推波長；波耳模型：直接拖電子換軌道、射一個光子進去看會不會被吸收、用電子撞擊（法蘭克－赫茲），可換成 He⁺、Li²⁺；吸收光譜：拖氣體管和眼睛，正面看暗線、側面看亮線，氣體變熱就反過來。</span><span class="go">開始 →</span></div>
-      <div class="card" data-lv="sh"><span class="tag">高二 選修化學 · CH1-2～1-3</span><strong><a class="main" href="orbital/">原子軌域、量子數與電子組態</a></strong><span class="d">一次一次「測量」電子位置，看電子雲怎麼長出來，並畫出包住 90～95% 機率的邊界＝軌域；s／p／d 共 11 種軌域的 3D 點雲（照真正的 |ψ|² 抽樣），可切剖面、標節面、用顏色分正負相位；拖 n／ℓ／m<sub>ℓ</sub>／m<sub>s</sub> 看哪些組合不可能存在，單電子與多電子（n＋ℓ）兩種能階圖；電子組態一格一格填，含 Cr、Cu 半滿全滿例外、Fe²⁺／Fe³⁺ 先掉 4s、鑭系例外，以及基態／激發態／不可能的判斷。附講義例題情境。</span><span class="go">開始 →</span></div>
+      <div class="card" data-lv="sh" data-g="高2:2.0 高1:7.1" data-k="可以動手的光譜儀：光源、狹縫、三稜鏡／光柵、底片都能拖，底片拉遠譜線就分得更開，還能量位置反推波長；波耳模型：直接拖電子換軌道、射一個光子進去看會不會被吸收、用電子撞擊（法蘭克－赫茲），可換成 He⁺、Li²⁺；吸收光譜：拖氣體管和眼睛，正面看暗線、側面看亮線，氣體變熱就反過來。"><span class="tag">高2 · 原子結構／高1 · 近代物理</span><strong><a class="main" href="spectrum/">原子光譜與能階</a></strong><span class="d">可動手的光譜儀、波耳模型與能階躍遷、吸收光譜。</span><span class="go">開始 →</span></div>
+      <div class="card" data-lv="sh" data-g="高2:3.0" data-k="一次一次「測量」電子位置，看電子雲怎麼長出來，並畫出包住 90～95% 機率的邊界＝軌域；s／p／d 共 11 種軌域的 3D 點雲（照真正的 |ψ|² 抽樣），可切剖面、標節面、用顏色分正負相位；拖 n／ℓ／mℓ／ms 看哪些組合不可能存在，單電子與多電子（n＋ℓ）兩種能階圖；電子組態一格一格填，含 Cr、Cu 半滿全滿例外、Fe²⁺／Fe³⁺ 先掉 4s、鑭系例外，以及基態／激發態／不可能的判斷。附講義例題情境。"><span class="tag">高2 · 選修化學 1-2～1-3</span><strong><a class="main" href="orbital/">原子軌域、量子數與電子組態</a></strong><span class="d">電子雲與軌域 3D、四個量子數、電子組態。</span><span class="go">開始 →</span></div>
     </div>
     <p class="empty">這個程度目前沒有模擬。</p>
   </section>
@@ -144,9 +164,9 @@
     </div>
     <h3 class="grp">天文<span class="n"></span></h3>
     <div class="cards">
-      <div class="card" data-lv="jh"><span class="tag">國三 · 7-1</span><strong><a class="main" href="universe3d/">宇宙與太陽系</a></strong><span class="d">可自由轉動、全螢幕的 3D 太陽系，點天體靠近看；下方有行星比較表、宇宙尺度、光年計算、星座遠近、天體分類與流星實驗。</span><span class="alt">另有 <a href="universe/">平面版</a></span><span class="go">開始 →</span></div>
-      <div class="card" data-lv="jh"><span class="tag">國三 · 7-2</span><strong><a class="main" href="seasons3d/">晝夜與四季</a></strong><span class="d">可自由轉動、全螢幕的 3D 公轉場景（北極上空、黃道面側看、跟著地球），配合天球太陽軌跡、竿影、星軌與全年圖表。</span><span class="alt">另有 <a href="seasons/">平面版</a></span><span class="go">開始 →</span></div>
-      <div class="card" data-lv="jh"><span class="tag">國三 · 7-3</span><strong><a class="main" href="moon/">日地月的相對運動</a></strong><span class="d">農曆月相、月亮幾點升落、日食與月食、大潮小潮；俯視圖和觀察者的天空同步，內含講義題目情境。</span><span class="alt">另有 <a href="moon3d/">月相 3D 太空視角</a></span><span class="go">開始 →</span></div>
+      <div class="card" data-lv="jh" data-g="國3:7.1" data-k="可自由轉動、全螢幕的 3D 太陽系，點天體靠近看；下方有行星比較表、宇宙尺度、光年計算、星座遠近、天體分類與流星實驗。"><span class="tag">國3 · 7-1</span><strong><a class="main" href="universe3d/">宇宙與太陽系</a></strong><span class="d">可轉動的 3D 太陽系、宇宙尺度、光年、星座遠近。</span><span class="alt">另有 <a href="universe/">平面版</a></span><span class="go">開始 →</span></div>
+      <div class="card" data-lv="jh" data-g="國3:7.2" data-k="可自由轉動、全螢幕的 3D 公轉場景（北極上空、黃道面側看、跟著地球），配合天球太陽軌跡、竿影、星軌與全年圖表。"><span class="tag">國3 · 7-2</span><strong><a class="main" href="seasons3d/">晝夜與四季</a></strong><span class="d">地球公轉 3D、晝夜長短、太陽軌跡與竿影、四季成因。</span><span class="alt">另有 <a href="seasons/">平面版</a></span><span class="go">開始 →</span></div>
+      <div class="card" data-lv="jh" data-g="國3:7.3" data-k="農曆月相、月亮幾點升落、日食與月食、大潮小潮；俯視圖和觀察者的天空同步，內含講義題目情境。"><span class="tag">國3 · 7-3</span><strong><a class="main" href="moon/">日地月的相對運動</a></strong><span class="d">月相、月亮升落時刻、日食與月食、潮汐。</span><span class="alt">另有 <a href="moon3d/">月相 3D 太空視角</a></span><span class="go">開始 →</span></div>
     </div>
     <p class="empty">這個程度目前沒有模擬。</p>
   </section>
@@ -158,7 +178,7 @@
     </div>
     <h3 class="grp">循環系統<span class="n"></span></h3>
     <div class="cards">
-      <div class="card" data-lv="jh"><span class="tag">國一 · 4-3、4-4</span><strong><a class="main" href="circulation/">人體的循環系統</a></strong><span class="d">心臟收縮舒張與瓣膜（2D／3D）、三種血管、魚尾鰭、血液組成、全身循環路徑、淋巴、白血球變形蟲運動、防禦作用與疫苗</span><span class="go">開始 →</span></div>
+      <div class="card" data-lv="jh" data-g="國1:4.3" data-k="心臟收縮舒張與瓣膜（2D／3D）、三種血管、魚尾鰭、血液組成、全身循環路徑、淋巴、白血球變形蟲運動、防禦作用與疫苗"><span class="tag">國1 · 4-3、4-4</span><strong><a class="main" href="circulation/">人體的循環系統</a></strong><span class="d">心臟與瓣膜、血管、血液、循環路徑、淋巴與防禦作用。</span><span class="go">開始 →</span></div>
     </div>
     <p class="empty">這個程度目前沒有模擬。</p>
   </section>
@@ -166,27 +186,73 @@
   <footer>點卡片進入模擬；看完按瀏覽器的「返回」就能回到這一頁。給學生的連結可以加 <code>?level=jh</code>（只看國中）或 <code>?level=sh</code>（只看高中）。</footer>
 </main>
 <script>
-  // 程度篩選（全部／國中／高中）：記在瀏覽器裡；網址 ?level=jh 或 ?level=sh 可直接指定（給學生的連結用）
-  // 選國中或高中時，光學頁的程度也跟著切換（optics-level）
+  // 首頁三件事：①排列方式（依年級／依科目）②程度篩選（依科目時）③搜尋。
+  // 都記在瀏覽器裡；網址 ?level=jh／sh 與 ?view=grade／subj 可直接指定（給學生的連結用）。
   (function(){
-    var KEY='home-level',q=new URLSearchParams(location.search).get('level'),lv='all';
-    try{lv=localStorage.getItem(KEY)||'all';}catch(e){}
-    if(q==='jh'||q==='sh'||q==='all')lv=q;
+    var $=function(s,r){return (r||document).querySelector(s);},$$=function(s,r){return [].slice.call((r||document).querySelectorAll(s));};
+    var qs=new URLSearchParams(location.search),lv='all',view='grade',q='';
+    try{lv=localStorage.getItem('home-level')||'all';view=localStorage.getItem('home-view')||'grade';}catch(e){}
+    if(/^(jh|sh|all)$/.test(qs.get('level')||'')){lv=qs.get('level');if(lv!=='all')view='subj';}
+    if(/^(grade|subj)$/.test(qs.get('view')||''))view=qs.get('view');
+
+    // ---- 依年級：把卡片照 data-g（年級:章節排序鍵）複製到各年級底下 ----
+    var GR=[['國1','g-j1'],['國2','g-j2'],['國3','g-j3'],['高1','g-s1'],['高2','g-s2']],byG=$('#byGrade'),gnav=$('#gradeNav');
+    GR.forEach(function(g){
+      var list=[];
+      $$('main > section[id] .card[data-g]').forEach(function(c){
+        c.dataset.g.split(/\s+/).forEach(function(t){var k=t.split(':');if(k[0]===g[0])list.push([parseFloat(k[1])||0,c]);});});
+      if(!list.length)return;
+      list.sort(function(a,b){return a[0]-b[0];});
+      var sec=document.createElement('section');sec.id=g[1];
+      sec.innerHTML='<div class="shead"><h2>'+g[0]+'</h2><span class="count"></span></div><div class="cards"></div>';
+      list.forEach(function(it){
+        var src=it[1],c=src.cloneNode(true),sid=src.closest('section').id;
+        c.style.setProperty('--c','var(--'+sid+')');c.style.setProperty('--soft','var(--'+sid+'-soft)');
+        // 標籤只留這個年級的章節，前面加科目
+        var tag=c.querySelector('.tag'),seg=tag.textContent.split('／').filter(function(s){return s.indexOf(g[0])===0;})[0]||tag.textContent;
+        var sj={phy:'物理',chem:'化學',earth:'地科',bio:'生物'}[sid]||'';
+        tag.textContent=sj+' · '+seg.replace(g[0],'').replace(/^\s*·\s*/,'').trim();
+        sec.querySelector('.cards').appendChild(c);});
+      byG.appendChild(sec);
+      var a=document.createElement('a');a.href='#'+g[1];a.style.setProperty('--c','var(--accent)');
+      a.innerHTML='<span class="dot"></span>'+g[0]+'<span class="n"></span>';gnav.appendChild(a);
+    });
+
+    function match(c){if(!q)return true;
+      var t=(c.textContent+' '+(c.dataset.k||'')+' '+(c.querySelector('a.main')||{}).href).toLowerCase();
+      return q.split(/\s+/).every(function(w){return t.indexOf(w)>=0;});}
     function apply(){
-      document.querySelectorAll('#lv button').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.lv===lv));});
-      document.querySelectorAll('.card').forEach(function(c){c.hidden=lv!=='all'&&(' '+c.dataset.lv+' ').indexOf(' '+lv+' ')<0;});
-      document.querySelectorAll('h3.grp').forEach(function(h){var box=h.nextElementSibling,n=box.querySelectorAll('.card:not([hidden])').length;h.hidden=box.hidden=!n;h.querySelector('.n').textContent=n+' 個';});
-      document.querySelectorAll('section[id]').forEach(function(sec){
+      var grade=view==='grade';
+      $$('#view button').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.v===view));});
+      $$('#lv button').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.lv===lv));});
+      byG.style.display=grade?'contents':'none';gnav.hidden=!grade;$('#subjNav').hidden=grade;$('#lvbar').hidden=grade;
+      var shown=0;
+      // 依科目
+      $$('main > section[id] .card').forEach(function(c){c.hidden=(lv!=='all'&&(' '+c.dataset.lv+' ').indexOf(' '+lv+' ')<0)||!match(c);});
+      $$('main > section[id] h3.grp').forEach(function(h){var box=h.nextElementSibling,n=box.querySelectorAll('.card:not([hidden])').length;h.hidden=box.hidden=!n;h.querySelector('.n').textContent=n+' 個';});
+      $$('main > section[id]').forEach(function(sec){
         var n=sec.querySelectorAll('.card:not([hidden])').length;
-        sec.querySelector('.empty').hidden=n>0;
-        sec.hidden=!n&&lv!=='all';
-        var chip=document.querySelector('nav a[href="#'+sec.id+'"]');if(chip)chip.hidden=sec.hidden;
-        document.querySelectorAll('[data-count="'+sec.id+'"]').forEach(function(el){el.textContent=n?n+' 個':'尚無';});
+        sec.querySelector('.empty').hidden=n>0||!!q;
+        sec.hidden=grade||(!n&&(lv!=='all'||!!q));
+        if(!grade)shown+=n;
+        var chip=$('#subjNav a[href="#'+sec.id+'"]');if(chip)chip.hidden=!n&&(lv!=='all'||!!q);
+        $$('[data-count="'+sec.id+'"]').forEach(function(el){el.textContent=n?n+' 個':'尚無';});
       });
-      document.getElementById('lvhint').textContent=lv==='jh'?'只顯示國中的單元；光學頁也會切到國中模式':lv==='sh'?'只顯示高中的單元；光學頁也會切到高中模式':'';
+      // 依年級
+      $$('section',byG).forEach(function(sec){
+        $$('.card',sec).forEach(function(c){c.hidden=!match(c);});
+        var n=sec.querySelectorAll('.card:not([hidden])').length;sec.hidden=!n;sec.querySelector('.count').textContent=n+' 個';
+        var a=$('a[href="#'+sec.id+'"]',gnav);if(a){a.hidden=!n;a.querySelector('.n').textContent=n+' 個';}
+        if(grade)shown+=n;
+      });
+      $('#nores').hidden=shown>0;
+      $('#lvhint').textContent=lv==='jh'?'只顯示國中的單元；光學頁也會切到國中模式':lv==='sh'?'只顯示高中的單元；光學頁也會切到高中模式':'';
     }
-    document.getElementById('lv').addEventListener('click',function(e){var b=e.target.closest('button[data-lv]');if(!b)return;lv=b.dataset.lv;
-      try{localStorage.setItem(KEY,lv);if(lv!=='all')localStorage.setItem('optics-level',lv);}catch(e){}apply();});
+    $('#view').addEventListener('click',function(e){var b=e.target.closest('button[data-v]');if(!b)return;view=b.dataset.v;
+      try{localStorage.setItem('home-view',view);}catch(e){}apply();});
+    $('#lv').addEventListener('click',function(e){var b=e.target.closest('button[data-lv]');if(!b)return;lv=b.dataset.lv;
+      try{localStorage.setItem('home-level',lv);if(lv!=='all')localStorage.setItem('optics-level',lv);}catch(e){}apply();});
+    $('#find').addEventListener('input',function(e){q=e.target.value.trim().toLowerCase();apply();});
     apply();
   })();
 </script>
