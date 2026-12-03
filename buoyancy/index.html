@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>浮力</title>
+<meta name="description" content="三個實驗台：用彈簧秤和溢水杯量浮力（阿基米德原理）、不同密度的物體放進液體會沉還是浮、船的載重與潛水艇的浮沉。">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="自然科模擬動畫">
+<meta property="og:title" content="浮力">
+<meta property="og:description" content="阿基米德原理、沉體與浮體、船與潛水艇。">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700;900&display=swap">
+<link rel="stylesheet" href="../shared/ui.css">
+<link rel="stylesheet" href="../shared/kit.css">
+<style>
+:root{--water:#74c0fc;--glass:#495057;--wt:#e03131;--bf:#1c7ed6;--obj:#adb5bd;--hull:#c96a3d}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--water:#1c7ed6;--glass:#ced4da;--wt:#ff6b6b;--bf:#74c0fc;--obj:#868e96;--hull:#d9480f}}
+:root[data-theme="dark"]{--water:#1c7ed6;--glass:#ced4da;--wt:#ff6b6b;--bf:#74c0fc;--obj:#868e96;--hull:#d9480f}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <div class="eyebrow"><a href="../">自然科模擬動畫</a> · 國2 下 · 力與壓力 · <a href="../pressure/">上一課：壓力</a></div>
+      <h1>浮力</h1>
+    </div>
+    <p>三個實驗台：把物體慢慢浸到水裡，看彈簧秤少了多少、溢出來的水有多重；換不同密度的物體和液體，看它沉還是浮；幫船加貨物、幫潛水艇進水排水。</p>
+  </header>
+
+  <nav class="panel benchbar" aria-label="實驗台">
+    <span class="tlabel">實驗台</span>
+    <span class="seg" id="benchSeg" role="group">
+      <button data-v="arch" aria-pressed="true"><span class="n">1</span>量浮力</button>
+      <button data-v="float" aria-pressed="false"><span class="n">2</span>沉還是浮</button>
+      <button data-v="boat" aria-pressed="false"><span class="n">3</span>船與潛水艇</button>
+    </span>
+  </nav>
+
+  <!-- ============ 1 量浮力 ============ -->
+  <section class="bench" id="b-arch">
+    <section class="panel">
+      <div class="toolbar">
+        <span class="tlabel">物體</span>
+        <span class="seg" id="aMat"><button data-v="7.8">鐵塊 7.8</button><button data-v="2.7" aria-pressed="true">鋁塊 2.7</button><button data-v="0.6">木塊 0.6</button></span>
+        <span class="tlabel">體積</span>
+        <span class="seg" id="aVol"><button data-v="64">64 cm³</button><button data-v="125" aria-pressed="true">125 cm³</button><button data-v="216">216 cm³</button></span>
+        <span class="tlabel">液體</span>
+        <span class="seg" id="aLiq"><button data-v="0.8">酒精 0.8</button><button data-v="1" aria-pressed="true">水 1.0</button><button data-v="1.2">濃鹽水 1.2</button></span>
+      </div>
+      <div class="toolbar">
+        <div class="slider" style="min-width:300px;flex:1"><span class="tlabel">把物體往下放</span><input type="range" id="aZ" min="-4" max="14" step="0.25" value="-4"><output id="aZo"></output></div>
+      </div>
+    </section>
+    <div class="grid2">
+      <section class="panel"><div class="cbox"><canvas class="cv" id="cvA" aria-label="彈簧秤與溢水杯"></canvas></div>
+        <p class="hint">溢水杯原本裝滿到出水口。物體浸進去多少體積，就擠出多少體積的液體，流到右邊的小燒杯裡秤重。也可以直接拖曳物體。</p></section>
+      <section class="panel box"><h3>阿基米德原理</h3>
+        <dl class="fk">
+          <dt>物體在空氣中的重量 W</dt><dd id="aW"></dd>
+          <dt>浸在液體裡的體積</dt><dd id="aVs"></dd>
+          <dt>彈簧秤現在的讀數</dt><dd id="aR"></dd>
+          <dt>浮力 B＝減少的讀數</dt><dd class="big" id="aB"></dd>
+          <dt>溢出來的液體重量</dt><dd class="big" id="aOv"></dd>
+        </dl>
+        <div class="cbox" style="margin-top:8px"><canvas class="cv" id="cvAG" aria-label="彈簧秤讀數與深度"></canvas></div>
+      </section>
+    </div>
+    <div class="verdict" id="aSay"></div>
+    <section class="panel box"><h3>浮力怎麼算</h3>
+      <ul>
+        <li><b>浮力＝物體排開的液體重量</b>＝浸在液面下的體積 × 液體密度（公克重）。</li>
+        <li>還沒完全沒入時，浸得越深、排開的液體越多，浮力越大。</li>
+        <li><b>完全沒入之後，再往下放，浮力不再改變</b>——因為排開的體積不會再增加。浮力和深度無關。</li>
+        <li>浮力只看<b>排開的體積</b>和<b>液體密度</b>，和物體本身是鐵是鋁、有多重都沒有關係。</li>
+        <li>浮力的來源：液體越深壓力越大，物體底面受到向上的力比頂面受到向下的力大，合起來就是向上的浮力。</li>
+      </ul>
+    </section>
+  </section>
+
+  <!-- ============ 2 沉還是浮 ============ -->
+  <section class="bench" id="b-float" hidden>
+    <section class="panel">
+      <div class="toolbar">
+        <div class="slider" style="min-width:250px"><span class="tlabel">物體密度</span><input type="range" id="fD" min="0.1" max="3" step="0.02" value="0.6"><output id="fDo"></output></div>
+        <button class="chip" data-d="0.6">木頭 0.6</button><button class="chip" data-d="0.92">冰 0.92</button><button class="chip" data-d="1.08">雞蛋 1.08</button><button class="chip" data-d="2.7">鋁 2.7</button>
+      </div>
+      <div class="toolbar">
+        <div class="slider" style="min-width:250px"><span class="tlabel">液體密度</span><input type="range" id="fL" min="0.7" max="1.4" step="0.01" value="1"><output id="fLo"></output></div>
+        <button class="chip" data-l="0.8">酒精 0.8</button><button class="chip" data-l="1">水 1.0</button><button class="chip" data-l="1.2">濃鹽水 1.2</button>
+        <label class="tog"><input type="checkbox" id="fArrow" checked> 畫出受力</label>
+      </div>
+    </section>
+    <div class="grid2">
+      <section class="panel"><div class="cbox"><canvas class="cv" id="cvF" aria-label="物體的浮沉"></canvas></div>
+        <p class="hint">物體是體積 1000 立方公分的正方體（邊長 10 公分）。紅色箭頭是重量，藍色箭頭是浮力。</p></section>
+      <section class="panel box"><h3 id="fState">—</h3>
+        <dl class="fk">
+          <dt>物體重量 W＝密度×體積</dt><dd id="fW"></dd>
+          <dt>浸在液面下的體積</dt><dd id="fVs"></dd>
+          <dt>浮力 B</dt><dd class="big" id="fB"></dd>
+          <dt>露出液面的比例</dt><dd id="fOut"></dd>
+          <dt>容器底的支撐力</dt><dd id="fN"></dd>
+        </dl>
+        <table class="tb" style="margin-top:8px">
+          <tr><th>比密度</th><th>結果</th><th>浮力和重量</th></tr>
+          <tr id="fr1"><td>物體 ＜ 液體</td><td>浮體（浮在液面）</td><td>B ＝ W</td></tr>
+          <tr id="fr2"><td>物體 ＝ 液體</td><td>懸浮（停在液體中任何位置）</td><td>B ＝ W</td></tr>
+          <tr id="fr3"><td>物體 ＞ 液體</td><td>沉體（沉到底）</td><td>B ＜ W</td></tr>
+        </table>
+      </section>
+    </div>
+    <div class="verdict" id="fSay"></div>
+  </section>
+
+  <!-- ============ 3 船與潛水艇 ============ -->
+  <section class="bench" id="b-boat" hidden>
+    <section class="panel">
+      <div class="toolbar">
+        <span class="seg" id="bMode"><button data-v="boat" aria-pressed="true">船的載重</button><button data-v="sub" aria-pressed="false">潛水艇</button></span>
+      </div>
+      <div class="toolbar" id="bBarB">
+        <div class="slider" style="min-width:260px"><span class="tlabel">貨物</span><input type="range" id="bCargo" min="0" max="2400" step="100" value="600"><output id="bCargoo"></output></div>
+        <span class="tlabel">開到</span>
+        <span class="seg" id="bSea"><button data-v="1" aria-pressed="true">河水 1.00</button><button data-v="1.03">海水 1.03</button><button data-v="1.24">死海 1.24</button></span>
+      </div>
+      <div class="toolbar" id="bBarS" hidden>
+        <div class="slider" style="min-width:300px"><span class="tlabel">水艙裡的水</span><input type="range" id="bBal" min="0" max="500" step="10" value="0"><output id="bBalo"></output></div>
+        <button class="chip" data-b="300">剛好懸浮</button><button class="chip" data-b="0">排光（上浮）</button><button class="chip" data-b="500">灌滿（下沉）</button>
+      </div>
+    </section>
+    <div class="grid2">
+      <section class="panel"><div class="cbox"><canvas class="cv" id="cvB" aria-label="船與潛水艇"></canvas></div><p class="hint" id="bHint"></p></section>
+      <section class="panel box"><h3 id="bTitle">—</h3><dl class="fk" id="bKV"></dl><p class="mini" id="bNote"></p></section>
+    </div>
+    <div class="verdict" id="bSay"></div>
+  </section>
+
+  <div class="notes">
+    <div><h2>浮力不是「浮起來的才有」</h2><p>沉在水底的石頭也受到浮力，只是浮力比重量小。在水裡搬石頭比較輕，就是浮力在幫忙。</p></div>
+    <div><h2>浮體的浮力等於重量</h2><p>浮在液面的物體靜止不動，表示浮力剛好等於重量。同一艘船從河裡開到海裡，重量沒變，浮力也<b>沒變</b>；只是海水密度大，不用排開那麼多水，所以船身浮高一點。</p></div>
+    <div><h2>完全沒入後浮力不變</h2><p>潛水艇潛得再深，排開的水體積都一樣，浮力不變。它是靠水艙進水、排水<b>改變自己的重量</b>來控制上浮下沉。</p></div>
+    <div><h2>冰塊融化水面不變</h2><p>浮在水面的冰塊，排開的水重等於冰的重量；融化後變成一樣重的水，剛好填滿原本排開的體積，所以杯子裡的水面高度不變。</p></div>
+  </div>
+</div>
+<script src="../shared/site.js"></script>
+<script src="../shared/kit.js"></script>
+<script>
+(()=>{
+const {$,clamp,TAU,C,fit,segSet,segOn,text,line,arrow,ball,rrect,handle,dragger,nf}=KIT;
+const B=KIT.benches(['arch','float','boat'],['water','glass','wt','bf','obj','hull']);
+const {DRAW,TICK,UI,kick}=B,slider=KIT.slider,tog=KIT.tog;
+const n0=x=>String(+(+x).toFixed(1));
+const kv=(id,rows)=>$(id).innerHTML=rows.map(([k,v,big])=>`<dt>${k}</dt><dd${big?' class="big"':''}>${v}</dd>`).join('');
+const MATN={'7.8':'鐵塊','2.7':'鋁塊','0.6':'木塊'},LIQN={'0.8':'酒精','1':'水','1.2':'濃鹽水'};
+function waterRect(g,x0,y0,x1,y1){g.fillStyle=C.water;g.globalAlpha=.55;g.fillRect(x0,y0,x1-x0,y1-y0);g.globalAlpha=1;}
+
+/* ============ 1 量浮力 ============ */
+const A={d:2.7,V:125,L:1,z:-4,geo:null};
+const aSide=()=>Math.cbrt(A.V),aW=()=>A.d*A.V,aFloatS=()=>aSide()*A.d/A.L;   // 木塊會浮：最多只浸到這個深度
+function aState(z){const a=aSide(),s0=clamp(z,0,a),s=A.d<A.L?Math.min(s0,aFloatS()):s0,Bf=s*a*a*A.L,R=Math.max(0,aW()-Bf);return{a,s,Bf,R,slack:A.d<A.L&&s0>=aFloatS()};}
+segOn($('aMat'),v=>{A.d=+v;segSet($('aMat'),v);aUI();kick();});segOn($('aVol'),v=>{A.V=+v;segSet($('aVol'),v);aUI();kick();});segOn($('aLiq'),v=>{A.L=+v;segSet($('aLiq'),v);aUI();kick();});
+const setZ=slider('aZ',v=>{A.z=v;aUI();},v=>v<=0?'還在液面上方':'底面在液面下 '+v+' cm');
+function aUI(){const st=aState(A.z),a=st.a;$('aW').textContent=n0(aW())+' gw';$('aVs').textContent=n0(st.s*a*a)+' cm³';$('aR').textContent=n0(st.R)+' gw'+(st.slack?'（繩子鬆了）':'');
+  $('aB').textContent=n0(st.Bf)+' gw';$('aOv').textContent=n0(st.Bf)+' gw';const m=MATN[A.d],l=LIQN[A.L];
+  $('aSay').innerHTML=A.z<=0?`${m}在空氣中重 ${n0(aW())} 公克重。把它慢慢放進${l}裡，注意彈簧秤和右邊的小燒杯。`
+    :st.slack?`木塊的密度（0.6）比${l}小，浸到 ${n0(st.s)} 公分深時浮力就等於它的重量（${n0(aW())} gw），木塊<b>浮起來</b>，繩子鬆掉、彈簧秤讀數變 0。這時排開的${l}剛好也是 ${n0(aW())} 公克重。`
+    :`浸在${l}裡的體積是 ${n0(st.s*a*a)} cm³，彈簧秤由 ${n0(aW())} 降到 ${n0(st.R)}，少了 <b>${n0(st.Bf)} 公克重</b>——這就是浮力。溢出來的${l}也剛好重 <b>${n0(st.Bf)} 公克重</b>：浮力＝排開液體的重量。`
+     +(A.z>=a?'　物體已經<b>完全沒入</b>，再往下放浮力也不會變大（看右邊的圖，曲線變平了）。':'　還沒完全沒入，繼續往下放，浮力會越來越大。');}
+DRAW.arch=()=>{const {g,W,H}=fit($('cvA'),.86,320,620),st=aState(A.z),a=st.a,sc=Math.min(H/48,W/30),cx=W*.36,sy=H*.36;
+  const cupB=H*.94,cupW=16*sc,cupT=sy-1*sc,cupY=cupB-18*sc;   // 溢水杯：液面在 sy
+  /* 溢水杯 */
+  waterRect(g,cx-cupW/2,sy,cx+cupW/2,cupB);g.strokeStyle=C.glass;g.lineWidth=2.5;g.beginPath();g.moveTo(cx-cupW/2,cupT-3*sc);g.lineTo(cx-cupW/2,cupB);g.lineTo(cx+cupW/2,cupB);g.lineTo(cx+cupW/2,sy+2);g.lineTo(cx+cupW/2+4*sc,sy+1.2*sc);g.moveTo(cx+cupW/2,sy-2);g.lineTo(cx+cupW/2,cupT-3*sc);g.stroke();
+  text(g,'溢水杯',cx-cupW/2,cupB+16,{size:12,col:C.muted});
+  /* 小燒杯 */
+  const bx=W*.8,bw=9*sc,bb=cupB,bt=sy+6*sc,ov=st.Bf/A.L,lvl=Math.min(bb-bt-4,ov/(bw/sc*bw/sc*.6)*sc);g.fillStyle=C.water;g.globalAlpha=.55;g.fillRect(bx-bw/2+2,bb-lvl,bw-4,lvl);g.globalAlpha=1;
+  g.strokeStyle=C.glass;g.lineWidth=2.2;g.beginPath();g.moveTo(bx-bw/2,bt);g.lineTo(bx-bw/2,bb);g.lineTo(bx+bw/2,bb);g.lineTo(bx+bw/2,bt);g.stroke();
+  if(st.s>0&&A.z>0){g.strokeStyle=C.water;g.lineWidth=3;g.beginPath();g.moveTo(cx+cupW/2+4*sc,sy+1.2*sc);g.quadraticCurveTo(bx-bw*.2,sy,bx-bw*.2,bt+6);g.stroke();}
+  text(g,'溢出：'+n0(st.Bf)+' gw',bx,bb+16,{size:13,bold:true,align:'center',col:C.bf});
+  /* 彈簧秤 */
+  const zE=st.slack?aFloatS():A.z,topY=H*.03,objTop=sy+(zE-a)*sc,objBot=objTop+a*sc,sw=5*sc,hookY=objTop-4*sc,ext=clamp(st.R/1000,0,1)*H*.08,sbH=H*.16;
+  rrect(g,cx-sw/2,topY,sw,sbH,6,C.panel,C.ink,2);const pin=topY+12+ext+(sbH-24)*.3;line(g,cx-sw/2+4,pin,cx+sw/2-4,pin,C.red,3);
+  for(let i=0;i<=5;i++){const yy=topY+12+(sbH-24)*.3+i*H*.016;line(g,cx+sw/2-10,yy,cx+sw/2-3,yy,C.muted,1);}
+  text(g,n0(st.R)+' gw',cx+sw/2+8,topY+sbH*.5,{size:16,bold:true,col:C.red});
+  line(g,cx,topY+sbH,cx,hookY,st.slack?C.muted:C.ink,1.8,st.slack?[4,4]:null);
+  /* 物體 */
+  const col=A.d>5?'#868e96':A.d>2?'#ced4da':'#d9a066';rrect(g,cx-a*sc/2,objTop,a*sc,a*sc,3,col,'rgba(0,0,0,.55)',2);
+  if(st.s>0){g.fillStyle=C.water;g.globalAlpha=.25;g.fillRect(cx-a*sc/2,Math.max(objTop,sy),a*sc,objBot-Math.max(objTop,sy));g.globalAlpha=1;}
+  text(g,MATN[A.d],cx,objTop+a*sc/2+5,{size:12,bold:true,align:'center',col:'#212529'});
+  A.geo={cx,objTop,objBot,sy,sc,a};
+  if(st.Bf>0){arrow(g,cx+a*sc/2+14,objBot,cx+a*sc/2+14,objBot-Math.min(H*.2,10+st.Bf*.12),C.bf,3.5);text(g,'浮力 '+n0(st.Bf),cx+a*sc/2+20,objBot-Math.min(H*.2,10+st.Bf*.12)/2,{size:12.5,bold:true,col:C.bf,bg:C.panel});}
+  line(g,cx-cupW/2-6,sy,cx-cupW/2-20,sy,C.muted,1);text(g,'液面',cx-cupW/2-22,sy+4,{size:11,col:C.muted,align:'right'});
+  handle(g,cx-a*sc/2-10,(objTop+objBot)/2,8);
+  /* 讀數–深度圖 */
+  const gg=fit($('cvAG'),.6,180,300),h=gg.g,x0=46,x1=gg.W-12,y0=20,y1=gg.H-34,X=z=>x0+(x1-x0)*(z+4)/18,Y=v=>y1-(y1-y0)*v/(aW()*1.08);
+  line(h,x0,y0,x0,y1,C.ink,1.5);line(h,x0,y1,x1,y1,C.ink,1.5);text(h,'讀數（gw）',x0+4,y0-6,{size:11.5,col:C.muted});text(h,'放下的深度（cm）',x1,y1+28,{size:11.5,col:C.muted,align:'right'});
+  for(let z=-4;z<=14;z+=2)text(h,String(z),X(z),y1+14,{size:10.5,col:C.muted,align:'center',mono:true});text(h,n0(aW()),x0-4,Y(aW())+4,{size:10.5,col:C.muted,align:'right',mono:true});
+  line(h,X(0),y0,X(0),y1,C.line,1,[3,3]);line(h,X(a),y0,X(a),y1,C.line,1,[3,3]);text(h,'完全沒入',X(a)+3,y0+10,{size:10.5,col:C.muted});
+  h.strokeStyle=C.red;h.lineWidth=2.5;h.beginPath();for(let i=0;i<=180;i++){const z=-4+18*i/180,v=aState(z).R;i?h.lineTo(X(z),Y(v)):h.moveTo(X(z),Y(v));}h.stroke();
+  ball(h,X(A.z),Y(st.R),5.5,C.accent,C.panel,2);
+};
+dragger($('cvA'),()=>{const G=A.geo;if(!G)return[];return[{x:G.cx,y:(G.objTop+G.objBot)/2,hit:(x,y)=>Math.abs(x-G.cx)<G.a*G.sc/2+24&&y>G.objTop-10&&y<G.objBot+10?0:99,r:30,free:true,
+  start(x,y){this.y0=y;this.z0=A.z;},move(x,y){A.z=clamp(Math.round((this.z0+(y-this.y0)/G.sc)*4)/4,-4,14);setZ(A.z);aUI();}}];},kick);
+UI.arch=aUI;
+
+/* ============ 2 沉還是浮 ============ */
+const F={d:.6,L:1,arrow:true,y:null,v:0,geo:null};   // y：物體底面在液面下的深度（cm），液深 30 cm
+const fTarget=()=>F.d<F.L-.004?10*F.d/F.L:F.d>F.L+.004?30:null;
+const setFD=slider('fD',v=>{F.d=v;fUI();},v=>v.toFixed(2)+' g/cm³'),setFL=slider('fL',v=>{F.L=v;fUI();},v=>v.toFixed(2)+' g/cm³');
+document.querySelectorAll('#b-float [data-d]').forEach(b=>b.onclick=()=>{F.d=+b.dataset.d;setFD(F.d);fUI();kick();});
+document.querySelectorAll('#b-float [data-l]').forEach(b=>b.onclick=()=>{F.L=+b.dataset.l;setFL(F.L);fUI();kick();});tog('fArrow',v=>{F.arrow=v;});
+function fCalc(){const s=clamp(F.y==null?0:F.y,0,10),W=F.d*1000,Bf=s*100*F.L,N=F.y>=29.99&&F.d>F.L?W-Bf:0;return{s,W,Bf,N};}
+function fUI(){const c=fCalc(),t=fTarget(),kind=t==null?'susp':F.d<F.L?'float':'sink';
+  $('fState').textContent=kind==='float'?'浮體':kind==='susp'?'懸浮':'沉體';['fr1','fr2','fr3'].forEach((id,i)=>$(id).classList.toggle('on',['float','susp','sink'][i]===kind));
+  $('fW').textContent=nf(c.W,0)+' gw';$('fVs').textContent=nf(c.s*100,0)+' cm³';$('fB').textContent=nf(c.Bf,0)+' gw';$('fOut').textContent=nf((1-c.s/10)*100,0)+' %';$('fN').textContent=nf(c.N,0)+' gw';
+  $('fSay').innerHTML=kind==='float'?`物體密度 ${F.d.toFixed(2)} 比液體 ${F.L.toFixed(2)} 小，<b>浮在液面</b>。靜止時浮力＝重量＝${nf(F.d*1000,0)} gw，所以要排開 ${nf(F.d*1000,0)} gw 的液體：浸在液面下的比例＝<b>物體密度 ÷ 液體密度＝${nf(F.d/F.L*100,0)} %</b>，露出 ${nf(100-F.d/F.L*100,0)} %。`
+    +(Math.abs(F.d-.92)<.01&&Math.abs(F.L-1)<.01?'　冰山也是這樣，大約九成藏在水面下。':'')
+    :kind==='susp'?`物體密度和液體一樣，完全沒入時浮力剛好等於重量，<b>停在液體中的任何深度</b>都不會上浮或下沉（懸浮）。`
+    :`物體密度 ${F.d.toFixed(2)} 比液體 ${F.L.toFixed(2)} 大，完全沒入時浮力只有 ${nf(F.L*1000,0)} gw，比重量 ${nf(F.d*1000,0)} gw 小，所以<b>沉到底</b>。在底部時，容器底撐住剩下的 ${nf((F.d-F.L)*1000,0)} gw。`
+     +(Math.abs(F.d-1.08)<.01?'　雞蛋沉在清水裡；在水裡加鹽把密度調到超過 1.08，雞蛋就會浮起來。':'');}
+TICK.float=dt=>{if(F.y==null)F.y=-12;const t=fTarget();if(t==null){F.v*=Math.pow(.05,dt);F.y+=F.v*dt;if(F.y<10)F.y+=(10-F.y)*Math.min(1,dt*2);F.y=Math.min(F.y,30);fUI();return Math.abs(F.v)>.01||F.y<9.99;}
+  const net=(F.d*10-clamp(F.y,0,10)*F.L)*9.8*.6;F.v+=net*dt;F.v*=Math.pow(.03,dt);if(F.d>F.L+.004&&F.y>9)F.v=Math.max(F.v,7);F.y+=F.v*dt;if(F.y>30){F.y=30;F.v=0;}if(F.y<-12){F.y=-12;F.v=0;}fUI();return Math.abs(F.v)>.02||Math.abs(F.y-t)>.02;};
+DRAW.float=()=>{const {g,W,H}=fit($('cvF'),.78,300,560),sc=Math.min(H/48,W/46),cx=W*.42,sy=H*.24,bot=sy+40*sc,bw=36*sc,c=fCalc();
+  waterRect(g,cx-bw/2,sy,cx+bw/2,bot);g.strokeStyle=C.glass;g.lineWidth=2.5;g.beginPath();g.moveTo(cx-bw/2,sy-10*sc);g.lineTo(cx-bw/2,bot);g.lineTo(cx+bw/2,bot);g.lineTo(cx+bw/2,sy-10*sc);g.stroke();
+  const yb=sy+(F.y==null?-12:Math.min(F.y,40))*sc,s=10*sc,col=F.d>2?'#adb5bd':F.d>1?'#f1e4c3':F.d>.85?'#e7f5ff':'#d9a066';const yy=Math.min(yb,bot);
+  rrect(g,cx-s/2,yy-s,s,s,3,col,'rgba(0,0,0,.55)',2);text(g,F.d.toFixed(2),cx,yy-s/2+5,{size:13,bold:true,align:'center',col:'#212529'});
+  if(F.arrow){const Wl=Math.min(H*.25,c.W*.05),Bl=Math.min(H*.25,c.Bf*.05);arrow(g,cx-8,yy-s/2,cx-8,yy-s/2+Wl,C.wt,4);text(g,'重量 '+nf(c.W,0),cx-14,yy-s/2+Wl,{size:12.5,bold:true,col:C.wt,align:'right',bg:C.panel});
+    if(c.Bf>1){arrow(g,cx+8,yy-s/2,cx+8,yy-s/2-Bl,C.bf,4);text(g,'浮力 '+nf(c.Bf,0),cx+14,yy-s/2-Bl+10,{size:12.5,bold:true,col:C.bf,bg:C.panel});}
+    if(c.N>1){arrow(g,cx+s/2+12,bot,cx+s/2+12,bot-Math.min(H*.2,c.N*.05),C.green,3);text(g,'底部支撐 '+nf(c.N,0),cx+s/2+18,bot-10,{size:12,col:C.green,bold:true,bg:C.panel});}}
+  text(g,'液體密度 '+F.L.toFixed(2),cx+bw/2+8,sy+16,{size:12.5,col:C.muted});
+  /* 右側：密度數線 */
+  const lx=W*.86,ly0=H*.1,ly1=H*.92,Yd=d=>ly0+(ly1-ly0)*(d-.1)/2.9;line(g,lx,ly0,lx,ly1,C.ink,1.5);[.5,1,1.5,2,2.5].forEach(d=>{line(g,lx-4,Yd(d),lx+4,Yd(d),C.ink,1);text(g,d.toFixed(1),lx+8,Yd(d)+4,{size:10.5,col:C.muted,mono:true});});
+  text(g,'密度',lx,ly0-8,{size:11.5,col:C.muted,align:'center'});ball(g,lx,Yd(F.L),6,C.water,C.ink,1.5);text(g,'液體',lx-10,Yd(F.L)+4,{size:11.5,align:'right',col:C.bf,bold:true});
+  ball(g,lx,Yd(F.d),5,C.accent,C.ink,1.5);text(g,'物體',lx-10,Yd(F.d)+(Math.abs(Yd(F.d)-Yd(F.L))<14?16:4),{size:11.5,align:'right',col:C.accent,bold:true});
+  text(g,'比液體輕 → 浮',lx+6,ly0+12,{size:10.5,col:C.muted});text(g,'比液體重 → 沉',lx+6,ly1,{size:10.5,col:C.muted});
+};
+UI.float=()=>{F.y=-12;F.v=0;fUI();};
+
+/* ============ 3 船與潛水艇 ============ */
+const BT={mode:'boat',cargo:600,rho:1,bal:0,y:null,v:0};
+const HULL=1200,BASE=4,HH=1;               // 船身 1200 kg、底面積 4 m²、高 1 m
+const SUBM=1200,SUBV=1500,SBOT=124;   // 潛水艇高 12 m（中心深度 y），海底 130 m
+const subB=y=>SUBV*clamp((y+6)/12,0,1);                  // 潛水艇空艙 1200 t、體積 1500 m³
+segOn($('bMode'),v=>{BT.mode=v;segSet($('bMode'),v);$('bBarB').hidden=v!=='boat';$('bBarS').hidden=v!=='sub';BT.y=null;BT.v=0;bUI();kick();});
+slider('bCargo',v=>{BT.cargo=v;bUI();},v=>v+' kg');segOn($('bSea'),v=>{BT.rho=+v;segSet($('bSea'),v);bUI();kick();});
+const setBal=slider('bBal',v=>{BT.bal=v;bUI();},v=>v+' 公噸');document.querySelectorAll('#b-boat [data-b]').forEach(b=>b.onclick=()=>{BT.bal=+b.dataset.b;setBal(BT.bal);bUI();kick();});
+$('bCargo').max=3200;
+function bUI(){if(BT.mode==='boat'){const M=HULL+BT.cargo,draft=M/(1000*BT.rho*BASE),sink=draft>HH;$('bTitle').textContent='船的載重';$('bHint').textContent='船身是一個中空的箱子（底面積 4 m²、高 1 m、自重 1200 kg）。吃水深度＝船底到水面的距離。';
+    kv('bKV',[['船＋貨物的重量',M+' kgw'],['浮力',sink?'最多 '+nf(BT.rho*1000*BASE*HH,0)+' kgw':M+' kgw（＝重量）',1],['排開的水體積',sink?'—':nf(M/(1000*BT.rho),2)+' m³'],['吃水深度',sink?'超過船高，沉了':nf(draft*100,0)+' cm',1],['船身露出水面',sink?'—':nf((HH-draft)*100,0)+' cm']]);
+    $('bNote').innerHTML='鋼鐵比水重得多，但做成中空的船身就能排開很多水。整艘船（含裡面的空氣）的平均密度比水小，就會浮。';
+    $('bSay').innerHTML=sink?`船＋貨物 ${M} kgw，就算整艘船壓到水面，最多也只能排開 ${nf(BT.rho*1000*BASE*HH,0)} kgw 的${BT.rho===1?'河水':BT.rho===1.03?'海水':'死海的水'}，浮力不夠，<b>船會沉</b>。減少貨物，或開到密度更大的水裡試試。`
+      :`船浮著，所以<b>浮力＝總重量＝${M} kgw</b>，要排開 ${nf(M/(1000*BT.rho),2)} m³ 的水，吃水 ${nf(draft*100,0)} 公分。貨物越多，船沉得越深。`+(BT.rho>1?`　水的密度比較大（${BT.rho}），排開比較少的水就夠了，所以船浮得比在河裡高——但浮力還是一樣是 ${M} kgw。`:'　換成海水或死海看看，浮力不變，吃水會變淺。');}
+  else{const M=SUBM+BT.bal,Bmax=SUBV,kind=M<Bmax-.5?'up':M>Bmax+.5?'down':'hold';$('bTitle').textContent='潛水艇';$('bHint').textContent='潛水艇有水艙：打開閥門讓海水進來，重量增加；用壓縮空氣把水排出去，重量減少。體積不變，所以完全潛入後浮力不變。';
+    kv('bKV',[['潛水艇＋水艙的水',M+' 公噸重'],['完全潛入時的浮力',Bmax+' 公噸重',1],['比較',kind==='up'?'重量 ＜ 浮力 → 上浮':kind==='down'?'重量 ＞ 浮力 → 下沉':'重量 ＝ 浮力 → 懸浮',1],['現在的浮力',nf(subB(BT.y==null?20:BT.y),0)+' 公噸重'],['深度（中心）',BT.y==null?'—':(BT.y<6?'浮在水面':nf(BT.y,0)+' 公尺')]]);
+    $('bNote').innerHTML='為了簡單，這裡把海水密度當成 1，潛水艇的體積是 1500 m³。';
+    $('bSay').innerHTML=kind==='up'?`水艙裡只有 ${BT.bal} 公噸的水，總重 ${M} 公噸重比完全潛入的浮力 ${Bmax} 小，潛水艇<b>往上浮</b>，最後浮在水面（浮力＝重量時停住，露出一部分）。`
+      :kind==='down'?`灌了 ${BT.bal} 公噸的水，總重 ${M} 公噸重比浮力 ${Bmax} 大，潛水艇<b>往下沉</b>。不管潛到多深，排開的水體積都一樣，浮力不會變大，所以會一直沉，直到把水排掉一些。`
+      :`灌了 300 公噸的水，總重剛好等於浮力 1500 公噸重，潛水艇<b>停在現在的深度</b>（懸浮）。`;}}
+TICK.boat=dt=>{let tgt,cur;if(BT.mode==='boat'){const M=HULL+BT.cargo,draft=M/(1000*BT.rho*BASE);tgt=draft>HH?9:draft;}
+  else{const M=SUBM+BT.bal;tgt=M<SUBV-.5?12*M/SUBV-6:M>SUBV+.5?SBOT:null;}
+  if(BT.y==null)BT.y=BT.mode==='boat'?0:20;
+  if(tgt==null){BT.v*=Math.pow(.1,dt);BT.y+=BT.v*dt;bUI();return Math.abs(BT.v)>.01;}
+  const k=BT.mode==='boat'?3:.9,old=BT.y;BT.v+=(tgt-BT.y)*k*dt*(BT.mode==='boat'?1:.25);BT.v*=Math.pow(BT.mode==='boat'?.05:.12,dt);if(BT.mode==='sub'){BT.v=clamp(BT.v,-10,10);}
+  BT.y+=BT.v*dt*(BT.mode==='boat'?1:4);if(BT.mode==='sub'&&BT.y>SBOT){BT.y=SBOT;BT.v=0;}bUI();return Math.abs(BT.y-tgt)>.01||Math.abs(BT.v)>.01;};
+DRAW.boat=()=>{const {g,W,H}=fit($('cvB'),.72,300,560);
+  if(BT.mode==='boat'){const sy=H*.42,sc=Math.min(H*.32,W*.13),bw=2*sc*1.8,bh=HH*sc,cx=W*.45,draft=clamp(BT.y==null?0:BT.y,0,9),boatTop=sy+draft*sc-bh;
+    g.fillStyle=BT.rho>1.1?'#63e6be':C.water;g.globalAlpha=.5;g.fillRect(0,sy,W,H-sy);g.globalAlpha=1;line(g,0,sy,W,sy,C.bf,2);
+    g.save();if(draft>HH+.05)g.globalAlpha=.75;g.fillStyle=C.hull;g.strokeStyle='rgba(0,0,0,.6)';g.lineWidth=2;g.beginPath();g.moveTo(cx-bw/2-12,boatTop);g.lineTo(cx+bw/2+12,boatTop);g.lineTo(cx+bw/2,boatTop+bh);g.lineTo(cx-bw/2,boatTop+bh);g.closePath();g.fill();g.stroke();
+    const nb=Math.round(BT.cargo/400);for(let i=0;i<nb;i++){const col=i%4,row=Math.floor(i/4);rrect(g,cx-bw/2+6+col*(bw-12)/4,boatTop-(row+1)*bh*.34,(bw-12)/4-4,bh*.32,3,['#4dabf7','#ffd43b','#69db7c','#ff8787'][i%4],'rgba(0,0,0,.45)',1.2);}g.restore();
+    for(let d=.2;d<=1.001;d+=.2){const yy=boatTop+bh-d*sc;line(g,cx+bw/2+4,yy,cx+bw/2+14,yy,C.ink,1.2);text(g,nf(d*100,0),cx+bw/2+18,yy+4,{size:10.5,col:C.muted,mono:true});}
+    if(draft<=HH){line(g,cx-bw/2-30,sy,cx-bw/2-30,boatTop+bh,C.accent,1.5);text(g,'吃水 '+nf(draft*100,0)+' cm',cx-bw/2-36,(sy+boatTop+bh)/2+4,{size:14,bold:true,col:C.accent,align:'right',bg:C.panel});}
+    else text(g,'沉了！',cx,sy-30,{size:20,bold:true,col:C.red,align:'center'});
+    text(g,BT.rho===1?'河水（密度 1.00）':BT.rho===1.03?'海水（密度 1.03）':'死海（密度 1.24）',W-12,sy+22,{size:13,align:'right',col:C.muted});return;}
+  const sy=H*.12,sb=H*.92,Y=d=>sy+(sb-sy)*d/130,cx=W*.45,sw=W*.46,sh=(sb-sy)*12/130*1.6,yv=BT.y==null?20:BT.y,yc=Y(yv),frac=BT.bal/500;
+  g.fillStyle=C.water;g.globalAlpha=.5;g.fillRect(0,sy,W,sb-sy);g.globalAlpha=1;line(g,0,sy,W,sy,C.bf,2);g.fillStyle='#c2a878';g.fillRect(0,sb,W,H-sb);
+  const top=yc-sh/2;g.fillStyle='#495057';g.beginPath();g.ellipse(cx,yc,sw/2,sh/2,0,0,TAU);g.fill();rrect(g,cx-sw*.08,top-sh*.55,sw*.16,sh*.6,4,'#495057',null);
+  const tx=cx-sw*.3,tw=sw*.6,th=sh*.38,ty=yc-th/2;rrect(g,tx,ty,tw,th,4,'#dee2e6','rgba(0,0,0,.6)',1.5);g.fillStyle=C.water;g.fillRect(tx+2,ty+th-2-(th-4)*frac,tw-4,(th-4)*frac);
+  text(g,'水艙 '+BT.bal+' t',cx,ty+th/2+4,{size:11.5,bold:true,align:'center',col:'#212529'});
+  for(let d=0;d<=120;d+=20){line(g,W-46,Y(d),W-38,Y(d),C.ink,1);text(g,d+' m',W-34,Y(d)+4,{size:10.5,col:C.muted,mono:true});}
+  const M=SUBM+BT.bal,Bs=subB(yv),al=v=>Math.min(H*.18,v*.07);
+  arrow(g,cx+sw*.36,yc,cx+sw*.36,yc+al(M),C.wt,4);text(g,'重量 '+M+' t',cx+sw*.36+8,yc+al(M),{size:12.5,bold:true,col:C.wt,bg:C.panel});
+  arrow(g,cx-sw*.36,yc,cx-sw*.36,yc-al(Bs),C.bf,4);text(g,'浮力 '+nf(Bs,0)+' t',cx-sw*.36-8,yc-al(Bs)+12,{size:12.5,bold:true,col:C.bf,align:'right',bg:C.panel});
+};
+UI.boat=bUI;
+B.start();
+})();
+</script>
+</body>
+</html>
