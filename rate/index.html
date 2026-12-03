@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>反應速率與化學平衡</title>
+<meta name="description" content="五個實驗台：粒子碰撞與反應速率、顆粒大小（大理石與鹽酸）、溫度（硫代硫酸鈉與鹽酸）、催化劑（雙氧水與二氧化錳）、可逆反應與動態平衡。">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="自然科模擬動畫">
+<meta property="og:title" content="反應速率與化學平衡">
+<meta property="og:description" content="濃度、溫度、顆粒大小、催化劑怎麼影響反應快慢；可逆反應與平衡。">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700;900&display=swap">
+<link rel="stylesheet" href="../shared/ui.css">
+<link rel="stylesheet" href="../shared/kit.css">
+<style>
+:root{--pa:#1c7ed6;--pb:#e03131;--pp:#7048e8;--water:#e7f5ff;--gas:#d0ebff;--s:#f5d000}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--pa:#74c0fc;--pb:#ff8787;--pp:#b197fc;--water:#16324a;--gas:#1d3a52;--s:#ffd43b}}
+:root[data-theme="dark"]{--pa:#74c0fc;--pb:#ff8787;--pp:#b197fc;--water:#16324a;--gas:#1d3a52;--s:#ffd43b}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <div class="eyebrow"><a href="../">自然科模擬動畫</a> · 國2 下 · 反應速率與平衡</div>
+      <h1>反應速率與化學平衡</h1>
+    </div>
+    <p>五個實驗台：先用粒子碰撞看反應為什麼有快有慢，再分別做顆粒大小、溫度、催化劑三個實驗，最後看可逆反應怎麼達到平衡。</p>
+  </header>
+
+  <nav class="panel benchbar" aria-label="實驗台">
+    <span class="tlabel">實驗台</span>
+    <span class="seg" id="benchSeg" role="group">
+      <button data-v="col" aria-pressed="true"><span class="n">1</span>粒子碰撞</button>
+      <button data-v="area" aria-pressed="false"><span class="n">2</span>顆粒大小</button>
+      <button data-v="temp" aria-pressed="false"><span class="n">3</span>溫度</button>
+      <button data-v="cat" aria-pressed="false"><span class="n">4</span>催化劑</button>
+      <button data-v="eq" aria-pressed="false"><span class="n">5</span>可逆反應與平衡</button>
+    </span>
+  </nav>
+
+  <!-- ============ 1 粒子碰撞 ============ -->
+  <section class="bench" id="b-col">
+    <section class="panel">
+      <div class="toolbar">
+        <span class="tlabel">濃度（粒子數）</span>
+        <span class="seg" id="aN"><button data-v="8">低</button><button data-v="16" aria-pressed="true">中</button><button data-v="28">高</button></span>
+        <div class="slider" style="min-width:220px"><span class="tlabel">溫度</span><input type="range" id="aT" min="10" max="80" step="5" value="30"><output id="aTo"></output></div>
+        <label class="tog"><input type="checkbox" id="aCat"> 加催化劑</label>
+      </div>
+      <div class="toolbar">
+        <button class="btn primary" id="aRun">⏸ 暫停</button><button class="btn" id="aReset">⟲ 重新開始</button><button class="btn" id="aPin">📌 記住這條曲線</button><button class="btn" id="aClr">✕ 清掉記住的</button>
+      </div>
+    </section>
+    <div class="grid2">
+      <section class="panel"><div class="cbox"><canvas class="cv" id="cvA" aria-label="粒子碰撞"></canvas></div>
+        <p class="hint">藍色和紅色是兩種反應物的粒子，要互相<b>碰撞</b>才可能反應。撞得夠用力才會變成產物（紫色的一對），叫做有效碰撞；力道不夠就只是彈開。</p></section>
+      <section class="panel box"><h3>反應進行得怎麼樣</h3>
+        <dl class="fk">
+          <dt>經過時間</dt><dd id="aTime"></dd>
+          <dt>紅藍粒子碰撞次數</dt><dd id="aHit"></dd>
+          <dt>其中有效碰撞</dt><dd id="aEff"></dd>
+          <dt>已生成的產物</dt><dd class="big" id="aProd"></dd>
+        </dl>
+        <div class="cbox" style="margin-top:8px"><canvas class="cv" id="cvAG" aria-label="產物量隨時間變化"></canvas></div>
+      </section>
+    </div>
+    <div class="verdict" id="aSay"></div>
+    <section class="panel box"><h3>影響反應速率的因素</h3>
+      <table class="tb" style="text-align:left">
+        <tr><th>因素</th><th>怎麼改</th><th>為什麼變快</th><th>生活例子</th></tr>
+        <tr><td>本質（活性）</td><td>換一種物質</td><td>有些物質本來就容易反應</td><td>鈉遇水很劇烈，鐵生鏽很慢</td></tr>
+        <tr><td>濃度</td><td>濃度越大</td><td>粒子越擠，碰撞次數越多</td><td>在純氧中燃燒比在空氣中劇烈</td></tr>
+        <tr><td>接觸面積</td><td>顆粒越小</td><td>露在外面能被撞到的表面越多</td><td>木屑比木塊好燒；麵粉廠怕粉塵爆炸</td></tr>
+        <tr><td>溫度</td><td>溫度越高</td><td>粒子跑得快，撞得多也撞得用力</td><td>食物放冰箱比較不容易壞</td></tr>
+        <tr><td>催化劑</td><td>加入催化劑</td><td>讓反應比較容易發生，本身不被消耗</td><td>二氧化錳加快雙氧水分解；體內的酵素</td></tr>
+      </table>
+    </section>
+  </section>
+
+  <!-- ============ 2 顆粒大小 ============ -->
+  <section class="bench" id="b-area" hidden>
+    <section class="panel">
+      <div class="toolbar">
+        <span class="tlabel">2 公克的大理石</span>
+        <span class="seg" id="bSize"><button data-v="1" aria-pressed="true">一整塊</button><button data-v="2">敲成小塊</button><button data-v="4">磨成粉</button></span>
+        <span class="tlabel">鹽酸（足量）</span>
+        <span class="seg" id="bConc"><button data-v="0.5">0.5 M</button><button data-v="1" aria-pressed="true">1 M</button><button data-v="2">2 M</button></span>
+        <div class="slider" style="min-width:200px"><span class="tlabel">溫度</span><input type="range" id="bT" min="10" max="50" step="5" value="25"><output id="bTo"></output></div>
+      </div>
+      <div class="toolbar">
+        <button class="btn primary" id="bRun">▶ 把大理石丟進去</button><button class="btn" id="bPin">📌 記住這條曲線</button><button class="btn" id="bClr">✕ 清掉記住的</button>
+      </div>
+    </section>
+    <div class="grid2 even">
+      <section class="panel"><div class="cbox"><canvas class="cv" id="cvB" aria-label="大理石與鹽酸"></canvas></div>
+        <p class="hint">大理石（碳酸鈣）和鹽酸反應產生二氧化碳，用針筒收集並讀體積。CaCO₃ ＋ 2HCl → CaCl₂ ＋ H₂O ＋ CO₂</p></section>
+      <section class="panel"><div class="cbox"><canvas class="cv" id="cvBG" aria-label="氣體體積隨時間變化"></canvas></div>
+        <p class="hint">曲線<b>越陡</b>＝反應越快；曲線變平＝反應結束。大理石一樣多、鹽酸足量時，最後收集到的氣體<b>一樣多</b>。</p></section>
+    </div>
+    <div class="verdict" id="bSay"></div>
+    <section class="panel box"><h3>切得越細，表面積越大</h3>
+      <table class="tb">
+        <tr><th>邊長 4 公分的正方體</th><th>塊數</th><th>每塊表面積</th><th>總表面積</th><th>總體積</th></tr>
+        <tr><td>不切</td><td>1</td><td>6×4×4＝96 cm²</td><td><b>96 cm²</b></td><td>64 cm³</td></tr>
+        <tr><td>切成邊長 2 公分</td><td>8</td><td>6×2×2＝24 cm²</td><td><b>192 cm²</b></td><td>64 cm³</td></tr>
+        <tr><td>切成邊長 1 公分</td><td>64</td><td>6×1×1＝6 cm²</td><td><b>384 cm²</b></td><td>64 cm³</td></tr>
+      </table>
+      <p class="mini">邊長每切成一半，總表面積變 2 倍，但總體積（總質量）不變。反應只發生在表面，所以粉末反應最快，但能產生的氣體總量不會變多。</p>
+    </section>
+  </section>
+
+  <!-- ============ 3 溫度 ============ -->
+  <section class="bench" id="b-temp" hidden>
+    <section class="panel">
+      <div class="toolbar">
+        <div class="slider" style="min-width:240px"><span class="tlabel">溶液溫度</span><input type="range" id="cT" min="10" max="60" step="5" value="20"><output id="cTo"></output></div>
+        <span class="tlabel">硫代硫酸鈉濃度</span>
+        <span class="seg" id="cC"><button data-v="0.5">稀</button><button data-v="1" aria-pressed="true">中</button><button data-v="2">濃</button></span>
+        <button class="btn primary" id="cRun">▶ 倒入鹽酸，開始計時</button><button class="btn" id="cClr">✕ 清掉紀錄</button>
+      </div>
+    </section>
+    <div class="grid2 even">
+      <section class="panel"><div class="cbox"><canvas class="cv" id="cvC" aria-label="硫代硫酸鈉與鹽酸"></canvas></div>
+        <p class="hint">錐形瓶放在畫了 ✕ 的白紙上。反應產生黃色的硫，溶液越來越混濁；從上面往下看，到 ✕ <b>剛好看不見</b>時按停碼錶。</p></section>
+      <section class="panel"><div class="cbox"><canvas class="cv" id="cvCG" aria-label="遮住記號的時間與溫度"></canvas></div>
+        <p class="hint">每做一次，圖上就多一個點。多做幾個溫度，把點連起來看趨勢。</p></section>
+    </div>
+    <div class="verdict" id="cSay"></div>
+    <section class="panel box"><h3>這個實驗在比什麼</h3>
+      <ul>
+        <li>Na₂S₂O₃ ＋ 2HCl → 2NaCl ＋ H₂O ＋ SO₂ ＋ <b>S↓</b>：生成<b>黃色的硫</b>沉澱，還有刺激性臭味的二氧化硫。</li>
+        <li>每次都等到硫<b>一樣多</b>（剛好遮住 ✕），所以花的時間越短，代表反應越快。</li>
+        <li>溫度越高，時間越短。大約每升高 10 ℃，反應速率變成 2 倍、時間變成一半（只是概略的經驗值）。</li>
+        <li>溫度只改變快慢。反應物一樣多，最後生成的硫<b>一樣多</b>。</li>
+      </ul>
+    </section>
+  </section>
+
+  <!-- ============ 4 催化劑 ============ -->
+  <section class="bench" id="b-cat" hidden>
+    <section class="panel">
+      <div class="toolbar">
+        <span class="tlabel">在雙氧水裡加</span>
+        <span class="seg" id="dCat"><button data-v="none" aria-pressed="true">什麼都不加</button><button data-v="mno2">二氧化錳（黑色粉末）</button><button data-v="liver">一小塊豬肝</button></span>
+        <span class="tlabel">雙氧水</span>
+        <span class="seg" id="dV"><button data-v="10" aria-pressed="true">10 毫升</button><button data-v="20">20 毫升</button></span>
+      </div>
+      <div class="toolbar">
+        <button class="btn primary" id="dRun">▶ 開始</button><button class="btn" id="dPin">📌 記住這條曲線</button><button class="btn" id="dClr">✕ 清掉記住的</button>
+      </div>
+    </section>
+    <div class="grid2 even">
+      <section class="panel"><div class="cbox"><canvas class="cv" id="cvD" aria-label="雙氧水分解"></canvas></div>
+        <p class="hint">2H₂O₂ → 2H₂O ＋ O₂。雙氧水（過氧化氫水溶液）自己就會慢慢分解放出氧氣，只是非常慢。</p></section>
+      <section class="panel"><div class="cbox"><canvas class="cv" id="cvDG" aria-label="氧氣體積隨時間變化"></canvas></div>
+        <p class="hint">加了催化劑，曲線變陡很多，但最後的高度不變：氧氣的總量由雙氧水的量決定。</p></section>
+    </div>
+    <div class="verdict" id="dSay"></div>
+    <section class="panel box"><h3>催化劑的三個特點</h3>
+      <ul>
+        <li><b>改變反應速率</b>（通常是加快），但<b>不會讓產物變多</b>。</li>
+        <li>反應前後，催化劑的<b>質量和化學性質都不變</b>，可以重複使用。寫反應式時寫在箭號上面，不算反應物。</li>
+        <li>催化劑有<b>專一性</b>：一種催化劑只對某些反應有用。生物體內的催化劑叫<b>酵素</b>（酶），例如肝臟裡的過氧化氫酶。</li>
+      </ul>
+    </section>
+  </section>
+
+  <!-- ============ 5 可逆反應與平衡 ============ -->
+  <section class="bench" id="b-eq" hidden>
+    <section class="panel">
+      <div class="toolbar">
+        <span class="tlabel">例子</span>
+        <span class="seg" id="eKind"><button data-v="water" aria-pressed="true">瓶子裡的水：蒸發與凝結</button><button data-v="cr">鉻酸鉀溶液：黃色與橘色</button></span>
+      </div>
+      <div class="toolbar" id="eBarW">
+        <span class="seg" id="eLid"><button data-v="1" aria-pressed="true">蓋上蓋子（密閉）</button><button data-v="0">打開蓋子</button></span>
+        <div class="slider" style="min-width:220px"><span class="tlabel">溫度</span><input type="range" id="eT" min="10" max="60" step="5" value="25"><output id="eTo"></output></div>
+        <button class="btn" id="eReset">⟲ 重新開始</button>
+      </div>
+      <div class="toolbar" id="eBarC" hidden>
+        <button class="btn" id="eAcid">＋ 滴入稀硫酸（加酸）</button><button class="btn" id="eBase">＋ 滴入氫氧化鈉（加鹼）</button><button class="btn" id="eCrR">⟲ 換一杯新的</button>
+      </div>
+    </section>
+    <div class="grid2 even">
+      <section class="panel"><div class="cbox"><canvas class="cv" id="cvE" aria-label="可逆反應"></canvas></div><p class="hint" id="eHint"></p></section>
+      <section class="panel"><div class="cbox"><canvas class="cv" id="cvEG" aria-label="速率或粒子數"></canvas></div><p class="hint" id="eHint2"></p></section>
+    </div>
+    <div class="verdict" id="eSay"></div>
+    <div class="grid2 even">
+      <section class="panel box"><h3>可逆反應</h3>
+        <ul>
+          <li>有些變化可以<b>往兩個方向進行</b>：反應物變成產物（正反應），產物也能變回反應物（逆反應），用 ⇌ 表示。</li>
+          <li>例：水 ⇌ 水蒸氣；2CrO₄²⁻（黃）＋ 2H⁺ ⇌ Cr₂O₇²⁻（橘）＋ H₂O。</li>
+          <li>要在<b>密閉</b>的系統裡才會達到平衡；打開蓋子，水蒸氣一直跑掉，就只會越蒸越少。</li>
+        </ul>
+      </section>
+      <section class="panel box"><h3>平衡不是停止</h3>
+        <ul>
+          <li>達到平衡時，<b>正反應和逆反應的速率相等</b>，所以各物質的量不再改變，外表看起來像停了。</li>
+          <li>其實兩個方向都還在進行，所以叫<b>動態平衡</b>。</li>
+          <li>平衡時，反應物和產物的量<b>不一定相等</b>，只是不再變化。</li>
+          <li>改變條件（濃度、溫度…）會打破平衡，反應會往某一邊多進行一些，再達到新的平衡。</li>
+        </ul>
+      </section>
+    </div>
+  </section>
+
+  <div class="notes">
+    <div><h2>變快不等於變多</h2><p>顆粒磨細、加熱、加催化劑，都只是讓反應<b>快一點結束</b>。產物的總量是反應物的量決定的。圖上看的是曲線的<b>斜率</b>（快慢）和<b>最後的高度</b>（總量），兩件事要分開看。</p></div>
+    <div><h2>催化劑不是反應物</h2><p>二氧化錳在反應前後質量不變，所以不會出現在反應式的左右兩邊，而是寫在箭號上方。</p></div>
+    <div><h2>溫度升高，所有反應都變快</h2><p>不管是吸熱還是放熱反應，溫度升高速率都會增加，因為粒子動得更快、碰撞更多也更用力。</p></div>
+    <div><h2>平衡時不是各佔一半</h2><p>「平衡」是指速率相等，不是數量相等。密閉瓶子裡平衡時，水還是比水蒸氣多得多。</p></div>
+  </div>
+</div>
+<script src="../shared/site.js"></script>
+<script src="../shared/kit.js"></script>
+<script>
+(()=>{
+const {$,clamp,TAU,C,fit,segSet,segOn,text,line,arrow,ball,rrect,nf,rnd}=KIT;
+const B=KIT.benches(['col','area','temp','cat','eq'],['pa','pb','pp','water','gas','s']);
+const {DRAW,TICK,UI,kick}=B,slider=KIT.slider,tog=KIT.tog;
+/* 共用：畫「量–時間」圖。curves：[{f(t),col,dash,w,upto,label}] */
+function graph(g,W,H,{tmax,vmax,xl,yl,curves,xstep,dot}){const x0=48,x1=W-14,y0=24,y1=H-36,X=t=>x0+(x1-x0)*t/tmax,Y=v=>y1-(y1-y0)*v/vmax;
+  line(g,x0,y0,x0,y1,C.ink,1.5);line(g,x0,y1,x1,y1,C.ink,1.5);text(g,yl,x0+6,y0-8,{size:12,col:C.muted});text(g,xl,x1,y1+29,{size:12,col:C.muted,align:'right'});
+  for(let t=0;t<=tmax+1e-9;t+=xstep)text(g,String(Math.round(t)),X(t),y1+15,{size:11,col:C.muted,align:'center',mono:true});
+  for(let k=1;k<=4;k++){const v=vmax*k/4;line(g,x0,Y(v),x1,Y(v),C.line,1);text(g,String(Math.round(v)),x0-6,Y(v)+4,{size:11,col:C.muted,align:'right',mono:true});}
+  curves.forEach(c=>{g.strokeStyle=c.col;g.lineWidth=c.w||2.5;g.setLineDash(c.dash||[]);g.beginPath();const up=c.upto==null?tmax:Math.min(tmax,c.upto);for(let i=0;i<=160;i++){const t=up*i/160;i?g.lineTo(X(t),Y(c.f(t))):g.moveTo(X(t),Y(c.f(t)));}g.stroke();g.setLineDash([]);
+    if(c.label)text(g,c.label,Math.min(X(up)+6,x1-4),Y(c.f(up))-6,{size:11.5,col:c.col,bold:true,align:X(up)>x1-90?'right':'left',bg:C.panel});
+    if(c.upto!=null&&dot)ball(g,X(up),Y(c.f(up)),5,c.col,C.panel,2);});return{X,Y,x0,x1,y0,y1};}
+function flask(g,cx,by,w,h,liq,a){const nx=w*.16,ny=by-h;g.beginPath();g.moveTo(cx-nx,ny);g.lineTo(cx-nx,ny+h*.3);g.lineTo(cx-w/2,by);g.lineTo(cx+w/2,by);g.lineTo(cx+nx,ny+h*.3);g.lineTo(cx+nx,ny);
+  g.save();g.clip();g.fillStyle=C.water;g.fillRect(cx-w/2,by-h*.42,w,h*.42);if(liq){g.globalAlpha=a;g.fillStyle=liq;g.fillRect(cx-w/2,by-h*.42,w,h*.42);}g.restore();g.strokeStyle=C.ink;g.lineWidth=2.5;g.setLineDash([]);g.stroke();}
+function syringe(g,x,y,w,h,frac,label){rrect(g,x,y,w,h,4,C.panel,C.ink,2);g.fillStyle=C.gas;g.fillRect(x+2,y+2,(w-4)*frac,h-4);const px=x+2+(w-4)*frac;g.fillStyle=C.muted;g.fillRect(px,y+1,6,h-2);line(g,px+6,y+h/2,x+w+26,y+h/2,C.muted,4);
+  line(g,x+w+26,y+4,x+w+26,y+h-4,C.muted,4);for(let i=1;i<5;i++)line(g,x+w*i/5,y+h-8,x+w*i/5,y+h,C.muted,1);text(g,label,x+w/2,y-8,{size:13,bold:true,align:'center',mono:true});}
+function bubbles(g,cx,by,w,h,rate,ph){const n=Math.round(clamp(rate,0,1)*14);for(let i=0;i<n;i++){const u=(ph*.8+i/n)%1;ball(g,cx+Math.sin(i*2.7)*w*.3*(1-u*.5),by-6-h*.36*u,2.5+((i*7)%3),'rgba(255,255,255,.75)',C.ink,.8);}}
+
+/* ============ 1 粒子碰撞 ============ */
+const A={n:16,T:30,cat:false,run:true,t:0,ps:[],hit:0,eff:0,prod:0,log:[],pins:[],fx:[],W:1,H:1};
+const aSpd=()=>.55+.9*(A.T-10)/70,aThr=()=>(A.cat?.62:1.18);
+function aInit(){A.t=0;A.hit=0;A.eff=0;A.prod=0;A.log=[[0,0]];A.fx=[];A.ps=[];
+  for(let i=0;i<A.n*2;i++){const a=rnd(0,TAU),v=rnd(.5,1.5);A.ps.push({k:i<A.n?'a':'b',x:rnd(.05,.95),y:rnd(.06,.94),vx:Math.cos(a)*v,vy:Math.sin(a)*v,cd:0});}aUI();kick();}
+segOn($('aN'),v=>{A.n=+v;segSet($('aN'),v);aInit();});slider('aT',v=>{A.T=v;aUI();},v=>v+' ℃');tog('aCat',v=>{A.cat=v;aUI();});
+$('aRun').onclick=()=>{A.run=!A.run;$('aRun').textContent=A.run?'⏸ 暫停':'▶ 繼續';$('aRun').classList.toggle('primary',A.run);kick();};$('aReset').onclick=aInit;
+$('aPin').onclick=()=>{A.pins.push({log:A.log.slice(),n:A.n,lab:`${A.n===8?'低':A.n===16?'中':'高'}濃度 ${A.T}℃${A.cat?' 催化劑':''}`});if(A.pins.length>3)A.pins.shift();kick();};$('aClr').onclick=()=>{A.pins=[];kick();};
+function aUI(){$('aTime').textContent=nf(A.t,1)+' 秒';$('aHit').textContent=A.hit+' 次';$('aEff').textContent=A.eff+' 次';$('aProd').textContent=`${A.prod}／${A.n} 對`;
+  $('aSay').innerHTML=A.prod>=A.n?`反應物用完了，共花 <b>${nf(A.t,1)} 秒</b>。按「記住這條曲線」，再改一個條件（濃度、溫度或催化劑）重做一次比比看。`
+    :`粒子要先<b>碰撞</b>才可能反應，而且要撞得夠用力。目前紅藍粒子撞了 ${A.hit} 次，其中 ${A.eff} 次是有效碰撞。`
+     +`<b>濃度大</b> → 粒子擠，碰撞次數多；<b>溫度高</b> → 粒子快，撞得多也撞得用力；<b>催化劑</b> → 門檻降低，比較輕的碰撞也算數。三種都會讓曲線變陡，但最後的產物量只跟一開始放了多少粒子有關。`;}
+TICK.col=dt=>{if(!A.run)return false;const sp=aSpd(),R=.03;A.t+=dt;
+  A.ps.forEach(p=>{p.x+=p.vx*sp*dt*.22;p.y+=p.vy*sp*dt*.22*A.W/A.H;if(p.x<.02||p.x>.98){p.vx*=-1;p.x=clamp(p.x,.02,.98);}if(p.y<.03||p.y>.97){p.vy*=-1;p.y=clamp(p.y,.03,.97);}p.cd=Math.max(0,p.cd-dt);});
+  for(let i=0;i<A.ps.length;i++)for(let j=i+1;j<A.ps.length;j++){const p=A.ps[i],q=A.ps[j];if(p.k==='p'||q.k==='p'||p.k===q.k||p.cd>0||q.cd>0)continue;
+    const dx=p.x-q.x,dy=(p.y-q.y)*A.H/A.W;if(dx*dx+dy*dy>R*R)continue;A.hit++;const rv=Math.hypot(p.vx-q.vx,p.vy-q.vy)*sp;
+    if(rv>aThr()){A.eff++;A.prod++;p.k='p';p.vx=(p.vx+q.vx)/2;p.vy=(p.vy+q.vy)/2;A.ps.splice(j,1);A.fx.push({x:p.x,y:p.y,t:0,ok:1});A.log.push([A.t,A.prod]);j--;break;}
+    else{[p.vx,q.vx]=[q.vx,p.vx];[p.vy,q.vy]=[q.vy,p.vy];p.cd=q.cd=.35;A.fx.push({x:(p.x+q.x)/2,y:(p.y+q.y)/2,t:0,ok:0});}}
+  A.fx.forEach(f=>f.t+=dt*2.6);A.fx=A.fx.filter(f=>f.t<1);if(A.prod>=A.n&&A.run){A.log.push([A.t,A.prod]);}
+  if(Math.floor(A.t*5)!==A._l){A._l=Math.floor(A.t*5);aUI();}return A.prod<A.n||A.fx.length>0;};
+DRAW.col=()=>{const {g,W,H}=fit($('cvA'),.7,280,520);A.W=W;A.H=H;const r=Math.max(6,W*.014);rrect(g,3,3,W-6,H-6,10,null,C.line,2);
+  A.fx.forEach(f=>{g.globalAlpha=1-f.t;ball(g,f.x*W,f.y*H,r*(1.4+3*f.t),null,f.ok?'#fab005':C.muted,f.ok?3:1.5);g.globalAlpha=1;});
+  A.ps.forEach(p=>{const x=p.x*W,y=p.y*H;if(p.k==='p'){ball(g,x-r*.7,y,r,C.pa,'rgba(0,0,0,.4)');ball(g,x+r*.7,y,r,C.pb,'rgba(0,0,0,.4)');ball(g,x,y,r*2.1,null,C.pp,2);}else ball(g,x,y,r,p.k==='a'?C.pa:C.pb,'rgba(0,0,0,.4)');});
+  if(A.cat)text(g,'有催化劑：比較輕的碰撞也能反應',10,H-12,{size:12,col:C.accent,bold:true,bg:C.panel});
+  const gg=fit($('cvAG'),.56,180,300),tm=Math.max(20,A.t*1.15,...A.pins.map(p=>p.log[p.log.length-1][0]*1.1)),nm=Math.max(A.n,...A.pins.map(p=>p.n));
+  const stepF=log=>t=>{let v=0;for(const e of log){if(e[0]<=t)v=e[1];else break;}return v;};
+  graph(gg.g,gg.W,gg.H,{tmax:tm,vmax:nm,xl:'時間（秒）',yl:'產物（對）',xstep:tm>60?20:tm>30?10:5,dot:true,
+    curves:[...A.pins.map(p=>({f:stepF(p.log),col:C.muted,dash:[5,4],w:2,upto:p.log[p.log.length-1][0],label:p.lab})),{f:stepF(A.log),col:C.accent,w:3,upto:A.t}]});
+};
+UI.col=()=>{if(!A.ps.length)aInit();else aUI();};
+
+/* ============ 2、4 共用：產生氣體的實驗 ============ */
+function gasRun(S,kOf,vmaxOf){return{start(){S.t=0;S.run=true;S.k=kOf();S.vm=vmaxOf();},v:t=>S.vm*(1-Math.exp(-S.k*t)),rate:t=>S.k*Math.exp(-S.k*t)};}
+/* ---- 2 顆粒大小 ---- */
+const Bq={size:1,conc:1,T:25,run:false,t:0,k:0,vm:480,pins:[],ph:0,done:false};
+const bK=()=>.012*Bq.size*Bq.conc*Math.pow(2,(Bq.T-25)/10),bR=gasRun(Bq,bK,()=>480),SZ={1:'一整塊',2:'小塊',4:'粉末'};
+segOn($('bSize'),v=>{Bq.size=+v;segSet($('bSize'),v);bStop();});segOn($('bConc'),v=>{Bq.conc=+v;segSet($('bConc'),v);bStop();});slider('bT',v=>{Bq.T=v;bStop();},v=>v+' ℃');
+function bStop(){Bq.run=false;Bq.t=0;Bq.done=false;Bq.k=bK();bUI();kick();}
+$('bRun').onclick=()=>{bR.start();Bq.done=false;bUI();kick();};
+$('bPin').onclick=()=>{if(Bq.t>0){Bq.pins.push({k:Bq.k,vm:Bq.vm,lab:`${SZ[Bq.size]} ${Bq.conc}M ${Bq.T}℃`});if(Bq.pins.length>3)Bq.pins.shift();kick();}};$('bClr').onclick=()=>{Bq.pins=[];kick();};
+function bUI(){const v=Bq.t>0?bR.v(Bq.t):0,half=Math.log(2)/bK();
+  $('bSay').innerHTML=Bq.t<=0?`現在的條件：${SZ[Bq.size]}、${Bq.conc} M 鹽酸、${Bq.T} ℃。按「把大理石丟進去」。預估收集到一半的氣體要 <b>${nf(half,0)} 秒</b>。`
+    :`${SZ[Bq.size]}的大理石，經過 ${nf(Bq.t,0)} 秒收集到 <b>${nf(v,0)} mL</b> 的二氧化碳。`+(Bq.done?'反應結束，總共約 <b>480 mL</b>——不管是整塊還是粉末，2 公克的大理石能產生的氣體就是這麼多。':'剛開始鹽酸最濃、冒泡最快，之後越來越慢（曲線越來越平）。')
+     +'　按「記住這條曲線」，換一種顆粒大小再做一次：粉末的曲線陡很多，但最後一樣高。';}
+TICK.area=dt=>{if(!Bq.run)return false;Bq.t+=dt*10;Bq.ph+=dt;if(bR.v(Bq.t)>=Bq.vm*.995||Bq.t>600){Bq.run=false;Bq.done=true;}bUI();return Bq.run;};
+DRAW.area=()=>{const {g,W,H}=fit($('cvB'),.72,280,520),cx=W*.36,by=H*.9,fw=W*.46,fh=H*.6,v=Bq.t>0?bR.v(Bq.t):0,left=1-v/480;
+  flask(g,cx,by,fw,fh,null,0);
+  /* 大理石 */
+  g.fillStyle='#dee2e6';g.strokeStyle='rgba(0,0,0,.45)';g.lineWidth=1.2;const n=Bq.size===1?1:Bq.size===2?8:40,sz=(Bq.size===1?fw*.2:Bq.size===2?fw*.09:fw*.03)*Math.cbrt(Math.max(.02,left));
+  if(Bq.t>0)for(let i=0;i<n;i++){const px=cx+(n===1?0:((i*37)%100/100-.5)*fw*.62),py=by-sz/2-3-(n>8?((i*13)%5)*sz*.6:0);g.beginPath();g.roundRect(px-sz/2,py-sz/2,sz,sz,sz*.2);g.fill();g.stroke();}
+  else{text(g,'大理石 2 公克（'+SZ[Bq.size]+'）',cx,by-fh-34,{size:12.5,col:C.muted,align:'center'});const sz0=Bq.size===1?fw*.2:Bq.size===2?fw*.09:fw*.03;for(let i=0;i<n;i++){const px=cx+(n===1?0:((i*37)%100/100-.5)*fw*.5),py=by-fh-14-(n>8?((i*13)%4)*sz0*.7:0);g.beginPath();g.roundRect(px-sz0/2,py-sz0/2,sz0,sz0,sz0*.2);g.fill();g.stroke();}}
+  if(Bq.run)bubbles(g,cx,by,fw,fh,bR.rate(Bq.t)/.05,Bq.ph);
+  text(g,Bq.conc+' M 鹽酸　'+Bq.T+' ℃',cx,by+18,{size:12,col:C.muted,align:'center'});
+  /* 導管與針筒 */
+  const sx=W*.58,sy=H*.14,sw=W*.3,sh=H*.1;g.strokeStyle=C.ink;g.lineWidth=2;g.beginPath();g.moveTo(cx,by-fh);g.lineTo(cx,sy+sh/2);g.lineTo(sx,sy+sh/2);g.stroke();
+  syringe(g,sx,sy,sw,sh,clamp(v/500,0,1),nf(v,0)+' mL');text(g,'CO₂',sx+sw/2,sy+sh+18,{size:12,col:C.muted,align:'center'});
+  text(g,'經過 '+nf(Bq.t,0)+' 秒',W*.74,H*.5,{size:15,bold:true,align:'center'});
+  const gg=fit($('cvBG'),.72,280,520);graph(gg.g,gg.W,gg.H,{tmax:300,vmax:520,xl:'時間（秒）',yl:'CO₂ 體積（mL）',xstep:60,dot:true,
+    curves:[...Bq.pins.map(p=>({f:t=>p.vm*(1-Math.exp(-p.k*t)),col:C.muted,dash:[5,4],w:2,label:p.lab,upto:Math.min(300,5/p.k)})),...(Bq.t>0?[{f:bR.v,col:C.accent,w:3,upto:Bq.t}]:[])]});
+};
+UI.area=bUI;
+/* ---- 4 催化劑 ---- */
+const Dq={cat:'none',vol:10,run:false,t:0,k:0,vm:108,pins:[],ph:0,done:false};
+const DK={none:.0004,mno2:.06,liver:.035},DN={none:'不加',mno2:'二氧化錳',liver:'豬肝'},dR=gasRun(Dq,()=>DK[Dq.cat],()=>Dq.vol*10.8);
+segOn($('dCat'),v=>{Dq.cat=v;segSet($('dCat'),v);dStop();});segOn($('dV'),v=>{Dq.vol=+v;segSet($('dV'),v);dStop();});
+function dStop(){Dq.run=false;Dq.t=0;Dq.done=false;Dq.k=DK[Dq.cat];Dq.vm=Dq.vol*10.8;dUI();kick();}
+$('dRun').onclick=()=>{dR.start();Dq.done=false;dUI();kick();};
+$('dPin').onclick=()=>{if(Dq.t>0){Dq.pins.push({k:Dq.k,vm:Dq.vm,lab:`${DN[Dq.cat]} ${Dq.vol}mL`});if(Dq.pins.length>3)Dq.pins.shift();kick();}};$('dClr').onclick=()=>{Dq.pins=[];kick();};
+function dUI(){const v=Dq.t>0?dR.v(Dq.t):0;
+  $('dSay').innerHTML=Dq.t<=0?'選好要不要加催化劑，按「開始」。'
+    :Dq.cat==='none'?`沒有催化劑：過了 ${nf(Dq.t,0)} 秒只收集到 <b>${nf(v,1)} mL</b> 氧氣，幾乎看不到氣泡。雙氧水自己會分解，只是非常慢（所以藥水要裝在深色瓶子裡、放陰涼處）。`
+    :`加了${DN[Dq.cat]}：立刻冒出大量氣泡，${nf(Dq.t,0)} 秒就收集到 <b>${nf(v,0)} mL</b> 氧氣。`+(Dq.done?`反應結束，共 ${nf(Dq.vm,0)} mL——和雙氧水的量成正比，跟催化劑無關。${Dq.cat==='mno2'?'把二氧化錳濾出來烘乾再秤，還是 <b>1.00 公克</b>，可以再拿來用。':'豬肝裡有過氧化氫酶，是生物體內的催化劑（酵素）。'}`:'');}
+TICK.cat=dt=>{if(!Dq.run)return false;Dq.t+=dt*8;Dq.ph+=dt;if(dR.v(Dq.t)>=Dq.vm*.995||Dq.t>240){Dq.run=false;Dq.done=Dq.cat!=='none';}dUI();return Dq.run;};
+DRAW.cat=()=>{const {g,W,H}=fit($('cvD'),.72,280,520),cx=W*.36,by=H*.9,fw=W*.46,fh=H*.6,v=Dq.t>0?dR.v(Dq.t):0;
+  flask(g,cx,by,fw,fh,null,0);
+  if(Dq.cat==='mno2'){g.fillStyle='#212529';for(let i=0;i<26;i++)g.fillRect(cx+((i*37)%100/100-.5)*fw*.7,by-5-((i*7)%3)*2,4,3);text(g,'MnO₂ 1.00 g',cx,by-fh*.5,{size:11.5,col:C.muted,align:'center'});}
+  if(Dq.cat==='liver'){g.fillStyle='#8a3b3b';g.beginPath();g.roundRect(cx-fw*.1,by-fw*.1-3,fw*.2,fw*.1,6);g.fill();}
+  if(Dq.run)bubbles(g,cx,by,fw,fh,dR.rate(Dq.t)/.05+ (Dq.cat==='none'?.04:0),Dq.ph);
+  text(g,'雙氧水 '+Dq.vol+' 毫升',cx,by+18,{size:12,col:C.muted,align:'center'});
+  const sx=W*.58,sy=H*.14,sw=W*.3,sh=H*.1;g.strokeStyle=C.ink;g.lineWidth=2;g.beginPath();g.moveTo(cx,by-fh);g.lineTo(cx,sy+sh/2);g.lineTo(sx,sy+sh/2);g.stroke();
+  syringe(g,sx,sy,sw,sh,clamp(v/230,0,1),nf(v,v<10?1:0)+' mL');text(g,'O₂',sx+sw/2,sy+sh+18,{size:12,col:C.muted,align:'center'});
+  text(g,'經過 '+nf(Dq.t,0)+' 秒',W*.74,H*.5,{size:15,bold:true,align:'center'});
+  if(Dq.done&&Dq.cat==='mno2')text(g,'反應後 MnO₂ 仍是 1.00 g',W*.74,H*.6,{size:12.5,bold:true,col:C.accent,align:'center'});
+  const gg=fit($('cvDG'),.72,280,520);graph(gg.g,gg.W,gg.H,{tmax:120,vmax:240,xl:'時間（秒）',yl:'O₂ 體積（mL）',xstep:20,dot:true,
+    curves:[...Dq.pins.map(p=>({f:t=>p.vm*(1-Math.exp(-p.k*t)),col:C.muted,dash:[5,4],w:2,label:p.lab,upto:Math.min(120,Math.max(40,5/p.k))})),...(Dq.t>0?[{f:dR.v,col:C.accent,w:3,upto:Math.min(120,Dq.t)}]:[])]});
+};
+UI.cat=dUI;
+
+/* ============ 3 溫度 ============ */
+const Tq={T:20,c:1,run:false,t:0,tEnd:40,recs:[],done:false};
+const tTime=(T,c)=>40*Math.pow(2,-(T-20)/10)/c;
+slider('cT',v=>{Tq.T=v;tStop();},v=>v+' ℃');segOn($('cC'),v=>{Tq.c=+v;segSet($('cC'),v);tStop();});
+function tStop(){Tq.run=false;Tq.t=0;Tq.done=false;tUI();kick();}
+$('cRun').onclick=()=>{Tq.t=0;Tq.tEnd=tTime(Tq.T,Tq.c);Tq.run=true;Tq.done=false;tUI();kick();};$('cClr').onclick=()=>{Tq.recs=[];kick();};
+function tUI(){const te=tTime(Tq.T,Tq.c);
+  $('cSay').innerHTML=Tq.done?`${Tq.T} ℃ 時，花了 <b>${nf(Tq.tEnd,1)} 秒</b> ✕ 才被遮住。`+(Tq.recs.length>1?`目前做過：${Tq.recs.slice().sort((a,b)=>a.T-b.T).map(r=>r.T+'℃ → '+nf(r.t,1)+' 秒').join('、')}。溫度越高，時間越短，反應越快。`:'把溫度調高 10 ℃ 再做一次，看時間是不是大約變成一半。')
+    :Tq.run?'計時中……溶液裡黃色的硫越來越多，✕ 越來越模糊。':`溫度 ${Tq.T} ℃。按「倒入鹽酸，開始計時」。`;}
+TICK.temp=dt=>{if(!Tq.run)return false;Tq.t+=dt*Math.max(1,Tq.tEnd/6);if(Tq.t>=Tq.tEnd){Tq.t=Tq.tEnd;Tq.run=false;Tq.done=true;Tq.recs=Tq.recs.filter(r=>!(r.T===Tq.T&&r.c===Tq.c));Tq.recs.push({T:Tq.T,c:Tq.c,t:Tq.tEnd});}tUI();return Tq.run;};
+DRAW.temp=()=>{const {g,W,H}=fit($('cvC'),.72,280,520),op=clamp(Tq.t/Tq.tEnd,0,1)*(Tq.t>0?1:0),a=1-Math.pow(1-op,1.6);
+  /* 側面 */
+  const cx=W*.28,by=H*.82,fw=W*.36,fh=H*.5;rrect(g,cx-fw*.7,by,fw*1.4,8,2,C.panel,C.ink,1.5);text(g,'✕',cx,by+2,{size:13,bold:true,align:'center'});
+  flask(g,cx,by,fw,fh,C.s,.85*a);text(g,'從旁邊看',cx,by+30,{size:12,col:C.muted,align:'center'});
+  /* 俯視 */
+  const tx=W*.72,ty=H*.5,r=Math.min(W*.2,H*.3);ball(g,tx,ty,r,C.panel,C.ink,2.5);g.save();g.beginPath();g.arc(tx,ty,r-2,0,TAU);g.clip();g.fillStyle=C.water;g.fillRect(tx-r,ty-r,2*r,2*r);
+  g.strokeStyle=C.ink;g.lineWidth=r*.16;g.lineCap='round';g.beginPath();g.moveTo(tx-r*.45,ty-r*.45);g.lineTo(tx+r*.45,ty+r*.45);g.moveTo(tx+r*.45,ty-r*.45);g.lineTo(tx-r*.45,ty+r*.45);g.stroke();g.lineCap='butt';
+  g.globalAlpha=Math.min(1,a*1.08);g.fillStyle=C.s;g.fillRect(tx-r,ty-r,2*r,2*r);g.globalAlpha=1;g.restore();ball(g,tx,ty,r*.34,null,C.ink,1.5);
+  text(g,'從上面往下看',tx,ty+r+22,{size:12,col:C.muted,align:'center'});
+  /* 碼錶 */
+  rrect(g,W*.5-70,H*.06,140,44,10,C.panel,C.ink,2);text(g,nf(Tq.t,1)+' 秒',W*.5,H*.06+30,{size:22,bold:true,align:'center',mono:true,col:Tq.done?C.accent:C.ink});
+  text(g,Tq.T+' ℃',cx,by-fh-12,{size:15,bold:true,align:'center',col:C.red});
+  if(Tq.done)text(g,'✕ 看不見了',tx,ty-r-12,{size:14,bold:true,col:C.accent,align:'center'});
+  /* 圖 */
+  const gg=fit($('cvCG'),.72,280,520),h=gg.g,x0=48,x1=gg.W-14,y0=24,y1=gg.H-36,X=T=>x0+(x1-x0)*(T-5)/60,Y=t=>y1-(y1-y0)*Math.min(t,170)/170;
+  line(h,x0,y0,x0,y1,C.ink,1.5);line(h,x0,y1,x1,y1,C.ink,1.5);text(h,'遮住 ✕ 的時間（秒）',x0+6,y0-8,{size:12,col:C.muted});text(h,'溫度（℃）',x1,y1+29,{size:12,col:C.muted,align:'right'});
+  for(let T=10;T<=60;T+=10)text(h,String(T),X(T),y1+15,{size:11,col:C.muted,align:'center',mono:true});for(let t=40;t<=160;t+=40){line(h,x0,Y(t),x1,Y(t),C.line,1);text(h,String(t),x0-6,Y(t)+4,{size:11,col:C.muted,align:'right',mono:true});}
+  const rs=Tq.recs.slice().sort((a,b)=>a.T-b.T);[.5,1,2].forEach(c=>{const p=rs.filter(r=>r.c===c);if(p.length>1){h.strokeStyle=C.accent;h.globalAlpha=c===Tq.c?1:.4;h.lineWidth=2;h.beginPath();p.forEach((r,i)=>i?h.lineTo(X(r.T),Y(r.t)):h.moveTo(X(r.T),Y(r.t)));h.stroke();h.globalAlpha=1;}});
+  rs.forEach(r=>{ball(h,X(r.T),Y(r.t),6,r.c===Tq.c?C.accent:C.muted,C.panel,2);text(h,nf(r.t,1),X(r.T)+8,Y(r.t)-6,{size:11.5,bold:true,col:r.c===Tq.c?C.accent:C.muted,bg:C.panel});});
+  if(!rs.length)text(h,'還沒有紀錄',(x0+x1)/2,(y0+y1)/2,{size:13,col:C.muted,align:'center'});
+};
+UI.temp=tUI;
+
+/* ============ 5 可逆反應與平衡 ============ */
+const Eq={kind:'water',lid:true,T:25,t:0,nv:0,vap:[],liq:1,hist:[],acid:.5,tgt:.5,drops:[]};
+const eEv=()=>3+9*(Eq.T-10)/50,EC=.16;   // 蒸發速率（顆/秒）；每顆水蒸氣每秒凝結的機率
+segOn($('eKind'),v=>{Eq.kind=v;segSet($('eKind'),v);$('eBarW').hidden=v!=='water';$('eBarC').hidden=v!=='cr';eUI();kick();});
+segOn($('eLid'),v=>{Eq.lid=v==='1';segSet($('eLid'),v);eUI();kick();});slider('eT',v=>{Eq.T=v;eUI();},v=>v+' ℃');
+function eReset(){Eq.t=0;Eq.vap=[];Eq.liq=1;Eq.hist=[];Eq.acc=0;eUI();kick();}$('eReset').onclick=eReset;
+$('eAcid').onclick=()=>{Eq.tgt=clamp(Eq.tgt+.25,0,1);Eq.drops.push({t:0,k:'a'});eUI();kick();};$('eBase').onclick=()=>{Eq.tgt=clamp(Eq.tgt-.25,0,1);Eq.drops.push({t:0,k:'b'});eUI();kick();};$('eCrR').onclick=()=>{Eq.acid=Eq.tgt=.5;eUI();kick();};
+function eUI(){if(Eq.kind==='water'){const n=Eq.vap.length,ev=eEv(),cd=n*EC,eqN=ev/EC;
+    $('eHint').textContent='藍色小點是跑到空氣裡的水分子（水蒸氣）。往上的箭頭是蒸發，往下的是凝結。';$('eHint2').textContent='紅線：每秒蒸發的分子數；藍線：每秒凝結的分子數。兩條線碰在一起就是平衡。';
+    $('eSay').innerHTML=!Eq.lid?'<b>打開蓋子</b>：水蒸氣一直跑到外面去，凝結永遠追不上蒸發，水只會越來越少，<b>達不到平衡</b>。'
+      :Math.abs(cd-ev)/ev<.12&&Eq.t>4?`<b>達到平衡了</b>：每秒蒸發約 ${nf(ev,1)} 顆、凝結約 ${nf(cd,1)} 顆，兩者相等，所以水面高度和水蒸氣的量都不再改變。但仔細看，分子還是不停地進進出出——這叫<b>動態平衡</b>。`
+      :`蓋上蓋子後，水一直在蒸發（每秒約 ${nf(ev,1)} 顆）。水蒸氣越多，撞回水面凝結的也越多（現在每秒約 ${nf(cd,1)} 顆）。等凝結追上蒸發，就平衡了。溫度越高，平衡時的水蒸氣越多（約 ${nf(eqN,0)} 顆）。`;}
+  else{const x=Eq.acid;$('eHint').textContent='鉻酸根 CrO₄²⁻ 是黃色，二鉻酸根 Cr₂O₇²⁻ 是橘色。';$('eHint2').textContent='兩種離子的相對含量。';
+    $('eSay').innerHTML='<b style="font-family:var(--f-mono)">2CrO₄²⁻（黃）＋ 2H⁺ ⇌ Cr₂O₇²⁻（橘）＋ H₂O</b><br>'+(Eq.tgt>.6?'加酸 → H⁺ 變多 → 反應往<b>右</b>多進行一些，橘色的 Cr₂O₇²⁻ 變多，溶液偏<b>橘</b>。':Eq.tgt<.4?'加鹼 → OH⁻ 把 H⁺ 中和掉、H⁺ 變少 → 反應往<b>左</b>進行，黃色的 CrO₄²⁻ 變多，溶液偏<b>黃</b>。':'現在兩種離子差不多，溶液是黃橘之間的顏色。試著加酸或加鹼。')
+      +'　加酸、加鹼可以來回變色好幾次，表示這是<b>可逆反應</b>。';}}
+TICK.eq=dt=>{Eq.t+=dt;if(Eq.kind==='water'){Eq.acc=(Eq.acc||0)+eEv()*dt;while(Eq.acc>=1&&Eq.liq>.05){Eq.acc-=1;Eq.vap.push({x:rnd(.08,.92),y:1,vx:rnd(-.2,.2),vy:-rnd(.2,.5),born:Eq.t});Eq.liq-=.0006;}
+    Eq.vap.forEach(p=>{p.vx+=rnd(-1,1)*dt;p.vy+=rnd(-1,1)*dt;const v=Math.hypot(p.vx,p.vy);if(v>.5&&!p.sink){p.vx*=.5/v;p.vy*=.5/v;}p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.x<.04||p.x>.96){p.vx*=-1;p.x=clamp(p.x,.04,.96);}
+      if(p.y<.03){if(Eq.lid){p.vy=Math.abs(p.vy);p.y=.03;}else p.dead=1;}if(!p.sink&&Eq.t-p.born>.5&&Math.random()<EC*dt)p.sink=1;if(p.sink){p.vy=.55;p.vx*=.9;}if(p.y>1){if(p.sink){p.dead=1;Eq.liq+=.0006;}else{p.vy=-Math.abs(p.vy);p.y=1;}}});
+    Eq.vap=Eq.vap.filter(p=>!p.dead);if(!Eq.hist.length||Eq.t-Eq.hist[Eq.hist.length-1][0]>.25){Eq.hist.push([Eq.t,eEv(),Eq.vap.length*EC]);if(Eq.hist.length>240)Eq.hist.shift();eUI();}}
+  else{Eq.acid+=(Eq.tgt-Eq.acid)*Math.min(1,dt*1.6);Eq.drops.forEach(d=>d.t+=dt*1.6);Eq.drops=Eq.drops.filter(d=>d.t<1);if(Math.abs(Eq.tgt-Eq.acid)<.004&&!Eq.drops.length)return false;}
+  return true;};
+DRAW.eq=()=>{const {g,W,H}=fit($('cvE'),.72,280,520);const gg=fit($('cvEG'),.72,280,520),h=gg.g;
+  if(Eq.kind==='water'){const bx0=W*.22,bx1=W*.78,bt=H*.1,bb=H*.92,ly=bb-(bb-bt)*.34*Eq.liq;
+    g.fillStyle=C.water;g.fillRect(bx0,ly,bx1-bx0,bb-ly);g.strokeStyle=C.ink;g.lineWidth=3;g.beginPath();g.moveTo(bx0,bt);g.lineTo(bx0,bb);g.lineTo(bx1,bb);g.lineTo(bx1,bt);g.stroke();
+    if(Eq.lid){rrect(g,bx0-8,bt-12,bx1-bx0+16,14,4,C.muted,C.ink,2);}else text(g,'水蒸氣跑掉了 ↑',W/2,bt-6,{size:12.5,col:C.red,bold:true,align:'center'});
+    Eq.vap.forEach(p=>ball(g,bx0+(bx1-bx0)*p.x,bt+6+(ly-bt-10)*p.y,4,C.pa,'rgba(0,0,0,.35)',.8));
+    arrow(g,W*.36,ly-6,W*.36,ly-40,C.red,3);text(g,'蒸發',W*.36,ly-46,{size:12,col:C.red,bold:true,align:'center'});arrow(g,W*.64,ly-40,W*.64,ly-6,C.blue,3);text(g,'凝結',W*.64,ly-46,{size:12,col:C.blue,bold:true,align:'center'});
+    text(g,'水　'+Eq.T+' ℃',W/2,(ly+bb)/2+5,{size:14,bold:true,align:'center'});text(g,'水蒸氣 '+Eq.vap.length+' 顆',bx1+6,bt+20,{size:12,col:C.muted});
+    const tm=Math.max(20,Eq.t),t0=Eq.hist.length?Eq.hist[0][0]:0,vm=Math.max(14,eEv()*1.35);
+    const G=graph(h,gg.W,gg.H,{tmax:Math.max(20,tm-t0),vmax:vm,xl:'時間（秒）',yl:'每秒的分子數',xstep:Math.max(5,Math.round((tm-t0)/5/5)*5),curves:[]});
+    [[1,C.red,'蒸發'],[2,C.blue,'凝結']].forEach(([k,col,nm])=>{h.strokeStyle=col;h.lineWidth=2.5;h.beginPath();Eq.hist.forEach((e,i)=>{const sm=k===2?(Eq.hist.slice(Math.max(0,i-6),i+1).reduce((s,q)=>s+q[2],0)/Math.min(i+1,7)):e[1];i?h.lineTo(G.X(e[0]-t0),G.Y(sm)):h.moveTo(G.X(e[0]-t0),G.Y(sm));});h.stroke();
+      const l=Eq.hist[Eq.hist.length-1];if(l)text(h,nm,G.x1-4,G.Y(k===2?l[2]:l[1])+(k===2?16:-8),{size:12,bold:true,col,align:'right',bg:C.panel});});}
+  else{const x=Eq.acid,mixc=(a,b,t)=>a.map((v,i)=>Math.round(v+(b[i]-v)*t)),c=mixc([250,220,20],[240,120,20],x),bx0=W*.26,bx1=W*.74,bt=H*.3,bb=H*.9;
+    g.fillStyle=`rgb(${c})`;g.fillRect(bx0+2,bt+20,bx1-bx0-4,bb-bt-22);g.strokeStyle=C.ink;g.lineWidth=3;g.beginPath();g.moveTo(bx0,bt);g.lineTo(bx0,bb);g.lineTo(bx1,bb);g.lineTo(bx1,bt);g.stroke();
+    Eq.drops.forEach(d=>{const y=H*.06+(bt+20-H*.06)*d.t;ball(g,W/2,y,6,d.k==='a'?'#ff8787':'#74c0fc',C.ink,1);text(g,d.k==='a'?'H⁺':'OH⁻',W/2+12,y+4,{size:12,bold:true});});
+    text(g,x>.62?'偏橘色':x<.38?'偏黃色':'黃橘之間',W/2,bt-8,{size:15,bold:true,align:'center'});
+    const x0=gg.W*.2,x1=gg.W*.8,y0=30,y1=gg.H-50,bw=(x1-x0)*.3;[[1-x,'CrO₄²⁻','黃色',[250,220,20],x0+bw*.3],[x,'Cr₂O₇²⁻','橘色',[240,120,20],x1-bw*1.3]].forEach(([v,nm,cn,col,bx])=>{const hh=(y1-y0)*v;h.fillStyle=`rgb(${col})`;h.fillRect(bx,y1-hh,bw,hh);h.strokeStyle=C.ink;h.lineWidth=1.5;h.strokeRect(bx,y1-hh,bw,hh);
+      text(h,nm,bx+bw/2,y1+18,{size:14,bold:true,align:'center'});text(h,cn,bx+bw/2,y1+36,{size:12,col:C.muted,align:'center'});text(h,nf(v*100,0)+' %',bx+bw/2,y1-hh-8,{size:14,bold:true,align:'center',mono:true});});
+    line(h,x0-10,y1,x1+10,y1,C.ink,1.5);arrow(h,gg.W*.42,y0+10,gg.W*.58,y0+10,C.red,2.5);text(h,'加酸',gg.W*.5,y0+2,{size:12,col:C.red,bold:true,align:'center'});arrow(h,gg.W*.58,y0+34,gg.W*.42,y0+34,C.blue,2.5);text(h,'加鹼',gg.W*.5,y0+52,{size:12,col:C.blue,bold:true,align:'center'});}
+};
+UI.eq=eUI;
+B.start();
+})();
+</script>
+</body>
+</html>
