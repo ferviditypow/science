@@ -50,6 +50,7 @@ dl.fk dd{margin:0;font-family:var(--f-mono);font-weight:600;text-align:right}
 .steps li.on .k{color:var(--accent)}
 .ctl{display:flex;flex-direction:column;gap:2px}
 .ctl .slider{min-width:0;flex:none}
+select.pick{min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);font:inherit}
 </style>
 </head>
 <body>
@@ -256,6 +257,8 @@ dl.fk dd{margin:0;font-family:var(--f-mono);font-weight:600;text-align:right}
           <button data-v="sea" aria-pressed="true">海風與陸風</button>
           <button data-v="chim" aria-pressed="false">煙囪</button>
           <button data-v="vac" aria-pressed="false">保溫瓶</button>
+          <button data-v="rad" aria-pressed="false">黑色與白色</button>
+          <button data-v="touch" aria-pressed="false">摸起來的冷熱</button>
         </span>
         <button class="btn primary" id="spPlay">⏸ 暫停</button>
       </div>
@@ -268,6 +271,16 @@ dl.fk dd{margin:0;font-family:var(--f-mono);font-weight:600;text-align:right}
         <div class="slider"><span class="tlabel">煙囪高度</span><input type="range" id="spH" min="1" max="10" step="0.5" value="4"><output id="spHo"></output></div>
         <label class="tog"><input type="checkbox" id="spVent" checked> 爐門打開（進風口）</label>
         <label class="tog"><input type="checkbox" id="spArr" checked> 顯示氣流</label>
+      </div>
+      <div class="toolbar" id="spBarRad" hidden>
+        <span class="seg" id="spRad"><button data-v="sun" aria-pressed="true">☀ 放在太陽下曬</button><button data-v="cool" aria-pressed="false">裝 80 ℃ 熱水放涼</button></span>
+        <button class="btn" id="spRadRe">⟲ 重新計時</button>
+      </div>
+      <div class="toolbar" id="spBarTouch" hidden>
+        <span class="tlabel">左邊</span><select class="pick" id="spM0"><option value="fe">鐵（金屬）</option><option value="glass">玻璃</option><option value="wood">木頭</option><option value="foam">保麗龍</option></select>
+        <span class="tlabel">右邊</span><select class="pick" id="spM1"><option value="fe">鐵（金屬）</option><option value="glass">玻璃</option><option value="wood" selected>木頭</option><option value="foam">保麗龍</option></select>
+        <div class="slider"><span class="tlabel">兩個物體的溫度</span><input type="range" id="spTT" min="0" max="60" step="1" value="15"><output id="spTTo"></output></div>
+        <button class="btn primary" id="spHand">✋ 把手放上去</button>
       </div>
       <div class="toolbar" id="spBarVac" hidden>
         <span class="seg" id="spFill"><button data-v="hot" aria-pressed="true">裝 90 ℃ 熱水</button><button data-v="ice" aria-pressed="false">裝 0 ℃ 冰水</button></span>
@@ -903,7 +916,9 @@ $('qbox').addEventListener('click',e=>{const b=e.target.closest('.qchip');if(!b)
 const SP={sc:'sea',run:true,t:0,
           day:'day',temp:true,flow:true,              // 海陸風
           h:4,vent:true,arr:true,                     // 煙囪
-          fill:'hot',vac:true,sil:true,cap:true,spd:1,hr:0};   // 保溫瓶
+          fill:'hot',vac:true,sil:true,cap:true,spd:1,hr:0,   // 保溫瓶
+          rmode:'sun',rt:0,                           // 黑色與白色
+          tm:['fe','wood'],tT:15,tt:0};               // 摸起來的冷熱
 const VK={base:.061,rad:.090,air:.350,cap:.500};      // 每小時的冷卻常數（分項相加）
 const vacK=(v=SP.vac,s=SP.sil,c=SP.cap)=>VK.base+(s?0:VK.rad)+(v?0:VK.air)+(c?0:VK.cap);
 const VENV=25, vacT0=()=>SP.fill==='hot'?90:0;
@@ -911,12 +926,18 @@ const vacT=(hr,k=vacK())=>VENV+(vacT0()-VENV)*Math.exp(-k*hr);
 const VHR=12;                                          // 模擬 12 小時
 
 UI.spread=()=>{
-  $('spBarSea').hidden=SP.sc!=='sea';$('spBarChim').hidden=SP.sc!=='chim';$('spBarVac').hidden=SP.sc!=='vac';
-  $('spTitle').textContent=SP.sc==='sea'?'海風與陸風：陸地和海水的比熱差很多':SP.sc==='chim'?'煙囪：熱空氣上升，冷空氣補進來':'保溫瓶：三種熱傳播方式各擋一層';
+  $('spBarSea').hidden=SP.sc!=='sea';$('spBarChim').hidden=SP.sc!=='chim';$('spBarVac').hidden=SP.sc!=='vac';$('spBarRad').hidden=SP.sc!=='rad';$('spBarTouch').hidden=SP.sc!=='touch';
+  segSet($('spRad'),SP.rmode);$('spHand').textContent=SP.tt>0?'✋ 把手拿開':'✋ 把手放上去';
+  $('spTitle').textContent=SP.sc==='rad'?'黑色與白色：輻射熱吸收得快，放出去也快':SP.sc==='touch'?'摸起來的冷熱：同樣的溫度，為什麼金屬比較冰':SP.sc==='sea'?'海風與陸風：陸地和海水的比熱差很多':SP.sc==='chim'?'煙囪：熱空氣上升，冷空氣補進來':'保溫瓶：三種熱傳播方式各擋一層';
   $('spPlay').textContent=SP.run?'⏸ 暫停':'▶ 播放';
   segSet($('spScene'),SP.sc);segSet($('spDay'),SP.day);segSet($('spFill'),SP.fill);segSet($('spSpd'),String(SP.spd));
 };
-segOn($('spScene'),v=>{SP.sc=v;SP.run=true;hideStory();UI.spread();kick();});
+segOn($('spScene'),v=>{SP.sc=v;SP.run=true;if(v==='rad')SP.rt=0;if(v==='touch')SP.tt=0;hideStory();UI.spread();kick();});
+segOn($('spRad'),v=>{SP.rmode=v;SP.rt=0;SP.run=true;hideStory();UI.spread();kick();});
+$('spRadRe').addEventListener('click',()=>{SP.rt=0;SP.run=true;UI.spread();kick();});
+['spM0','spM1'].forEach((id,i)=>$(id).addEventListener('change',e=>{SP.tm[i]=e.target.value;kick();}));
+sliderBind('spTT',v=>SP.tT=v,v=>nf(v,0)+' ℃');
+$('spHand').addEventListener('click',()=>{SP.tt=SP.tt>0?0:.001;SP.run=true;UI.spread();kick();});
 $('spPlay').addEventListener('click',()=>{SP.run=!SP.run;hideStory();UI.spread();kick();});
 segOn($('spDay'),v=>{SP.day=v;hideStory();UI.spread();kick();});
 segOn($('spFill'),v=>{SP.fill=v;SP.hr=0;hideStory();UI.spread();kick();});
@@ -928,6 +949,8 @@ sliderBind('spH',v=>SP.h=v,v=>nf(v,1)+' 公尺');
 
 TICK.spread=dt=>{if(!SP.run)return false;const st=Math.min(.1,dt);SP.t+=st;
   if(SP.sc==='vac'){SP.hr=Math.min(VHR,SP.hr+st*SP.spd*VHR/40);if(SP.hr>=VHR){SP.run=false;UI.spread();return false;}}
+  if(SP.sc==='rad'){SP.rt=Math.min(RADM,SP.rt+st*RADM/22);if(SP.rt>=RADM){SP.run=false;UI.spread();return false;}}
+  if(SP.sc==='touch'&&SP.tt>0)SP.tt=Math.min(9,SP.tt+st);
   return true;};
 
 /* ---- 海風與陸風 ---- */
@@ -1135,16 +1158,87 @@ function drawVacG(g,W,H){
   text(g,'6 小時後：'+nf(t6,1)+' ℃（完整的保溫瓶是 '+nf(VENV+(vacT0()-VENV)*Math.exp(-full*6),1)+' ℃）',L-34,H-8,{col:C.ink,size:12,bold:true});
 }
 
+/* ---- 黑色與白色：輻射的吸收與放出 ---- */
+const RADK={conv:.02,rad:.03,P:1.567};                 // 每分鐘；黑色吸收率 .9、白色（亮面）.2，放射率和吸收率相同
+const radA={b:.9,w:.2},RADM=60;
+function radT(c,min){const a=radA[c],k=RADK.conv+RADK.rad*a;
+  if(SP.rmode==='sun'){const eq=25+RADK.P*a/k;return eq+(25-eq)*Math.exp(-k*min);}
+  return 25+(80-25)*Math.exp(-k*min);}
+function _rr(g,x,y,w,h,r,fill,stroke,lw){g.beginPath();g.roundRect(x,y,w,h,r);if(fill){g.fillStyle=fill;g.fill();}if(stroke){g.strokeStyle=stroke;g.lineWidth=lw||1.5;g.setLineDash([]);g.stroke();}}
+function _wavy(g,x1,y1,x2,y2,col,ph,w){const L=Math.hypot(x2-x1,y2-y1),ux=(x2-x1)/L,uy=(y2-y1)/L,n=Math.max(6,Math.round(L/6));g.strokeStyle=col;g.lineWidth=w||2;g.beginPath();
+  for(let i=0;i<=n;i++){const s=L*i/n,o=Math.sin(s/7-ph)*4*(i>n-3?(n-i)/3:1);const x=x1+ux*s-uy*o,y=y1+uy*s+ux*o;i?g.lineTo(x,y):g.moveTo(x,y);}g.stroke();head(g,x2,y2,Math.atan2(uy,ux),col,9);}
+function _thermo(g,x,y0,y1,T,lo,hi){_rr(g,x-4,y0,8,y1-y0,4,C.panel,C.ink,1.3);const lv=y1-(y1-y0-8)*clamp((T-lo)/(hi-lo),0,1);g.fillStyle=C.red;g.fillRect(x-2,lv,4,y1-lv-2);g.beginPath();g.arc(x,y1,6,0,TAU);g.fill();g.strokeStyle=C.ink;g.lineWidth=1.3;g.stroke();}
+function drawRad(g,W,H){const sun=SP.rmode==='sun',ph=SP.t*5,gy=H*.86;
+  line(g,W*.04,gy,W*.96,gy,C.ink,2);
+  if(sun){g.fillStyle='#ffd43b';g.beginPath();g.arc(W*.5,H*.07,H*.06,0,TAU);g.fill();text(g,'陽光（或檯燈）',W*.5+H*.08,H*.08,{size:12,col:C.muted});}
+  [['b','黑色的罐子','#2b2f33',W*.27],['w','白色（或亮面）的罐子','#f1f3f5',W*.73]].forEach(([k,nm,col,cx])=>{const T=radT(k,SP.rt),cw=W*.2,ct=H*.36,ch=gy-ct;
+    _rr(g,cx-cw/2,ct,cw,ch,8,col,C.ink,2);g.fillStyle=k==='b'?'rgba(255,255,255,.14)':'rgba(0,0,0,.06)';g.fillRect(cx-cw/2+5,ct+ch*.2,cw-10,ch*.8-5);
+    text(g,'水',cx,ct+ch*.62,{size:12,col:k==='b'?'#ced4da':'#495057',align:'center'});
+    _thermo(g,cx+cw*.28,ct-H*.14,ct+ch*.7,T,0,100);text(g,nf(T,1)+' ℃',cx+cw*.28+12,ct-H*.1,{size:16,bold:true,col:C.red});
+    text(g,nm,cx,gy+18,{size:13,bold:true,align:'center'});
+    if(sun){for(let i=-1;i<=1;i++){const x=cx+i*cw*.3;_wavy(g,x+(W*.5-x)*.5,H*.17,x,ct-4,'#f59f00',ph+i,2);}
+      if(k==='w')for(let i=-1;i<=1;i+=2)_wavy(g,cx+i*cw*.18,ct-4,cx+i*cw*.9,H*.2,'#f59f00',ph,1.6);
+      text(g,k==='b'?'幾乎全部吸收':'大部分反射掉',cx,ct-H*.2-(k==='w'?0:0),{size:12.5,bold:true,col:C.accent,align:'center',bg:C.panel});}
+    else{const n=k==='b'?4:1;for(let i=0;i<n;i++){const sx=i%2?1:-1,yy=ct+ch*(.25+.5*(i>>1)+(n===1?.2:0));_wavy(g,cx+sx*cw/2+sx*3,yy,cx+sx*(cw/2+W*.09),yy-8,'#e8590c',ph+i,2);}
+      text(g,k==='b'?'放出很多輻射熱':'放出很少輻射熱',cx,ct-H*.2,{size:12.5,bold:true,col:C.accent,align:'center',bg:C.panel});}});
+  text(g,'經過 '+nf(SP.rt,0)+' 分鐘',W*.5,H*.3,{size:13,col:C.muted,align:'center'});}
+function drawRadG(g,W,H){const x0=44,x1=W-14,y0=22,y1=H-34,sun=SP.rmode==='sun',lo=20,hi=sun?60:85,X=m=>x0+(x1-x0)*m/RADM,Y=T=>y1-(y1-y0)*(T-lo)/(hi-lo);
+  line(g,x0,y0,x0,y1,C.ink,1.5);line(g,x0,y1,x1,y1,C.ink,1.5);text(g,'水溫（℃）',x0+6,y0-6,{size:12,col:C.muted});text(g,'時間（分鐘）',x1,y1+28,{size:12,col:C.muted,align:'right'});
+  for(let m=0;m<=60;m+=10)text(g,String(m),X(m),y1+15,{size:11,col:C.muted,align:'center',mono:true});
+  for(let T=lo;T<=hi;T+=10){line(g,x0,Y(T),x1,Y(T),C.line,1);text(g,String(T),x0-6,Y(T)+4,{size:11,col:C.muted,align:'right',mono:true});}
+  [['b',C.ink,'黑色'],['w',C.muted,'白色']].forEach(([k,col,nm])=>{g.strokeStyle=col;g.lineWidth=k==='b'?3:2.5;g.setLineDash(k==='w'?[7,4]:[]);g.beginPath();for(let m=0;m<=SP.rt+.01;m+=.5){m?g.lineTo(X(m),Y(radT(k,m))):g.moveTo(X(m),Y(radT(k,m)));}g.stroke();g.setLineDash([]);
+    const T=radT(k,SP.rt);g.fillStyle=col;g.beginPath();g.arc(X(SP.rt),Y(T),5,0,TAU);g.fill();text(g,nm+' '+nf(T,1)+' ℃',Math.min(X(SP.rt)+8,x1-86),Y(T)+(k==='b'?(sun?-9:16):(sun?16:-9)),{size:12.5,bold:true,col,bg:C.panel});});
+  line(g,x0,Y(25),x1,Y(25),C.blue,1,[4,4]);text(g,'室溫 25 ℃',x1-4,Y(25)-5,{size:11,col:C.blue,align:'right'});}
+/* ---- 摸起來的冷熱：傳導 ---- */
+/* e：熱滲透率（大約值，J/m²·K·s½），決定接觸面的溫度；sp：熱在裡面擴散的快慢（相對值，只用來畫圖） */
+const TMAT={fe:{n:'鐵（金屬）',e:14000,sp:1,col:'#adb5bd'},glass:{n:'玻璃',e:1500,sp:.22,col:'#c5f6fa'},wood:{n:'木頭',e:400,sp:.1,col:'#d9a066'},foam:{n:'保麗龍',e:40,sp:.05,col:'#f8f9fa'}};
+const SKIN=1100,HAND=34;
+const touchT=k=>(SKIN*HAND+TMAT[k].e*SP.tT)/(SKIN+TMAT[k].e);
+function drawTouch(g,W,H){const gy=H*.84,hotObj=SP.tT>HAND;line(g,W*.03,gy,W*.97,gy,C.ink,2);
+  SP.tm.forEach((k,i)=>{const m=TMAT[k],cx=W*(i?.74:.26),bw=W*.36,bh=H*.3,bt=gy-bh,Tc=touchT(k),t=SP.tt;
+    _rr(g,cx-bw/2,bt,bw,bh,6,m.col,C.ink,2);
+    if(t>0&&Math.abs(SP.tT-HAND)>.5){g.save();g.beginPath();g.rect(cx-bw/2+1,bt+1,bw-2,bh-2);g.clip();const R=Math.min(bw,24+Math.sqrt(t*m.sp)*bw*.42),gr=g.createRadialGradient(cx,bt,2,cx,bt,R),c=hotObj?'28,126,214':'240,62,62';
+      gr.addColorStop(0,`rgba(${c},${k==='fe'?.5:.75})`);gr.addColorStop(1,`rgba(${c},0)`);g.fillStyle=gr;g.fillRect(cx-bw/2,bt,bw,bh);g.restore();}
+    text(g,m.n,cx,gy+18,{size:13.5,bold:true,align:'center'});
+    _thermo(g,cx+bw*.4,bt-H*.2,bt+bh*.55,SP.tT,-5,65);text(g,nf(SP.tT,0)+' ℃',cx+bw*.4+11,bt-H*.16,{size:14,bold:true,col:C.red});
+    /* 手 */
+    const hy=t>0?bt-2:bt-H*.2,hw=bw*.34;g.fillStyle='#f3c9a5';g.strokeStyle=C.ink;g.lineWidth=1.6;g.beginPath();g.roundRect(cx-hw/2,hy-H*.13,hw,H*.13,[10,10,4,4]);g.fill();g.stroke();
+    for(let f=0;f<4;f++){g.beginPath();g.roundRect(cx-hw/2+f*hw/4+1,hy-H*.2,hw/4-2,H*.09,5);g.fill();g.stroke();}
+    text(g,'手 '+HAND+' ℃',cx-hw/2-6,hy-H*.08,{size:11.5,col:C.muted,align:'right'});
+    if(t>0&&Math.abs(SP.tT-HAND)>.5){const q=Math.abs(Tc-HAND)/Math.abs(SP.tT-HAND),n=Math.max(1,Math.round(q*5)),dir=hotObj?-1:1;
+      for(let a=0;a<n;a++){const x=cx-hw*.35+hw*.7*(n===1?.5:a/(n-1)),ph=((SP.t*1.4+a*.3)%1);const y0=dir>0?bt+4+ph*bh*.35:bt+bh*.4-ph*bh*.35;arrow(g,x,y0,x,y0+dir*16,C.red,2+2*q);}
+      text(g,'接觸面 '+nf(Tc,1)+' ℃',cx,bt+bh*.78,{size:14,bold:true,align:'center',col:C.ink,bg:C.panel});
+      const d=Tc-HAND,fe=Math.abs(d)<1.2?'沒什麼感覺':d<0?(d<-8?'很冰':'涼涼的'):(d>8?'很燙':'溫溫的');text(g,'感覺：'+fe,cx,bt-H*.36,{size:15,bold:true,align:'center',col:d<0?C.blue:C.red,bg:C.panel});}
+    else if(t<=0)text(g,'按「把手放上去」',cx,bt+bh*.6,{size:12,col:C.muted,align:'center'});});}
+function drawTouchG(g,W,H){const ks=['fe','glass','wood','foam'],x0=Math.min(96,W*.3),x1=W-56,y0=34,rh=(H-y0-46)/ks.length,lo=Math.min(SP.tT,HAND)-2,hi=Math.max(SP.tT,HAND)+2,X=T=>x0+(x1-x0)*(T-lo)/(hi-lo);
+  text(g,'手摸上去時，接觸面的溫度',x0,18,{size:12.5,col:C.muted});
+  [[SP.tT,'物體 '+nf(SP.tT,0)+' ℃',C.muted],[HAND,'手 '+HAND+' ℃','#e8590c']].forEach(([T,nm,col],i)=>{line(g,X(T),y0-4,X(T),H-40,col,1.5,[5,4]);text(g,nm,X(T),H-24+(Math.abs(X(SP.tT)-X(HAND))<70?i*14:0),{size:11.5,col,align:'center'});});
+  ks.forEach((k,i)=>{const y=y0+rh*i+rh*.2,Tc=touchT(k),on=SP.tm.includes(k);g.globalAlpha=on?1:.45;text(g,TMAT[k].n,x0-8,y+rh*.3+4,{size:12.5,align:'right',bold:on});
+    const a=X(Math.min(HAND,Tc)),b=X(Math.max(HAND,Tc));_rr(g,a,y,Math.max(3,b-a),rh*.6,4,Tc<HAND?C.blue:C.red,null);
+    text(g,nf(Tc,1)+' ℃',Tc<HAND?a-6:b+6,y+rh*.3+4,{size:12.5,bold:true,mono:true,align:Tc<HAND?'right':'left',bg:C.panel});g.globalAlpha=1;});
+  text(g,'長條越長＝手的熱被帶走（或被灌進來）得越快＝感覺越強烈',x0,H-6,{size:11,col:C.muted});}
 DRAW.spread=()=>{
   const cv=$('cvSp'),g=cv.getContext('2d');
-  const r=SP.sc==='vac'?.95:.62,{W,H}=fit(cv,r,260,SP.sc==='vac'?430:340);
+  const r=SP.sc==='vac'?.95:SP.sc==='touch'||SP.sc==='rad'?.72:.62,{W,H}=fit(cv,r,260,SP.sc==='vac'?430:SP.sc==='touch'||SP.sc==='rad'?380:340);
   g.clearRect(0,0,W,H);
-  if(SP.sc==='sea')drawSea(g,W,H);else if(SP.sc==='chim')drawChim(g,W,H);else drawVac(g,W,H);
-  const cv2=$('cvSpG'),g2=cv2.getContext('2d'),d2=fit(cv2,r,260,SP.sc==='vac'?430:340);
+  if(SP.sc==='rad')drawRad(g,W,H);else if(SP.sc==='touch')drawTouch(g,W,H);else if(SP.sc==='sea')drawSea(g,W,H);else if(SP.sc==='chim')drawChim(g,W,H);else drawVac(g,W,H);
+  const cv2=$('cvSpG'),g2=cv2.getContext('2d'),d2=fit(cv2,r,260,SP.sc==='vac'?430:SP.sc==='touch'||SP.sc==='rad'?380:340);
   g2.clearRect(0,0,d2.W,d2.H);
-  if(SP.sc==='sea')drawSeaG(g2,d2.W,d2.H);else if(SP.sc==='chim')drawChimG(g2,d2.W,d2.H);else drawVacG(g2,d2.W,d2.H);
+  if(SP.sc==='rad')drawRadG(g2,d2.W,d2.H);else if(SP.sc==='touch')drawTouchG(g2,d2.W,d2.H);else if(SP.sc==='sea')drawSeaG(g2,d2.W,d2.H);else if(SP.sc==='chim')drawChimG(g2,d2.W,d2.H);else drawVacG(g2,d2.W,d2.H);
   // 文字
-  if(SP.sc==='sea'){
+  if(SP.sc==='rad'){const tb=radT('b',SP.rt),tw=radT('w',SP.rt),sun=SP.rmode==='sun';
+    $('spHint').textContent='左圖：兩個一樣的罐子裝一樣多的水，只差在外面的顏色。右圖：水溫隨時間的變化。';
+    $('spSay').innerHTML=sun
+      ? '太陽的熱是用<b>輻射</b>傳過來的（不需要介質）。<b>黑色、粗糙</b>的表面把輻射熱幾乎全部吸收，升溫快（現在 '+nf(tb,1)+' ℃）；<b>白色、光亮</b>的表面把大部分反射掉，升溫慢（'+nf(tw,1)+' ℃）。所以夏天穿淺色衣服比較涼、太陽能熱水器的集熱板塗成黑色、保溫瓶的內壁要鍍銀。'
+      : '兩罐都裝 80 ℃ 的熱水放在室內。<b>容易吸收輻射的表面，也容易放出輻射</b>：黑色的罐子降溫比較快（現在 '+nf(tb,1)+' ℃），白色或亮面的降得慢（'+nf(tw,1)+' ℃）。所以電器的散熱片、汽車的水箱常做成黑色；想保溫就用光亮的表面。';
+  }else if(SP.sc==='touch'){const a=SP.tm.map(k=>[TMAT[k].n.replace(/（.*）/,''),touchT(k)]),same=SP.tm[0]===SP.tm[1],cold=SP.tT<HAND;
+    $('spHint').textContent='左圖：兩個物體溫度一樣（看溫度計），手放上去的感覺卻不同。右圖：各種材料和手接觸時，接觸面的溫度。';
+    $('spSay').innerHTML=Math.abs(SP.tT-HAND)<.5?'物體和手一樣是 34 ℃，沒有溫度差就沒有熱的流動，摸什麼都沒感覺。':
+      '兩個物體的<b>溫度一樣</b>，都是 '+nf(SP.tT,0)+' ℃。'+(same?'':(cold
+        ? '但'+a[0][0]+'和'+a[1][0]+'導熱的快慢不同：導熱快的把手的熱很快<b>傳導</b>帶走，接觸面一下就降到接近物體的溫度（'+a.map(x=>x[0]+' '+nf(x[1],1)+' ℃').join('、')+'），所以覺得比較冰。'
+        : '物體比手熱，熱會<b>傳導</b>到手上。導熱快的很快把熱送過來，接觸面升到接近物體的溫度（'+a.map(x=>x[0]+' '+nf(x[1],1)+' ℃').join('、')+'），所以覺得比較燙。'))
+      +'我們感覺到的<b>不是物體的溫度，而是熱流進流出的快慢</b>。金屬是熱的良導體，木頭、保麗龍、空氣是不良導體（絕熱材料）——所以鍋子用金屬做、鍋柄用木頭或塑膠。';
+  }else if(SP.sc==='sea'){
     const day=SP.day==='day';
     $('spHint').textContent='左圖：地面附近的風向。右圖：陸地與海水一天之內的溫度。';
     $('spSay').innerHTML=day
