@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>氧化還原</title>
+<meta name="description" content="四個實驗台：把金屬片放進溶液看電子怎麼轉移、金屬活性序列與置換反應、氧化數怎麼算、找出氧化劑與還原劑。">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="自然科模擬動畫">
+<meta property="og:title" content="氧化還原">
+<meta property="og:description" content="電子轉移、金屬活性、氧化數、氧化劑與還原劑。">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700;900&display=swap">
+<link rel="stylesheet" href="../shared/ui.css">
+<link rel="stylesheet" href="../shared/kit.css">
+<style>
+:root{--oxc:#e03131;--rdc:#1c7ed6;--ec:#f08c00;--z1:#ffe3e3;--z2:#ffe8cc;--z3:#fff3bf;--z4:#d3f9d8;--z5:#e5dbff;--water:#e7f5ff}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--oxc:#ff6b6b;--rdc:#74c0fc;--ec:#ffd43b;--z1:#4a2424;--z2:#4a3320;--z3:#4a4318;--z4:#1f4a2a;--z5:#3b2f66;--water:#16324a}}
+:root[data-theme="dark"]{--oxc:#ff6b6b;--rdc:#74c0fc;--ec:#ffd43b;--z1:#4a2424;--z2:#4a3320;--z3:#4a4318;--z4:#1f4a2a;--z5:#3b2f66;--water:#16324a}
+.series{display:flex;gap:3px;overflow-x:auto;padding:4px 2px 8px}
+.series button{flex:none;min-width:44px;min-height:48px;border:1.5px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);font:700 1rem var(--f-body);cursor:pointer;padding:0 6px}
+.series button small{display:block;font:500 .68rem var(--f-body);color:var(--muted)}
+.series button[aria-pressed="true"]{border-color:var(--ink);box-shadow:0 0 0 2px var(--ink)}
+.series .h{background:transparent;border-style:dashed;cursor:default}
+.eqn{font:600 1.5rem/1.6 var(--f-mono);text-align:center;padding:10px 6px;overflow-x:auto;white-space:nowrap}
+.eqn .o{color:var(--oxc)}.eqn .r{color:var(--rdc)}
+.eqn .ae{position:relative;display:inline-block;padding-top:.85em}.eqn .ae b{position:absolute;left:50%;top:0;transform:translateX(-50%);font-size:.56em;white-space:nowrap}
+.big{font:600 2.6rem/1.2 var(--f-mono);text-align:center;margin:6px 0 2px;white-space:nowrap;overflow-x:auto}
+.big .at{display:inline-block;text-align:center;position:relative;padding-top:1.05em}
+.big .at b{position:absolute;left:50%;top:0;transform:translateX(-50%);font-size:.42em;color:var(--accent);white-space:nowrap}
+.big .at.q b{color:var(--oxc)}
+.role{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.role div{border:1.5px solid var(--line);border-radius:10px;padding:8px 10px}
+.role .ox{border-color:var(--oxc)}.role .rd{border-color:var(--rdc)}
+.role b{display:block;font-size:.84rem}
+.role span{font:600 1.15rem var(--f-mono)}
+@media (max-width:560px){.eqn{font-size:1.1rem}.big{font-size:2rem}.role{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <div class="eyebrow"><a href="../">自然科模擬動畫</a> · 高1 化學 · 氧化還原 · <a href="../acidbase/">上一課：電解質與酸鹼</a></div>
+      <h1>氧化還原</h1>
+    </div>
+    <p>四個實驗台：把金屬片放進溶液，看電子從誰跑到誰身上；金屬活性序列與置換反應；一步一步算氧化數；從反應式找出氧化劑和還原劑。</p>
+  </header>
+
+  <nav class="panel benchbar" aria-label="實驗台">
+    <span class="tlabel">實驗台</span>
+    <span class="seg" id="benchSeg" role="group">
+      <button data-v="e" aria-pressed="true"><span class="n">1</span>電子的轉移</button>
+      <button data-v="act" aria-pressed="false"><span class="n">2</span>金屬活性</button>
+      <button data-v="on" aria-pressed="false"><span class="n">3</span>氧化數</button>
+      <button data-v="agent" aria-pressed="false"><span class="n">4</span>氧化劑與還原劑</button>
+    </span>
+  </nav>
+
+  <!-- ============ 1 電子的轉移 ============ -->
+  <section class="bench" id="b-e">
+    <section class="panel">
+      <div class="toolbar">
+        <span class="tlabel">金屬片</span>
+        <span class="seg" id="eM"><button data-v="Mg">鎂 Mg</button><button data-v="Zn" aria-pressed="true">鋅 Zn</button><button data-v="Fe">鐵 Fe</button><button data-v="Cu">銅 Cu</button><button data-v="Ag">銀 Ag</button></span>
+      </div>
+      <div class="toolbar">
+        <span class="tlabel">放進</span>
+        <span class="seg" id="eS"><button data-v="Zn">硫酸鋅 Zn²⁺</button><button data-v="Fe">硫酸亞鐵 Fe²⁺</button><button data-v="H">鹽酸 H⁺</button><button data-v="Cu" aria-pressed="true">硫酸銅 Cu²⁺</button><button data-v="Ag">硝酸銀 Ag⁺</button></span>
+        <button class="btn primary" id="eRun">⏸ 暫停</button><button class="btn" id="eReset">⟲ 重新放一片</button>
+        <label class="tog"><input type="checkbox" id="eSlow"> 放慢</label>
+      </div>
+    </section>
+    <div class="grid2">
+      <section class="panel"><div class="cbox"><canvas class="cv" id="cvE" aria-label="金屬片放進溶液"></canvas></div>
+        <p class="hint">圓圈是溶液裡的金屬離子（不參與反應的陰離子沒有畫）。離子碰到金屬片時，如果搶得走電子就會變成原子附著上去；被搶走電子的金屬原子則變成離子游進溶液。黃色小點是電子。</p></section>
+      <section class="panel box"><h3 id="eTitle">—</h3>
+        <div id="eHalf"></div>
+        <dl class="fk" style="margin-top:8px">
+          <dt>已經轉移的電子</dt><dd class="big2" id="eCnt"></dd>
+          <dt id="eL1">—</dt><dd id="eC1"></dd>
+          <dt id="eL2">—</dt><dd id="eC2"></dd>
+        </dl>
+        <div class="role" style="margin-top:10px" id="eRole"></div>
+      </section>
+    </div>
+    <div class="verdict" id="eSay"></div>
+    <div class="grid2 even">
+      <section class="panel box"><h3>氧化和還原的定義</h3>
+        <ul>
+          <li><b>氧化</b>＝<b>失去</b>電子＝氧化數<b>上升</b>。例：Zn → Zn²⁺ ＋ 2e⁻</li>
+          <li><b>還原</b>＝<b>得到</b>電子＝氧化數<b>下降</b>。例：Cu²⁺ ＋ 2e⁻ → Cu</li>
+          <li>電子不會憑空消失：有人失去電子，就一定有人得到電子，所以氧化和還原<b>一定同時發生</b>，而且失去和得到的電子數相等。</li>
+          <li>最早的定義是「和氧結合叫氧化、失去氧叫還原」；用電子得失來定義，範圍更廣，沒有氧參與的反應也能判斷。</li>
+        </ul>
+      </section>
+      <section class="panel box"><h3>誰搶得走電子</h3>
+        <ul>
+          <li>金屬越<b>活潑</b>，越容易失去電子變成離子。</li>
+          <li>把活性<b>大</b>的金屬放進活性<b>小</b>的金屬離子溶液，活性大的金屬會把電子交出去，自己溶解；活性小的金屬離子拿到電子，析出成金屬。</li>
+          <li>反過來放（活性小的金屬放進活性大的金屬離子溶液）就<b>沒有反應</b>。</li>
+          <li>排在氫前面的金屬放進酸裡，電子交給 H⁺，冒出氫氣。</li>
+        </ul>
+      </section>
+    </div>
+  </section>
+
+  <!-- ============ 2 金屬活性 ============ -->
+  <section class="bench" id="b-act" hidden>
+    <section class="panel">
+      <p class="ptitle">金屬活性序列 <small>越左邊越容易失去電子（還原力越強）。點一個金屬看它和水、和酸的反應</small></p>
+      <div class="series" id="aSer"></div>
+      <div class="legend" id="aLg"></div>
+    </section>
+    <div class="verdict" id="aSay"></div>
+    <section class="panel">
+      <p class="ptitle">把金屬粉丟進混合溶液 <small>溶液裡同時有 Ag⁺ 和 Cu²⁺，誰先被換出來？</small></p>
+      <div class="toolbar">
+        <span class="tlabel">加入的金屬</span>
+        <span class="seg" id="xM"><button data-v="Zn">鋅粉</button><button data-v="Fe" aria-pressed="true">鐵粉</button><button data-v="Cu">銅粉</button></span>
+        <div class="slider" style="min-width:230px"><span class="tlabel">加入的量</span><input type="range" id="xN" min="0" max="0.2" step="0.005" value="0.02"><output id="xNo"></output></div>
+      </div>
+      <div class="toolbar">
+        <div class="slider" style="min-width:230px"><span class="tlabel">原本的 Ag⁺</span><input type="range" id="xA" min="0" max="0.2" step="0.01" value="0.1"><output id="xAo"></output></div>
+        <div class="slider" style="min-width:230px"><span class="tlabel">原本的 Cu²⁺</span><input type="range" id="xC" min="0" max="0.2" step="0.01" value="0.1"><output id="xCo"></output></div>
+      </div>
+      <div class="cbox"><canvas class="cv" id="cvX" aria-label="混合溶液的置換"></canvas></div>
+    </section>
+    <div class="verdict" id="xSay"></div>
+    <div class="grid2 even">
+      <section class="panel box"><h3>活性序列怎麼用</h3>
+        <ul>
+          <li><b>左邊的金屬</b>可以把<b>右邊的金屬離子</b>從溶液裡換出來。</li>
+          <li>排在 <b>H₂ 左邊</b>的金屬，可以和鹽酸、稀硫酸反應產生氫氣；右邊的（Cu、Hg、Ag、Pt、Au）不行。</li>
+          <li>金屬越容易失去電子（還原力越強），它的離子就越<b>不</b>容易把電子拿回來（氧化力越弱）。所以離子搶電子的能力順序剛好相反：Ag⁺ ＞ Cu²⁺ ＞ Fe²⁺ ＞ Zn²⁺。</li>
+        </ul>
+      </section>
+      <section class="panel box"><h3>混合溶液的規則</h3>
+        <ul>
+          <li>幾種金屬離子同時存在時，加進去的金屬會<b>先和氧化力最強的離子</b>反應（這裡是 Ag⁺）。</li>
+          <li>Ag⁺ 用完之後，才輪到 Cu²⁺。</li>
+          <li>檢查 Ag⁺ 有沒有剩：取一點濾液滴入食鹽水，出現白色沉澱（AgCl）就表示還有 Ag⁺——那麼析出的金屬一定<b>只有銀</b>。</li>
+        </ul>
+      </section>
+    </div>
+  </section>
+
+  <!-- ============ 3 氧化數 ============ -->
+  <section class="bench" id="b-on" hidden>
+    <section class="panel">
+      <div class="toolbar">
+        <span class="tlabel">模式</span>
+        <span class="seg" id="nMode"><button data-v="see" aria-pressed="true">看算法</button><button data-v="quiz" aria-pressed="false">自己算算看</button></span>
+        <span class="tlabel" id="nPickL">物質</span><select class="pick" id="nPick"></select>
+        <button class="btn" id="nNext" hidden>下一題 →</button><span class="tlabel" id="nScore"></span>
+      </div>
+      <div class="big" id="nBig"></div>
+      <div class="toolbar" id="nOptBar" hidden style="justify-content:center"><span class="tlabel" id="nAsk"></span><div class="sp" id="nOpts" style="display:flex;gap:6px;flex-wrap:wrap"></div></div>
+    </section>
+    <div class="verdict" id="nSay"></div>
+    <div class="grid2 even">
+      <section class="panel box"><h3>這一題用到的規則</h3><ol id="nSteps" style="margin:0;padding-left:1.3em;font-size:.95rem"></ol></section>
+      <section class="panel box"><h3>氧化數的規則（照這個順序用）</h3>
+        <table class="tb" id="nRules"></table>
+        <p class="mini">氧化數是「假設共用的電子全部歸給電負度較大的原子」算出來的帳面數字，不是真的電荷。所有原子的氧化數加起來，等於這個分子（0）或離子的電荷。</p>
+      </section>
+    </div>
+  </section>
+
+  <!-- ============ 4 氧化劑與還原劑 ============ -->
+  <section class="bench" id="b-agent" hidden>
+    <section class="panel">
+      <div class="toolbar">
+        <span class="tlabel">模式</span>
+        <span class="seg" id="gMode"><button data-v="see" aria-pressed="true">看分析</button><button data-v="quiz" aria-pressed="false">先自己判斷</button></span>
+        <span class="tlabel">反應</span><select class="pick" id="gPick" style="max-width:100%"></select>
+        <button class="btn" id="gNext" hidden>下一題 →</button>
+      </div>
+      <div class="eqn" id="gEq"></div>
+      <div class="toolbar" id="gQBar" hidden style="justify-content:center"><span class="tlabel">這是氧化還原反應嗎？</span><button class="chip" data-a="1">是</button><button class="chip" data-a="0">不是</button></div>
+    </section>
+    <div class="grid2">
+      <section class="panel"><div class="cbox"><canvas class="cv" id="cvG" aria-label="氧化數的變化"></canvas></div>
+        <p class="hint">縱軸是氧化數。往上的紅色箭頭＝氧化數上升＝被<b>氧化</b>（失去電子）；往下的藍色箭頭＝氧化數下降＝被<b>還原</b>（得到電子）。</p></section>
+      <section class="panel box"><h3>誰是誰</h3>
+        <div class="role" id="gRole"></div>
+        <p class="mini" id="gPow" style="margin-top:10px"></p>
+      </section>
+    </div>
+    <div class="verdict" id="gSay"></div>
+    <div class="grid2 even">
+      <section class="panel box"><h3>氧化劑、還原劑怎麼記</h3>
+        <ul>
+          <li><b>氧化劑</b>：讓別人被氧化，自己<b>得到電子、被還原</b>（氧化數下降）。</li>
+          <li><b>還原劑</b>：讓別人被還原，自己<b>失去電子、被氧化</b>（氧化數上升）。</li>
+          <li>氧化劑、還原劑都是<b>反應物</b>；指的是整個物質，不是裡面的某個原子。</li>
+          <li>反應會自己發生時：氧化劑的氧化力 ＞ 氧化產物；還原劑的還原力 ＞ 還原產物。</li>
+          <li>同一種物質裡的同一種元素，一部分上升、一部分下降，叫<b>自身氧化還原</b>。</li>
+          <li>氧化數都沒變的反應（酸鹼中和、沉澱、多數的分解與化合）就不是氧化還原。</li>
+        </ul>
+      </section>
+      <section class="panel box"><h3>常見的氧化劑與還原劑</h3>
+        <table class="tb">
+          <tr><th>氧化劑</th><th>用途</th></tr>
+          <tr><td>O₂、O₃</td><td>燃燒、呼吸；臭氧用來消毒自來水</td></tr>
+          <tr><td>H₂O₂（雙氧水）</td><td>消毒傷口</td></tr>
+          <tr><td>Cl₂、NaClO（漂白水）</td><td>自來水與泳池消毒、漂白</td></tr>
+          <tr><td>KMnO₄、K₂Cr₂O₇</td><td>實驗室常用的強氧化劑</td></tr>
+          <tr><th>還原劑</th><th>用途</th></tr>
+          <tr><td>C（煤焦）、CO</td><td>煉鐵：把氧化鐵還原成鐵</td></tr>
+          <tr><td>SO₂</td><td>漂白（例如免洗筷）</td></tr>
+          <tr><td>維生素 C、E</td><td>抗氧化劑，保護食品不被氧化</td></tr>
+          <tr><td>活潑金屬（Na、Mg、Zn…）</td><td>容易失去電子</td></tr>
+        </table>
+      </section>
+    </div>
+  </section>
+
+  <div class="notes">
+    <div><h2>氧化劑是「被還原」的那個</h2><p>名字容易搞反。氧化劑的工作是<b>氧化別人</b>，代價是自己拿到電子而被還原。考試問「何者為氧化劑」，就找氧化數<b>下降</b>的元素在哪個反應物裡。</p></div>
+    <div><h2>活性大 ≠ 氧化力強</h2><p>金屬活性大是指容易<b>失去</b>電子，是強<b>還原劑</b>。反而是活性小的金屬的離子（Ag⁺、Cu²⁺）比較會搶電子，是較強的氧化劑。</p></div>
+    <div><h2>氧化數不是電荷</h2><p>CH₄ 裡碳的氧化數是 −4，但碳並沒有真的帶 4 個負電。氧化數只是記帳方式，用來追蹤電子往哪邊偏、有沒有發生氧化還原。</p></div>
+    <div><h2>有氧參加不一定是氧化還原</h2><p>CaCO₃ → CaO ＋ CO₂、酸鹼中和、沉澱反應裡都有氧原子，但每個原子的氧化數都沒變，所以不是氧化還原。判斷只看一件事：氧化數有沒有變。</p></div>
+  </div>
+</div>
+<script src="../shared/site.js"></script>
+<script src="../shared/kit.js"></script>
+<script>
+(()=>{
+const {$,clamp,TAU,C,fit,segSet,segOn,text,line,arrow,ball,rrect,nf,rnd,pick}=KIT;
+const B=KIT.benches(['e','act','on','agent'],['oxc','rdc','ec','water']);
+const {DRAW,TICK,UI,kick}=B,slider=KIT.slider,tog=KIT.tog;
+const sgn=v=>v>0?'＋'+v:v<0?'－'+(-v):'0';
+
+/* ============ 1 電子的轉移 ============ */
+/* act：活性（越大越容易失去電子）；z：離子的價數 */
+const MT={Mg:{n:'鎂',z:2,act:6,col:'#ced4da',ic:'#dee2e6',ion:'Mg²⁺'},Zn:{n:'鋅',z:2,act:5,col:'#aab2bd',ic:'#ced4da',ion:'Zn²⁺',sol:'硫酸鋅'},Fe:{n:'鐵',z:2,act:4,col:'#7a828a',ic:'#8ce99a',ion:'Fe²⁺',sol:'硫酸亞鐵'},
+  H:{n:'氫',z:1,act:3,col:'#ffffff',ic:'#ffa8a8',ion:'H⁺',sol:'鹽酸'},Cu:{n:'銅',z:2,act:2,col:'#c9793a',ic:'#4dabf7',ion:'Cu²⁺',sol:'硫酸銅'},Ag:{n:'銀',z:1,act:1,col:'#e9ecef',ic:'#f1f3f5',ion:'Ag⁺',sol:'硝酸銀'}};
+const Ee={m:'Zn',s:'Cu',run:true,slow:false,ions:[],out:[],dep:[],lost:0,got:0,eN:0,debt:0,bub:[],fx:[],hN:0,geo:null};
+const eReact=()=>Ee.m!==Ee.s&&MT[Ee.m].act>MT[Ee.s].act;
+function eInit(){Ee.ions=Array.from({length:24},()=>({x:rnd(.05,.95),y:rnd(.08,.95),vx:rnd(-.12,.12),vy:rnd(-.12,.12)})).filter(i=>Math.abs(i.x-.5)>.1);
+  Ee.out=[];Ee.dep=[];Ee.lost=0;Ee.got=0;Ee.eN=0;Ee.debt=0;Ee.bub=[];Ee.fx=[];Ee.hN=0;eUI();kick();}
+segOn($('eM'),v=>{Ee.m=v;segSet($('eM'),v);eInit();});segOn($('eS'),v=>{Ee.s=v;segSet($('eS'),v);eInit();});
+$('eRun').onclick=()=>{Ee.run=!Ee.run;$('eRun').textContent=Ee.run?'⏸ 暫停':'▶ 繼續';$('eRun').classList.toggle('primary',Ee.run);kick();};
+$('eReset').onclick=eInit;tog('eSlow',v=>{Ee.slow=v;});
+function eUI(){const m=MT[Ee.m],s=MT[Ee.s],ok=eReact(),a=s.z===m.z?1:m.z/s.z,isH=Ee.s==='H';   // a：每個金屬原子對上幾個離子
+  $('eTitle').textContent=`${m.n}片 ＋ ${s.sol}（${s.ion}）`;
+  const prod=isH?'H₂':Ee.s;
+  $('eHalf').innerHTML=ok?`<p><b style="color:var(--oxc)">氧化</b>（失去電子）：${Ee.m} → ${m.ion} ＋ ${m.z}e⁻</p><p><b style="color:var(--rdc)">還原</b>（得到電子）：${isH?'2H⁺ ＋ 2e⁻ → H₂':`${s.ion} ＋ ${s.z>1?s.z:''}e⁻ → ${Ee.s}`}</p>`
+    +`<p style="font-family:var(--f-mono);font-weight:600;font-size:1.08rem">全反應：${Ee.m} ＋ ${a>1?a:''}${s.ion} → ${m.ion} ＋ ${isH?'H₂':(a>1?a:'')+Ee.s}</p>`
+    :`<p style="font-weight:700;color:var(--muted)">沒有反應</p>`;
+  $('eCnt').textContent=Ee.eN+' 個';$('eL1').textContent=`溶解掉的 ${Ee.m} 原子`;$('eC1').textContent=Ee.lost+' 個';
+  $('eL2').textContent=isH?'冒出的 H₂ 分子':`析出的 ${Ee.s} 原子`;$('eC2').textContent=(isH?Math.floor(Ee.got/2):Ee.got)+' 個';
+  $('eRole').innerHTML=ok?`<div class="ox"><b style="color:var(--oxc)">被氧化的是（還原劑）</b><span>${Ee.m}</span><b>氧化數 0 → ＋${m.z}</b></div><div class="rd"><b style="color:var(--rdc)">被還原的是（氧化劑）</b><span>${s.ion}</span><b>氧化數 ＋${s.z} → 0</b></div>`:'';
+  $('eSay').innerHTML=Ee.m===Ee.s?`${m.n}片放進自己的離子溶液裡，沒有淨反應。`
+    :ok?`${m.n}比${s.n}活潑，比較容易失去電子。每個 ${Ee.m} 原子交出 ${m.z} 個電子變成 ${m.ion} 溶進水裡；${isH?'H⁺ 拿到電子，兩個結合成 H₂ 冒出來':`${s.ion} 拿到電子變成 ${Ee.s} 原子，附著在${m.n}片上`}。`
+      +(a>1?`　一個 ${Ee.m} 交出的 ${m.z} 個電子，要 ${a} 個 ${s.ion} 才拿得完，所以係數是 1：${a}。`:'')
+      +(Ee.s==='Cu'?'　溶液的藍色來自 Cu²⁺，Cu²⁺ 越來越少，顏色就越來越淡。':Ee.m==='Cu'?'　Cu²⁺ 進到溶液裡，溶液會慢慢變藍。':'')
+    :`${m.n}的活性比${s.n}<b>小</b>，${s.ion} 搶不走 ${Ee.m} 的電子，所以<b>沒有反應</b>。離子碰到金屬片只會彈開。`
+      +(Ee.s==='H'?`（所以${m.n}不溶於鹽酸。）`:'');}
+TICK.e=dt=>{if(!Ee.run)return false;const k=Ee.slow?.3:1,ok=eReact(),m=MT[Ee.m],s=MT[Ee.s];dt*=k;
+  const mv=i=>{i.vx+=rnd(-.5,.5)*dt;i.vy+=rnd(-.5,.5)*dt;const v=Math.hypot(i.vx,i.vy);if(v>.2){i.vx*=.2/v;i.vy*=.2/v;}i.x+=i.vx*dt;i.y+=i.vy*dt;
+    if(i.x<.03||i.x>.97){i.vx*=-1;i.x=clamp(i.x,.03,.97);}if(i.y<.06||i.y>.97){i.vy*=-1;i.y=clamp(i.y,.06,.97);}};
+  Ee.ions.forEach(mv);Ee.out.forEach(mv);
+  Ee.ions=Ee.ions.filter(i=>{if(Math.abs(i.x-.5)<.065&&i.y<.8){if(!ok){i.vx=(i.x<.5?-1:1)*Math.abs(i.vx||.1);i.x=i.x<.5?.434:.566;return true;}
+      const side=i.x<.5?-1:1;Ee.got++;Ee.eN+=s.z;Ee.debt+=s.z;Ee.fx.push({x:.5+side*.02,y:i.y,tx:.5+side*.06,t:0});
+      if(Ee.s==='H'){Ee.hN++;if(Ee.hN%2===0)Ee.bub.push({x:.5+side*.075,y:i.y});}else Ee.dep.push({side,y:i.y,j:rnd(0,1)});
+      while(Ee.debt>=m.z){Ee.debt-=m.z;Ee.lost++;Ee.out.push({x:.5+side*.09,y:clamp(i.y+rnd(-.08,.08),.1,.78),vx:side*.14,vy:rnd(-.08,.08)});}
+      eUI();return false;}return true;});
+  Ee.out.forEach(i=>{if(Math.abs(i.x-.5)<.07&&i.y<.8){i.vx=(i.x<.5?-1:1)*Math.abs(i.vx||.1);i.x=i.x<.5?.43:.57;}});
+  Ee.bub.forEach(b=>b.y-=dt*.35);Ee.bub=Ee.bub.filter(b=>b.y>-.02);Ee.fx.forEach(f=>f.t+=dt*3.2);Ee.fx=Ee.fx.filter(f=>f.t<1);return true;};
+DRAW.e=()=>{const {g,W,H}=fit($('cvE'),.7,300,560),m=MT[Ee.m],s=MT[Ee.s],bx0=W*.14,bx1=W*.86,by0=H*.2,by1=H*.92,lw=bx1-bx0,lh=by1-by0-4,X=u=>bx0+lw*u,Y=v=>by0+lh*v;
+  const frac=Ee.ions.length/22,cuOut=Ee.m==='Cu'?Math.min(1,Ee.out.length/12):0;
+  g.fillStyle=C.water;g.fillRect(bx0+2,by0,lw-4,lh);
+  const tint=Ee.s==='Cu'?['77,171,247',.5*frac]:Ee.s==='Fe'?['140,233,154',.4*frac]:cuOut?['77,171,247',.4*cuOut]:null;if(tint){g.fillStyle=`rgba(${tint[0]},${tint[1]})`;g.fillRect(bx0+2,by0,lw-4,lh);}
+  if(Ee.m==='Cu'&&Ee.s!=='Cu'&&cuOut&&tint&&Ee.s==='Fe'){g.fillStyle=`rgba(77,171,247,${.3*cuOut})`;g.fillRect(bx0+2,by0,lw-4,lh);}
+  g.strokeStyle=C.ink;g.lineWidth=2.5;g.beginPath();g.moveTo(bx0,by0-26);g.lineTo(bx0,by1);g.lineTo(bx1,by1);g.lineTo(bx1,by0-26);g.stroke();
+  /* 金屬片 */
+  const sx=X(.5),sw=lw*.09,st=H*.05,sb=Y(.8);rrect(g,sx-sw/2,st,sw,sb-st,3,m.col,C.ink,1.8);text(g,Ee.m,sx,st+20,{size:15,bold:true,align:'center',col:'#212529'});
+  Ee.dep.forEach(d=>ball(g,sx+d.side*(sw/2+2+d.j*3),Y(d.y),4.2,MT[Ee.s].col,'rgba(0,0,0,.35)',.8));
+  const ion=(i,k)=>{const q=MT[k],r=Math.max(9,W*.021);ball(g,X(i.x),Y(i.y),r,q.ic,'rgba(0,0,0,.4)',1);text(g,q.ion,X(i.x),Y(i.y)+3.5,{size:Math.max(8.5,r*.78),bold:true,align:'center',col:'#212529'});};
+  Ee.ions.forEach(i=>ion(i,Ee.s));Ee.out.forEach(i=>ion(i,Ee.m));
+  Ee.bub.forEach(b=>{ball(g,X(b.x),Y(b.y),7,'rgba(255,255,255,.6)',C.ink,1.2);text(g,'H₂',X(b.x),Y(b.y)+3,{size:8,align:'center',col:'#212529'});});
+  Ee.fx.forEach(f=>{for(let k=0;k<MT[Ee.s].z;k++)ball(g,X(f.x+(f.tx-f.x)*f.t),Y(f.y)+(k-.5)*7,3.2,C.ec,'#000',.6);});
+  text(g,s.sol+'溶液',bx0+8,by0-8,{size:12.5,col:C.muted});
+  if(!eReact()&&Ee.m!==Ee.s)text(g,'沒有反應',W/2,by1+0-10,{size:15,bold:true,col:C.red,align:'center',bg:C.panel});
+};
+UI.e=()=>{if(!Ee.ions.length&&!Ee.eN)eInit();else eUI();};
+
+/* ============ 2 金屬活性 ============ */
+const SER=[['Li','鋰',1],['Rb','銣',1],['K','鉀',1],['Cs','銫',1],['Ba','鋇',1],['Sr','鍶',1],['Ca','鈣',1],['Na','鈉',1],['Mg','鎂',2],['Al','鋁',2],['Mn','錳',2],['Zn','鋅',2],['Cr','鉻',2],['Fe','鐵',2],
+  ['Co','鈷',3],['Ni','鎳',3],['Sn','錫',3],['Pb','鉛',3],['H₂','氫',0],['Cu','銅',4],['Hg','汞',4],['Ag','銀',4],['Pt','鉑',5],['Au','金',5]];
+const ZT=['','能和<b>冷水</b>劇烈反應，產生氫氣和氫氧化物（例：2Na ＋ 2H₂O → 2NaOH ＋ H₂）。當然也能和酸反應，而且更劇烈。',
+  '不和冷水反應（Mg 可和熱水反應），但能和<b>高溫水蒸氣</b>反應產生氫氣；也能和鹽酸、稀硫酸反應產生氫氣。',
+  '不和水反應；排在 H₂ 左邊，所以能和<b>鹽酸、稀硫酸</b>反應產生氫氣（反應較慢）。',
+  '排在 H₂ 右邊，<b>不能</b>和鹽酸、稀硫酸反應產生氫氣。只能被氧化力強的酸溶解：熱的<b>濃硫酸</b>（產生 SO₂）、<b>濃硝酸</b>（產生 NO₂）、<b>稀硝酸</b>（產生 NO）。',
+  '活性最小，連硝酸都不能溶解，只溶於<b>王水</b>（濃硝酸：濃鹽酸＝1：3 的體積比）。'];
+const Ac={sel:'Fe'};
+$('aSer').innerHTML=SER.map(s=>s[2]?`<button data-k="${s[0]}" style="background:var(--z${s[2]})" aria-pressed="${s[0]===Ac.sel}">${s[0]}<small>${s[1]}</small></button>`:`<button class="h" disabled>${s[0]}<small>${s[1]}</small></button>`).join('');
+$('aLg').innerHTML=['和冷水反應','和水蒸氣、酸反應','只和酸反應','只溶於氧化力強的酸','只溶於王水'].map((t,i)=>`<span><b style="background:var(--z${i+1});border-radius:3px"></b>${t}</span>`).join('');
+$('aSer').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;Ac.sel=b.dataset.k;$('aSer').querySelectorAll('button[data-k]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));aUI();});
+function aUI(){const i=SER.findIndex(s=>s[0]===Ac.sel),s=SER[i],L=SER.slice(i+1).filter(x=>x[2]).map(x=>x[0]);
+  $('aSay').innerHTML=`<b>${s[0]}（${s[1]}）</b>：${ZT[s[2]]}`+(L.length?`　它可以把排在右邊的金屬離子（${L.slice(0,6).join('、')}${L.length>6?'…':''}）從溶液裡換出來。`:'');}
+const Xm={m:'Fe',n:.02,a:.1,c:.1};
+segOn($('xM'),v=>{Xm.m=v;segSet($('xM'),v);xUI();kick();});
+const ml=v=>v.toFixed(3).replace(/0$/,'')+' 莫耳';slider('xN',v=>{Xm.n=v;xUI();},ml);slider('xA',v=>{Xm.a=v;xUI();},ml);slider('xC',v=>{Xm.c=v;xUI();},ml);
+function xCalc(n){const u1=Math.min(n,Xm.a/2),ag=2*u1,agL=Xm.a-ag;let rem=n-u1,cu=0,cuL=Xm.c,mi=u1;
+  if(Xm.m==='Cu'){cuL=Xm.c+u1;mi=0;}else if(agL<1e-9){const u2=Math.min(rem,Xm.c);cu=u2;cuL=Xm.c-u2;rem-=u2;mi+=u2;}
+  return{ag,agL:Math.max(0,agL),cu,cuL,rem,mi};}
+function xUI(){const r=xCalc(Xm.n),M=Xm.m,nm=MT[M].n,f=v=>nf(v,3).replace(/\.?0+$/,'')||'0';
+  const sol=[r.agL>1e-9?'Ag⁺':null,r.cuL>1e-9?'Cu²⁺':null,r.mi>1e-9?MT[M].ion:null].filter(Boolean),met=[r.ag>1e-9?'Ag':null,r.cu>1e-9?'Cu':null,r.rem>1e-9?'剩下的 '+M:null].filter(Boolean);
+  $('xSay').innerHTML=Xm.n===0?'還沒加金屬。把「加入的量」慢慢往右拉，看誰先析出。'
+    :`加入 ${f(Xm.n)} 莫耳${nm}粉：`+(r.ag>1e-9?`先和 Ag⁺ 反應（${M} ＋ 2Ag⁺ → ${MT[M].ion} ＋ 2Ag），析出 <b>${f(r.ag)} 莫耳的銀</b>`:'')
+     +(r.cu>1e-9?`；Ag⁺ 用完後才和 Cu²⁺ 反應，析出 <b>${f(r.cu)} 莫耳的銅</b>`:'')+(M==='Cu'&&r.rem>1e-9?'；銅不能把自己的離子換出來，多的銅粉就留在杯底':'')
+     +`。<br>燒杯底的金屬：<b>${met.join('、')||'沒有'}</b>；濾液裡的金屬離子：<b>${sol.join('、')||'沒有'}</b>。`
+     +(r.agL>1e-9?'　濾液滴入食鹽水會出現<b>白色沉澱</b>（AgCl），表示 Ag⁺ 還沒用完，所以析出的只有銀。':'　濾液滴入食鹽水<b>不會</b>有白色沉澱，Ag⁺ 已經用完。');}
+DRAW.act=()=>{const {g,W,H}=fit($('cvX'),.36,240,430),two=W>640,gw=two?W*.66:W,x0=56,x1=gw-16,y0=20,y1=H-36,NM=.2,YM=Math.max(.05,Xm.a,Xm.c+(Xm.m==='Cu'?Xm.a/2:0),Xm.a/2+Xm.c)*1.1,X=n=>x0+(x1-x0)*n/NM,Y=v=>y1-(y1-y0)*v/YM;
+  line(g,x0,y0,x0,y1,C.ink,1.5);line(g,x0,y1,x1,y1,C.ink,1.5);text(g,'溶液裡的離子（莫耳）',x0+6,y0-6,{size:12,col:C.muted});text(g,'加入的'+MT[Xm.m].n+'粉（莫耳）',x1,y1+29,{size:12,col:C.muted,align:'right'});
+  for(let n=0;n<=.2001;n+=.05)text(g,n.toFixed(2),X(n),y1+15,{size:11,col:C.muted,align:'center',mono:true});
+  for(let k=0;k<=4;k++){const v=YM/1.1*k/4;line(g,x0,Y(v),x1,Y(v),C.line,1);text(g,v.toFixed(2),x0-6,Y(v)+4,{size:11,col:C.muted,align:'right',mono:true});}
+  const series=[['agL','Ag⁺','#868e96'],['cuL','Cu²⁺','#339af0'],['mi',MT[Xm.m].ion,'#2f9e44']];if(Xm.m==='Cu')series.pop();
+  series.forEach(([k,nm,col])=>{g.strokeStyle=col;g.lineWidth=3;g.beginPath();for(let i=0;i<=200;i++){const n=NM*i/200,v=xCalc(n)[k];i?g.lineTo(X(n),Y(v)):g.moveTo(X(n),Y(v));}g.stroke();
+    const v=xCalc(Xm.n)[k];ball(g,X(Xm.n),Y(v),5.5,col,C.panel,2);text(g,nm,X(NM)-4,Y(xCalc(NM)[k])-7,{size:12.5,bold:true,col,align:'right',bg:C.panel});});
+  const e1=Xm.a/2,e2=Xm.a/2+Xm.c;if(e1>0&&e1<NM){line(g,X(e1),y0,X(e1),y1,C.muted,1,[4,4]);text(g,'Ag⁺ 用完',X(e1)+4,y0+12,{size:11.5,col:C.muted,bg:C.panel});}
+  if(Xm.m!=='Cu'&&e2<NM&&Xm.c>0){line(g,X(e2),y0,X(e2),y1,C.muted,1,[4,4]);text(g,'Cu²⁺ 用完',X(e2)+4,y0+28,{size:11.5,col:C.muted,bg:C.panel});}
+  line(g,X(Xm.n),y0,X(Xm.n),y1,C.accent,2);
+  if(!two)return;
+  /* 燒杯 */
+  const r=xCalc(Xm.n),bx0=gw+30,bx1=W-30,by0=y0+16,by1=y1,bw=bx1-bx0;g.fillStyle=C.water;g.fillRect(bx0+2,by0+16,bw-4,by1-by0-18);
+  g.fillStyle=`rgba(77,171,247,${clamp(r.cuL/.2,0,1)*.6})`;g.fillRect(bx0+2,by0+16,bw-4,by1-by0-18);if(Xm.m==='Fe'){g.fillStyle=`rgba(140,233,154,${clamp(r.mi/.2,0,1)*.4})`;g.fillRect(bx0+2,by0+16,bw-4,by1-by0-18);}
+  let yy=by1-2;[[r.ag,'#dee2e6','銀 Ag'],[r.cu,'#c9793a','銅 Cu'],[r.rem,MT[Xm.m].col,'剩下的 '+Xm.m]].forEach(([v,col,nm])=>{if(v<1e-9)return;const h=Math.max(8,(by1-by0)*.55*v/.4);g.fillStyle=col;g.fillRect(bx0+3,yy-h,bw-6,h);
+    g.strokeStyle='rgba(0,0,0,.3)';g.lineWidth=1;g.strokeRect(bx0+3,yy-h,bw-6,h);text(g,nm,(bx0+bx1)/2,yy-h/2+4,{size:11.5,bold:true,align:'center',col:'#212529'});yy-=h;});
+  g.strokeStyle=C.ink;g.lineWidth=2.5;g.beginPath();g.moveTo(bx0,by0);g.lineTo(bx0,by1);g.lineTo(bx1,by1);g.lineTo(bx1,by0);g.stroke();text(g,'燒杯底的金屬',(bx0+bx1)/2,by1+18,{size:12,col:C.muted,align:'center'});
+};
+UI.act=()=>{aUI();xUI();};
+
+/* ============ 3 氧化數 ============ */
+const RULES=['元素態（單質）的原子，氧化數是 0','第 1 族一定是 ＋1；第 2 族、Zn 是 ＋2；Al 是 ＋3；F 一定是 －1','H 通常是 ＋1（和金屬結合成氫化物時是 －1）','O 通常是 －2（過氧化物 －1、超氧化物 －½、和 F 結合時是正的）',
+  '上面都沒有時：電負度較大的原子，取它的最低氧化數（鹵素 －1、S －2、N －3）','剩下的那一個，用「全部加起來＝電荷」算出來'];
+const F=(n,d)=>({n,d});   // 分數
+/* [名稱, 電荷, [[元素, 個數, 氧化數, 規則, 備註]], 顯示用化學式（選填）] */
+const CMP=[['氧氣',0,[['O',2,0,1]]],['白磷',0,[['P',4,0,1]]],['水',0,[['H',2,1,3],['O',1,-2,4]]],['雙氧水',0,[['H',2,1,3],['O',2,-1,4,'過氧化物：O 是 －1']]],['氫化鈉',0,[['Na',1,1,2],['H',1,-1,3,'金屬氫化物：H 是 －1']]],
+  ['超氧化鉀',0,[['K',1,1,2],['O',2,F(-1,2),6,'超氧化物：兩個 O 合起來 －1']]],['二氟化氧',0,[['O',1,2,6,'F 的電負度最大，O 只好是正的'],['F',2,-1,2]]],
+  ['氯酸',0,[['H',1,1,3],['Cl',1,5,6],['O',3,-2,4]]],['次氯酸鈉（漂白水）',0,[['Na',1,1,2],['Cl',1,1,6],['O',1,-2,4]]],['亞硫酸',0,[['H',2,1,3],['S',1,4,6],['O',3,-2,4]]],['硫酸',0,[['H',2,1,3],['S',1,6,6],['O',4,-2,4]]],
+  ['硫酸根',-2,[['S',1,6,6],['O',4,-2,4]]],['硫代硫酸鈉',0,[['Na',2,1,2],['S',2,2,6,'兩個 S 的平均值'],['O',3,-2,4]]],['過錳酸鉀',0,[['K',1,1,2],['Mn',1,7,6],['O',4,-2,4]]],['二氧化錳',0,[['Mn',1,4,6],['O',2,-2,4]]],
+  ['二鉻酸鉀',0,[['K',2,1,2],['Cr',2,6,6],['O',7,-2,4]]],['二鉻酸根',-2,[['Cr',2,6,6],['O',7,-2,4]]],['氧化鐵',0,[['Fe',2,3,6],['O',3,-2,4]]],['四氧化三鐵',0,[['Fe',3,F(8,3),6,'三個 Fe 的平均值（實際是兩個 ＋3、一個 ＋2）'],['O',4,-2,4]]],
+  ['氨',0,[['N',1,-3,6],['H',3,1,3]]],['銨根',1,[['N',1,-3,6],['H',4,1,3]]],['硝酸',0,[['H',1,1,3],['N',1,5,6],['O',3,-2,4]]],['硝酸根',-1,[['N',1,5,6],['O',3,-2,4]]],['二氧化氮',0,[['N',1,4,6],['O',2,-2,4]]],['一氧化氮',0,[['N',1,2,6],['O',1,-2,4]]],
+  ['二氧化碳',0,[['C',1,4,6],['O',2,-2,4]]],['一氧化碳',0,[['C',1,2,6],['O',1,-2,4]]],['甲烷',0,[['C',1,-4,6],['H',4,1,3]]],['草酸',0,[['H',2,1,3],['C',2,3,6],['O',4,-2,4]]],
+  ['三氯化磷',0,[['P',1,3,6],['Cl',3,-1,5,'Cl 的電負度比 P 大，取 －1']]],['二氯化二硫',0,[['S',2,1,6],['Cl',2,-1,5,'Cl 的電負度比 S 大，取 －1']]],['氰根',-1,[['C',1,2,6],['N',1,-3,5,'N 的電負度比 C 大，取 －3']]],
+  ['氫化鎂',0,[['Mg',1,2,2],['H',2,-1,3,'金屬氫化物：H 是 －1']]],['硫酸銅',0,[['Cu',1,2,6,'先拆成 Cu²⁺ 和 SO₄²⁻：單原子離子的氧化數就是它的電荷'],['S',1,6,6],['O',4,-2,4]]]];
+const SUBS='₀₁₂₃₄₅₆₇₈₉',sub=n=>n>1?String(n).split('').map(c=>SUBS[c]).join(''):'',chg=c=>c===0?'':(Math.abs(c)>1?'⁰¹²³⁴⁵⁶⁷⁸⁹'[Math.abs(c)]:'')+(c>0?'⁺':'⁻');
+const oxv=v=>typeof v==='object'?v.n/v.d:v,oxs=v=>typeof v==='object'?(v.n>0?'＋':'－')+(v.d===2?'½':Math.abs(v.n)+'/'+v.d):sgn(v);
+const fml=c=>c[2].map(a=>a[0]+sub(a[1])).join('')+chg(c[1]);
+const Nn={mode:'see',i:13,ans:null,ok:0,n:0,qi:0};
+$('nPick').innerHTML=CMP.map((c,i)=>`<option value="${i}">${fml(c)}　${c[0]}</option>`).join('');$('nPick').value=Nn.i;$('nPick').onchange=()=>{Nn.i=+$('nPick').value;nUI();};
+$('nRules').innerHTML=RULES.map((r,i)=>`<tr data-r="${i+1}"><td style="width:1.6em">${i+1}</td><td style="text-align:left;font-weight:400">${r}</td></tr>`).join('');
+segOn($('nMode'),v=>{Nn.mode=v;segSet($('nMode'),v);$('nPick').hidden=$('nPickL').hidden=v==='quiz';$('nNext').hidden=$('nOptBar').hidden=v!=='quiz';if(v==='quiz')nNew();else nUI();});
+function nNew(){let i;do{i=Math.floor(Math.random()*CMP.length);}while(i===Nn.i||!CMP[i][2].some(a=>a[3]===6));Nn.i=i;Nn.ans=null;const c=CMP[i],qi=c[2].findIndex(a=>a[3]===6);Nn.qi=qi;
+  const cor=c[2][qi][2],set=new Set([oxs(cor)]);[-4,-3,-2,-1,1,2,3,4,5,6,7].sort(()=>Math.random()-.5).forEach(v=>{if(set.size<5&&Math.abs(v-oxv(cor))<=4)set.add(sgn(v));});
+  $('nAsk').textContent=`${c[2][qi][0]} 的氧化數是？`;$('nOpts').innerHTML=[...set].sort(()=>Math.random()-.5).map(v=>`<button class="chip" data-v="${v}">${v}</button>`).join('');nUI();}
+$('nNext').onclick=nNew;
+$('nOpts').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b||Nn.ans!=null)return;Nn.ans=b.dataset.v;Nn.n++;const cor=oxs(CMP[Nn.i][2][Nn.qi][2]);if(Nn.ans===cor)Nn.ok++;
+  $('nOpts').querySelectorAll('.chip').forEach(c=>{c.style.borderColor=c.dataset.v===cor?'var(--green)':c.dataset.v===Nn.ans?'var(--red)':'';c.style.fontWeight=c.dataset.v===cor?'700':'';});nUI();});
+function nUI(){const c=CMP[Nn.i],hide=Nn.mode==='quiz'&&Nn.ans==null,q=c[2].findIndex(a=>a[3]===6);
+  $('nBig').innerHTML=c[2].map((a,k)=>`<span class="at${k===q?' q':''}"><b>${hide&&(k===q||true)?(k===q?'？':''):oxs(a[2])}</b>${a[0]}${sub(a[1])}</span>`).join('')+chg(c[1]);
+  $('nScore').textContent=Nn.mode==='quiz'?`答對 ${Nn.ok}／${Nn.n}`:'';
+  const used=new Set(c[2].map(a=>a[3]));$('nRules').querySelectorAll('tr').forEach(tr=>tr.classList.toggle('on',!hide&&used.has(+tr.dataset.r)));
+  if(hide){$('nSteps').innerHTML='<li>先把確定的寫上去，再用「總和＝電荷」算剩下的。</li>';$('nSay').innerHTML=`${fml(c)}（${c[0]}）：${c[2][q][0]} 的氧化數是多少？`;return;}
+  const known=c[2].filter((a,k)=>k!==q);
+  $('nSteps').innerHTML=known.map(a=>`<li><b>${a[0]}＝${oxs(a[2])}</b>　${a[4]||RULES[a[3]-1]}</li>`).join('')
+    +(q>=0?`<li><b>${c[2][q][0]}＝x</b>　${c[2][q][4]||'用總和算'}：${c[2].map((a,k)=>`${a[1]>1?a[1]+'×':''}${k===q?'x':'（'+oxs(a[2])+'）'}`).join(' ＋ ')} ＝ ${sgn(c[1])}　→　<b>x＝${oxs(c[2][q][2])}</b></li>`:'');
+  const sum=c[2].reduce((s,a)=>s+a[1]*oxv(a[2]),0);
+  $('nSay').innerHTML=(Nn.mode==='quiz'?(Nn.ans===oxs(c[2][q][2])?'<span class="ok">答對了。</span>':`<span class="no">答案是 ${oxs(c[2][q][2])}。</span>`):'')
+    +`${fml(c)}（${c[0]}）：${c[2].map(a=>`${a[0]} 是 <b>${oxs(a[2])}</b>`).join('、')}。驗算：${c[2].map(a=>`${a[1]>1?a[1]+'×':''}（${oxs(a[2])}）`).join(' ＋ ')} ＝ ${sgn(Math.round(sum))}${c[1]?'，等於離子的電荷':'，中性分子的總和是 0'}。`;}
+UI.on=nUI;
+
+/* ============ 4 氧化劑與還原劑 ============ */
+/* 反應式裡 {元素|氧化數|類別}：o 氧化、r 還原、x 自身、n 沒變。ch：[元素, 前, 後, 來自哪個反應物, 變成哪個生成物] */
+const RX=[{e:'{Zn|0|o} ＋ {Cu|+2|r}²⁺ → {Zn|+2|o}²⁺ ＋ {Cu|0|r}',ch:[['Zn',0,2,'Zn','Zn²⁺'],['Cu',2,0,'Cu²⁺','Cu']]},
+  {e:'{Zn|0|o} ＋ 2{H|+1|r}Cl → {Zn|+2|o}Cl₂ ＋ {H|0|r}₂',ch:[['Zn',0,2,'Zn','ZnCl₂'],['H',1,0,'HCl','H₂']]},
+  {e:'2{Mg|0|o} ＋ {O|0|r}₂ → 2{Mg|+2|o}{O|−2|r}',ch:[['Mg',0,2,'Mg','MgO'],['O',0,-2,'O₂','MgO']],t:'燃燒'},
+  {e:'{Fe|+3|r}₂O₃ ＋ 3{C|+2|o}O → 2{Fe|0|r} ＋ 3{C|+4|o}O₂',ch:[['C',2,4,'CO','CO₂'],['Fe',3,0,'Fe₂O₃','Fe']],t:'高爐煉鐵'},
+  {e:'{C|0|o} ＋ 2{Cu|+2|r}O → 2{Cu|0|r} ＋ {C|+4|o}O₂',ch:[['C',0,4,'C','CO₂'],['Cu',2,0,'CuO','Cu']]},
+  {e:'{C|−4|o}H₄ ＋ 2{O|0|r}₂ → {C|+4|o}O₂ ＋ 2H₂{O|−2|r}',ch:[['C',-4,4,'CH₄','CO₂'],['O',0,-2,'O₂','CO₂ 和 H₂O']],t:'甲烷燃燒'},
+  {e:'2{Na|0|o} ＋ 2{H|+1|r}₂O → 2{Na|+1|o}OH ＋ {H|0|r}₂',ch:[['Na',0,1,'Na','NaOH'],['H',1,0,'H₂O','H₂']]},
+  {e:'3{Cu|0|o} ＋ 8H{N|+5|r}O₃ → 3{Cu|+2|o}(NO₃)₂ ＋ 2{N|+2|r}O ＋ 4H₂O',ch:[['Cu',0,2,'Cu','Cu(NO₃)₂'],['N',5,2,'HNO₃','NO']],t:'銅和稀硝酸',x:'8 個 HNO₃ 裡只有 2 個的 N 被還原成 NO，其餘 6 個留在 Cu(NO₃)₂ 裡沒有變。'},
+  {e:'2{I|−1|o}⁻ ＋ H₂{O|−1|r}₂ ＋ 2H⁺ → {I|0|o}₂ ＋ 2H₂{O|−2|r}',ch:[['I',-1,0,'I⁻','I₂'],['O',-1,-2,'H₂O₂','H₂O']]},
+  {e:'{Mn|+4|r}O₂ ＋ 4H{Cl|−1|o} → {Mn|+2|r}Cl₂ ＋ {Cl|0|o}₂ ＋ 2H₂O',ch:[['Cl',-1,0,'HCl','Cl₂'],['Mn',4,2,'MnO₂','MnCl₂']],t:'實驗室製氯氣'},
+  {e:'2H₂{O|−1|x}₂ → 2H₂{O|−2|r} ＋ {O|0|o}₂',ch:[['O',-1,0,'H₂O₂','O₂'],['O',-1,-2,'H₂O₂','H₂O']],self:1,t:'雙氧水分解'},
+  {e:'3{I|0|x}₂ ＋ 6OH⁻ → 5{I|−1|r}⁻ ＋ {I|+5|o}O₃⁻ ＋ 3H₂O',ch:[['I',0,5,'I₂','IO₃⁻'],['I',0,-1,'I₂','I⁻']],self:1},
+  {e:'{Cl|0|x}₂ ＋ H₂O → H{Cl|−1|r} ＋ H{Cl|+1|o}O',ch:[['Cl',0,1,'Cl₂','HClO'],['Cl',0,-1,'Cl₂','HCl']],self:1,t:'氯氣溶於水'},
+  {e:'2K{Cl|+5|r}{O|−2|o}₃ → 2K{Cl|−1|r} ＋ 3{O|0|o}₂',ch:[['O',-2,0,'KClO₃','O₂'],['Cl',5,-1,'KClO₃','KCl']],x:'氧化和還原發生在同一個化合物的不同元素上，KClO₃ 既是氧化劑也是還原劑。',t:'氯酸鉀加熱分解'},
+  {e:'HCl ＋ NaOH → NaCl ＋ H₂O',ch:[],t:'酸鹼中和',x:'H 都是 ＋1、O 都是 －2、Na 都是 ＋1、Cl 都是 －1，沒有任何原子的氧化數改變。'},
+  {e:'AgNO₃ ＋ NaCl → AgCl↓ ＋ NaNO₃',ch:[],t:'沉澱反應',x:'只是離子交換伴侶：Ag 一直是 ＋1、Cl 一直是 －1。'},
+  {e:'CaCO₃ → CaO ＋ CO₂',ch:[],t:'大理石加熱分解',x:'Ca ＋2、C ＋4、O －2，反應前後都一樣。分解反應不一定是氧化還原。'},
+  {e:'2{Cr|+6|n}O₄²⁻ ＋ 2H⁺ → {Cr|+6|n}₂O₇²⁻ ＋ H₂O',ch:[],x:'顏色由黃變橘，看起來像有反應，但 Cr 在 CrO₄²⁻ 和 Cr₂O₇²⁻ 裡都是 ＋6，氧化數沒有變。'}];
+const eqHTML=(s,hide)=>s.replace(/\{([^|]+)\|([^|]+)\|(\w)\}/g,(m,el,ox,k)=>hide?el:`<span class="ae ${k==='n'?'':k==='x'?'o':k}">${el}<b>${ox.replace('+','＋').replace('−','－')}</b></span>`);
+const eqPlain=s=>s.replace(/\{([^|]+)\|[^}]+\}/g,'$1');
+const Gg={mode:'see',i:0,ans:null};
+$('gPick').innerHTML=RX.map((r,i)=>`<option value="${i}">${eqPlain(r.e)}${r.t?'　（'+r.t+'）':''}</option>`).join('');$('gPick').onchange=()=>{Gg.i=+$('gPick').value;gUI();kick();};
+segOn($('gMode'),v=>{Gg.mode=v;segSet($('gMode'),v);$('gPick').hidden=v==='quiz';$('gPick').previousElementSibling.hidden=v==='quiz';$('gNext').hidden=$('gQBar').hidden=v!=='quiz';if(v==='quiz')gNew();else{gUI();kick();}});
+function gNew(){let i;do{i=Math.floor(Math.random()*RX.length);}while(i===Gg.i);Gg.i=i;Gg.ans=null;$('gQBar').querySelectorAll('.chip').forEach(c=>{c.style.borderColor='';c.style.fontWeight='';});gUI();kick();}
+$('gNext').onclick=gNew;
+$('gQBar').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b||Gg.ans!=null)return;Gg.ans=+b.dataset.a;const cor=RX[Gg.i].ch.length?1:0;
+  $('gQBar').querySelectorAll('.chip').forEach(c=>{c.style.borderColor=+c.dataset.a===cor?'var(--green)':+c.dataset.a===Gg.ans?'var(--red)':'';c.style.fontWeight=+c.dataset.a===cor?'700':'';});gUI();kick();});
+function gUI(){const r=RX[Gg.i],hide=Gg.mode==='quiz'&&Gg.ans==null,is=r.ch.length>0;$('gEq').innerHTML=eqHTML(r.e,hide);
+  if(hide){$('gRole').innerHTML='';$('gPow').textContent='';$('gSay').innerHTML='先自己標出每個原子的氧化數，看反應前後有沒有改變。';return;}
+  const up=r.ch.filter(c=>c[2]>c[1]),dn=r.ch.filter(c=>c[2]<c[1]),pre=Gg.mode==='quiz'?((Gg.ans===(is?1:0))?'<span class="ok">答對了。</span>':'<span class="no">答錯了。</span>'):'';
+  if(!is){$('gRole').innerHTML='<div style="grid-column:1/-1"><b>不是氧化還原反應</b><span style="font-size:1rem;font-family:var(--f-body)">沒有氧化劑，也沒有還原劑</span></div>';$('gPow').textContent='';
+    $('gSay').innerHTML=pre+`這<b>不是</b>氧化還原反應${r.t?'（'+r.t+'）':''}。${r.x||''}`;return;}
+  const red=[...new Set(up.map(c=>c[3]))].join('、'),oxi=[...new Set(dn.map(c=>c[3]))].join('、'),op=[...new Set(up.map(c=>c[4]))].join('、'),rp=[...new Set(dn.map(c=>c[4]))].join('、');
+  $('gRole').innerHTML=`<div class="ox"><b style="color:var(--oxc)">還原劑（自己被氧化）</b><span>${red}</span></div><div class="rd"><b style="color:var(--rdc)">氧化劑（自己被還原）</b><span>${oxi}</span></div>`
+    +`<div class="ox"><b>氧化產物</b><span>${op}</span></div><div class="rd"><b>還原產物</b><span>${rp}</span></div>`;
+  $('gPow').innerHTML=r.self||red===oxi?'':`這個反應會自己發生，所以　<b>氧化力：${oxi} ＞ ${op}</b>　<b>還原力：${red} ＞ ${rp}</b>`;
+  $('gSay').innerHTML=pre+`${r.t?'（'+r.t+'）':''}`+up.map(c=>`<b style="color:var(--oxc)">${c[0]}</b> 的氧化數由 ${sgn(c[1])} 升到 ${sgn(c[2])}（每個原子失去 ${c[2]-c[1]} 個電子，被<b>氧化</b>）`).join('；')+'；'
+    +dn.map(c=>`<b style="color:var(--rdc)">${c[0]}</b> 由 ${sgn(c[1])} 降到 ${sgn(c[2])}（每個原子得到 ${c[1]-c[2]} 個電子，被<b>還原</b>）`).join('；')+'。'
+    +(r.self?`同一種物質（${red}）裡的同一種元素，一部分上升、一部分下降，這是<b>自身氧化還原</b>：${red} 既是氧化劑也是還原劑。`:`所以還原劑是 <b>${red}</b>，氧化劑是 <b>${oxi}</b>。`)+(r.x?'　'+r.x:'');}
+DRAW.agent=()=>{const {g,W,H}=fit($('cvG'),.56,260,460),r=RX[Gg.i],hide=Gg.mode==='quiz'&&Gg.ans==null;
+  if(hide){text(g,'作答後顯示',W/2,H/2,{col:C.muted,size:14,align:'center'});return;}
+  if(!r.ch.length){text(g,'每個原子的氧化數都沒有改變',W/2,H/2-8,{col:C.muted,size:15,bold:true,align:'center'});text(g,'所以不是氧化還原反應',W/2,H/2+16,{col:C.muted,size:13,align:'center'});return;}
+  const vs=r.ch.flatMap(c=>[c[1],c[2]]),lo=Math.min(0,...vs)-1,hi=Math.max(0,...vs)+1,x0=52,y0=22,y1=H-26,Y=v=>y1-(y1-y0)*(v-lo)/(hi-lo);
+  for(let v=lo;v<=hi;v++){line(g,x0,Y(v),W-12,Y(v),v===0?C.muted:C.line,v===0?1.5:1);text(g,sgn(v),x0-8,Y(v)+4,{size:12,col:v===0?C.ink:C.muted,align:'right',mono:true});}
+  text(g,'氧化數',10,y0-8,{size:11.5,col:C.muted});
+  r.ch.forEach((c,i)=>{const x=x0+(W-12-x0)*(i+.5)/r.ch.length,up=c[2]>c[1],col=up?C.oxc:C.rdc;arrow(g,x,Y(c[1]),x,Y(c[2]),col,4);ball(g,x,Y(c[1]),6,col,C.panel,2);
+    text(g,c[0],x-14,Y(c[1])+5,{size:17,bold:true,col,align:'right'});
+    text(g,up?'氧化':'還原',x+14,(Y(c[1])+Y(c[2]))/2-4,{size:14,bold:true,col});text(g,(up?'失去 ':'得到 ')+Math.abs(c[2]-c[1])+' e⁻',x+14,(Y(c[1])+Y(c[2]))/2+14,{size:12,col});
+    text(g,c[3]+' → '+c[4],x,up?Y(c[2])-10:Y(c[2])+20,{size:12,col:C.muted,align:'center',bg:C.panel});});
+};
+UI.agent=gUI;
+B.start();
+})();
+</script>
+</body>
+</html>
