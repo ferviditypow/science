@@ -1,0 +1,516 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>光電效應與物質波</title>
+<meta name="description" content="四個實驗台：光子的能量與數目、光電效應（換金屬、改波長與強度）、黑體輻射曲線、電子一顆一顆通過雙狹縫累積出干涉條紋與物質波波長。">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="自然科模擬動畫">
+<meta property="og:title" content="光電效應與物質波">
+<meta property="og:description" content="光子、光電效應、黑體輻射、電子雙狹縫與物質波。">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700;900&display=swap">
+<link rel="stylesheet" href="../shared/ui.css">
+<link rel="stylesheet" href="../shared/kit.css">
+<style>
+:root{--ec:#1c7ed6;--metal:#adb5bd;--glass:#dbe4ee;--scr:#0f1620;--hit:#8ce99a}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--ec:#74c0fc;--metal:#868e96;--glass:#2c3947;--scr:#05080c;--hit:#8ce99a}}
+:root[data-theme="dark"]{--ec:#74c0fc;--metal:#868e96;--glass:#2c3947;--scr:#05080c;--hit:#8ce99a}
+.sw{display:inline-block;width:1.1em;height:1.1em;border-radius:4px;vertical-align:-3px;margin-right:6px;border:1px solid var(--line)}
+table.cmp td,table.cmp th{text-align:left;vertical-align:top;font-size:.9rem}
+table.cmp td:first-child{white-space:nowrap}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <div class="eyebrow"><a href="../">自然科模擬動畫</a> · 高1 物理 · 量子現象 · <a href="../spectrum/">原子光譜與能階</a></div>
+      <h1>光電效應與物質波</h1>
+    </div>
+    <p>四個實驗台：光的能量是一顆一顆的光子；用光把電子從金屬打出來（光電效應）；黑體輻射曲線與量子論的起點；電子一顆一顆通過雙狹縫，累積出干涉條紋（物質波）。</p>
+  </header>
+
+  <nav class="panel benchbar" aria-label="實驗台">
+    <span class="tlabel">實驗台</span>
+    <span class="seg" id="benchSeg" role="group">
+      <button data-v="photon" aria-pressed="true"><span class="n">1</span>光子</button>
+      <button data-v="pe" aria-pressed="false"><span class="n">2</span>光電效應</button>
+      <button data-v="bb" aria-pressed="false"><span class="n">3</span>黑體輻射</button>
+      <button data-v="wave" aria-pressed="false"><span class="n">4</span>物質波</button>
+    </span>
+  </nav>
+
+  <!-- ============ 1 光子 ============ -->
+  <section class="bench" id="b-photon">
+    <section class="panel">
+      <div class="toolbar">
+        <div class="slider" style="min-width:260px"><span class="tlabel">甲光 波長</span><input type="range" id="pA" min="100" max="1000" step="5" value="650"><output id="pAo"></output></div>
+        <div class="slider" style="min-width:260px"><span class="tlabel">乙光 波長</span><input type="range" id="pB" min="100" max="1000" step="5" value="400"><output id="pBo"></output></div>
+      </div>
+      <div class="toolbar">
+        <span class="tlabel">兩道光的功率都是</span>
+        <span class="seg" id="pPow"><button data-v="0.005" aria-pressed="true">5 毫瓦（雷射筆）</button><button data-v="1" aria-pressed="false">1 瓦</button><button data-v="100" aria-pressed="false">100 瓦</button></span>
+        <button class="btn primary" id="pRun">⏸ 暫停</button>
+      </div>
+      <div class="cbox"><canvas class="cv" id="cvP" aria-label="光子的能量與數目"></canvas></div>
+      <p class="hint">上面的光譜條可以直接拖曳「甲」「乙」兩個標記。下面每一顆點代表一批光子：功率相同時，波長越短的光，每顆光子帶的能量越大，所以每秒送出的<b>顆數越少</b>。</p>
+    </section>
+    <div class="verdict" id="pSay"></div>
+    <div class="grid2 even">
+      <section class="panel box"><h3>兩道光的比較</h3>
+        <table class="tb" id="pTab"></table>
+        <p class="mini">E＝hν＝hc／λ。用電子伏特算最快：<b>E（eV）≈ 12400 ÷ λ（Å）＝ 1240 ÷ λ（nm）</b>。1 eV＝1.6×10⁻¹⁹ J。</p>
+      </section>
+      <section class="panel box"><h3>光的能量是一份一份的</h3>
+        <ul>
+          <li>一顆光子的能量 E＝hν，只跟<b>頻率</b>（顏色）有關；h＝6.63×10⁻³⁴ J·s 是普朗克常數。</li>
+          <li>頻率為 ν 的光，能量只能是 hν 的<b>整數倍</b>（1 顆、2 顆、3 顆…），不可能是 2.5 顆——這就是<b>量子化</b>。</li>
+          <li>光的<b>強度</b>（亮度）決定每秒有<b>幾顆</b>光子，不會改變每一顆的能量。</li>
+          <li>頻率越高（波長越短），光的粒子性越明顯；所以紫光、紫外線、X 光最容易表現出「一顆一顆」的樣子。</li>
+        </ul>
+      </section>
+    </div>
+    <section class="panel box"><h3>是誰發現的 <small style="font-weight:400;color:var(--muted)">點一下看說明</small></h3>
+      <div class="tl" id="pTL"></div>
+      <p id="pTLt" style="margin-top:10px"></p>
+    </section>
+  </section>
+
+  <!-- ============ 2 光電效應 ============ -->
+  <section class="bench" id="b-pe" hidden>
+    <section class="panel">
+      <div class="toolbar">
+        <span class="tlabel">金屬板</span>
+        <span class="seg" id="eMetal"></span>
+      </div>
+      <div class="toolbar">
+        <div class="slider" style="min-width:270px"><span class="tlabel">光的波長</span><input type="range" id="eWl" min="150" max="800" step="5" value="400"><output id="eWlo"></output></div>
+        <div class="slider" style="min-width:230px"><span class="tlabel">光的強度</span><input type="range" id="eI" min="0" max="100" step="5" value="50"><output id="eIo"></output></div>
+        <button class="btn primary" id="eLamp">💡 關燈</button>
+      </div>
+    </section>
+    <div class="grid2 wide">
+      <section class="panel"><div class="cbox"><canvas class="cv" id="cvE" aria-label="光電效應裝置"></canvas></div>
+        <p class="hint">有顏色的點是<b>光子</b>，藍色的點是被打出來的<b>光電子</b>。一顆光子最多只能打出一顆電子。</p></section>
+      <section class="panel box"><h3>現在的情況</h3>
+        <dl class="fk">
+          <dt>光子能量 hν</dt><dd id="eE"></dd>
+          <dt>這種金屬的功函數 W</dt><dd id="eW"></dd>
+          <dt>低限頻率 ν₀＝W／h</dt><dd id="eF0"></dd>
+          <dt>對應的波長上限</dt><dd id="eL0"></dd>
+          <dt>打得出電子嗎</dt><dd id="eOK"></dd>
+          <dt>光電子最大動能</dt><dd class="big" id="eK"></dd>
+          <dt>光電流（相對值）</dt><dd class="big" id="eCur"></dd>
+        </dl>
+        <p class="mini">光電方程式：<b>最大動能 ＝ hν － W</b>。功函數是電子離開這種金屬至少要付出的能量。</p>
+      </section>
+    </div>
+    <div class="verdict" id="eSay"></div>
+    <section class="panel"><div class="cbox"><canvas class="cv" id="cvEG" aria-label="光電效應的關係圖"></canvas></div>
+      <p class="hint">左圖：最大動能和頻率的關係（橘點可以左右拖曳改頻率）。每一種金屬是一條<b>斜率相同（＝h）</b>的直線，只是起點（低限頻率）不同。右圖：固定頻率時，光電流和強度成正比。</p></section>
+    <div class="grid2 even">
+      <section class="panel box"><h3>實驗看到的四件事</h3>
+        <ul>
+          <li>光的頻率要<b>高於某個值</b>（低限頻率 ν₀）才打得出電子；每種金屬的 ν₀ 不同。</li>
+          <li>頻率不夠時，光再強、照再久，<b>都不會</b>有電子。</li>
+          <li>頻率夠高時，光越強，打出來的電子<b>越多</b>（光電流越大），但每顆電子的最大動能<b>不變</b>。</li>
+          <li>光一照到金屬，電子<b>立刻</b>出來，沒有時間延遲。</li>
+        </ul>
+        <p class="mini">應用：太陽能電池、數位相機的感光元件、光電管（自動門、光控開關）、條碼掃描器。</p>
+      </section>
+      <section class="panel box"><h3>為什麼波動說解釋不了</h3>
+        <table class="tb cmp">
+          <tr><th></th><th>如果光只是波</th><th>實驗結果</th></tr>
+          <tr><td>頻率很低的光</td><td>夠強、照夠久，能量累積夠了就該有電子</td><td>完全沒有電子</td></tr>
+          <tr><td>很弱的光</td><td>要等一段時間累積能量</td><td>立刻就有電子</td></tr>
+          <tr><td>光變強</td><td>電子的動能應該變大</td><td>動能不變，只是顆數變多</td></tr>
+          <tr><td>電子的動能</td><td>和頻率無關</td><td>頻率越高，動能越大</td></tr>
+        </table>
+        <p class="mini">愛因斯坦（1905）：光是一顆一顆的光子，一顆光子把能量<b>全部</b>交給一顆電子。密立坎（1916）用實驗證實。</p>
+      </section>
+    </div>
+  </section>
+
+  <!-- ============ 3 黑體輻射 ============ -->
+  <section class="bench" id="b-bb" hidden>
+    <section class="panel">
+      <div class="toolbar">
+        <div class="slider" style="min-width:300px"><span class="tlabel">溫度</span><input type="range" id="bT" min="1000" max="12000" step="100" value="5800"><output id="bTo"></output></div>
+        <button class="chip" data-t="1300">岩漿 1300 K</button><button class="chip" data-t="2800">燈絲 2800 K</button><button class="chip" data-t="5800">太陽表面 5800 K</button><button class="chip" data-t="10000">藍白色恆星 10000 K</button>
+      </div>
+      <div class="toolbar">
+        <span class="tlabel">縱軸</span>
+        <span class="seg" id="bScale"><button data-v="auto" aria-pressed="true">自動（看峰值移動）</button><button data-v="fix" aria-pressed="false">固定（看總量變化）</button></span>
+        <label class="tog"><input type="checkbox" id="bRJ"> 疊上古典理論的預測</label>
+        <button class="btn" id="bPin">📌 記住這條曲線</button><button class="btn" id="bClr">✕ 清掉記住的</button>
+      </div>
+    </section>
+    <div class="grid2 wide">
+      <section class="panel"><div class="cbox"><canvas class="cv" id="cvB" aria-label="黑體輻射曲線"></canvas></div>
+        <p class="hint">橫軸是波長、縱軸是那個波長的輻射強度。彩色的區域是可見光。溫度越高，曲線的<b>峰值往短波長移動</b>，曲線下的總面積（總輻射能量）也<b>快速變大</b>。</p></section>
+      <section class="panel box"><h3>這個溫度的黑體</h3>
+        <dl class="fk">
+          <dt>溫度</dt><dd id="bKT"></dd>
+          <dt>最強的波長</dt><dd class="big" id="bPk"></dd>
+          <dt>落在</dt><dd id="bBand"></dd>
+          <dt>總輻射能量（和 3000 K 比）</dt><dd id="bTot"></dd>
+          <dt>看起來的顏色</dt><dd id="bCol"></dd>
+        </dl>
+        <p class="mini">總輻射能量和絕對溫度的<b>四次方</b>成正比（E ∝ T⁴）：溫度變 2 倍，能量變 16 倍。</p>
+      </section>
+    </div>
+    <div class="verdict" id="bSay"></div>
+    <div class="grid2 even">
+      <section class="panel box"><h3>什麼是黑體</h3>
+        <ul>
+          <li>任何有溫度的物體都會放出電磁波。</li>
+          <li><b>黑體</b>是能把照到它的電磁波<b>全部吸收</b>的理想物體。「黑」指的是吸收的性質，不是顏色——高溫的黑體本身會發光，太陽表面就很接近黑體。</li>
+          <li>用黑體做實驗，量到的就只有物體<b>自己放出來</b>的電磁波，不會混到反射的光。</li>
+        </ul>
+      </section>
+      <section class="panel box"><h3>量子論從這裡開始</h3>
+        <ul>
+          <li>古典理論把能量當成連續的，算出來的曲線只有<b>長波長</b>那一端和實驗吻合，短波長那端會衝到無限大（打開「疊上古典理論的預測」看看）。</li>
+          <li>1900 年普朗克假設：物體放出的能量只能是 <b>hν 的整數倍</b>（E＝nhν），算出來的曲線就和實驗完全吻合。</li>
+          <li>這是「能量量子化」第一次出現，也是古典物理和近代物理的分界。</li>
+        </ul>
+      </section>
+    </div>
+  </section>
+
+  <!-- ============ 4 物質波 ============ -->
+  <section class="bench" id="b-wave" hidden>
+    <section class="panel">
+      <div class="toolbar">
+        <span class="tlabel">射出去的是</span>
+        <span class="seg" id="wKind"><button data-v="e" aria-pressed="true">電子（一次一顆）</button><button data-v="ball" aria-pressed="false">小鋼珠（古典粒子）</button><button data-v="light" aria-pressed="false">光波</button></span>
+        <span class="tlabel">狹縫</span>
+        <span class="seg" id="wSlit"><button data-v="2" aria-pressed="true">兩條都開</button><button data-v="1" aria-pressed="false">只開上面一條</button></span>
+      </div>
+      <div class="toolbar">
+        <button class="btn primary" id="wRun">▶ 開始發射</button>
+        <span class="tlabel">速度</span>
+        <span class="seg" id="wRate"><button data-v="3" aria-pressed="true">每秒 3 顆</button><button data-v="60" aria-pressed="false">60 顆</button><button data-v="1500" aria-pressed="false">1500 顆</button></span>
+        <button class="btn" id="wBurst">＋ 一次 3000 顆</button>
+        <button class="btn" id="wClr">⟲ 清空</button>
+        <div class="slider" style="min-width:250px"><span class="tlabel">電子速率</span><input type="range" id="wV" min="0.5" max="4" step="0.1" value="1.5"><output id="wVo"></output></div>
+        <label class="tog"><input type="checkbox" id="wTh"> 疊上機率分布曲線</label>
+      </div>
+      <div class="cbox"><canvas class="cv" id="cvW" aria-label="電子雙狹縫實驗"></canvas></div>
+      <p class="hint">右邊的屏幕上，每一個亮點是<b>一顆電子打到的位置</b>（屏幕被打到才發亮，不是電子自己會發光）。最右邊的長條圖是各位置累積的顆數。</p>
+    </section>
+    <div class="verdict" id="wSay"></div>
+    <div class="grid2 even">
+      <section class="panel box"><h3>物質波的波長 λ＝h／p＝h／(mv)</h3>
+        <div class="toolbar" style="padding:0 0 8px"><span class="tlabel">算算看</span><select class="pick" id="wObj"></select></div>
+        <dl class="fk" id="wKV"></dl>
+        <p class="mini" id="wNote"></p>
+      </section>
+      <section class="panel box"><h3>物質也有波動性</h3>
+        <ul>
+          <li>1924 年<b>德布羅意</b>提出：既然光同時有波和粒子的性質，運動中的粒子也應該有波的性質，波長 λ＝h／p。</li>
+          <li>1927 年<b>戴維森和革末</b>用電子束打鎳晶體，看到繞射圖樣，證實電子有波動性。</li>
+          <li>物質波是<b>機率波</b>：波的強度大的地方，粒子出現的機率高。它不是橫波也不是縱波，也不需要介質。</li>
+          <li>單獨一顆電子打在哪裡無法預測；但顆數夠多之後，分布一定符合機率——亮紋就是機率大的地方。</li>
+          <li>干涉、繞射是<b>波</b>才有的現象。電子、中子能做出干涉或繞射，就是物質波存在的證據。</li>
+        </ul>
+      </section>
+    </div>
+  </section>
+
+  <div class="notes">
+    <div><h2>強度大不等於能量大</h2><p>光變強只是<b>光子變多</b>，每顆光子的能量還是 hν。所以頻率不夠的紅光再強也打不出電子，而頻率夠的微弱紫外線卻馬上打得出來。</p></div>
+    <div><h2>動能看頻率，顆數看強度</h2><p>光電子的最大動能＝hν－W，只和頻率、金屬種類有關；每秒打出幾顆電子（光電流）則由每秒打到金屬的光子數決定。</p></div>
+    <div><h2>亮紋不是電子在發光</h2><p>雙狹縫實驗裡的亮點是屏幕被電子打到的位置。一顆電子只留下一個點；條紋是很多顆累積出來的<b>統計分布</b>。</p></div>
+    <div><h2>為什麼棒球看不到波動</h2><p>λ＝h／(mv)，h 非常小。棒球的物質波波長大約 10⁻³⁴ 公尺，比原子核還小了十幾個數量級，沒有任何狹縫能讓它產生看得見的干涉。</p></div>
+    <div><h2>波粒二象性</h2><p>光有波動性（干涉、繞射）也有粒子性（光電效應）；電子有粒子性也有波動性。用哪一種方式描述，要看做的是哪一種實驗。</p></div>
+  </div>
+</div>
+<script src="../shared/site.js"></script>
+<script src="../shared/kit.js"></script>
+<script>
+(()=>{
+const {$,clamp,TAU,C,fit,segSet,segOn,text,line,arrow,head,ball,rrect,handle,dragger,nf,sci,rnd}=KIT;
+const B=KIT.benches(['photon','pe','bb','wave'],['ec','metal','glass','scr','hit']);
+const {DRAW,TICK,UI,kick}=B,slider=KIT.slider,tog=KIT.tog;
+const H=6.626e-34,CL=2.998e8,EV=1.602e-19,HC=1239.84;   // HC：eV·nm
+/* 波長 → 顏色（可見光以外用暗紫、暗紅表示） */
+function wlRGB(nm){let r=0,g=0,b=0;
+  if(nm<380){r=.55;g=.25;b=.95;}else if(nm<440){r=(440-nm)/60;b=1;}else if(nm<490){g=(nm-440)/50;b=1;}
+  else if(nm<510){g=1;b=(510-nm)/20;}else if(nm<580){r=(nm-510)/70;g=1;}else if(nm<645){r=1;g=(645-nm)/65;}else r=1;
+  let f=1;if(nm<380)f=.62;else if(nm<420)f=.35+.65*(nm-380)/40;else if(nm>700&&nm<=780)f=.35+.65*(780-nm)/80;else if(nm>780)f=.42;
+  return[Math.round(r*f*255),Math.round(g*f*255),Math.round(b*f*255)];}
+const wlCSS=(nm,a=1)=>{const c=wlRGB(nm);return`rgba(${c[0]},${c[1]},${c[2]},${a})`;};
+const band=nm=>nm<400?'紫外線':nm<450?'紫光':nm<495?'藍光':nm<570?'綠光':nm<590?'黃光':nm<620?'橙光':nm<=700?'紅光':'紅外線';
+const eOf=nm=>HC/nm,fOf=nm=>CL/(nm*1e-9);
+function specBar(g,x0,x1,y,h,lo,hi){const n=Math.ceil(x1-x0);for(let i=0;i<n;i++){g.fillStyle=wlCSS(lo+(hi-lo)*i/n);g.fillRect(x0+i,y,1.6,h);}
+  g.strokeStyle=C.line;g.lineWidth=1;g.strokeRect(x0,y,x1-x0,h);}
+function photonDot(g,x,y,nm,r=4.5){ball(g,x,y,r,wlCSS(nm));if(nm<400||nm>700){g.setLineDash([2,2]);ball(g,x,y,r+2.5,null,wlCSS(nm,.9),1);g.setLineDash([]);}}
+
+/* ============ 1 光子 ============ */
+const P={a:650,b:400,pow:.005,run:true,dots:[[],[]],acc:[0,0],geo:null};
+function pFill(){const mx=Math.max(pRate(P.a),pRate(P.b));[P.a,P.b].forEach((nm,i)=>{const n=Math.round(26/.28*pRate(nm)/mx);P.dots[i]=Array.from({length:n},()=>({x:Math.random(),o:rnd(-1,1)}));});}
+const pRate=nm=>P.pow/(eOf(nm)*EV);
+const setPA=slider('pA',v=>{P.a=v;pUI();pFill();},v=>v+' nm'),setPB=slider('pB',v=>{P.b=v;pUI();pFill();},v=>v+' nm');
+segOn($('pPow'),v=>{P.pow=+v;segSet($('pPow'),v);pUI();kick();});
+const num=(x,d=2)=>{const a=Math.abs(x);return a>=.01&&a<1e4?String(+x.toPrecision(d+1)):sci(x,d);};
+$('pRun').onclick=()=>{P.run=!P.run;$('pRun').textContent=P.run?'⏸ 暫停':'▶ 繼續';$('pRun').classList.toggle('primary',P.run);kick();};
+function pUI(){const row=(nm,nmn)=>`<tr><td><span class="sw" style="background:${wlCSS(nm)}"></span>${nmn}（${band(nm)}）</td><td>${nm} nm</td><td>${sci(fOf(nm),2)} Hz</td><td><b>${nf(eOf(nm),2)} eV</b></td><td>${sci(eOf(nm)*EV,2)} J</td><td><b>${sci(pRate(nm),2)}</b></td></tr>`;
+  $('pTab').innerHTML='<tr><th></th><th>波長</th><th>頻率</th><th>一顆光子的能量</th><th></th><th>每秒幾顆光子</th></tr>'+row(P.a,'甲')+row(P.b,'乙');
+  const ea=eOf(P.a),eb=eOf(P.b),big=ea>eb?'甲':'乙';
+  $('pSay').innerHTML=P.a===P.b?'兩道光的波長相同，每顆光子的能量相同；功率也相同，所以每秒的光子數也一樣。'
+    :`<b>${big}光</b>的波長較短、頻率較高，每顆光子的能量較大。能量比 甲：乙＝λ<sub>乙</sub>：λ<sub>甲</sub>＝${P.b}：${P.a}＝<b>${nf(ea/eb,2)}：1</b>（能量和波長成反比）。`
+     +`功率相同時，每秒的光子數比 甲：乙＝λ<sub>甲</sub>：λ<sub>乙</sub>＝<b>${nf(P.a/P.b,2)}：1</b>——能量小的那一種，要更多顆才湊得出同樣的功率。`;}
+TICK.photon=dt=>{if(!P.run)return false;const mx=Math.max(pRate(P.a),pRate(P.b));
+  [P.a,P.b].forEach((nm,i)=>{P.acc[i]+=dt*26*pRate(nm)/mx;while(P.acc[i]>=1){P.acc[i]-=1;P.dots[i].push({x:0,o:rnd(-1,1)});}
+    P.dots[i].forEach(d=>d.x+=dt*.28);P.dots[i]=P.dots[i].filter(d=>d.x<1);});return true;};
+DRAW.photon=()=>{const cv=$('cvP'),{g,W,H:Hh}=fit(cv,.4,300,500);
+  const x0=54,x1=W-20,sy=34,sh=26,X=nm=>x0+(x1-x0)*(nm-100)/900;P.geo={x0,x1,sy,sh,X};
+  specBar(g,x0,x1,sy,sh,100,1000);
+  text(g,'紫外線',X(250),sy-8,{col:C.muted,size:12,align:'center'});text(g,'可見光',X(550),sy-8,{col:C.muted,size:12,align:'center'});text(g,'紅外線',X(850),sy-8,{col:C.muted,size:12,align:'center'});
+  [400,700].forEach(v=>line(g,X(v),sy-4,X(v),sy+sh+4,C.ink,1.2,[3,3]));
+  for(let v=100;v<=1000;v+=100){line(g,X(v),sy+sh,X(v),sy+sh+5,C.muted,1);text(g,String(v),X(v),sy+sh+18,{col:C.muted,size:11,align:'center',mono:true});}
+  text(g,'nm',x1,sy+sh+32,{col:C.muted,size:11,align:'right'});
+  text(g,'← 波長短・頻率高・光子能量大',x0,sy+sh+34,{col:C.muted,size:12});
+  [[P.a,'甲'],[P.b,'乙']].forEach(([nm,nmn],i)=>{const x=X(nm);line(g,x,sy-3,x,sy+sh+3,C.ink,2.5);
+    rrect(g,x-15,sy+sh+ (i?40:40),30,24,6,C.accent,null);text(g,nmn,x,sy+sh+57,{col:'#fff',size:13,bold:true,align:'center'});});
+  const top=sy+sh+84,rowH=(Hh-top-10)/2;
+  [[P.a,'甲'],[P.b,'乙']].forEach(([nm,nmn],i)=>{const cy=top+rowH*(i+.5),lx=x0+40,rx=x1-10;
+    rrect(g,x0-44,cy-20,70,40,8,C.panel,C.line);text(g,nmn+'光',x0-9,cy+5,{size:14,bold:true,align:'center'});
+    g.fillStyle=wlCSS(nm,.13);g.fillRect(lx,cy-rowH*.3,rx-lx,rowH*.6);
+    P.dots[i].forEach(d=>photonDot(g,lx+(rx-lx)*d.x,cy+d.o*rowH*.24,nm,5));
+    text(g,nf(eOf(nm),2)+' eV／顆　每秒 '+sci(pRate(nm),2)+' 顆',rx,cy-rowH*.3-6,{col:C.ink,size:12.5,align:'right',mono:true,bg:C.panel});});
+};
+dragger($('cvP'),()=>{const G=P.geo;if(!G)return[];const mk=(k,set)=>({x:G.X(P[k]),y:G.sy+G.sh+52,r:30,
+  move:x=>{const v=clamp(Math.round((100+900*(x-G.x0)/(G.x1-G.x0))/5)*5,100,1000);P[k]=v;set(v);pUI();}});return[mk('a',setPA),mk('b',setPB)];},kick);
+const TL=[['普朗克','1900　量子論','研究<b>黑體輻射</b>時假設：物體放出的能量只能是 hν 的整數倍（E＝nhν），成功解釋實驗曲線。能量量子化的概念從這裡開始，1900 年也常被當成古典物理與近代物理的分界。'],
+  ['愛因斯坦','1905　光量子（光子）','提出光本身就是一顆一顆的<b>光子</b>，每顆能量 E＝hν，用來解釋<b>光電效應</b>，因此獲得諾貝爾獎。'],
+  ['赫茲、雷納','1887～1902　光電效應的實驗','赫茲最早發現光照射金屬會放出帶電粒子；雷納進一步研究，整理出「要有低限頻率」「強度只影響數量」等實驗規律。'],
+  ['密立坎','1916　實驗證實','用不同金屬當陰極、不同頻率的光做精密的光電效應實驗，量到的結果和愛因斯坦的光電方程式完全吻合。'],
+  ['德布羅意','1924　物質波','提出運動中的粒子也有波動性，波長 λ＝h／p。'],
+  ['戴維森、革末','1927　電子繞射','用電子束打鎳晶體，看到繞射圖樣，證實電子有波動性（同年 G. P. 湯姆森也用金屬薄膜做出電子繞射）。']];
+$('pTL').innerHTML=TL.map((t,i)=>`<button data-i="${i}" aria-pressed="${i===1}"><b>${t[0]}</b><span>${t[1]}</span></button>`).join('');
+const tlShow=i=>{$('pTL').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.i===i)));$('pTLt').innerHTML='<b>'+TL[i][0]+'</b>：'+TL[i][2];};
+$('pTL').addEventListener('click',e=>{const b=e.target.closest('button');if(b)tlShow(+b.dataset.i);});tlShow(1);
+UI.photon=()=>{pUI();if(!P.dots[0].length)pFill();};
+
+/* ============ 2 光電效應 ============ */
+const METALS=[['Cs','銫',2.14],['Na','鈉',2.25],['Ca','鈣',2.87],['Mg','鎂',3.68],['Zn','鋅',4.31],['Cu','銅',4.70]];
+const E={m:1,wl:400,I:50,on:true,ph:[],el:[],acc:0,flash:[],geo:null,gg:null};
+$('eMetal').innerHTML=METALS.map((m,i)=>`<button data-v="${i}" aria-pressed="${i===E.m}">${m[1]} ${m[0]}　${m[2].toFixed(2)} eV</button>`).join('');
+segOn($('eMetal'),v=>{E.m=+v;segSet($('eMetal'),v);E.el=[];eUI();kick();});
+const setEWl=slider('eWl',v=>{E.wl=v;eUI();},v=>v+' nm（'+band(v)+'）');
+slider('eI',v=>{E.I=v;eUI();},v=>v+' %');
+$('eLamp').onclick=()=>{E.on=!E.on;$('eLamp').textContent=E.on?'💡 關燈':'💡 開燈';$('eLamp').classList.toggle('primary',E.on);if(!E.on)E.ph=[];eUI();kick();};
+const eW=()=>METALS[E.m][2],eK=()=>eOf(E.wl)-eW(),eN=()=>E.on?E.I/100*E.wl/400:0;   // 光子數 ∝ 強度 ÷ 光子能量
+function eUI(){const W=eW(),Eph=eOf(E.wl),K=Eph-W,ok=K>0,m=METALS[E.m],f0=W*EV/H,l0=HC/W,cur=ok?eN():0;
+  $('eE').textContent=nf(Eph,2)+' eV';$('eW').textContent=W.toFixed(2)+' eV';$('eF0').textContent=sci(f0,2)+' Hz';$('eL0').textContent=nf(l0,0)+' nm（'+band(l0)+'）';
+  $('eOK').innerHTML=ok?'<span class="ok">可以（hν ＞ W）</span>':'<span class="no">不行（hν ＜ W）</span>';
+  $('eK').textContent=ok?nf(K,2)+' eV':'—';$('eCur').textContent=nf(cur,2);
+  let s;
+  if(!E.on)s='燈是關的。按「開燈」，看電子是不是<b>立刻</b>出現。';
+  else if(E.I===0)s='光的強度是 0，沒有光子打到金屬。';
+  else if(!ok)s=`${E.wl} nm 的光子能量是 ${nf(Eph,2)} eV，比${m[1]}的功函數 ${W.toFixed(2)} eV 小，<b>一顆電子都打不出來</b>。把強度拉到 100% 也沒用——強度只是讓光子變多，每一顆的能量還是不夠。要把波長調到 <b>${nf(l0,0)} nm 以下</b>才行。`;
+  else s=`${E.wl} nm 的光子能量 ${nf(Eph,2)} eV，扣掉${m[1]}的功函數 ${W.toFixed(2)} eV，光電子的最大動能是 <b>${nf(K,2)} eV</b>。`
+    +`改強度只會改變<b>電子的數量</b>（光電流），動能不變；要讓電子跑更快，只能把波長調短（頻率調高）或換功函數更小的金屬。`
+    +(E.I<=10?'　現在光很弱，但電子還是立刻出現，只是比較少。':'');
+  $('eSay').innerHTML=s;}
+TICK.pe=dt=>{const G=E.geo;if(!G)return true;const n=eN()*46,K=eK();
+  E.acc+=dt*n;while(E.acc>=1){E.acc-=1;const t=Math.random();E.ph.push({t:0,u:rnd(0,1),v:t});}
+  E.ph.forEach(p=>p.t+=dt*1.9);
+  E.ph=E.ph.filter(p=>{if(p.t<1)return true;const y=G.py0+(G.py1-G.py0)*p.v;
+    if(K>0)E.el.push({x:G.px+7,y,vx:(60+150*Math.sqrt(K))*rnd(.55,1)*G.s,vy:rnd(-22,22)*G.s});
+    else E.flash.push({y,t:0});return false;});
+  E.el.forEach(e=>{e.x+=e.vx*dt;e.y+=e.vy*dt;});E.el=E.el.filter(e=>e.x<G.cx-4&&e.y>G.ty0+6&&e.y<G.ty1-6);
+  E.flash.forEach(f=>f.t+=dt*3);E.flash=E.flash.filter(f=>f.t<1);
+  return E.on||E.ph.length>0||E.el.length>0||E.flash.length>0;};
+DRAW.pe=()=>{const cv=$('cvE'),{g,W,H:Hh}=fit(cv,.6,300,560),s=Math.min(W/640,Hh/384);
+  const tx0=W*.16,tx1=W*.88,ty0=Hh*.2,ty1=Hh*.64,px=W*.25,cx=W*.8,py0=ty0+(ty1-ty0)*.16,py1=ty1-(ty1-ty0)*.16;
+  E.geo={px,cx,py0,py1,ty0,ty1,s};const m=METALS[E.m],K=eK();
+  /* 真空管 */
+  rrect(g,tx0,ty0,tx1-tx0,ty1-ty0,26*s,C.glass,C.line,2);if(W>520)text(g,'真空',cx-14,ty1-10,{col:C.muted,size:12,align:'right'});
+  /* 光束 */
+  const lx=W*.6,ly=Hh*.055;
+  if(E.on&&E.I>0){g.beginPath();g.moveTo(lx-10*s,ly);g.lineTo(lx+10*s,ly);g.lineTo(px+7,py1);g.lineTo(px+7,py0);g.closePath();g.fillStyle=wlCSS(E.wl,.08+.22*E.I/100);g.fill();}
+  rrect(g,lx-26*s,ly-16*s,52*s,26*s,6*s,E.on?wlCSS(E.wl,.9):C.line,C.ink,1.5);text(g,'光源',lx+34*s,ly+4,{col:C.muted,size:12});
+  E.ph.forEach(p=>{const ty=py0+(py1-py0)*p.v,sx=lx+(p.u-.5)*18*s;photonDot(g,sx+(px+7-sx)*p.t,ly+(ty-ly)*p.t,E.wl,4*Math.max(.8,s));});
+  /* 電極 */
+  rrect(g,px-7,py0-8,14,py1-py0+16,3,C.metal,C.ink,1.5);text(g,m[1]+'板',px-12,py0-14,{size:13,bold:true,align:'right'});
+  rrect(g,cx-5,py0-8,10,py1-py0+16,3,C.metal,C.ink,1.5);text(g,'收集板',cx+10,py0-14,{size:12,col:C.muted});
+  E.flash.forEach(f=>{g.globalAlpha=1-f.t;ball(g,px+9,f.y,3+7*f.t,null,C.muted,1.5);g.globalAlpha=1;});
+  E.el.forEach(e=>{ball(g,e.x,e.y,4*Math.max(.8,s),C.ec);});
+  if(K>0&&E.on&&E.I>0)text(g,'光電子最大動能 '+nf(K,2)+' eV',px+16,ty1-10,{col:C.ec,size:12.5,bold:true});
+  /* 電路 */
+  const wy=Hh*.84,ax=(px+cx)/2;
+  line(g,px,py1+8,px,wy,C.ink,2);line(g,cx,py1+8,cx,wy,C.ink,2);line(g,px,wy,ax-26*s,wy,C.ink,2);line(g,ax+26*s,wy,cx,wy,C.ink,2);
+  const cur=K>0?eN():0;
+  ball(g,ax,wy,24*s,C.panel,C.ink,2);text(g,'A',ax,wy+5*s,{size:15*s,bold:true,align:'center'});
+  const na=-Math.PI*.8+Math.PI*.6*clamp(cur/2,0,1);line(g,ax,wy,ax+Math.cos(na)*19*s,wy+Math.sin(na)*19*s,C.red,2);
+  text(g,'光電流 '+nf(cur,2),ax,wy+44*s,{size:13,bold:true,align:'center',col:cur>0?C.accent:C.muted});
+  /* 電池（讓收集板帶正電，把電子都收過來） */
+  const bx=cx-(cx-ax)*.45;g.clearRect(bx-7,wy-3,14,6);line(g,bx-5,wy-11*s,bx-5,wy+11*s,C.ink,2);line(g,bx+5,wy-6*s,bx+5,wy+6*s,C.ink,4);
+  if(cur>0){const t=(performance.now()/600)%1;for(let i=0;i<3;i++){const u=(t+i/3)%1,x=cx+(px-cx)*u;if(Math.abs(x-ax)>30*s&&Math.abs(x-bx)>10)ball(g,x,wy,3.2,C.ec);}
+    text(g,'電子在導線裡由收集板流回'+m[1]+'板',ax,wy-34*s,{col:C.muted,size:11.5,align:'center'});}
+  if(!E.on)text(g,'燈關著',lx,ly+34*s,{col:C.muted,size:13,align:'center'});
+  else if(K<=0&&E.I>0)text(g,'光子能量不夠，打不出電子',(px+cx)/2,(ty0+ty1)/2,{col:C.red,size:14,bold:true,align:'center'});
+};
+DRAW.peG=()=>{const cv=$('cvEG'),{g,W,H:Hh}=fit(cv,.36,250,430),two=W>620,gw=two?W*.56:W;
+  /* 左：Kmax–ν */
+  const x0=52,x1=gw-18,y0=20,y1=Hh-34,FM=20,KT=6.5,KB=-5.2,X=f=>x0+(x1-x0)*f/FM,Y=k=>y0+(y1-y0)*(KT-k)/(KT-KB);
+  E.gg={x0,x1,X,FM};
+  for(let k=-4;k<=6;k+=2){line(g,x0,Y(k),x1,Y(k),C.line,1);text(g,String(k),x0-6,Y(k)+4,{col:C.muted,size:11,align:'right',mono:true});}
+  for(let f=0;f<=20;f+=5){line(g,X(f),Y(0)-3,X(f),Y(0)+3,C.muted,1);text(g,String(f),X(f),y1+15,{col:C.muted,size:11,align:'center',mono:true});}
+  line(g,x0,y0,x0,y1,C.ink,1.5);line(g,x0,Y(0),x1,Y(0),C.ink,1.5);
+  text(g,'最大動能（eV）',x0+6,y0+10,{size:12,col:C.muted});text(g,'頻率 ν（×10¹⁴ Hz）',x1,y1+29,{size:12,col:C.muted,align:'right'});
+  /* 可見光範圍 */
+  g.save();g.globalAlpha=.16;specBar(g,X(4.28),X(7.5),Y(0)-5,10,700,400);g.restore();
+  const hk=H*1e14/EV;   // 每 10¹⁴ Hz 多少 eV
+  METALS.forEach((m,i)=>{const sel=i===E.m,f0=m[2]/hk;g.globalAlpha=sel?1:.3;
+    line(g,X(0),Y(-m[2]),X(f0),Y(0),sel?C.accent:C.muted,sel?1.6:1,[5,4]);line(g,X(f0),Y(0),X(FM),Y(hk*FM-m[2]),sel?C.accent:C.muted,sel?3:1.4);
+    if(sel){text(g,'－W＝－'+m[2].toFixed(2),X(0)+6,Y(-m[2])+15,{col:C.accent,size:11.5});ball(g,X(f0),Y(0),4,C.panel,C.accent,2);text(g,'ν₀',X(f0),Y(0)+17,{col:C.accent,size:12,bold:true,align:'center'});}
+    else text(g,m[0],X(FM)-4-(i%2)*18,Y(hk*FM-m[2])+ (i%2?-6:14),{col:C.muted,size:10.5,align:'right'});
+    g.globalAlpha=1;});
+  const f=fOf(E.wl)/1e14,K=eK();line(g,X(f),y0,X(f),y1,wlCSS(E.wl,.9),2,[4,4]);
+  handle(g,X(f),Y(Math.max(0,K)),9);
+  text(g,K>0?nf(K,2)+' eV':'沒有電子',X(f)+(f>15?-12:12),Y(Math.max(0,K))-10,{size:12.5,bold:true,align:f>15?'right':'left',bg:C.panel});
+  text(g,'斜率＝h',X(16),Y(hk*16-METALS[E.m][2])-12,{col:C.accent,size:12,align:'right'});
+  if(!two)return;
+  /* 右：光電流–強度 */
+  const a0=gw+50,a1=W-18,AX=i=>a0+(a1-a0)*i/100,AY=c=>y1-(y1-y0-16)*c/2.1;
+  line(g,a0,y0,a0,y1,C.ink,1.5);line(g,a0,y1,a1,y1,C.ink,1.5);
+  for(let i=0;i<=100;i+=25)text(g,i+'%',AX(i),y1+15,{col:C.muted,size:11,align:'center',mono:true});
+  text(g,'光電流（相對）',a0+6,y0+10,{size:12,col:C.muted});text(g,'光的強度',a1,y1+29,{size:12,col:C.muted,align:'right'});
+  const k=K>0?E.wl/400:0;line(g,AX(0),AY(0),AX(100),AY(k),K>0?wlCSS(E.wl):C.red,3);
+  handle(g,AX(E.I),AY(E.on?k*E.I/100:0),8);
+  text(g,K>0?'頻率夠高：光越強，電子越多':'頻率不夠：再強也是 0',AX(50),K>0?AY(k*.5)-14:AY(0)-12,{size:12.5,bold:true,align:'center',col:K>0?C.ink:C.red,bg:C.panel});
+};
+const _dpe=DRAW.pe;DRAW.pe=()=>{_dpe();DRAW.peG();};
+dragger($('cvEG'),()=>{const G=E.gg;if(!G)return[];const f=fOf(E.wl)/1e14;return[{x:G.X(f),y:0,hit:(x,y)=>Math.abs(x-G.X(f)),r:28,free:true,
+  move:x=>{const ff=clamp((x-G.x0)/(G.x1-G.x0)*G.FM,3.75,20),wl=clamp(Math.round(CL/(ff*1e14)*1e9/5)*5,150,800);E.wl=wl;setEWl(wl);eUI();}}];},kick);
+UI.pe=eUI;
+
+/* ============ 3 黑體輻射 ============ */
+const BB={T:5800,scale:'auto',rj:false,pins:[]};
+const planck=(nm,T)=>{const l=nm*1e-9,x=H*CL/(l*1.381e-23*T);return x>700?0:1/(Math.pow(l,5)*(Math.exp(x)-1));};
+const rayj=(nm,T)=>{const l=nm*1e-9;return 1.381e-23*T/(H*CL*Math.pow(l,4));};   // 和 planck 同單位（少了 2hc² 的共同係數）
+const wien=T=>2.898e6/T;
+const setBT=slider('bT',v=>{BB.T=v;bUI();},v=>v+' K');
+document.querySelectorAll('#b-bb [data-t]').forEach(b=>b.onclick=()=>{BB.T=+b.dataset.t;setBT(BB.T);bUI();kick();});
+segOn($('bScale'),v=>{BB.scale=v;segSet($('bScale'),v);kick();});tog('bRJ',v=>{BB.rj=v;});
+$('bPin').onclick=()=>{if(!BB.pins.includes(BB.T)){BB.pins.push(BB.T);if(BB.pins.length>4)BB.pins.shift();}kick();};$('bClr').onclick=()=>{BB.pins=[];kick();};
+function bbColor(T){let r=0,g=0,b=0;for(let nm=380;nm<=780;nm+=5){const p=planck(nm,T),c=wlRGB(nm);r+=p*c[0];g+=p*c[1];b+=p*c[2];}
+  const m=Math.max(r,g,b)||1;const k=T<1600?.35+.65*(T-1000)/600:1;return`rgb(${Math.round(r/m*255*k)},${Math.round(g/m*255*k)},${Math.round(b/m*255*k)})`;}
+function bUI(){const T=BB.T,pk=wien(T);$('bKT').textContent=T+' K（'+(T-273)+' ℃）';$('bPk').textContent=nf(pk,0)+' nm';$('bBand').textContent=band(pk);
+  const r=Math.pow(T/3000,4);$('bTot').textContent=(r>=10?nf(r,0):nf(r,2))+' 倍';
+  $('bCol').innerHTML=`<span class="sw" style="background:${bbColor(T)};width:3.2em"></span>`;
+  $('bSay').innerHTML=`${T} K 的黑體，輻射最強的波長是 <b>${nf(pk,0)} nm</b>（${band(pk)}）。`
+    +(pk>700?'峰值在紅外線，可見光裡紅光最多，所以看起來偏<b>紅</b>；大部分能量是看不見的紅外線（熱）。'
+      :pk>=400?'峰值就在可見光範圍，各色光都不少，看起來接近<b>白色</b>。':'峰值已經跑到紫外線，可見光裡藍、紫光最多，看起來<b>藍白色</b>。')
+    +'溫度越高 → 峰值波長越短（λ<sub>最強</sub> 和 T 成反比），總輻射能量 ∝ T⁴。';}
+DRAW.bb=()=>{const cv=$('cvB'),{g,W,H:Hh}=fit(cv,.56,300,560),x0=46,x1=W-16,y0=22,y1=Hh-40,LM=3000,X=nm=>x0+(x1-x0)*nm/LM;
+  const peak=T=>planck(wien(T),T),all=[BB.T,...BB.pins],top=(BB.scale==='fix'?peak(12000)*.5:Math.max(...all.map(peak)))*1.12,Y=v=>y1-(y1-y0)*Math.min(v/top,1.5);
+  g.save();g.globalAlpha=.3;specBar(g,X(380),X(780),y0,y1-y0,380,780);g.restore();
+  text(g,'紫外線',X(190),y0+14,{col:C.muted,size:12,align:'center'});text(g,'可見光',X(580),y0+14,{col:C.ink,size:12,align:'center'});text(g,'紅外線',X(1900),y0+14,{col:C.muted,size:12,align:'center'});
+  line(g,x0,y0,x0,y1,C.ink,1.5);line(g,x0,y1,x1,y1,C.ink,1.5);
+  for(let v=0;v<=3000;v+=500){line(g,X(v),y1,X(v),y1+5,C.muted,1);text(g,String(v),X(v),y1+18,{col:C.muted,size:11,align:'center',mono:true});}
+  text(g,'波長（nm）',x1,y1+33,{col:C.muted,size:12,align:'right'});
+  g.save();g.translate(14,(y0+y1)/2);g.rotate(-Math.PI/2);text(g,'輻射強度',0,0,{col:C.muted,size:12,align:'center'});g.restore();
+  g.save();g.beginPath();g.rect(x0,y0-4,x1-x0,y1-y0+4);g.clip();
+  const curve=(T,col,w,dash)=>{g.strokeStyle=col;g.lineWidth=w;g.setLineDash(dash||[]);g.beginPath();for(let nm=20;nm<=LM;nm+=10){const yy=Y(planck(nm,T));nm===20?g.moveTo(X(nm),yy):g.lineTo(X(nm),yy);}g.stroke();g.setLineDash([]);};
+  BB.pins.forEach(T=>{if(T!==BB.T){curve(T,C.muted,1.8,[6,4]);text(g,T+' K',X(wien(T))+6,Y(peak(T))-6,{col:C.muted,size:11.5});}});
+  g.beginPath();g.moveTo(X(20),y1);for(let nm=20;nm<=LM;nm+=10)g.lineTo(X(nm),Y(planck(nm,BB.T)));g.lineTo(X(LM),y1);g.closePath();g.fillStyle=C.accent;g.globalAlpha=.13;g.fill();g.globalAlpha=1;
+  curve(BB.T,C.accent,3);
+  if(BB.rj){g.strokeStyle=C.blue;g.lineWidth=2.2;g.setLineDash([7,5]);g.beginPath();let st=false;for(let nm=120;nm<=LM;nm+=10){const yy=Y(rayj(nm,BB.T));if(yy<y0-60)continue;st?g.lineTo(X(nm),yy):g.moveTo(X(nm),yy);st=true;}g.stroke();g.setLineDash([]);}
+  g.restore();
+  const pk=wien(BB.T);if(pk<LM){line(g,X(pk),Y(peak(BB.T)),X(pk),y1,C.accent,1.5,[4,4]);ball(g,X(pk),Y(peak(BB.T)),5,C.accent);
+    text(g,'最強 '+nf(pk,0)+' nm',X(pk)+8,Math.max(y0+30,Y(peak(BB.T))-8),{col:C.accent,size:13,bold:true,bg:C.panel});}
+  if(BB.rj)text(g,'古典理論：波長越短越強，衝向無限大（和實驗不合）',x1-6,y0+34,{col:C.blue,size:12.5,align:'right',bg:C.panel});
+  text(g,BB.T+' K',x1-6,y1-10,{col:C.accent,size:15,bold:true,align:'right'});
+};
+UI.bb=bUI;
+
+/* ============ 4 物質波 ============ */
+const ME=9.109e-31;
+const Wv={kind:'e',slit:2,run:false,rate:3,v:1.5,th:false,n:0,acc:0,hits:new Float32Array(160000),bins:new Float32Array(120),fly:[],oc:null,ocw:0,och:0,drawn:0};
+const wLam=()=>H/(ME*Wv.v*1e6)*1e9;              // nm
+/* 屏幕上的機率分布：y 在 −1～1。條紋間距和波長成正比（v＝1.5 時約 0.19） */
+function wProb(y){const sp=.19*1.5/Wv.v,env=y*1.15;
+  if(Wv.kind==='ball'){const s=.09,g1=Math.exp(-((y+.2)**2)/(2*s*s)),g2=Math.exp(-((y-.2)**2)/(2*s*s));return Wv.slit===2?(g1+g2)*.9:g2*.9;}
+  const a=Math.PI*env/ (.62*1.5/Wv.v+ .25),sinc=Math.abs(a)<1e-6?1:Math.sin(a)/a;
+  if(Wv.slit===1){const a2=Math.PI*(y-.06)/(.62*1.5/Wv.v+.25)*.85,s2=Math.abs(a2)<1e-6?1:Math.sin(a2)/a2;return s2*s2;}
+  return Math.cos(Math.PI*y/sp)**2*sinc*sinc;}
+function wSample(){for(let i=0;i<60;i++){const y=rnd(-1,1);if(Math.random()<wProb(y))return y;}return rnd(-.3,.3);}
+function wAdd(k){for(let i=0;i<k&&Wv.n<80000;i++){const y=wSample();Wv.hits[Wv.n*2]=y;Wv.hits[Wv.n*2+1]=Math.random();Wv.n++;Wv.bins[clamp(Math.floor((y+1)/2*120),0,119)]++;}}
+function wClear(){Wv.n=0;Wv.drawn=0;Wv.bins.fill(0);Wv.fly=[];Wv.acc=0;if(Wv.oc)Wv.oc.getContext('2d').clearRect(0,0,Wv.ocw,Wv.och);wUI();}
+segOn($('wKind'),v=>{Wv.kind=v;segSet($('wKind'),v);wClear();kick();});
+segOn($('wSlit'),v=>{Wv.slit=+v;segSet($('wSlit'),v);wClear();kick();});
+segOn($('wRate'),v=>{Wv.rate=+v;segSet($('wRate'),v);kick();});
+$('wRun').onclick=()=>{Wv.run=!Wv.run;$('wRun').textContent=Wv.run?'⏸ 暫停':'▶ 開始發射';$('wRun').classList.toggle('primary',!Wv.run);kick();};
+$('wBurst').onclick=()=>{wAdd(3000);wUI();kick();};$('wClr').onclick=()=>{wClear();kick();};
+slider('wV',v=>{Wv.v=v;wClear();},v=>v.toFixed(1)+'×10⁶ m/s');tog('wTh',v=>{Wv.th=v;});
+const OBJ=[['電子（上面拉桿的速率）',ME,null],['質子，1.5×10⁶ m/s',1.673e-27,1.5e6],['室溫下的中子，2200 m/s',1.675e-27,2200],['C₆₀ 分子，200 m/s',1.197e-24,200],
+  ['灰塵（10⁻⁹ 公斤），1 mm/s',1e-9,1e-3],['擺到最低點的單擺（1 公斤），2 m/s',1,2],['棒球（0.145 公斤），40 m/s',.145,40],['走路的人（60 公斤），1 m/s',60,1]];
+$('wObj').innerHTML=OBJ.map((o,i)=>`<option value="${i}">${o[0]}</option>`).join('');$('wObj').onchange=wUI;
+function wUI(){const o=OBJ[+$('wObj').value],m=o[1],v=o[2]==null?Wv.v*1e6:o[2],lam=H/(m*v),r=lam/1e-10;
+  $('wKV').innerHTML=[['質量 m',num(m,2)+' kg'],['速率 v',num(v,2)+' m/s'],['動量 p＝mv',num(m*v,2)+' kg·m/s'],['物質波波長 λ＝h／p','<span style="color:var(--accent);font-size:1.15rem">'+sci(lam,2)+' m</span>'],
+    ['和原子大小（10⁻¹⁰ m）比',r>=.01?nf(r,2)+' 倍':'只有 '+sci(r,1)+' 倍']].map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('');
+  $('wNote').innerHTML=r>1e-4?'波長和原子、晶體裡原子的間距差不多，所以拿晶體當「狹縫」就能看到繞射——戴維森和革末就是這樣做的。'
+    :'波長比原子核（約 10⁻¹⁵ m）還小得多，找不到這麼小的狹縫，所以日常的物體完全看不出波動性。';
+  const n=Wv.n;let s;
+  if(Wv.kind==='light')s=Wv.slit===2?'光波通過兩條狹縫後互相<b>干涉</b>，屏幕上是明暗相間的條紋。這是波才有的現象。':'只開一條狹縫：光只有繞射，中央一條寬亮帶，沒有等距的干涉條紋。';
+  else if(Wv.kind==='ball')s=`已打出 <b>${n.toLocaleString()}</b> 顆小鋼珠。古典粒子只會打在${Wv.slit===2?'<b>兩條狹縫正後方</b>，累積成兩堆':'那條狹縫的正後方，累積成一堆'}，再多顆也不會出現條紋。`;
+  else if(n===0)s='按「開始發射」。電子是<b>一顆一顆</b>射出去的，前一顆打到屏幕之後才射下一顆。先猜猜看：打很多顆以後，屏幕上會是兩堆，還是條紋？';
+  else if(n<60)s=`已打出 <b>${n}</b> 顆電子。每一顆都只在屏幕上留下<b>一個點</b>（粒子性），而且落點看起來毫無規律，無法預測下一顆會打在哪裡。`;
+  else if(n<1500)s=`已打出 <b>${n.toLocaleString()}</b> 顆。開始看得出有些地方比較密、有些地方幾乎沒有。可以把速度調快，或按「一次 3000 顆」。`;
+  else s=`已打出 <b>${n.toLocaleString()}</b> 顆。${Wv.slit===2?'明暗相間的<b>干涉條紋</b>出來了——和光的雙狹縫干涉一樣。電子明明是一顆一顆通過的，累積起來卻是波的圖樣：這就是<b>物質波</b>，亮紋是電子出現機率大的地方。':'只開一條狹縫時沒有等距的條紋，只有中間一片（單狹縫繞射）。'}`
+    +(Wv.slit===2?`　現在電子的物質波波長 ${nf(wLam(),2)} nm；速率越快，波長越短，條紋越密。`:'');
+  $('wSay').innerHTML=s;}
+TICK.wave=dt=>{if(Wv.kind==='light')return false;
+  if(Wv.run){Wv.acc+=dt*Wv.rate;const k=Math.floor(Wv.acc);if(k>0){Wv.acc-=k;
+      if(Wv.rate<=60){for(let i=0;i<k;i++)Wv.fly.push({t:0,y:wSample(),j:Math.random()});}else wAdd(k);}}
+  const sp=Wv.rate<=3?1.1:2.6;Wv.fly.forEach(f=>f.t+=dt*sp);
+  const done=Wv.fly.filter(f=>f.t>=1);if(done.length){done.forEach(f=>{if(Wv.n<80000){Wv.hits[Wv.n*2]=f.y;Wv.hits[Wv.n*2+1]=f.j;Wv.n++;Wv.bins[clamp(Math.floor((f.y+1)/2*120),0,119)]++;}});Wv.fly=Wv.fly.filter(f=>f.t<1);}
+  if(Wv.run||done.length)wUI();
+  if(Wv.n>=80000&&Wv.run){Wv.run=false;$('wRun').textContent='▶ 開始發射';$('wRun').classList.add('primary');}
+  return Wv.run||Wv.fly.length>0;};
+DRAW.wave=()=>{const cv=$('cvW'),{g,W,H:Hh}=fit(cv,.46,300,600);
+  const gx=W*.07,bx=W*.36,sx0=W*.62,sx1=W*.82,hx0=W*.845,hx1=W-10,y0=14,y1=Hh-14,cy=(y0+y1)/2,hh=(y1-y0)/2,Y=y=>cy-y*hh;
+  const sy1=Y(.2),sy2=Y(-.2),gap=Math.max(5,hh*.035),lightC=wlCSS(560);
+  /* 源 */
+  rrect(g,gx-26,cy-18,46,36,6,C.metal,C.ink,1.5);text(g,Wv.kind==='e'?'電子槍':Wv.kind==='ball'?'發射器':'光源',gx-3,cy+34,{size:12,col:C.muted,align:'center'});
+  /* 擋板與狹縫 */
+  g.fillStyle=C.ink;const segs=[[y0,sy1-gap],[sy1+gap,sy2-gap],[sy2+gap,y1]];if(Wv.slit===1)segs.splice(1,2,[sy1+gap,y1]);
+  segs.forEach(([a,b])=>g.fillRect(bx-4,a,8,b-a));text(g,'雙狹縫',bx,y0+12,{size:12,col:C.muted,align:'center',bg:C.panel});
+  /* 波的示意 */
+  if(Wv.kind!=='ball'){g.save();g.beginPath();g.rect(gx+22,y0,sx0-gx-22,y1-y0);g.clip();const col=Wv.kind==='e'?C.ec:lightC,t=(performance.now()/1000)%1,lw=Wv.kind==='e'?18*1.5/Wv.v:16;
+    g.strokeStyle=col;g.globalAlpha=.22;g.lineWidth=1.4;
+    for(let x=gx+22+(t*lw)%lw;x<bx-6;x+=lw){g.beginPath();g.moveTo(x,y0);g.lineTo(x,y1);g.stroke();}
+    [sy1,...(Wv.slit===2?[sy2]:[])].forEach(yy=>{for(let r=(t*lw)%lw;r<sx0-bx+hh;r+=lw){g.beginPath();g.arc(bx+4,yy,r,-Math.PI/2,Math.PI/2);g.stroke();}});
+    g.restore();}
+  /* 屏幕 */
+  g.fillStyle=C.scr;g.fillRect(sx0,y0,sx1-sx0,y1-y0);text(g,'屏幕',(sx0+sx1)/2,y0+13,{size:12,col:'#adb5bd',align:'center'});
+  const sw=Math.round(sx1-sx0),shh=Math.round(y1-y0);
+  if(Wv.kind==='light'){for(let j=0;j<shh;j++){const y=1-2*j/shh;g.fillStyle=wlCSS(560,clamp(wProb(y)*1.1,0,1));g.fillRect(sx0,y0+j,sx1-sx0,1.2);}}
+  else{if(!Wv.oc||Wv.ocw!==sw||Wv.och!==shh){Wv.oc=document.createElement('canvas');Wv.oc.width=Wv.ocw=sw;Wv.oc.height=Wv.och=shh;Wv.drawn=0;}
+    const og=Wv.oc.getContext('2d');og.fillStyle=Wv.kind==='e'?'rgba(140,233,154,.85)':'rgba(255,212,59,.85)';const ps=Wv.n>6000?1.2:Wv.n>600?1.7:2.4;
+    if(Wv.drawn>Wv.n){og.clearRect(0,0,sw,shh);Wv.drawn=0;}
+    for(let i=Wv.drawn;i<Wv.n;i++)og.fillRect(4+Wv.hits[i*2+1]*(sw-8),(1-Wv.hits[i*2])/2*shh,ps,ps);Wv.drawn=Wv.n;
+    g.drawImage(Wv.oc,sx0,y0);
+    Wv.fly.forEach(f=>{const col=Wv.kind==='e'?C.ec:'#f59f00';let x,y;const ys=Wv.slit===1?sy1:(f.y>0?sy1:sy2);
+      if(Wv.kind==='ball'){if(f.t<.5){x=gx+22+(bx-gx-22)*f.t*2;y=cy+(ys-cy)*f.t*2;}else{x=bx+(sx0-bx)*(f.t-.5)*2;y=ys+(Y(f.y)-ys)*(f.t-.5)*2;}ball(g,x,y,5,col);}
+      else if(f.t<.5){x=gx+22+(bx-gx-22)*f.t*2;ball(g,x,cy,4.5,col);}
+      else{/* 通過狹縫之後不畫路徑：不知道它走哪一條 */ const u=(f.t-.5)*2;g.globalAlpha=.25*(1-u)+.1;ball(g,bx+(sx0-bx)*u,cy,5+hh*.5*u,null,col,1.5);g.globalAlpha=1;}});}
+  /* 長條圖 */
+  line(g,hx0,y0,hx0,y1,C.muted,1.2);const mx=Math.max(4,...Wv.bins);
+  if(Wv.kind!=='light'){g.fillStyle=C.accent;for(let i=0;i<120;i++){const v=Wv.bins[i];if(!v)continue;const yy=y1-(i+1)/120*(y1-y0);g.fillRect(hx0,yy,(hx1-hx0)*v/mx,(y1-y0)/120+.4);}}
+  if(Wv.th||Wv.kind==='light'){g.strokeStyle=Wv.kind==='light'?lightC:C.blue;g.lineWidth=2;g.beginPath();for(let j=0;j<=200;j++){const y=1-2*j/200,x=hx0+(hx1-hx0)*.94*wProb(y);j?g.lineTo(x,Y(y)):g.moveTo(x,Y(y));}g.stroke();}
+  text(g,Wv.kind==='light'?'亮度':'累積顆數',(hx0+hx1)/2,y1+0,{size:11,col:C.muted,align:'center',bg:C.panel});
+  if(Wv.kind!=='light')text(g,Wv.n.toLocaleString()+' 顆',sx0+6,y1-8,{size:14,bold:true,col:'#fff',mono:true});
+};
+UI.wave=wUI;
+B.start();
+})();
+</script>
+</body>
+</html>
