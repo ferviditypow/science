@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>壓力</title>
+<meta name="description" content="四個實驗台：固體壓力（磚塊壓海綿）、液體壓力（深度、密度、容器形狀、噴水孔）、連通管與帕斯卡原理（U 形管、液壓機）、大氣壓力（托里切利實驗、吸管）。">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="自然科模擬動畫">
+<meta property="og:title" content="壓力">
+<meta property="og:description" content="固體壓力、液體壓力、連通管與液壓機、大氣壓力。">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700;900&display=swap">
+<link rel="stylesheet" href="../shared/ui.css">
+<link rel="stylesheet" href="../shared/kit.css">
+<style>
+:root{--water:#74c0fc;--oil:#ffd43b;--hg:#868e96;--brick:#c96a3d;--sponge:#ffe066;--glass:#495057;--force:#e03131}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--water:#1c7ed6;--oil:#f59f00;--hg:#868e96;--brick:#d9480f;--sponge:#e6b800;--glass:#ced4da;--force:#ff6b6b}}
+:root[data-theme="dark"]{--water:#1c7ed6;--oil:#f59f00;--hg:#868e96;--brick:#d9480f;--sponge:#e6b800;--glass:#ced4da;--force:#ff6b6b}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <div class="eyebrow"><a href="../">自然科模擬動畫</a> · 國2 下 · 力與壓力 · <a href="../buoyancy/">下一課：浮力</a></div>
+      <h1>壓力</h1>
+    </div>
+    <p>四個實驗台：磚塊換個面壓海綿，看壓力怎麼變；液體壓力和深度、密度、容器形狀的關係；連通管、U 形管和液壓機；用水銀柱量大氣壓力，還有吸管為什麼吸得起飲料。</p>
+  </header>
+
+  <nav class="panel benchbar" aria-label="實驗台">
+    <span class="tlabel">實驗台</span>
+    <span class="seg" id="benchSeg" role="group">
+      <button data-v="solid" aria-pressed="true"><span class="n">1</span>固體壓力</button>
+      <button data-v="liquid" aria-pressed="false"><span class="n">2</span>液體壓力</button>
+      <button data-v="link" aria-pressed="false"><span class="n">3</span>連通管與液壓機</button>
+      <button data-v="atm" aria-pressed="false"><span class="n">4</span>大氣壓力</button>
+    </span>
+  </nav>
+
+  <!-- ============ 1 固體壓力 ============ -->
+  <section class="bench" id="b-solid">
+    <section class="panel">
+      <div class="toolbar">
+        <span class="tlabel">磚塊怎麼放</span>
+        <span class="seg" id="sPose"><button data-v="0" aria-pressed="true">平放（20×10 朝下）</button><button data-v="1">側放（20×5 朝下）</button><button data-v="2">直立（10×5 朝下）</button></span>
+        <span class="tlabel">疊幾塊</span>
+        <span class="seg" id="sN"><button data-v="1" aria-pressed="true">1 塊</button><button data-v="2">2 塊</button><button data-v="3">3 塊</button></span>
+      </div>
+    </section>
+    <div class="grid2">
+      <section class="panel"><div class="cbox"><canvas class="cv" id="cvS" aria-label="磚塊壓海綿"></canvas></div>
+        <p class="hint">每塊磚重 2 公斤重，長 20、寬 10、高 5 公分。海綿凹得越深，表示受到的壓力越大。</p></section>
+      <section class="panel box"><h3>壓力＝垂直作用力 ÷ 受力面積</h3>
+        <dl class="fk">
+          <dt>壓在海綿上的力 F</dt><dd id="sF"></dd>
+          <dt>接觸面積 A</dt><dd id="sA"></dd>
+          <dt>壓力 P＝F／A</dt><dd class="big" id="sP"></dd>
+          <dt>換成 牛頓／平方公尺</dt><dd id="sPa"></dd>
+        </dl>
+        <table class="tb" id="sTab" style="margin-top:8px"></table>
+      </section>
+    </div>
+    <div class="verdict" id="sSay"></div>
+    <section class="panel box"><h3>生活裡的壓力</h3>
+      <ul>
+        <li><b>想讓壓力變大</b>：把面積變小——刀子磨利、釘子和圖釘的尖端、吸管的斜口。</li>
+        <li><b>想讓壓力變小</b>：把面積變大——雪鞋、戰車的履帶、書包的寬背帶、鐵軌下的枕木。</li>
+        <li>壓力的單位：公克重／平方公分（gw/cm²）、公斤重／平方公尺、牛頓／平方公尺（N/m²，又叫帕 Pa）。</li>
+        <li>注意是<b>垂直</b>壓在面上的力才算。斜著推、平行拉的力不算壓力。</li>
+      </ul>
+    </section>
+  </section>
+
+  <!-- ============ 2 液體壓力 ============ -->
+  <section class="bench" id="b-liquid" hidden>
+    <section class="panel">
+      <div class="toolbar">
+        <span class="tlabel">液體</span>
+        <span class="seg" id="lLiq"><button data-v="0.8">酒精 0.8</button><button data-v="1" aria-pressed="true">水 1.0</button><button data-v="1.2">濃食鹽水 1.2</button></span>
+        <span class="tlabel">容器形狀</span>
+        <span class="seg" id="lShape"><button data-v="0" aria-pressed="true">直筒</button><button data-v="1">上寬下窄</button><button data-v="2">上窄下寬</button></span>
+        <div class="slider" style="min-width:210px"><span class="tlabel">液面高度</span><input type="range" id="lH" min="10" max="50" step="1" value="40"><output id="lHo"></output></div>
+        <label class="tog"><input type="checkbox" id="lJet" checked> 側面開三個小孔</label>
+      </div>
+    </section>
+    <div class="grid2">
+      <section class="panel"><div class="cbox"><canvas class="cv" id="cvL" aria-label="液體壓力"></canvas></div>
+        <p class="hint">拖曳橘色的<b>壓力計</b>到液體裡的任何位置。同一個深度，往上下左右各方向的壓力都一樣大。</p></section>
+      <section class="panel box"><h3>液體壓力＝深度 × 液體密度</h3>
+        <dl class="fk">
+          <dt>壓力計的深度 h</dt><dd id="lD"></dd>
+          <dt>液體密度 d</dt><dd id="lDen"></dd>
+          <dt>那裡的液體壓力 P＝h×d</dt><dd class="big" id="lP"></dd>
+          <dt>容器底部的壓力</dt><dd id="lPb"></dd>
+          <dt>底面積</dt><dd>100 cm²</dd>
+          <dt>底面受到液體的總力</dt><dd id="lFb"></dd>
+          <dt>液體的總重量</dt><dd id="lW"></dd>
+        </dl>
+        <p class="mini" id="lNote"></p>
+      </section>
+    </div>
+    <div class="verdict" id="lSay"></div>
+    <section class="panel box"><h3>液體壓力的特性</h3>
+      <ul>
+        <li>靜止的液體裡，壓力只跟<b>深度</b>和<b>液體密度</b>有關：P＝h×d（公克重／平方公分，h 用公分、d 用公克／立方公分）。</li>
+        <li>和容器的形狀、底面積、液體總共有多少<b>都沒有關係</b>。</li>
+        <li>同一深度，各方向的壓力大小相同；壓力的方向永遠<b>垂直</b>於接觸面。</li>
+        <li>深度是指<b>從液面往下</b>量的垂直距離，不是離容器底多高。</li>
+        <li>水壩下面蓋得比上面厚、潛水越深耳朵越痛，都是因為越深壓力越大。</li>
+      </ul>
+    </section>
+  </section>
+
+  <!-- ============ 3 連通管與液壓機 ============ -->
+  <section class="bench" id="b-link" hidden>
+    <section class="panel">
+      <div class="toolbar">
+        <span class="seg" id="kMode"><button data-v="tube" aria-pressed="true">連通管</button><button data-v="u">U 形管：油和水</button><button data-v="hyd">液壓機（帕斯卡原理）</button></span>
+      </div>
+      <div class="toolbar" id="kBarT"><div class="slider" style="min-width:260px"><span class="tlabel">倒進去的水量</span><input type="range" id="kV" min="10" max="100" step="1" value="55"><output id="kVo"></output></div></div>
+      <div class="toolbar" id="kBarU" hidden>
+        <div class="slider" style="min-width:260px"><span class="tlabel">右管倒入的油柱高度</span><input type="range" id="kO" min="0" max="30" step="1" value="20"><output id="kOo"></output></div>
+        <span class="tlabel">油的密度</span><span class="seg" id="kOd"><button data-v="0.8" aria-pressed="true">0.8</button><button data-v="0.6">0.6</button><button data-v="0.9">0.9</button></span>
+      </div>
+      <div class="toolbar" id="kBarH" hidden>
+        <div class="slider" style="min-width:210px"><span class="tlabel">小活塞面積</span><input type="range" id="kA1" min="5" max="50" step="5" value="10"><output id="kA1o"></output></div>
+        <div class="slider" style="min-width:210px"><span class="tlabel">大活塞面積</span><input type="range" id="kA2" min="50" max="500" step="50" value="200"><output id="kA2o"></output></div>
+        <div class="slider" style="min-width:210px"><span class="tlabel">在小活塞施力</span><input type="range" id="kF" min="1" max="50" step="1" value="10"><output id="kFo"></output></div>
+        <div class="slider" style="min-width:210px"><span class="tlabel">把小活塞往下壓</span><input type="range" id="kX" min="0" max="20" step="1" value="10"><output id="kXo"></output></div>
+      </div>
+    </section>
+    <div class="grid2 wide">
+      <section class="panel"><div class="cbox"><canvas class="cv" id="cvK" aria-label="連通管與液壓機"></canvas></div><p class="hint" id="kHint"></p></section>
+      <section class="panel box"><h3 id="kTitle">—</h3><dl class="fk" id="kKV"></dl><p class="mini" id="kNote"></p></section>
+    </div>
+    <div class="verdict" id="kSay"></div>
+  </section>
+
+  <!-- ============ 4 大氣壓力 ============ -->
+  <section class="bench" id="b-atm" hidden>
+    <section class="panel">
+      <div class="toolbar">
+        <span class="seg" id="mMode"><button data-v="tor" aria-pressed="true">托里切利實驗</button><button data-v="straw">用吸管喝飲料</button></span>
+      </div>
+      <div class="toolbar" id="mBarT">
+        <div class="slider" style="min-width:230px"><span class="tlabel">外面的大氣壓力</span><input type="range" id="mP" min="25" max="80" step="1" value="76"><output id="mPo"></output></div>
+        <button class="chip" data-p="76">平地 76</button><button class="chip" data-p="48">玉山山頂 約 48</button><button class="chip" data-p="25">聖母峰頂 約 25</button>
+        <div class="slider" style="min-width:210px"><span class="tlabel">玻璃管傾斜</span><input type="range" id="mTilt" min="0" max="60" step="5" value="0"><output id="mTilto"></output></div>
+        <span class="seg" id="mDia"><button data-v="1" aria-pressed="true">細管</button><button data-v="2">粗管</button></span>
+        <label class="tog"><input type="checkbox" id="mAir"> 管頂跑進一點空氣</label>
+      </div>
+      <div class="toolbar" id="mBarS" hidden>
+        <div class="slider" style="min-width:260px"><span class="tlabel">吸的力道（嘴裡的氣壓降低多少）</span><input type="range" id="mSuck" min="0" max="3" step="0.1" value="0"><output id="mSucko"></output></div>
+        <label class="tog"><input type="checkbox" id="mSeal"> 杯子完全密封（杯蓋沒有透氣孔）</label>
+      </div>
+    </section>
+    <div class="grid2">
+      <section class="panel"><div class="cbox"><canvas class="cv" id="cvM" aria-label="大氣壓力"></canvas></div><p class="hint" id="mHint"></p></section>
+      <section class="panel box"><h3 id="mTitle">—</h3><dl class="fk" id="mKV"></dl><p class="mini" id="mNote"></p></section>
+    </div>
+    <div class="verdict" id="mSay"></div>
+    <section class="panel box"><h3>大氣壓力</h3>
+      <ul>
+        <li>我們住在很厚的空氣底下，空氣有重量，所以會產生壓力，而且各個方向都有。</li>
+        <li><b>1 大氣壓＝76 公分水銀柱</b>（76 cm-Hg）＝ 76×13.6 ＝ 1033.6 公克重／平方公分，大約是 1013 百帕。換成水柱要 <b>10.3 公尺</b>高。</li>
+        <li>水銀柱的<b>垂直高度</b>只由外面的氣壓決定，和玻璃管的粗細、長短、有沒有傾斜都無關。</li>
+        <li>海拔越高，上面的空氣越少，氣壓越低。</li>
+        <li>例子：吸管、吸盤、注射筒抽藥水、馬德堡半球、倒扣的杯子用紙片蓋住水不會流出來。</li>
+      </ul>
+    </section>
+  </section>
+
+  <div class="notes">
+    <div><h2>壓力不是力</h2><p>同樣的力，壓在小面積上壓力就大。比較壓力一定要同時看<b>力</b>和<b>面積</b>。單位也不同：力是公克重、牛頓；壓力是公克重／平方公分、帕。</p></div>
+    <div><h2>深度不是高度</h2><p>液體壓力裡的 h 是從<b>液面往下</b>量。容器裡同一個水平面上的每一點深度相同，壓力就相同，不管上面的容器是寬是窄。</p></div>
+    <div><h2>底面受力不一定等於液體重</h2><p>只有直筒容器，底面受的力才剛好等於液體的重量。上寬下窄的容器，一部分重量由斜的側壁撐著；上窄下寬的容器，側壁反過來往下壓液體。</p></div>
+    <div><h2>吸管不是「吸」上來的</h2><p>嘴巴把吸管裡的空氣吸走，管內氣壓變小；杯子裡的飲料表面還受到大氣壓力，是<b>大氣壓力把飲料壓</b>進吸管裡的。</p></div>
+  </div>
+</div>
+<script src="../shared/site.js"></script>
+<script src="../shared/kit.js"></script>
+<script>
+(()=>{
+const {$,clamp,TAU,C,fit,segSet,segOn,text,line,arrow,ball,rrect,handle,dragger,nf}=KIT;
+const B=KIT.benches(['solid','liquid','link','atm'],['water','oil','hg','brick','sponge','glass','force']);
+const {DRAW,TICK,UI,kick}=B,slider=KIT.slider,tog=KIT.tog;
+const kv=(id,rows)=>$(id).innerHTML=rows.map(([k,v,big])=>`<dt>${k}</dt><dd${big?' class="big"':''}>${v}</dd>`).join('');
+const n0=x=>String(+(+x).toFixed(2));
+
+/* ============ 1 固體壓力 ============ */
+const POSE=[['平放',20,5,200],['側放',20,10,100],['直立',10,20,50]];   // [名稱, 正面寬, 正面高, 接觸面積]
+const S={pose:0,n:1};
+segOn($('sPose'),v=>{S.pose=+v;segSet($('sPose'),v);sUI();kick();});segOn($('sN'),v=>{S.n=+v;segSet($('sN'),v);sUI();kick();});
+function sUI(){const F=2000*S.n,A=POSE[S.pose][3],P=F/A;$('sF').textContent=`${F} gw（${S.n*2} 公斤重）`;$('sA').textContent=A+' cm²';$('sP').textContent=n0(P)+' gw/cm²';$('sPa').textContent=nf(P*98,0)+' N/m²';
+  $('sTab').innerHTML='<tr><th>放法</th><th>接觸面積</th><th>壓力（gw/cm²）</th></tr>'+POSE.map((p,i)=>`<tr class="${i===S.pose?'on':''}"><td>${p[0]}</td><td>${p[3]} cm²</td><td><b>${n0(F/p[3])}</b></td></tr>`).join('');
+  $('sSay').innerHTML=`${S.n} 塊磚共重 ${F} 公克重，${POSE[S.pose][0]}時接觸面積 ${A} 平方公分，壓力＝${F} ÷ ${A}＝<b>${n0(P)} gw/cm²</b>。`
+    +'同樣的重量，<b>接觸面積越小，壓力越大</b>，海綿凹得越深：直立時的壓力是平放的 4 倍。面積不變時，疊越多塊（力越大）壓力也越大。';}
+DRAW.solid=()=>{const {g,W,H}=fit($('cvS'),.62,280,500),p=POSE[S.pose],sc=Math.min(W/52,(H*.62)/62),cx=W/2,gy=H*.8,bw=p[1]*sc,bh=p[2]*sc,P=2000*S.n/p[3],dip=Math.min(H*.09,P*H*.0012+2);
+  /* 海綿 */
+  const sx0=cx-W*.38,sx1=cx+W*.38,sh=H*.14;g.fillStyle=C.sponge;g.strokeStyle='rgba(0,0,0,.45)';g.lineWidth=2;g.beginPath();g.moveTo(sx0,gy);g.lineTo(cx-bw/2-14,gy);g.quadraticCurveTo(cx-bw/2-4,gy,cx-bw/2,gy+dip);g.lineTo(cx+bw/2,gy+dip);g.quadraticCurveTo(cx+bw/2+4,gy,cx+bw/2+14,gy);g.lineTo(sx1,gy);g.lineTo(sx1,gy+sh);g.lineTo(sx0,gy+sh);g.closePath();g.fill();g.stroke();
+  g.fillStyle='rgba(0,0,0,.12)';for(let i=0;i<60;i++)g.fillRect(sx0+((i*61)%100)/100*(sx1-sx0-6)+2,gy+dip+3+((i*37)%100)/100*(sh-dip-8),3,3);
+  text(g,'海綿',sx1-8,gy+sh-8,{size:12,col:'#5c4a00',align:'right'});
+  /* 磚 */
+  for(let i=0;i<S.n;i++){const y=gy+dip-bh*(i+1);rrect(g,cx-bw/2,y,bw,bh,2,C.brick,'rgba(0,0,0,.55)',2);}
+  const top=gy+dip-bh*S.n;line(g,cx-bw/2,gy+dip+12,cx+bw/2,gy+dip+12,C.ink,1.5);text(g,p[1]+' cm',cx,gy+dip+27,{size:12,align:'center',bg:C.sponge});
+  line(g,cx+bw/2+12,gy+dip,cx+bw/2+12,gy+dip-bh,C.ink,1.5);text(g,p[2]+' cm',cx+bw/2+18,gy+dip-bh/2+4,{size:12});
+  arrow(g,cx,top-H*.16,cx,top-6,C.force,4);text(g,'重量 '+2000*S.n+' gw',cx+10,top-H*.1,{size:13,bold:true,col:C.force});
+  text(g,'接觸面 '+p[3]+' cm²　壓力 '+n0(P)+' gw/cm²',cx,H*.08,{size:14,bold:true,align:'center'});
+};
+UI.solid=sUI;
+
+/* ============ 2 液體壓力 ============ */
+const SH=[0,.5,-.14],L={d:1,shape:0,Hh:40,jet:true,px:.5,pd:20,geo:null,ph:0};
+segOn($('lLiq'),v=>{L.d=+v;segSet($('lLiq'),v);lUI();kick();});segOn($('lShape'),v=>{L.shape=+v;segSet($('lShape'),v);lUI();kick();});
+slider('lH',v=>{L.Hh=v;L.pd=Math.min(L.pd,v);lUI();},v=>v+' cm');tog('lJet',v=>{L.jet=v;});
+function lUI(){const s=SH[L.shape],P=L.pd*L.d,Pb=L.Hh*L.d,Fb=Pb*100,Wt=10*(10*L.Hh+s*L.Hh*L.Hh/2)*L.d;
+  $('lD').textContent=n0(L.pd)+' cm';$('lDen').textContent=L.d+' g/cm³';$('lP').textContent=n0(P)+' gw/cm²';$('lPb').textContent=`${L.Hh}×${L.d}＝${n0(Pb)} gw/cm²`;$('lFb').textContent=nf(Fb,0)+' gw';$('lW').textContent=nf(Wt,0)+' gw';
+  $('lNote').innerHTML=L.shape===0?'直筒容器：底面受的力<b>等於</b>液體的重量。':L.shape===1?'上寬下窄：底面受的力<b>小於</b>液體的重量（斜的側壁幫忙撐住一部分）。':'上窄下寬：底面受的力<b>大於</b>液體的重量（側壁反過來把液體往下壓）。';
+  $('lSay').innerHTML=`壓力計在液面下 ${n0(L.pd)} 公分，壓力＝${n0(L.pd)} × ${L.d}＝<b>${n0(P)} gw/cm²</b>。把它左右移動，只要深度不變，壓力就不變；越往下壓力越大。`
+    +`底部的壓力只看液面高度和液體密度（${L.Hh} × ${L.d}＝${n0(Pb)}），<b>換容器形狀也不會變</b>。`+(L.jet?'　側面的小孔越深，水噴得越遠，因為那裡的壓力越大。':'');}
+TICK.liquid=dt=>{L.ph+=dt;return L.jet;};
+DRAW.liquid=()=>{const {g,W,H}=fit($('cvL'),.7,300,560),s=SH[L.shape],sc=Math.min(H*.6/55,W*.5/40),stand=30*sc*.55,by=H*.9-stand,cx=W*.3,wAt=y=>(10+s*y)*sc,TH=55;
+  const xl=y=>cx-wAt(y)/2,xr=y=>cx+wAt(y)/2,Y=y=>by-y*sc;
+  /* 架子與地面 */
+  line(g,W*.04,H*.9,W*.98,H*.9,C.ink,2);rrect(g,cx-5*sc-4,by,10*sc+8,stand,2,C.line,C.muted,1.5);
+  /* 液體 */
+  g.fillStyle=C.water;g.globalAlpha=.75;g.beginPath();g.moveTo(xl(0),Y(0));g.lineTo(xr(0),Y(0));g.lineTo(xr(L.Hh),Y(L.Hh));g.lineTo(xl(L.Hh),Y(L.Hh));g.closePath();g.fill();g.globalAlpha=1;
+  g.strokeStyle=C.glass;g.lineWidth=3;g.beginPath();g.moveTo(xl(TH),Y(TH));g.lineTo(xl(0),Y(0));g.lineTo(xr(0),Y(0));g.lineTo(xr(TH),Y(TH));g.stroke();
+  for(let y=0;y<=50;y+=10){line(g,xl(y)-10,Y(y),xl(y)-3,Y(y),C.muted,1);text(g,String(y),xl(y)-14,Y(y)+4,{size:10.5,col:C.muted,align:'right',mono:true});}
+  text(g,'液面',xr(L.Hh)+8,Y(L.Hh)+4,{size:11.5,col:C.muted});
+  /* 噴水孔 */
+  if(L.jet)[35,20,5].forEach(hy=>{const d=L.Hh-hy;ball(g,xr(hy),Y(hy),3,C.panel,C.glass,1.5);if(d<=0)return;const R=2*Math.sqrt(d*(hy+30))*sc*.5,x0=xr(hy),y0=Y(hy),fall=H*.9-y0;
+    g.strokeStyle=C.water;g.lineWidth=3;g.setLineDash([9,5]);g.lineDashOffset=-L.ph*40;g.beginPath();for(let i=0;i<=24;i++){const u=i/24;i?g.lineTo(x0+R*u,y0+fall*u*u):g.moveTo(x0,y0);}g.stroke();g.setLineDash([]);g.lineDashOffset=0;
+    text(g,'深 '+d+' cm',x0+R+6,H*.9-6,{size:11,col:C.muted});});
+  /* 壓力計 */
+  const pdC=clamp(L.pd,0,L.Hh),hy=L.Hh-pdC,px=xl(hy)+wAt(hy)*clamp(L.px,.12,.88),py=Y(hy),P=pdC*L.d,al=6+P*1.0;
+  L.geo={sc,by,xl,xr,wAt,Y};
+  line(g,xl(hy),py,xr(hy),py,C.accent,1,[4,4]);[[1,0],[-1,0],[0,1],[0,-1]].forEach(([dx,dy])=>arrow(g,px+dx*(al+12),py+dy*(al+12),px+dx*11,py+dy*11,C.force,2.5));
+  handle(g,px,py,10);text(g,n0(P)+' gw/cm²',px+16,py-14,{size:13,bold:true,bg:C.panel});
+  text(g,['直筒','上寬下窄','上窄下寬'][L.shape]+'容器　底面積 100 cm²',cx,H*.06,{size:12.5,col:C.muted,align:'center'});
+};
+dragger($('cvL'),()=>{const G=L.geo;if(!G)return[];const hy=L.Hh-clamp(L.pd,0,L.Hh);return[{x:G.xl(hy)+G.wAt(hy)*clamp(L.px,.12,.88),y:G.Y(hy),r:34,
+  move:(x,y)=>{const yy=clamp((G.by-y)/G.sc,0,L.Hh);L.pd=Math.round((L.Hh-yy)*2)/2;L.px=clamp((x-G.xl(yy))/G.wAt(yy),.12,.88);lUI();}}];},kick);
+UI.liquid=lUI;
+
+/* ============ 3 連通管與液壓機 ============ */
+const K={mode:'tube',V:55,o:20,od:.8,A1:10,A2:200,F:10,x:10};
+segOn($('kMode'),v=>{K.mode=v;segSet($('kMode'),v);$('kBarT').hidden=v!=='tube';$('kBarU').hidden=v!=='u';$('kBarH').hidden=v!=='hyd';kUI();kick();});
+slider('kV',v=>{K.V=v;kUI();},v=>v+' %');slider('kO',v=>{K.o=v;kUI();},v=>v+' cm');segOn($('kOd'),v=>{K.od=+v;segSet($('kOd'),v);kUI();kick();});
+slider('kA1',v=>{K.A1=v;kUI();},v=>v+' cm²');slider('kA2',v=>{K.A2=v;kUI();},v=>v+' cm²');slider('kF',v=>{K.F=v;kUI();},v=>v+' kgw');slider('kX',v=>{K.x=v;kUI();},v=>v+' cm');
+function kUI(){if(K.mode==='tube'){$('kTitle').textContent='連通管';$('kHint').textContent='底部相通的容器叫連通管。不管每一支管子是粗是細、是直是斜，水靜止時液面都在同一個高度。';
+    kv('kKV',[['每一管的液面高度','都一樣',1],['原因','同一水平面壓力要相等']]);$('kNote').textContent='應用：水平儀、茶壺的壺嘴和壺身、水塔供水、洗手台下面的 U 形存水彎。';
+    $('kSay').innerHTML='連通管裡裝<b>同一種液體</b>且靜止時，各管的液面<b>等高</b>。如果某一管比較高，它底下的壓力就比較大，液體會被推往別管，直到一樣高為止。所以茶壺的壺嘴不能比壺身低，不然裝不滿。';}
+  else if(K.mode==='u'){const hw=K.o*K.od;$('kTitle').textContent='U 形管：兩種液體';$('kHint').textContent='左右兩管原本都是水。從右管慢慢倒入比水輕、不溶於水的油。';
+    kv('kKV',[['油柱高度（交界面以上）',K.o+' cm'],['油的密度',K.od+' g/cm³'],['左管水柱（交界面以上）',n0(hw)+' cm',1],['兩邊液面的高度差',n0(K.o-hw)+' cm']]);$('kNote').innerHTML='在油水交界面那個水平面上，左右兩邊的壓力相等：<b>h油 × d油 ＝ h水 × d水</b>。';
+    $('kSay').innerHTML=K.o===0?'還沒倒油，兩邊都是水，液面等高。':`交界面的高度上，右邊是 ${K.o} 公分的油（壓力 ${K.o}×${K.od}＝${n0(hw)}），左邊要有 <b>${n0(hw)} 公分</b>的水才能平衡。油比較輕，所以要比較高的油柱才抵得過，<b>裝油的那邊液面比較高</b>。連通管「液面等高」只適用在同一種液體。`;}
+  else{const P=K.F*1000/K.A1,F2=K.F*K.A2/K.A1,x2=K.x*K.A1/K.A2;$('kTitle').textContent='液壓機';$('kHint').textContent='兩個活塞底下的液體相通。在小活塞上施力，壓力會原封不動地傳到大活塞。';
+    kv('kKV',[['施在小活塞的力 F₁',K.F+' kgw'],['液體裡的壓力 P＝F₁／A₁',nf(P,0)+' gw/cm²'],['大活塞得到的力 F₂＝P×A₂',n0(F2)+' kgw',1],['力放大了',n0(K.A2/K.A1)+' 倍'],['小活塞下壓',K.x+' cm'],['大活塞上升',n0(x2)+' cm']]);
+    $('kNote').innerHTML='<b>帕斯卡原理</b>：對密閉容器裡的液體施加壓力，這個壓力會大小不變地傳到液體各處。F₁／A₁＝F₂／A₂。';
+    $('kSay').innerHTML=`小活塞 ${K.A1} cm²、大活塞 ${K.A2} cm²，面積是 ${n0(K.A2/K.A1)} 倍，所以 ${K.F} 公斤重的力可以撐起 <b>${n0(F2)} 公斤重</b>。但是省力就要多走路：小活塞壓下 ${K.x} 公分，大活塞只上升 ${n0(x2)} 公分（擠過去的液體體積相同）。汽車的煞車、千斤頂、挖土機都是這個原理。`;}}
+DRAW.link=()=>{const {g,W,H}=fit($('cvK'),.56,300,540);
+  if(K.mode==='tube'){const by=H*.88,top=H*.1,lv=by-(by-top)*(.08+.84*K.V/100),bh=H*.1;const arms=[[W*.14,W*.03,0,0],[W*.34,W*.1,0,0],[W*.58,W*.05,W*.12,0],[W*.82,W*.04,0,1]];
+    const path=()=>{g.beginPath();g.rect(W*.08,by-bh,W*.84,bh);arms.forEach(([x,hw,sl,bulb])=>{if(bulb){g.moveTo(x-hw,by-bh);g.lineTo(x-hw,by-H*.3);g.quadraticCurveTo(x-hw*3.4,by-H*.44,x-hw,by-H*.58);g.lineTo(x-hw,top);g.lineTo(x+hw,top);g.lineTo(x+hw,by-H*.58);g.quadraticCurveTo(x+hw*3.4,by-H*.44,x+hw,by-H*.3);g.lineTo(x+hw,by-bh);g.closePath();}
+        else{g.moveTo(x-hw,by-bh+1);g.lineTo(x-hw+sl,top);g.lineTo(x+hw+sl,top);g.lineTo(x+hw,by-bh+1);g.closePath();}});};
+    g.save();path();g.clip();g.fillStyle=C.water;g.globalAlpha=.8;g.fillRect(0,Math.min(lv,by-bh),W,by);g.fillRect(0,by-bh,W,bh);g.restore();g.globalAlpha=1;
+    g.strokeStyle=C.glass;g.lineWidth=2.5;g.lineJoin='round';arms.forEach(([x,hw,sl,bulb])=>{g.beginPath();if(bulb){g.moveTo(x-hw,by-bh);g.lineTo(x-hw,by-H*.3);g.quadraticCurveTo(x-hw*3.4,by-H*.44,x-hw,by-H*.58);g.lineTo(x-hw,top);g.moveTo(x+hw,top);g.lineTo(x+hw,by-H*.58);g.quadraticCurveTo(x+hw*3.4,by-H*.44,x+hw,by-H*.3);g.lineTo(x+hw,by-bh);}
+      else{g.moveTo(x-hw,by-bh);g.lineTo(x-hw+sl,top);g.moveTo(x+hw+sl,top);g.lineTo(x+hw,by-bh);}g.stroke();});
+    g.beginPath();g.moveTo(W*.08,by-bh);g.lineTo(W*.08,by);g.lineTo(W*.92,by);g.lineTo(W*.92,by-bh);g.stroke();let px=W*.08;arms.forEach(([x,hw])=>{line(g,px,by-bh,x-hw,by-bh,C.glass,2.5);px=x+hw;});line(g,px,by-bh,W*.92,by-bh,C.glass,2.5);
+    if(lv<by-bh){line(g,W*.03,lv,W*.97,lv,C.accent,1.5,[6,5]);text(g,'液面等高',W*.97,lv-6,{size:13,bold:true,col:C.accent,align:'right',bg:C.panel});}
+    ['細管','粗管','斜管','中間鼓起來'].forEach((t,i)=>text(g,t,arms[i][0]+(i===2?W*.06:0),top-8,{size:12,col:C.muted,align:'center'}));return;}
+  if(K.mode==='u'){const sc=(H*.72)/70,by=H*.9,xl=W*.34,xr=W*.66,tw=W*.07,base=30,x=K.o*K.od/2,Y=y=>by-(y+8)*sc,lw=base+x,ri=base-x,ro=ri+K.o;
+    g.fillStyle=C.water;g.globalAlpha=.8;g.fillRect(xl-tw/2,Y(lw),tw,Y(0)-Y(lw));g.fillRect(xr-tw/2,Y(ri),tw,Y(0)-Y(ri));g.fillRect(xl-tw/2,Y(0),xr-xl+tw,8*sc);g.globalAlpha=1;
+    g.fillStyle=C.oil;g.fillRect(xr-tw/2,Y(ro),tw,Y(ri)-Y(ro));
+    g.strokeStyle=C.glass;g.lineWidth=2.5;g.beginPath();g.moveTo(xl-tw/2,Y(62));g.lineTo(xl-tw/2,by);g.lineTo(xr+tw/2,by);g.lineTo(xr+tw/2,Y(62));g.moveTo(xl+tw/2,Y(62));g.lineTo(xl+tw/2,Y(0));g.lineTo(xr-tw/2,Y(0));g.lineTo(xr-tw/2,Y(62));g.stroke();
+    if(K.o>0){line(g,W*.14,Y(ri),W*.86,Y(ri),C.accent,1.5,[6,5]);text(g,'交界面：這條線上左右壓力相等',W*.5,Y(ri)+17,{size:12,col:C.accent,bold:true,align:'center',bg:C.panel});
+      line(g,xl-tw/2-14,Y(ri),xl-tw/2-14,Y(lw),C.ink,1.5);text(g,'水 '+n0(2*x)+' cm',xl-tw/2-20,(Y(ri)+Y(lw))/2+4,{size:13,bold:true,align:'right'});
+      line(g,xr+tw/2+14,Y(ri),xr+tw/2+14,Y(ro),C.ink,1.5);text(g,'油 '+K.o+' cm',xr+tw/2+20,(Y(ri)+Y(ro))/2+4,{size:13,bold:true});}
+    text(g,'水',xl,Y(8),{size:13,align:'center'});text(g,'水',xr,Y(4),{size:13,align:'center'});return;}
+  /* 液壓機 */
+  const by=H*.9,sc=(H*.5)/40,w1=Math.max(18,Math.sqrt(K.A1)*W*.012),w2=Math.max(40,Math.sqrt(K.A2)*W*.012),x1=W*.24,x2=W*.68,b0=22,y1=by-(b0+10-K.x*.5)*sc-8,y2=by-(b0+K.x*K.A1/K.A2*.5*4)*sc-8,F2=K.F*K.A2/K.A1;
+  g.fillStyle=C.oil;g.globalAlpha=.7;g.fillRect(x1-w1/2,y1,w1,by-y1);g.fillRect(x2-w2/2,y2,w2,by-y2);g.fillRect(x1-w1/2,by-12*sc,x2-x1+w1/2+w2/2,12*sc);g.globalAlpha=1;
+  g.strokeStyle=C.glass;g.lineWidth=2.5;g.beginPath();g.moveTo(x1-w1/2,H*.2);g.lineTo(x1-w1/2,by);g.lineTo(x2+w2/2,by);g.lineTo(x2+w2/2,H*.2);g.moveTo(x1+w1/2,H*.2);g.lineTo(x1+w1/2,by-12*sc);g.lineTo(x2-w2/2,by-12*sc);g.lineTo(x2-w2/2,H*.2);g.stroke();
+  rrect(g,x1-w1/2+1,y1-10,w1-2,10,2,C.muted,C.ink,1.5);rrect(g,x2-w2/2+1,y2-10,w2-2,10,2,C.muted,C.ink,1.5);
+  arrow(g,x1,y1-18-Math.min(70,20+K.F),x1,y1-12,C.force,4);text(g,'F₁＝'+K.F+' kgw',x1,y1-26-Math.min(70,20+K.F),{size:13,bold:true,col:C.force,align:'center'});
+  const bw=Math.min(w2*.9,150),bh=Math.min(H*.2,26+F2*.04);rrect(g,x2-bw/2,y2-10-bh,bw,bh,4,C.brick,'rgba(0,0,0,.5)',2);text(g,n0(F2)+' kgw',x2,y2-10-bh/2+5,{size:14,bold:true,align:'center',col:'#fff'});
+  arrow(g,x2+w2/2+18,y2+30,x2+w2/2+18,y2-10,C.force,4);text(g,'F₂',x2+w2/2+26,y2+14,{size:13,bold:true,col:C.force});
+  text(g,'A₁＝'+K.A1+' cm²',x1,by+18,{size:12,align:'center',col:C.muted});text(g,'A₂＝'+K.A2+' cm²',x2,by+18,{size:12,align:'center',col:C.muted});
+  text(g,'液體裡各處壓力都是 '+nf(K.F*1000/K.A1,0)+' gw/cm²',(x1+x2)/2,by-6*sc+4,{size:12,bold:true,align:'center'});
+};
+UI.link=kUI;
+
+/* ============ 4 大氣壓力 ============ */
+const M={mode:'tor',P:76,tilt:0,dia:1,air:false,suck:0,seal:false};
+segOn($('mMode'),v=>{M.mode=v;segSet($('mMode'),v);$('mBarT').hidden=v!=='tor';$('mBarS').hidden=v!=='straw';mUI();kick();});
+const setMP=slider('mP',v=>{M.P=v;mUI();},v=>v+' cm-Hg');document.querySelectorAll('#b-atm [data-p]').forEach(b=>b.onclick=()=>{M.P=+b.dataset.p;setMP(M.P);mUI();kick();});
+slider('mTilt',v=>{M.tilt=v;mUI();},v=>v+'°');segOn($('mDia'),v=>{M.dia=+v;segSet($('mDia'),v);mUI();kick();});tog('mAir',v=>{M.air=v;mUI();});
+slider('mSuck',v=>{M.suck=v;mUI();},v=>v.toFixed(1)+' 千帕');tog('mSeal',v=>{M.seal=v;mUI();});
+const mh=()=>Math.max(0,M.P-(M.air?8:0)),TL=100;
+function mUI(){if(M.mode==='tor'){const h=mh(),c=Math.cos(M.tilt*Math.PI/180),full=h>=TL*c-.01,len=full?TL:h/c,hv=full?TL*c:h;
+    $('mTitle').textContent='托里切利實驗';$('mHint').textContent='一支一端封閉、長 100 公分的玻璃管裝滿水銀，倒插進水銀槽。水銀會下降到某個高度就停住，上面留下真空。';
+    kv('mKV',[['外面的大氣壓力',M.P+' cm-Hg（'+nf(M.P/76,2)+' 大氣壓）'],['水銀柱的垂直高度',nf(hv,1)+' cm',1],['沿著玻璃管量的長度',nf(len,1)+' cm'],['換成 公克重／平方公分',nf(M.P*13.6,1)+' gw/cm²'],['如果改用水，要多高',nf(M.P*13.6/100,2)+' 公尺']]);
+    $('mNote').innerHTML=full?'管子斜到頂端比水銀柱該有的高度還低，水銀就把整支管子<b>裝滿</b>了，沒有真空。':M.air?'管頂有空氣，空氣也有壓力往下推，水銀柱會<b>比 '+M.P+' 公分矮</b>，這樣量到的氣壓就不準。':'管頂是真空，沒有壓力；所以水銀柱的壓力剛好等於外面的大氣壓力。';
+    $('mSay').innerHTML=`大氣壓力壓在水銀槽的液面上，把水銀撐在管子裡。水銀柱的<b>垂直高度</b> ${nf(hv,1)} 公分，`+(M.air?'因為管頂混進空氣，比真正的氣壓低了一些。':`就代表現在的大氣壓力是 ${M.P} cm-Hg。`)
+      +`把玻璃管傾斜、換粗一點的管子，垂直高度都<b>不會變</b>（傾斜時沿管子量的長度會變長：${nf(len,1)} 公分）。到高山上氣壓變低，水銀柱就變矮。`;}
+  else{const h=M.seal?Math.min(2,M.suck*10.2):M.suck*10.2,ok=h>=14;$('mTitle').textContent='用吸管喝飲料';$('mHint').textContent='飲料表面受到大氣壓力。把吸管裡的空氣吸走一些，管內的氣壓變小，飲料就被推上來。';
+    kv('mKV',[['杯子裡液面受到的氣壓','101.3 千帕（1 大氣壓）'],['吸管裡的氣壓',nf(101.3-M.suck,1)+' 千帕'],['壓力差',M.suck.toFixed(1)+' 千帕'],['飲料在吸管裡上升',nf(h,1)+' cm',1]]);
+    $('mNote').innerHTML='水每升高 1 公分需要約 0.098 千帕的壓力差。吸管再長，也不可能把水吸到 10.3 公尺以上——那是 1 大氣壓能撐住的最高水柱。';
+    $('mSay').innerHTML=M.seal?'杯子完全密封時，飲料被吸走一點點，杯裡的空氣體積變大、氣壓跟著下降，很快就和吸管裡一樣低，<b>沒有壓力差就吸不上來</b>。所以杯蓋上要有透氣孔，鋁箔包喝一喝也會扁掉。'
+      :M.suck<=0?'還沒吸：吸管內外的氣壓一樣，管內外的液面等高。把滑桿往右拉。':`嘴巴把管內的空氣吸走，管內氣壓降到 ${nf(101.3-M.suck,1)} 千帕，比外面小了 ${M.suck.toFixed(1)} 千帕。<b>外面的大氣壓力把飲料壓進吸管</b>，上升了 ${nf(h,1)} 公分${ok?'，喝到了！':'，還差一點才到嘴巴。'}`;}}
+DRAW.atm=()=>{const {g,W,H}=fit($('cvM'),.78,320,600);
+  if(M.mode==='tor'){const sc=(H*.76)/TL,dy=H*.9,x0=W*.46,th=M.tilt*Math.PI/180,tw=M.dia===1?12:22,h=mh(),c=Math.cos(th),full=h>=TL*c-.01,len=full?TL:h/c,surf=dy-16;
+    /* 水銀槽 */
+    g.fillStyle=C.hg;g.fillRect(W*.2,surf,W*.6,16+10);g.strokeStyle=C.glass;g.lineWidth=2.5;g.beginPath();g.moveTo(W*.2,surf-18);g.lineTo(W*.2,dy+10);g.lineTo(W*.8,dy+10);g.lineTo(W*.8,surf-18);g.stroke();text(g,'水銀槽',W*.76,dy+2,{size:11.5,col:'#212529',align:'right'});
+    /* 管子 */
+    g.save();g.translate(x0,surf+8);g.rotate(th);g.fillStyle=C.hg;g.fillRect(-tw/2,-len*sc-8,tw,len*sc+8);g.strokeStyle=C.glass;g.lineWidth=2.5;g.beginPath();g.moveTo(-tw/2,6);g.lineTo(-tw/2,-TL*sc-8);g.arc(0,-TL*sc-8,tw/2,Math.PI,0);g.lineTo(tw/2,6);g.stroke();
+    if(!full){g.fillStyle=M.air?'rgba(116,192,252,.35)':'rgba(0,0,0,0)';g.fillRect(-tw/2+1,-TL*sc-8,tw-2,(TL-len)*sc);}g.restore();
+    const topX=x0+Math.sin(th)*(len*sc+8),topY=surf+8-Math.cos(th)*(len*sc+8),hv=full?TL*c:h;
+    if(!full)text(g,M.air?'空氣':'真空',x0+Math.sin(th)*((TL+len)/2*sc+8)+tw,surf+8-Math.cos(th)*((TL+len)/2*sc+8),{size:12,col:C.muted});
+    /* 尺 */
+    const rx=W*.14;line(g,rx,surf,rx,surf-TL*sc,C.ink,1.5);for(let y=0;y<=100;y+=10){line(g,rx-6,surf-y*sc,rx,surf-y*sc,C.ink,1.2);text(g,String(y),rx-10,surf-y*sc+4,{size:10.5,col:C.muted,align:'right',mono:true});}
+    text(g,'cm',rx,surf-TL*sc-10,{size:11,col:C.muted,align:'center'});
+    line(g,rx,topY,Math.max(topX,rx+20),topY,C.accent,1.5,[6,5]);line(g,rx,surf,W*.2,surf,C.accent,1.5,[6,5]);
+    arrow(g,rx+18,surf-2,rx+18,topY+2,C.accent,2);arrow(g,rx+18,topY+2,rx+18,surf-2,C.accent,2);text(g,nf(hv,1)+' cm',rx+26,(surf+topY)/2+4,{size:15,bold:true,col:C.accent,bg:C.panel});
+    for(let i=0;i<3;i++){const ax=W*(.6+.07*i);arrow(g,ax,surf-64,ax,surf-4,C.force,2.5);}text(g,'大氣壓力',W*.67,surf-72,{size:13,bold:true,col:C.force,align:'center'});return;}
+  /* 吸管 */
+  const cy0=H*.5,cy1=H*.9,cx=W*.46,cw=W*.36,ly=cy0+(cy1-cy0)*.28,sc=(ly-H*.1)/17,h=M.seal?Math.min(2,M.suck*10.2):M.suck*10.2,sx=cx+cw*.1,st=H*.08,sw=14;
+  g.fillStyle='#ffa94d';g.globalAlpha=.75;g.fillRect(cx-cw/2+2,ly,cw-4,cy1-ly-2);g.globalAlpha=1;g.strokeStyle=C.glass;g.lineWidth=3;g.beginPath();g.moveTo(cx-cw/2,cy0);g.lineTo(cx-cw/2,cy1);g.lineTo(cx+cw/2,cy1);g.lineTo(cx+cw/2,cy0);g.stroke();
+  if(M.seal){rrect(g,cx-cw/2-4,cy0-8,cw+8,10,3,C.muted,C.ink,1.5);text(g,'密封的蓋子',cx-cw/2,cy0-14,{size:12,col:C.muted});}
+  const top=clamp(ly-h*sc,st+4,ly);g.fillStyle='#ffa94d';g.fillRect(sx-sw/2+2,top,sw-4,cy1-14-top);
+  g.strokeStyle=C.ink;g.lineWidth=2;g.beginPath();g.moveTo(sx-sw/2,st);g.lineTo(sx-sw/2,cy1-12);g.moveTo(sx+sw/2,st);g.lineTo(sx+sw/2,cy1-12);g.stroke();
+  text(g,'👄',sx,st-4,{size:22,align:'center'});text(g,'管內氣壓 '+nf(101.3-M.suck,1)+' 千帕',sx+sw,st+26,{size:12,col:C.blue,bold:true});
+  if(!M.seal)[-.34,-.2,.34].forEach(o=>arrow(g,cx+cw*o,ly-50,cx+cw*o,ly-4,C.force,2.5));text(g,M.seal?'杯內氣壓跟著下降':'大氣壓力 101.3 千帕',cx-cw*.27,ly-58,{size:12,bold:true,col:C.force,align:'center'});
+  if(h>.2){line(g,sx+sw/2+6,ly,sx+sw/2+6,top,C.accent,1.5);text(g,'上升 '+nf(h,1)+' cm',sx+sw/2+12,(ly+top)/2+4,{size:13,bold:true,col:C.accent,bg:C.panel});}
+};
+UI.atm=mUI;
+B.start();
+})();
+</script>
+</body>
+</html>
