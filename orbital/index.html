@@ -518,7 +518,8 @@ function freeCtl(cam,cv,onChange){const st={q:new THREE.Quaternion(),d:40,px:0,p
     anchor();apply();e.preventDefault();});
   const up=e=>{if(P.delete(e.pointerId))anchor();};
   cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
-  cv.addEventListener('wheel',e=>{e.preventDefault();st.d=clamp(st.d*Math.exp(e.deltaY*.0012),.4,900);st.onStart&&st.onStart();apply();},{passive:false});
+  cv.addEventListener('wheel',e=>{e.preventDefault();const px=e.deltaMode===1?e.deltaY*33:e.deltaMode===2?e.deltaY*300:e.deltaY;   // 有些滑鼠一格送出好幾百，所以每次最多算一格（約 9%）
+    st.d=clamp(st.d*Math.exp(clamp(px/100,-1,1)*.09),.4,900);st.onStart&&st.onStart();apply();},{passive:false});
   cv.addEventListener('contextmenu',e=>e.preventDefault());
   return st;}
 function sizeView(v,ratio,minH,maxH){const w=v.cv.parentElement.clientWidth;
@@ -532,10 +533,19 @@ function clearG(g){while(g.children.length){const o=g.children.pop();
 function mkLabel(txt,col,size){const c=document.createElement('canvas'),fs=72,g0=c.getContext('2d');
   g0.font=`700 ${fs}px "Noto Sans TC",sans-serif`;const tw=Math.ceil(g0.measureText(txt).width)+20;
   c.width=tw;c.height=fs*1.4;const g=c.getContext('2d');
+  g.fillStyle=C.panel;g.globalAlpha=.82;g.beginPath();g.roundRect(2,6,c.width-4,c.height-12,22);g.fill();g.globalAlpha=1;
   g.font=`700 ${fs}px "Noto Sans TC",sans-serif`;g.fillStyle=col;g.textAlign='center';g.textBaseline='middle';
   g.fillText(txt,c.width/2,c.height/2);
   const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthTest:false}));
-  sp.scale.set(size*c.width/c.height,size,1);return sp;}
+  sp.scale.set(size*c.width/c.height,size,1);sp.userData.ar=c.width/c.height;sp.renderOrder=999;return sp;}
+/* 軸名：放大後軸的末端會跑出畫面，所以每次畫之前把軸名沿著軸往回拉到畫面內，並維持固定的螢幕大小 */
+const _lp=new THREE.Vector3();
+function placeLabels(v){if(!v.labels||!v.labels.length)return;v.cam.updateMatrixWorld();const tf=Math.tan(v.cam.fov*Math.PI/360);
+  for(const L of v.labels){let ok=false;
+    for(let t=1.1;t>=.04;t-=.035){_lp.copy(L.dir).multiplyScalar(L.len*t).applyMatrix4(v.root.matrixWorld);L.sp.position.copy(L.dir).multiplyScalar(L.len*t);
+      const d=_lp.distanceTo(v.cam.position);_lp.project(v.cam);
+      if(_lp.z>-1&&_lp.z<1&&Math.abs(_lp.x)<.9&&Math.abs(_lp.y)<.86){const h=2*d*tf*.06;L.sp.scale.set(h*L.sp.userData.ar,h,1);ok=true;break;}}
+    L.sp.visible=ok;}}
 const SCACHE={};
 function pts(key,cnt){const k=key+'_'+cnt;if(!SCACHE[k])SCACHE[k]=sample(key,cnt);return SCACHE[k];}
 function cloudObj(key,n,alpha,size,filter,fixed){const raw=pts(key,n);const P=[],Cc=[];
@@ -590,7 +600,7 @@ function lobeMesh(key,fixed){/* 課本畫法的邊界面：半徑正比於 |角�
   geo.setIndex(idx);geo.computeVertexNormals();
   return new THREE.Mesh(geo,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.5,metalness:.03,
     side:THREE.DoubleSide,transparent:!!fixed,opacity:fixed?.78:1}));}
-function build3D(){if(!V3)return;const g=V3.root;clearG(g);
+function build3D(){if(!V3)return;const g=V3.root;clearG(g);V3.labels=[];
   const key=SP.orb,o=ORB[key],R=o.R,lw=C.dark?'#dee2e6':'#343a40',sz=R/112;
   const NP=o.l===0?26000:o.l===1?34000:46000,OP=C.dark?.52:.68;SUBCOL=null;
   if(SP.all&&o.l>0){const names=SUBSET[o.l].map(a=>Object.keys(ORB).find(k=>ORB[k].n===o.n&&ORB[k].a===a)).filter(Boolean);
@@ -603,7 +613,7 @@ function build3D(){if(!V3)return;const g=V3.root;clearG(g);
     [[new THREE.Vector3(L,0,0),'x'],[new THREE.Vector3(0,L,0),'y'],[new THREE.Vector3(0,0,L),'z']].forEach(([v,nm])=>{
       const ge=new THREE.BufferGeometry().setFromPoints([v.clone().negate(),v]);
       g.add(new THREE.Line(ge,new THREE.LineBasicMaterial({color:lw,transparent:true,opacity:.45})));
-      const sp=mkLabel(nm,lw,R*.1);sp.position.copy(v).multiplyScalar(1.12);g.add(sp);});}
+      const sp=mkLabel(nm,lw,R*.1);sp.position.copy(v).multiplyScalar(1.12);g.add(sp);V3.labels.push({sp,dir:v.clone().normalize(),len:L});});}
   if(SP.node&&!SP.all){const nd=nodes(o),nc=C.node;
     for(const rn of nd.rad)g.add(new THREE.Mesh(new THREE.SphereGeometry(rn,44,28),
       new THREE.MeshBasicMaterial({color:nc,transparent:true,opacity:.15,side:THREE.DoubleSide,depthWrite:false})));
@@ -698,7 +708,7 @@ function ovCloud(key,n,size,alpha,clip){const raw=pts(key,n),sc=ovScale(key),P=n
   geo.setAttribute('position',new THREE.BufferAttribute(P,3));geo.setAttribute('color',new THREE.BufferAttribute(Cc,3));
   return new THREE.Points(geo,new THREE.PointsMaterial({size,vertexColors:true,transparent:true,opacity:alpha,sizeAttenuation:true,
     depthWrite:false,clippingPlanes:clip}));}
-function ovBuild(){OV.d2=true;if(!VO)return;const g=VO.root;clearG(g);
+function ovBuild(){OV.d2=true;if(!VO)return;const g=VO.root;clearG(g);VO.labels=[];
   const keys=ovKeys(),ext=ovExtent(),pl=PLN[OV.pl],lw=C.dark?'#dee2e6':'#343a40';
   const clip=OV.cut?[new THREE.Plane(new THREE.Vector3(...pl.keep),0)]:[];
   if(OV.mode==='cloud'){const n=keys.length<=3?30000:keys.length<=7?16000:9000;
@@ -711,7 +721,7 @@ function ovBuild(){OV.d2=true;if(!VO)return;const g=VO.root;clearG(g);
     [[new THREE.Vector3(L,0,0),'x'],[new THREE.Vector3(0,L,0),'y'],[new THREE.Vector3(0,0,L),'z']].forEach(([v,nm])=>{
       const ge=new THREE.BufferGeometry().setFromPoints([v.clone().negate(),v]);
       g.add(new THREE.Line(ge,new THREE.LineBasicMaterial({color:lw,transparent:true,opacity:.5})));
-      const sp=mkLabel(nm,lw,ext*.1);sp.position.copy(v).multiplyScalar(1.1);g.add(sp);});}
+      const sp=mkLabel(nm,lw,ext*.1);sp.position.copy(v).multiplyScalar(1.1);g.add(sp);VO.labels.push({sp,dir:v.clone().normalize(),len:L});});}
   if(OV.lay==='both'||OV.cut){/* 平面版切的那個面 */
     const L=ext*1.18,U=new THREE.Vector3(...pl.u).multiplyScalar(L),Vv=new THREE.Vector3(...pl.v).multiplyScalar(L);
     const P=[U.clone().add(Vv),U.clone().sub(Vv),U.clone().negate().sub(Vv),U.clone().negate().add(Vv)];
@@ -814,7 +824,7 @@ function ovBind2(){const cv=$('cvO2'),P=new Map();let G0=null;
   const up=e=>{if(!P.has(e.pointerId))return;P.delete(e.pointerId);anchor();if(!P.size)cv.style.cursor='grab';};
   cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
   cv.addEventListener('wheel',e=>{e.preventDefault();lock();const[cX,cY]=ctr();
-    const s=clamp(O2.s*Math.exp(-e.deltaY*.0015),.2,80),k=s/O2.s;
+    const px=e.deltaMode===1?e.deltaY*33:e.deltaMode===2?e.deltaY*300:e.deltaY,s=clamp(O2.s*Math.exp(-clamp(px/100,-1,1)*.09),.2,80),k=s/O2.s;
     const mx=e.clientX-cX,my=e.clientY-cY;O2.tx=mx-k*(mx-O2.tx);O2.ty=my-k*(my-O2.ty);O2.s=s;ovTouch2();},{passive:false});
   cv.addEventListener('dblclick',()=>{ovReset2();});}
 function ovReset2(){O2.s=1;O2.rot=0;O2.tx=0;O2.ty=0;O2.touched=false;OV.d2=true;}
@@ -1128,11 +1138,11 @@ function loop(t){const dt=Math.min(.05,(t-last)/1000||0);last=t;
   else if(BENCH==='shape'){
     if(V3){sizeView(V3,.52,320,660);
       if(SP.spin){V3.root.rotation.z+=dt*.35;need=true;}
-      V3.ctl.update();if(need){V3.ren.setClearColor(C.panel);V3.ren.render(V3.scene,V3.cam);need=false;}}}
+      V3.ctl.update();if(need){V3.root.updateMatrixWorld();placeLabels(V3);V3.ren.setClearColor(C.panel);V3.ren.render(V3.scene,V3.cam);need=false;}}}
   else if(BENCH==='mix'){if(VO){const d=ovDims();
       if(OV.lay!=='2d'&&$('cvO3').parentElement.clientWidth){const w0=VO.w,h0=VO.h;sizeView(VO,d[0],d[1],d[2]);
         if(VO.w!==w0||VO.h!==h0){need=true;if(!OV.touched)ovFit();}
-        VO.ctl.update();if(need){VO.ren.setClearColor(C.panel);VO.ren.render(VO.scene,VO.cam);}}
+        VO.ctl.update();if(need){VO.root.updateMatrixWorld();placeLabels(VO);VO.ren.setClearColor(C.panel);VO.ren.render(VO.scene,VO.cam);}}
       need=false;
       if(OV.lay!=='3d'){const pw=$('cvO2').parentElement.clientWidth;if(pw&&pw!==OV.w2)OV.d2=true;if(pw&&OV.d2)drawO2();}}}
   else if(BENCH==='qn'){if(need){drawQn();drawEn();need=false;}}

@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>電功率、電能與用電安全</title>
+<meta name="description" content="五個實驗台：電功率 P＝IV 與電流的熱效應、串聯並聯時哪顆燈泡比較亮、電能與電費（度）、家庭電路與保險絲、為什麼要用高壓電輸送。">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="自然科模擬動畫">
+<meta property="og:title" content="電功率、電能與用電安全">
+<meta property="og:description" content="P＝IV、燈泡亮度、度與電費、保險絲與短路、高壓輸電。">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700;900&display=swap">
+<link rel="stylesheet" href="../shared/ui.css">
+<link rel="stylesheet" href="../shared/kit.css">
+<style>
+:root{--wire:#495057;--hot:#f03e3e;--glow:#ffd43b;--water:#a5d8ff;--ec:#1c7ed6}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--wire:#ced4da;--hot:#ff6b6b;--glow:#ffe066;--water:#1c4a6e;--ec:#74c0fc}}
+:root[data-theme="dark"]{--wire:#ced4da;--hot:#ff6b6b;--glow:#ffe066;--water:#1c4a6e;--ec:#74c0fc}
+.frm{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:4px 0 8px}
+.frm div{border:1px solid var(--line);border-radius:10px;padding:8px 6px;text-align:center}
+.frm b{display:block;font:600 1.05rem var(--f-mono)}.frm span{font:600 1.15rem var(--f-mono);color:var(--accent)}
+.frm small{display:block;color:var(--muted);font-size:.78rem;margin-top:2px}
+table.ap td,table.ap th{padding:5px 4px}
+table.ap input[type=range]{width:100%;min-width:70px}
+table.ap td.n{font-family:var(--f-mono);font-weight:600;text-align:right;white-space:nowrap}
+table.ap tr.off td{opacity:.42}
+.appl{display:flex;flex-wrap:wrap;gap:6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <div class="eyebrow"><a href="../">自然科模擬動畫</a> · 國3 · 電流的熱效應與電功率 · <a href="../circuit/">電路：電流、電壓與歐姆定律</a></div>
+      <h1>電功率、電能與用電安全</h1>
+    </div>
+    <p>五個實驗台：用電熱線把水加熱，看電功率 P＝IV 怎麼來；串聯和並聯時哪一顆燈泡比較亮；算電能、度數和電費；家庭電路的保險絲什麼時候會斷；為什麼電力公司要用高電壓送電。</p>
+  </header>
+
+  <nav class="panel benchbar" aria-label="實驗台">
+    <span class="tlabel">實驗台</span>
+    <span class="seg" id="benchSeg" role="group">
+      <button data-v="pw" aria-pressed="true"><span class="n">1</span>電功率與熱效應</button>
+      <button data-v="bulb" aria-pressed="false"><span class="n">2</span>燈泡亮度</button>
+      <button data-v="bill" aria-pressed="false"><span class="n">3</span>電能與電費</button>
+      <button data-v="home" aria-pressed="false"><span class="n">4</span>保險絲與短路</button>
+      <button data-v="grid" aria-pressed="false"><span class="n">5</span>高壓輸電</button>
+    </span>
+  </nav>
+
+  <!-- ============ 1 電功率 ============ -->
+  <section class="bench" id="b-pw">
+    <section class="panel">
+      <div class="toolbar">
+        <div class="slider" style="min-width:230px"><span class="tlabel">電源電壓 V</span><input type="range" id="aV" min="0" max="12" step="0.5" value="6"><output id="aVo"></output></div>
+        <div class="slider" style="min-width:230px"><span class="tlabel">電熱線電阻 R</span><input type="range" id="aR" min="1" max="12" step="0.5" value="3"><output id="aRo"></output></div>
+        <span class="tlabel">水</span>
+        <span class="seg" id="aM"><button data-v="100" aria-pressed="true">100 公克</button><button data-v="200" aria-pressed="false">200 公克</button></span>
+      </div>
+      <div class="toolbar">
+        <button class="btn primary" id="aRun">▶ 通電</button>
+        <span class="tlabel">時間快轉</span>
+        <span class="seg" id="aSp"><button data-v="1">1 倍</button><button data-v="10" aria-pressed="true">10 倍</button><button data-v="60">60 倍</button></span>
+        <button class="btn" id="aReset">⟲ 換一杯水重來</button>
+      </div>
+    </section>
+    <div class="grid2">
+      <section class="panel"><div class="cbox"><canvas class="cv" id="cvA" aria-label="電熱線加熱水"></canvas></div>
+        <p class="hint">電熱線泡在水裡。通電後電能變成熱能，水溫上升（假設熱量沒有散失）。藍色小點是導線裡的電子，跑得越快代表電流越大。</p></section>
+      <section class="panel box"><h3>電功率＝每秒消耗多少電能</h3>
+        <div class="frm">
+          <div><b>P＝IV</b><span id="aP1"></span><small>電流×電壓</small></div>
+          <div><b>P＝I²R</b><span id="aP2"></span><small>電流平方×電阻</small></div>
+          <div><b>P＝V²／R</b><span id="aP3"></span><small>電壓平方÷電阻</small></div>
+        </div>
+        <dl class="fk">
+          <dt>電流 I＝V／R</dt><dd id="aI"></dd>
+          <dt>電功率 P</dt><dd class="big" id="aP"></dd>
+          <dt>通電時間 t</dt><dd id="aT"></dd>
+          <dt>消耗的電能 E＝Pt</dt><dd id="aE"></dd>
+          <dt>換成熱量（1 卡＝4.2 焦耳）</dt><dd id="aH"></dd>
+          <dt>水溫</dt><dd class="big" id="aTemp"></dd>
+        </dl>
+        <div class="cbox" style="margin-top:8px"><canvas class="cv" id="cvAG" aria-label="功率與電阻的關係"></canvas></div>
+      </section>
+    </div>
+    <div class="verdict" id="aSay"></div>
+  </section>
+
+  <!-- ============ 2 燈泡亮度 ============ -->
+  <section class="bench" id="b-bulb" hidden>
+    <section class="panel">
+      <div class="toolbar">
+        <span class="tlabel">接法</span>
+        <span class="seg" id="bConn"><button data-v="p" aria-pressed="true">並聯</button><button data-v="s" aria-pressed="false">串聯</button></span>
+        <span class="tlabel">電源</span>
+        <span class="seg" id="bSrc"><button data-v="110" aria-pressed="true">110 V</button><button data-v="220" aria-pressed="false">220 V</button></span>
+      </div>
+      <div class="toolbar">
+        <span class="tlabel">甲燈</span><select class="pick" id="bA"></select>
+        <span class="tlabel">乙燈</span><select class="pick" id="bB"></select>
+        <span class="tlabel">丙燈</span><select class="pick" id="bC"></select>
+        <button class="btn" id="bFix">⟲ 換新燈泡</button>
+      </div>
+    </section>
+    <div class="grid2">
+      <section class="panel"><div class="cbox"><canvas class="cv" id="cvL" aria-label="燈泡的串聯與並聯"></canvas></div>
+        <p class="hint">燈泡上標的「110 V 100 W」是<b>額定值</b>：接在 110 V 時功率才是 100 W。實際有多亮，要看它<b>實際消耗的功率</b>。這裡假設燈絲電阻不隨溫度改變。</p></section>
+      <section class="panel box"><h3>每顆燈泡實際的情況</h3>
+        <table class="tb" id="bTab"></table>
+        <p class="mini">先用額定值算出電阻 <b>R＝V²／P</b>（額定功率越大，電阻越<b>小</b>），再用串並聯的規則算實際的電壓、電流和功率。</p>
+      </section>
+    </div>
+    <div class="verdict" id="bSay"></div>
+    <div class="grid2 even">
+      <section class="panel box"><h3>並聯：額定功率大的比較亮</h3>
+        <ul><li>並聯時每顆燈泡的<b>電壓相同</b>。用 P＝V²／R：電阻<b>小</b>的功率大。</li><li>額定功率大的燈泡電阻小，所以並聯時它比較亮——家裡的電器都是並聯，所以 100 W 的燈比 60 W 的亮。</li><li>一顆壞了，其他的照常亮。</li></ul></section>
+      <section class="panel box"><h3>串聯：額定功率小的反而比較亮</h3>
+        <ul><li>串聯時通過每顆燈泡的<b>電流相同</b>。用 P＝I²R：電阻<b>大</b>的功率大。</li><li>額定功率小的燈泡電阻大，分到的電壓也多，所以串聯時它比較亮。</li><li>一顆壞了，整串都不亮。</li></ul></section>
+    </div>
+  </section>
+
+  <!-- ============ 3 電能與電費 ============ -->
+  <section class="bench" id="b-bill" hidden>
+    <section class="panel">
+      <div class="toolbar">
+        <div class="slider" style="min-width:220px"><span class="tlabel">每度電</span><input type="range" id="cPrice" min="1.5" max="8" step="0.5" value="3"><output id="cPriceo"></output></div>
+        <div class="slider" style="min-width:220px"><span class="tlabel">計算天數</span><input type="range" id="cDays" min="1" max="60" step="1" value="30"><output id="cDayso"></output></div>
+      </div>
+      <div style="overflow-x:auto"><table class="tb ap" id="cTab"></table></div>
+    </section>
+    <div class="grid2">
+      <section class="panel"><div class="cbox"><canvas class="cv" id="cvC" aria-label="各電器用電度數"></canvas></div></section>
+      <section class="panel box"><h3>合計</h3>
+        <dl class="fk">
+          <dt>總用電</dt><dd class="big" id="cK"></dd>
+          <dt>換成焦耳</dt><dd id="cJ"></dd>
+          <dt>電費</dt><dd class="big" id="cM"></dd>
+          <dt>最耗電的是</dt><dd id="cTop"></dd>
+        </dl>
+        <p class="mini"><b>1 度＝1 千瓦小時</b>＝1000 瓦 × 1 小時＝1000 × 3600 ＝ 3.6×10⁶ 焦耳。「度」是<b>電能</b>的單位，不是功率的單位。</p>
+        <h3 style="margin-top:12px">1 度電可以用多久</h3>
+        <div class="slider"><span class="tlabel">電器功率</span><input type="range" id="cW" min="10" max="4000" step="10" value="40"><output id="cWo"></output></div>
+        <p id="cOne" style="margin-top:6px"></p>
+      </section>
+    </div>
+    <div class="verdict" id="cSay"></div>
+  </section>
+
+  <!-- ============ 4 保險絲與短路 ============ -->
+  <section class="bench" id="b-home" hidden>
+    <section class="panel">
+      <div class="toolbar">
+        <span class="tlabel">保險絲（或無熔絲開關）的額定電流</span>
+        <span class="seg" id="dFuse"><button data-v="15" aria-pressed="true">15 安培</button><button data-v="20" aria-pressed="false">20 安培</button><button data-v="30" aria-pressed="false">30 安培</button></span>
+        <button class="btn" id="dShort">⚡ 讓電線短路</button>
+        <button class="btn" id="dFix">⟲ 換新保險絲</button>
+      </div>
+      <div class="toolbar"><span class="tlabel">打開電器</span><div class="appl" id="dAp"></div></div>
+    </section>
+    <div class="grid2 wide">
+      <section class="panel"><div class="cbox"><canvas class="cv" id="cvD" aria-label="家庭電路"></canvas></div>
+        <p class="hint">家裡的電器都是<b>並聯</b>在 110 V 上，每多開一個，總電流就多一份。所有電流都要經過最前面的保險絲。</p></section>
+      <section class="panel box"><h3>現在的電路</h3>
+        <dl class="fk">
+          <dt>打開的電器</dt><dd id="dN"></dd>
+          <dt>總功率</dt><dd id="dP"></dd>
+          <dt>總電流 I＝P／V</dt><dd class="big" id="dI"></dd>
+          <dt>保險絲額定</dt><dd id="dR"></dd>
+          <dt>狀態</dt><dd id="dS"></dd>
+        </dl>
+        <p class="mini">每個電器的電流＝功率 ÷ 110 V；並聯的總電流＝各分支電流相加。</p>
+      </section>
+    </div>
+    <div class="verdict" id="dSay"></div>
+    <div class="grid2 even">
+      <section class="panel box"><h3>保險絲在做什麼</h3>
+        <ul><li>保險絲是<b>熔點低</b>的合金，<b>串聯</b>在電路的最前面。</li><li>電流太大時，保險絲因為電流的熱效應（P＝I²R）先熔斷，整個電路變成<b>斷路</b>，電線就不會過熱起火。</li><li>現在的家庭多半改用<b>無熔絲開關</b>：電流太大會自動跳開，排除原因後扳回去就能再用。</li><li>不可以拿銅線、鐵絲代替保險絲——它們熔點高，電流再大也不會斷，就失去保護了。</li></ul></section>
+      <section class="panel box"><h3>兩種會讓電流太大的情況</h3>
+        <ul><li><b>過載</b>：同一條線路同時開太多電器，總電流超過額定值。延長線插滿高功率電器就是這種情況。</li><li><b>短路</b>：火線和中性線沒有經過電器就直接碰在一起（例如電線外皮破損）。電阻幾乎是 0，電流瞬間變得非常大。</li><li>安全做法：高功率電器（電暖器、微波爐、吹風機）不要插在同一條延長線；電線破損要換掉。</li></ul></section>
+    </div>
+  </section>
+
+  <!-- ============ 5 高壓輸電 ============ -->
+  <section class="bench" id="b-grid" hidden>
+    <section class="panel">
+      <div class="toolbar">
+        <span class="tlabel">輸送電壓</span>
+        <span class="seg" id="gV"><button data-v="110">110 V</button><button data-v="220">220 V</button><button data-v="1100" aria-pressed="true">1100 V</button><button data-v="11000">11000 V</button><button data-v="110000">110000 V</button></span>
+        <div class="slider" style="min-width:220px"><span class="tlabel">輸電線的電阻</span><input type="range" id="gR" min="0.1" max="1" step="0.1" value="0.5"><output id="gRo"></output></div>
+      </div>
+    </section>
+    <div class="grid2 wide">
+      <section class="panel"><div class="cbox"><canvas class="cv" id="cvG" aria-label="電力輸送"></canvas></div>
+        <p class="hint">發電廠要送出固定的功率（這裡是 11 千瓦）。輸電線本身有電阻，電流流過會發熱，這些熱就是白白損耗的電能。電線越紅代表發熱越嚴重。</p></section>
+      <section class="panel box"><h3>送 11 千瓦的電</h3>
+        <dl class="fk">
+          <dt>輸送電壓 V</dt><dd id="gVV"></dd>
+          <dt>輸電線上的電流 I＝P／V</dt><dd class="big" id="gI"></dd>
+          <dt>線路發熱損耗 I²R</dt><dd class="big" id="gL"></dd>
+          <dt>損耗比例</dt><dd id="gPc"></dd>
+          <dt>送到用戶的功率</dt><dd id="gGet"></dd>
+        </dl>
+        <table class="tb" id="gTab" style="margin-top:8px"></table>
+      </section>
+    </div>
+    <div class="verdict" id="gSay"></div>
+  </section>
+
+  <div class="notes">
+    <div><h2>瓦特和度不一樣</h2><p><b>瓦特</b>是功率（每秒用掉多少能量），<b>度</b>是電能（總共用掉多少）。功率大的電器不一定比較花錢，還要看用多久：度數＝千瓦 × 小時。</p></div>
+    <div><h2>R 大功率到底是大還是小</h2><p>要先看什麼不變。<b>電壓相同</b>（並聯、同一個插座）用 P＝V²／R，R 越大功率越小；<b>電流相同</b>（串聯）用 P＝I²R，R 越大功率越大。</p></div>
+    <div><h2>額定功率不是實際功率</h2><p>「110 V 100 W」只在接 110 V 時才是 100 W。電壓變一半，功率變成四分之一（P＝V²／R）；接到 220 V 則變成 4 倍，燈絲會燒斷。</p></div>
+    <div><h2>電流的熱效應</h2><p>電流通過有電阻的導體，電能會轉成熱能：電鍋、電暖器、吹風機、電燈泡的燈絲都是利用它；保險絲也是；輸電線發熱則是我們不想要的損耗。</p></div>
+    <div><h2>為什麼用高壓送電</h2><p>送同樣的功率，電壓升高 10 倍，電流就降為 1/10，線路損耗（I²R）降為 1/100。到用戶附近再用變壓器降回 110 V 或 220 V。</p></div>
+  </div>
+</div>
+<script src="../shared/site.js"></script>
+<script src="../shared/kit.js"></script>
+<script src="main.js"></script>
+</body>
+</html>
