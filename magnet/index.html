@@ -282,7 +282,8 @@ const W2={shape:'line',I:2,sgn:1,N:10,core:true,lines:true,comp:true,v:null,ph:0
 const mat=(col,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:col,roughness:.5,metalness:.1},o));
 function loopSegs(x0,R,n,s){const out=[];for(let i=0;i<n;i++){const a=i/n*TAU,b=(i+1)/n*TAU;out.push([x0,R*Math.cos(a),R*Math.sin(a),x0,R*Math.cos(b),R*Math.sin(b)].map((v,k)=>v));}
   return s>0?out:out.map(q=>[q[3],q[4],q[5],q[0],q[1],q[2]]);}
-function segsNow(){const s=W2.sgn;if(W2.shape==='loop')return loopSegs(0,2.4,48,s);const n=W2.N,out=[];for(let k=0;k<n;k++)out.push(...loopSegs(-3+6*(k+.5)/n,1.4,24,s));return out;}
+const SL=()=>W2.N*1.05;
+function segsNow(){const s=W2.sgn;if(W2.shape==='loop')return loopSegs(0,2.4,48,s);const n=W2.N,L=SL(),out=[];for(let k=0;k<n;k++)out.push(...loopSegs(-L/2+L*(k+.5)/n,1.4,24,s));return out;}
 function B3(p,S){let bx=0,by=0,bz=0;for(const q of S){const dx=q[3]-q[0],dy=q[4]-q[1],dz=q[5]-q[2],rx=p[0]-(q[0]+q[3])/2,ry=p[1]-(q[1]+q[4])/2,rz=p[2]-(q[2]+q[5])/2,r2=rx*rx+ry*ry+rz*rz+.004,k=1/(r2*Math.sqrt(r2));
     bx+=(dy*rz-dz*ry)*k;by+=(dz*rx-dx*rz)*k;bz+=(dx*ry-dy*rx)*k;}return[bx,by,bz];}
 function trace3(seed,S,lim){const pts=[seed.slice()];let p=seed.slice(),len=0;
@@ -295,7 +296,7 @@ function wBuild(){const v=W2.v;if(!v)return;const g=v.root;clearG(g);v.labels=[]
   if(sh==='line'){g.add(tube([V(0,-6,0),V(0,6,0)],wireCol,.13));O.path=[V(0,-6,0),V(0,6,0)];
     const card=new THREE.Mesh(new THREE.BoxGeometry(9,.08,9),mat(0xf1f3f5,{transparent:true,opacity:.75}));g.add(card);
     g.add(label(v,'北','#495057',V(0,.3,-4.9),{h:.035}));
-    O.circ=[];for(const y of[-3,0,3])for(const r of[1,2,3.3]){const pts=[];for(let i=0;i<=48;i++){const a=i/48*TAU;pts.push(V(r*Math.cos(a),y,r*Math.sin(a)));}
+    O.circ=[];for(const y of[.9])for(const r of[1,2,3.3]){const pts=[];for(let i=0;i<=48;i++){const a=i/48*TAU;pts.push(V(r*Math.cos(a),y,r*Math.sin(a)));}
       const t=tube(pts,blue,.035,{closed:true,op:clamp(1.25-r*.28,.25,1)});g.add(t);O.circ.push(t);
       for(const a0 of[0,Math.PI]){const c=new THREE.Mesh(new THREE.ConeGeometry(.15,.42,12),mat(blue));const px=r*Math.cos(a0),pz=r*Math.sin(a0);c.position.set(px,y,pz);
         const d=V(0,s,0).cross(V(px,0,pz)).normalize();c.quaternion.setFromUnitVectors(V(0,1,0),d);g.add(c);O.circ.push(c);}}
@@ -303,31 +304,33 @@ function wBuild(){const v=W2.v;if(!v)return;const g=v.root;clearG(g);v.labels=[]
   else{const R=sh==='loop'?2.4:1.4,n=sh==='loop'?1:W2.N,pts=[];
     if(sh==='loop'){for(let i=0;i<=64;i++){const a=i/64*TAU;pts.push(V(0,R*Math.cos(a),R*Math.sin(a)));}g.add(tube(pts,wireCol,.13,{closed:true}));
       g.add(tube([V(0,-R,0),V(0,-R-3.2,-.3)],wireCol,.08));g.add(tube([V(0,-R,.25),V(0,-R-3.2,.55)],wireCol,.08));}
-    else{for(let i=0;i<=n*40;i++){const t=i/(n*40),a=t*n*TAU;pts.push(V(-3+6*t,R*Math.cos(a),R*Math.sin(a)));}g.add(tube(pts,wireCol,.09));
-      g.add(tube([pts[0],V(-3,-R-2.6,0)],wireCol,.07));g.add(tube([pts[pts.length-1],V(3,-R-2.6,0)],wireCol,.07));
-      if(sh==='em'&&W2.core){const c=new THREE.Mesh(new THREE.CylinderGeometry(1.05,1.05,7.6,32),mat(0x868e96,{metalness:.5}));c.rotation.z=Math.PI/2;g.add(c);O.core=c;}}
+    else{const SLn=SL();for(let i=0;i<=n*40;i++){const t=i/(n*40),a=t*n*TAU;pts.push(V(-SLn/2+SLn*t,R*Math.cos(a),R*Math.sin(a)));}g.add(tube(pts,wireCol,.09));
+      g.add(tube([pts[0],V(-SLn/2,-R-2.6,0)],wireCol,.07));g.add(tube([pts[pts.length-1],V(SLn/2,-R-2.6,0)],wireCol,.07));
+      if(sh==='em'&&W2.core){const c=new THREE.Mesh(new THREE.CylinderGeometry(1.05,1.05,SLn+1.6,32),mat(0x868e96,{metalness:.5}));c.rotation.z=Math.PI/2;g.add(c);O.core=c;}}
     O.path=pts;O.closed=sh==='loop';
     const S=segsNow(),lines=[],radii=sh==='loop'?[0,1.3,1.85,2.15,2.9]:[0,.5,.95,1.25];
-    for(const r of radii){const tr=trace3([0,r,0],S,sh==='loop'?7:9.5);lines.push(tr);}
-    const strong=sh==='em'&&W2.core,rots=sh==='loop'?4:6;O.flines=[];
+    for(const r of radii){const tr=trace3([0,r,0],S,sh==='loop'?7:SL()/2+6.5);lines.push(tr);}
+    const strong=sh==='em'&&W2.core,rots=sh==='loop'?4:W2.N>=20?4:6;O.flines=[];
     lines.forEach((L,li)=>{const reps=L.pts[0][1]===0?1:rots;for(let k=0;k<reps;k++){const a=k/reps*TAU,c=Math.cos(a),sn=Math.sin(a);
       const P=L.pts.filter((_,i)=>i%2===0||i===L.pts.length-1).map(p=>V(p[0],p[1]*c-p[2]*sn,p[1]*sn+p[2]*c));if(P.length<3)continue;
       const t=tube(P,blue,strong?.045:.035,{closed:false,op:li>2?.55:.85});g.add(t);O.flines.push(t);
       for(const f of[.25,.62]){const i=Math.floor(P.length*f);if(i+1>=P.length)continue;const cn=new THREE.Mesh(new THREE.ConeGeometry(.14,.4,12),mat(blue));cn.position.copy(P[i]);cn.quaternion.setFromUnitVectors(V(0,1,0),P[i+1].clone().sub(P[i]).normalize());g.add(cn);O.flines.push(cn);}}});
-    const xN=s>0?1:-1,end=sh==='loop'?1.2:3.4;
+    const xN=s>0?1:-1,end=sh==='loop'?1.2:SL()/2+.4;
     O.lN=label(v,'N','#e03131',V(xN*(end+.6),1.9,0),{h:.05});O.lS=label(v,'S','#1c7ed6',V(-xN*(end+.6),1.9,0),{h:.05});g.add(O.lN,O.lS);
-    const np=sh==='loop'?[V(4.2,0,0),V(-4.2,0,0),V(0,3.6,0),V(0,-3.6,.01)]:[V(5.4,0,0),V(-5.4,0,0),V(0,2.7,0),V(2,2.9,0),V(-2,2.9,0)];
+    const np=sh==='loop'?[V(4.2,0,0),V(-4.2,0,0),V(0,3.6,0),V(0,-3.6,.01)]:[V(SL()/2+2.4,0,0),V(-SL()/2-2.4,0,0),V(0,2.7,0),V(SL()/4,2.9,0),V(-SL()/4,2.9,0)];
     np.forEach(p=>O.needles.push(needle(g,p)));
     if(sh==='em'){O.clips=[];for(let i=0;i<10;i++){const c=new THREE.Mesh(new THREE.TorusGeometry(.32,.06,8,20),mat(0xadb5bd,{metalness:.6}));c.scale.set(1,1.8,1);g.add(c);O.clips.push(c);}
-      const tray=new THREE.Mesh(new THREE.BoxGeometry(4,.12,3),mat(0xdee2e6));tray.position.set(4.6,-5.2,0);g.add(tray);}}
-  for(let i=0;i<30;i++){const d=new THREE.Mesh(new THREE.SphereGeometry(.19,10,8),mat(0xffd43b,{emissive:0xf08c00,emissiveIntensity:.7}));g.add(d);O.dots.push(d);}
+      const tray=new THREE.Mesh(new THREE.BoxGeometry(4,.12,3),mat(0xdee2e6));tray.position.set(SL()/2+1.6,-5.2,0);g.add(tray);}}
+  {const P=O.path,cum=[0];for(let i=1;i<P.length;i++)cum.push(cum[i-1]+P[i].distanceTo(P[i-1]));const tot=cum[cum.length-1],nA=sh==='line'?4:sh==='loop'?6:Math.max(6,W2.N);
+    for(let k=0;k<nA;k++){let u=(k+.5)/nA*tot,i=1;while(i<P.length-1&&cum[i]<u)i++;const a=P[i-1],b=P[i],f=(u-cum[i-1])/Math.max(1e-6,cum[i]-cum[i-1]),p=a.clone().lerp(b,f),d=b.clone().sub(a).normalize().multiplyScalar(s);
+      const cn=new THREE.Mesh(new THREE.ConeGeometry(.2,.55,14),mat(0xf08c00,{emissive:0xf08c00,emissiveIntensity:.35}));cn.position.copy(p);cn.quaternion.setFromUnitVectors(V(0,1,0),d);g.add(cn);O.dots.push(cn);}}
   O.iArr=arrowObj(0xf08c00,.1);g.add(O.iArr);W2.dirty=false;}
 function needle(g,p){const n=new THREE.Group(),r=new THREE.Mesh(new THREE.ConeGeometry(.13,.55,12),mat(0xe03131)),w=new THREE.Mesh(new THREE.ConeGeometry(.13,.55,12),mat(0xdee2e6));
   r.position.y=.27;w.position.y=-.27;w.rotation.z=Math.PI;n.add(r,w);const d=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,.04,24),mat(0xffffff,{transparent:true,opacity:.35}));d.rotation.x=0;
   const holder=new THREE.Group();holder.add(n);holder.position.copy(p);g.add(holder);holder.userData.n=n;return holder;}
 function wUpdate(){if(W2.dirty)wBuild();const O=W2.O,sh=W2.shape,on=W2.I>0;
   const path=O.path,segL=[];let tot=0;for(let i=0;i+1<path.length;i++){const l=path[i].distanceTo(path[i+1]);segL.push(l);tot+=l;}
-  O.dots.forEach((d,i)=>{d.visible=on;if(!on)return;let u=((i/O.dots.length+W2.ph*W2.sgn/Math.max(4,tot)*.9)%1+1)%1*tot,k=0;while(k<segL.length-1&&u>segL[k]){u-=segL[k];k++;}d.position.lerpVectors(path[k],path[k+1],clamp(u/segL[k],0,1));});
+  O.dots.forEach(d=>d.visible=on);
   (O.circ||[]).concat(O.flines||[]).forEach(o=>o.visible=on&&W2.lines);if(O.lN){O.lN.visible=O.lS.visible=on;}
   if(sh==='line'&&on)setArrow(O.iArr,V(.6,-W2.sgn*1.4+3.5,0),V(0,W2.sgn,0),2.8);else O.iArr.visible=false;
   const S=sh==='line'?null:segsNow(),k=W2.I*(sh==='em'&&W2.core?6:1);
@@ -335,10 +338,10 @@ function wUpdate(){if(W2.dirty)wBuild();const O=W2.O,sh=W2.shape,on=W2.I>0;
     if(sh==='line'){const r=Math.hypot(p.x,p.z),ph=V(0,W2.sgn,0).cross(V(p.x,0,p.z)).normalize();d=ph.multiplyScalar(k*1.4/r).add(V(0,0,-1));d.y=0;}
     else{const b=B3([p.x,p.y,p.z],S);d=V(...b).normalize().multiplyScalar(k*(sh==='loop'?1.2:2)).add(V(0,0,-.35));}
     if(d.length()<1e-6)d=V(0,0,-1);h.userData.n.quaternion.setFromUnitVectors(V(0,1,0),d.normalize());});
-  if(O.clips){const nc=W2.I===0?0:Math.min(10,Math.round(W2.I*W2.N/(W2.core?6:30)));const xe=W2.sgn>0?3.95:3.95;
-    O.clips.forEach((c,i)=>{if(i<nc){c.position.set(xe,-.55-i*.62,0);c.rotation.set(0,i%2?Math.PI/2:0,0);}else{c.position.set(3.4+(i%5)*.4,-5,(i<5?-.6:.6));c.rotation.set(Math.PI/2,0,i*.7);}});}}
+  if(O.clips){const nc=W2.I===0?0:Math.min(10,Math.round(W2.I*W2.N/(W2.core?6:30)));const xe=SL()/2+.95;
+    O.clips.forEach((c,i)=>{if(i<nc){c.position.set(xe,-.55-i*.62,0);c.rotation.set(0,i%2?Math.PI/2:0,0);}else{c.position.set(xe+.3+(i%5)*.4-1.2,-5,(i<5?-.6:.6));c.rotation.set(Math.PI/2,0,i*.7);}});}}
 DRAW.wire=()=>{if(!W2.v)return;sizeView(W2.v,.7,320,640);wUpdate();W2.v.render(C.panel);drawHand();};
-TICK.wire=dt=>{if(!W2.v||W2.I===0)return false;W2.ph+=dt*W2.I*.6;return !matchMedia('(prefers-reduced-motion: reduce)').matches;};
+TICK.wire=()=>false;
 function fist(g,cx,cy,ang,sc,thumbCol,curlCol,thumbTxt,curlTxt){g.save();g.translate(cx,cy);g.rotate(ang);
   /* 拇指朝 -y（畫面上方），握拳在下面 */
   g.strokeStyle=curlCol;g.lineWidth=3;g.beginPath();g.ellipse(0,10*sc,58*sc,16*sc,0,Math.PI*.08,Math.PI*.92);g.stroke();KIT.head(g,-56*sc,15*sc,Math.PI*.62,curlCol,12);
@@ -351,7 +354,7 @@ function fist(g,cx,cy,ang,sc,thumbCol,curlCol,thumbTxt,curlTxt){g.save();g.trans
   text(g,curlTxt,cx,cy+(Math.abs(Math.cos(ang))>.5?(Math.cos(ang)>0?92:-110):84)*sc,{size:13,bold:true,col:curlCol,align:'center',bg:C.panel});}
 function drawHand(){const {g,W,H}=fit($('cvWH'),.85,260,420),sh=W2.shape,s=W2.sgn,sc=Math.min(W,H)/300;
   if(sh==='line'){fist(g,W/2,H*.55,s>0?0:Math.PI,sc,'#f08c00',C.blue,'拇指＝電流方向','四指彎曲＝磁場方向');}
-  else{fist(g,W/2,H*.5,s>0?Math.PI/2:-Math.PI/2,sc,C.blue,'#f08c00',sh==='loop'?'拇指＝線圈中心的磁場':'拇指＝N 極','四指彎曲＝電流方向');}
+  else{fist(g,W/2,H*.5,sh==='loop'?0:(s>0?Math.PI/2:-Math.PI/2),sc,C.blue,'#f08c00',sh==='loop'?'拇指＝線圈中心的磁場':'拇指＝N 極','四指彎曲＝電流方向');}
   const r=.05,mu=4e-7*Math.PI,I=W2.I,kv=[];
   if(sh==='line')kv.push(['距離導線 5 公分',nf(2e-7*I/r*1e6,1)+' μT'],['距離導線 10 公分',nf(2e-7*I/.1*1e6,1)+' μT']);
   else if(sh==='loop')kv.push(['線圈中心（半徑 5 公分）',nf(mu*I/(2*r)*1e6,1)+' μT']);
@@ -360,16 +363,16 @@ function drawHand(){const {g,W,H}=fit($('cvWH'),.85,260,420),sh=W2.shape,s=W2.sg
 function wSay(){const sh=W2.shape,s=W2.sgn,I=W2.I;let t='';
   if(I===0)t='沒有電流：導線周圍沒有磁場，指北針都受地磁影響指向<b>北方</b>。';
   else if(sh==='line')t=`電流${s>0?'向上':'向下'}。磁力線是以導線為圓心的<b>同心圓</b>，從上往下看是<b>${s>0?'逆時針':'順時針'}</b>。離導線越遠磁力線越疏、磁場越弱，所以外圈的指北針偏得比較少（還有地磁在拉它）。`;
-  else if(sh==='loop')t=`圓形線圈的每一小段都像一條短直導線，它們在圓心的磁場<b>方向都相同</b>，加起來最強。從右邊看電流是${s>0?'逆':'順'}時針，所以線圈中心的磁場指向<b>${s>0?'右':'左'}</b>，線圈就像一片薄薄的磁鐵：${s>0?'右':'左'}邊是 N 極。`;
+  else if(sh==='loop')t=`圓形線圈的每一小段都像一條短直導線，它們在圓心的磁場<b>方向都相同</b>，加起來最強。畫面上方往下看，電流是<b>逆時針</b>，所以線圈中心的磁場<b>朝上</b>，線圈就像一片薄薄的磁鐵：上面是 N 極。（按「電流反向」後畫面會跟著翻，讓 N 極保持在上方。）`;
   else t=`螺線管裡面的磁力線又直又密（接近均勻），外面的磁場像條形磁鐵：<b>${s>0?'右':'左'}端是 N 極</b>。注意上方的指北針指向和管子裡面<b>相反</b>。`+(sh==='em'?(W2.core?` 插入軟鐵棒後磁場強很多，吸起 <b>${Math.min(10,Math.round(I*W2.N/6))}</b> 個迴紋針；斷電後軟鐵的磁性就消失。`:` 沒有軟鐵，只吸得起 ${Math.min(10,Math.round(I*W2.N/30))} 個迴紋針。打開「插入軟鐵棒」比較看看。`):'');
   $('wSay').innerHTML=t;}
 function wUI(){const sh=W2.shape,coil=sh==='sol'||sh==='em';$('wN').hidden=$('wNL').hidden=!coil;$('wCoreL').hidden=sh!=='em';wSay();}
-segOn($('wShape'),v=>{W2.shape=v;segSet($('wShape'),v);W2.dirty=true;wUI();kick();});
-$('wFlip').onclick=()=>{W2.sgn*=-1;W2.dirty=true;wSay();kick();};
+segOn($('wShape'),v=>{W2.shape=v;segSet($('wShape'),v);W2.dirty=true;if(W2.v)wView();wUI();kick();});
+$('wFlip').onclick=()=>{W2.sgn*=-1;W2.dirty=true;if(W2.v&&W2.shape==='loop')wView();wSay();kick();};
 KIT.slider('wI',v=>{W2.I=v;wSay();},v=>v.toFixed(1)+' A');
-segOn($('wN'),v=>{W2.N=+v;segSet($('wN'),v);W2.dirty=true;wSay();kick();});
+segOn($('wN'),v=>{W2.N=+v;segSet($('wN'),v);W2.dirty=true;if(W2.v)wView();wSay();kick();});
 KIT.tog('wCore',v=>{W2.core=v;W2.dirty=true;wSay();});KIT.tog('wLines',v=>W2.lines=v);KIT.tog('wComp',v=>W2.comp=v);
-const wView=()=>W2.v.ctl.setView([.8,.6,1.15],[0,1,0],24);$('wView').onclick=()=>{if(W2.v)wView();kick();};
+const wView=()=>{const sh=W2.shape;if(sh==='loop')W2.v.ctl.setView([.7*W2.sgn,.25,1],[W2.sgn,0,0],20);else if(sh==='line')W2.v.ctl.setView([.8,.6,1.15],[0,1,0],24);else W2.v.ctl.setView([.55,.5,1.15],[0,1,0],20+SL()*1.2);};$('wView').onclick=()=>{if(W2.v)wView();kick();};
 UI.wire=()=>{if(!W2.v){W2.v=makeView($('cvW'),kick);sizeView(W2.v,.7,320,640);wView();}W2.dirty=true;wUI();};
 
 /* =====================================================================
