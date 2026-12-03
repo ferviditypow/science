@@ -33,3 +33,22 @@ table.tb tr.on td{background:var(--accent-soft)}
 .tl button b{display:block;font-size:.98rem}.tl button span{font-size:.82rem;color:var(--muted)}
 .tl button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
 .ok{color:var(--green);font-weight:700}.no{color:var(--red);font-weight:700}
+/* ---- 逐步拆解（2026-12 電與磁）：步驟卡片列＋因果鏈 ---- */
+.steps{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;scroll-snap-type:x proximity}
+.steps button{flex:0 0 auto;width:178px;min-height:118px;text-align:left;border:1.5px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);
+  padding:8px 10px;cursor:pointer;scroll-snap-align:start;font:inherit;display:flex;flex-direction:column;gap:4px}
+.steps button b{font:600 .95rem var(--f-mono);color:var(--muted)}
+.steps button span{font-size:.84rem;line-height:1.35}
+.steps button[aria-current="true"]{border-color:var(--accent);background:var(--accent-soft);box-shadow:0 0 0 2px var(--accent)}
+.steps button[aria-current="true"] b{color:var(--accent)}
+.chain{display:flex;flex-wrap:wrap;align-items:stretch;gap:4px 0;margin:4px 0 6px}
+.chain .lk{display:flex;flex-direction:column;justify-content:center;align-items:center;padding:0 4px;color:var(--muted);font-size:.72rem;min-width:30px;text-align:center;line-height:1.1}
+.chain .lk:before{content:"→";font-size:1.25rem;color:var(--ink);line-height:1}
+.chain button{border:1.5px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);padding:6px 10px;cursor:pointer;font:inherit;text-align:left;min-height:52px;max-width:220px}
+.chain button small{display:block;color:var(--muted);font-size:.74rem}
+.chain button b{font-size:.95rem}
+.chain button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.chainTxt{margin:2px 0 0;font-size:.95rem;min-height:1.4em}
+.lv{display:inline-flex;gap:0}
+.parts{display:flex;flex-wrap:wrap;gap:6px}
+.parts button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);color:var(--accent);font-weight:700}
