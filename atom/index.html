@@ -114,7 +114,7 @@ table.pt2 td:first-child{font-weight:700;text-align:left}
       <div class="eyebrow"><a href="../">自然科模擬動畫</a> · 國2 第 6 章 元素與化合物</div>
       <h1>原子、元素與化合物</h1>
     </div>
-    <p>五個實驗台：自己加減質子、中子、電子組一顆原子；用 α 粒子打金箔，看原子模型怎麼被一步步修正；可以點的週期表；用粒子圖分辨元素、化合物、混合物；化學式的意義與用價數寫化學式。</p>
+    <p>六個實驗台：自己加減質子、中子、電子組一顆原子；用 α 粒子打金箔，看原子模型怎麼被一步步修正；可以點的週期表；用粒子圖分辨元素、化合物、混合物；化學式的意義與用價數寫化學式；實際測一測金屬和非金屬的性質。</p>
   </header>
 
   <nav class="panel benchbar" aria-label="實驗台">
@@ -125,6 +125,7 @@ table.pt2 td:first-child{font-weight:700;text-align:left}
       <button data-v="table" aria-pressed="false"><span class="n">3</span>週期表</button>
       <button data-v="matter" aria-pressed="false"><span class="n">4</span>元素・化合物・混合物</button>
       <button data-v="formula" aria-pressed="false"><span class="n">5</span>化學式與價數</button>
+      <button data-v="prop" aria-pressed="false"><span class="n">6</span>金屬與非金屬</button>
     </span>
   </nav>
 
@@ -328,6 +329,41 @@ table.pt2 td:first-child{font-weight:700;text-align:left}
     <div class="verdict" id="fSay"></div>
   </section>
 
+  <!-- ============ 6 金屬與非金屬 ============ -->
+  <section class="bench" id="b-prop" hidden>
+    <section class="panel">
+      <div class="toolbar">
+        <span class="tlabel">拿哪一種來測</span>
+        <span class="seg" id="kPick"></span>
+      </div>
+      <div class="toolbar">
+        <span class="tlabel">做什麼測試</span>
+        <span class="seg" id="kTest"><button data-v="look" aria-pressed="true">看外觀</button><button data-v="elec">導電</button><button data-v="heat">導熱</button><button data-v="hit">用鐵鎚敲</button><button data-v="burn">燃燒後溶於水</button></span>
+        <button class="btn primary" id="kGo">▶ 開始</button>
+      </div>
+    </section>
+    <div class="grid2">
+      <section class="panel"><canvas class="cv" id="cvK" aria-label="金屬與非金屬的性質測試"></canvas>
+        <p class="mini" id="kHint" style="padding:0 12px 10px"></p></section>
+      <section class="panel box"><h3 id="kName">—</h3>
+        <table class="pt2" id="kTab"></table>
+        <p class="mini" id="kNote"></p>
+      </section>
+    </div>
+    <div class="verdict" id="kSay"></div>
+    <section class="panel box"><h3>金屬和非金屬的一般性質</h3>
+      <table class="pt2">
+        <tr><th></th><th>金屬</th><th>非金屬</th></tr>
+        <tr><td>光澤</td><td>有金屬光澤（多為銀白色，銅是紅色、金是黃色）</td><td>大多沒有金屬光澤，顏色多樣</td></tr>
+        <tr><td>常溫狀態</td><td>固體（只有汞是液體）</td><td>固體、液體（溴）、氣體都有</td></tr>
+        <tr><td>導電、導熱</td><td>良導體</td><td>大多是不良導體（石墨例外，會導電）</td></tr>
+        <tr><td>延展性</td><td>好：可以打成薄片、抽成細絲</td><td>差：固體質地脆，一敲就碎</td></tr>
+        <tr><td>氧化物溶於水</td><td>呈鹼性（例：氧化鎂 → 氫氧化鎂）</td><td>呈酸性（例：二氧化碳 → 碳酸、二氧化硫 → 亞硫酸）</td></tr>
+      </table>
+      <p class="mini">記例外比記規則重要：<b>汞</b>是常溫下唯一的液體金屬；<b>石墨</b>是非金屬卻能導電；<b>溴</b>是常溫下唯一的液體非金屬。</p>
+    </section>
+  </section>
+
   <div class="notes">
     <div><h2>原子</h2><p>原子由原子核和核外的電子組成，原子核裡有質子和中子。質子數就是原子序，決定它是哪一種元素；質子數加中子數是質量數。原子的質子數等於電子數，所以不帶電；電子變少或變多就成了帶電的離子，但元素種類不變。</p></div>
     <div><h2>道耳頓原子說與後來的修正</h2><p>① 物質由不可分割的原子組成（後來發現原子還能分成電子、質子、中子）。② 同種元素的原子質量、性質都相同（後來發現同位素：質子數相同、中子數不同）。③ 不同元素的原子以簡單整數比結合成化合物。④ 化學反應只是原子重新排列，原子不會新生也不會消失（核反應會改變原子種類）。</p></div>
@@ -373,7 +409,7 @@ const J=x=>{const a=Math.abs(x);return a>=1e5?(x/1000).toFixed(0)+' kJ':a>=100?x
 let G=9.8;
 function sliderBind(id,fn,fmt){const el=$(id),o=$(id+'o');const up=()=>{o.textContent=fmt(+el.value);};el.addEventListener('input',()=>{fn(+el.value);up();hideStory();kick();});up();return v=>{el.value=v;o.textContent=fmt(v);};}
 // ================= 實驗台切換與迴圈 =================
-let bench='build';const BENCHES=['build','model','table','matter','formula'];
+let bench='build';const BENCHES=['build','model','table','matter','formula','prop'];
 const DRAW={},TICK={},UI={};
 function setBench(b,noHash){if(!BENCHES.includes(b))b='build';bench=b;segSet($('benchSeg'),b);
   BENCHES.forEach(k=>$('b-'+k).hidden=k!==b);if(!noHash)history.replaceState(null,'','#'+b);UI[b]&&UI[b]();kick();}
@@ -708,6 +744,98 @@ DRAW.formula=()=>{if(F.mode!=='mean')return;const cv=$('cvF'),g=cv.getContext('2
   text(g,'球上的字是元素符號；球怎麼排只是示意，不是真正的形狀',10,H-10,{col:C.muted,size:11.5});};
 
 // ================= 啟動 =================
+// ================= 6 金屬與非金屬 =================
+/* [符號, 名稱, 類別, 顏色, 有光澤, 狀態, 導電, 導熱, 延展(1 好 0 脆 -1 液體), 外觀說明, 氧化物{f,n,col,sol,ph,txt}] */
+const MS=[['Cu','銅','金屬','#c8793d',1,'固體',1,1,1,'紅色、有金屬光澤',{f:'CuO',n:'氧化銅',col:'#343a40',ph:0,txt:'生成黑色的氧化銅，<b>不溶於水</b>，所以水還是中性（但氧化銅能和酸反應，仍算鹼性氧化物）'}],
+  ['Fe','鐵','金屬','#8d959d',1,'固體',1,1,1,'銀灰色、有金屬光澤',{f:'Fe₃O₄',n:'四氧化三鐵',col:'#212529',ph:0,txt:'在純氧中火星四射，生成黑色的氧化鐵，<b>不溶於水</b>，水還是中性'}],
+  ['Al','鋁','金屬','#cfd4da',1,'固體',1,1,1,'銀白色、有金屬光澤',{f:'Al₂O₃',n:'氧化鋁',col:'#f1f3f5',ph:0,txt:'生成白色的氧化鋁，<b>不溶於水</b>。鋁表面那層緻密的氧化鋁會保護裡面的鋁不再氧化'}],
+  ['Mg','鎂','金屬','#dfe3e8',1,'固體',1,1,1,'銀白色、有金屬光澤',{f:'MgO',n:'氧化鎂',col:'#ffffff',ph:1,txt:'發出強烈白光，生成白色的氧化鎂；微溶於水成為氫氧化鎂，水溶液呈<b>鹼性</b>'}],
+  ['Na','鈉','金屬','#e3e6ea',1,'固體',1,1,1,'銀白色、有金屬光澤，很軟（可以用刀切），要保存在礦物油裡',{f:'Na₂O',n:'氧化鈉',col:'#ffffff',ph:2,txt:'黃色火焰，生成白色的氧化鈉；溶於水成為氫氧化鈉，水溶液呈<b>強鹼性</b>'}],
+  ['Hg','汞','金屬','#c9ced6',1,'液體',1,1,-1,'銀白色、有金屬光澤的<b>液體</b>（水銀）',null],
+  ['C','碳（石墨）','非金屬','#3b4046',0,'固體',1,0,0,'灰黑色，只有一點點光澤，摸起來滑滑的',{f:'CO₂',n:'二氧化碳',col:null,ph:-1,txt:'生成無色的二氧化碳氣體；溶於水成為碳酸，水溶液呈<b>弱酸性</b>'}],
+  ['S','硫','非金屬','#f5d000',0,'固體',0,0,0,'黃色、沒有金屬光澤',{f:'SO₂',n:'二氧化硫',col:null,ph:-2,txt:'在氧氣中是藍紫色火焰，生成有刺激性臭味的二氧化硫氣體；溶於水成為亞硫酸，水溶液呈<b>酸性</b>'}],
+  ['P','磷（紅磷）','非金屬','#9c2f2f',0,'固體',0,0,0,'暗紅色粉末、沒有金屬光澤',{f:'P₄O₁₀',n:'十氧化四磷',col:'#f8f9fa',ph:-2,txt:'冒出濃濃的白煙（十氧化四磷的小顆粒）；溶於水成為磷酸，水溶液呈<b>酸性</b>'}]];
+const Mp={i:0,test:'look',t:0,run:false,done:{}};
+$('kPick').innerHTML=MS.map((m,i)=>`<button data-v="${i}" aria-pressed="${i===0}">${m[1]} ${m[0]}</button>`).join('');
+const mKey=()=>Mp.i+'|'+Mp.test;
+function mStart(){Mp.t=0;Mp.run=true;$('kGo').textContent='⟲ 再做一次';kick();}
+segOn($('kPick'),v=>{Mp.i=+v;segSet($('kPick'),v);Mp.t=0;Mp.run=false;if(Mp.test==='look'){Mp.done[mKey()]=1;}mUI();kick();});
+segOn($('kTest'),v=>{Mp.test=v;segSet($('kTest'),v);Mp.t=0;Mp.run=false;if(v==='look')Mp.done[mKey()]=1;mUI();kick();});
+$('kGo').onclick=mStart;
+const mRes=(m,t)=>t==='look'?(m[4]?'有金屬光澤':'沒有金屬光澤'):t==='elec'?(m[6]?'會導電':'不導電'):t==='heat'?(m[7]?'導熱快':'導熱慢'):t==='hit'?(m[8]===1?'延展性好':m[8]===0?'脆，敲了就碎':'液體，不能敲'):(m[10]?(m[10].ph>0?'鹼性':m[10].ph<0?'酸性':'不溶於水'):'—');
+function mUI(){const m=MS[Mp.i],T=[['look','光澤'],['elec','導電'],['heat','導熱'],['hit','延展性'],['burn','氧化物溶於水']];
+  $('kName').innerHTML=`${m[1]}　<span style="font-family:var(--f-mono)">${m[0]}</span>`;$('kGo').hidden=Mp.test==='look';$('kGo').textContent=Mp.t>0?'⟲ 再做一次':'▶ 開始';
+  $('kTab').innerHTML='<tr><th>測試</th><th>結果</th><th>像金屬還是非金屬</th></tr>'+T.map(([k,nm])=>{const d=Mp.done[Mp.i+'|'+k],r=mRes(m,k);
+    const like=k==='look'?(m[4]?'金屬':'非金屬'):k==='elec'?(m[6]?'金屬':'非金屬'):k==='heat'?(m[7]?'金屬':'非金屬'):k==='hit'?(m[8]===1?'金屬':m[8]===0?'非金屬':'—'):(m[10]?(m[10].ph>0?'金屬':m[10].ph<0?'非金屬':'（看不出來）'):'—');
+    return `<tr style="${k===Mp.test?'background:var(--accent-soft)':''}"><td>${nm}</td><td>${d?r:'<span style="color:var(--muted)">還沒測</span>'}</td><td>${d?like:''}</td></tr>`;}).join('')
+    +`<tr><td>結論</td><td colspan="2"><b>${m[2]}</b>，常溫下是${m[5]}</td></tr>`;
+  $('kNote').innerHTML=m[0]==='C'?'石墨是<b>非金屬</b>，卻能導電——這是最常考的例外（乾電池的碳棒、鉛筆芯就是石墨）。':m[0]==='Hg'?'汞是常溫下<b>唯一的液體金屬</b>，有毒，實驗室裡不會真的拿來燒。':m[0]==='Na'?'鈉非常活潑，碰到水會劇烈反應，所以要泡在礦物油裡保存。':'';
+  const d=Mp.done[mKey()],t=Mp.test;let s;
+  if(t==='look')s=`${m[1]}：${m[9]}。常溫下是${m[5]}。${m[4]?'有金屬光澤是金屬的特徵。':'沒有金屬光澤，比較像非金屬。'}`;
+  else if(!d)s={elec:'把樣品夾進電路裡，看燈泡會不會亮。',heat:'用酒精燈加熱左端，看右邊的蠟多久才熔化掉下來。',hit:'用鐵鎚敲敲看：會被打扁，還是會碎掉？',burn:'把樣品放在氧氣中燃燒，再把產物放進水裡，滴入廣用指示劑看顏色。'}[t]+'按「開始」。';
+  else if(t==='elec')s=m[6]?`燈泡亮了：${m[1]}<b>會導電</b>。${m[2]==='非金屬'?'注意：石墨是非金屬裡的例外。':'金屬都是電的良導體。'}`:`燈泡不亮：${m[1]}<b>不導電</b>，大多數非金屬都是這樣。`;
+  else if(t==='heat')s=m[7]?`遠端的蠟很快就一個接一個熔化掉下來：${m[1]}<b>導熱很快</b>。金屬是熱的良導體，所以鍋子用金屬做。`:`加熱了很久，只有最靠近火的蠟熔化：${m[1]}<b>導熱很慢</b>。`;
+  else if(t==='hit')s=m[8]===1?`${m[1]}被打扁、變成薄片，沒有碎：<b>延展性好</b>。所以金屬可以打成鋁箔、金箔（展性），也可以抽成電線（延性）。`:m[8]===0?`${m[1]}一敲就<b>碎成小塊</b>：固態的非金屬質地脆，沒有延展性。`:'汞是液體，沒辦法敲。延展性是固體金屬的性質。';
+  else s=m[10]?`${m[1]}在氧氣中燃燒：${m[10].txt}。`+(m[10].ph>0?'　金屬氧化物溶於水呈鹼性。':m[10].ph<0?'　非金屬氧化物溶於水呈酸性。':''):'這個實驗不做（汞蒸氣有毒）。';
+  $('kSay').innerHTML=s;
+  $('kHint').textContent=t==='burn'?'廣用指示劑：紅、橙＝酸性，綠＝中性，藍、紫＝鹼性。':t==='heat'?'金屬棒上每隔一段黏一小塊蠟，熱傳到哪裡，哪裡的蠟就熔化掉下來。':'';}
+TICK.prop=dt=>{if(!Mp.run)return false;Mp.t+=dt;const lim={elec:1.2,heat:7,hit:2.2,burn:6}[Mp.test]||0;
+  if(Mp.t>=lim*.6&&!Mp.done[mKey()]){Mp.done[mKey()]=1;mUI();}if(Mp.t>=lim){Mp.run=false;return false;}return true;};
+function mChunk(g,x,y,w,h,m){if(m[5]==='液體'){g.fillStyle=m[3];g.beginPath();g.ellipse(x,y+h*.2,w*.5,h*.34,0,0,TAU);g.fill();g.strokeStyle='rgba(0,0,0,.35)';g.lineWidth=1.5;g.stroke();g.fillStyle='rgba(255,255,255,.75)';g.beginPath();g.ellipse(x-w*.18,y+h*.08,w*.14,h*.07,-.3,0,TAU);g.fill();return;}
+  g.fillStyle=m[3];g.strokeStyle='rgba(0,0,0,.4)';g.lineWidth=1.5;g.beginPath();g.roundRect(x-w/2,y-h/2,w,h,m[2]==='金屬'?5:12);g.fill();g.stroke();
+  if(m[4]){const gr=g.createLinearGradient(x-w/2,y-h/2,x+w/2,y+h/2);gr.addColorStop(0,'rgba(255,255,255,0)');gr.addColorStop(.42,'rgba(255,255,255,.7)');gr.addColorStop(.58,'rgba(255,255,255,0)');g.fillStyle=gr;g.beginPath();g.roundRect(x-w/2,y-h/2,w,h,5);g.fill();}
+  else{g.fillStyle='rgba(0,0,0,.12)';for(let k=0;k<26;k++)g.fillRect(x-w/2+((k*53)%97)/97*(w-6)+2,y-h/2+((k*29)%83)/83*(h-6)+2,3,3);}}
+DRAW.prop=()=>{const cv=$('cvK'),{W,H}=fit(cv,.62,280,480),g=cv.getContext('2d'),m=MS[Mp.i],t=Mp.t,s=Math.min(W/560,H/350),cx=W/2,cy=H*.52;g.clearRect(0,0,W,H);
+  if(Mp.test==='look'){mChunk(g,cx,cy,W*.34,H*.3,m);text(g,m[1]+'（'+m[0]+'）',cx,H*.86,{size:16,bold:true,align:'center'});text(g,m[9].replace(/<\/?b>/g,''),cx,H*.14,{size:13,col:C.muted,align:'center'});
+    if(m[0]==='Na'){g.fillStyle='rgba(255,212,59,.25)';g.fillRect(cx-W*.24,cy-H*.24,W*.48,H*.48);g.strokeStyle=C.ink;g.lineWidth=2;g.strokeRect(cx-W*.24,cy-H*.24,W*.48,H*.48);text(g,'礦物油',cx+W*.25+6,cy,{size:12,col:C.muted});mChunk(g,cx,cy,W*.26,H*.22,m);}
+    return;}
+  if(Mp.test==='elec'){const on=t>.5&&m[6],y1=H*.3,y2=H*.74,x1=W*.18,x2=W*.82;
+    line(g,x1,y1,x2,y1,C.ink,2.2);line(g,x1,y1,x1,y2,C.ink,2.2);line(g,x2,y1,x2,y2,C.ink,2.2);line(g,x1,y2,cx-W*.16,y2,C.ink,2.2);line(g,cx+W*.16,y2,x2,y2,C.ink,2.2);
+    g.clearRect(x1-10,cy-14,20,28);line(g,x1-14*s,cy-7,x1+14*s,cy-7,C.ink,2.2);line(g,x1-7*s,cy+7,x1+7*s,cy+7,C.ink,5);text(g,'電池',x1+20*s,cy+5,{size:12,col:C.muted});
+    if(on){const gr=g.createRadialGradient(cx,y1,2,cx,y1,70*s);gr.addColorStop(0,'rgba(255,212,59,.9)');gr.addColorStop(1,'rgba(255,212,59,0)');g.fillStyle=gr;g.beginPath();g.arc(cx,y1,70*s,0,TAU);g.fill();}
+    ball(g,cx,y1,20*s,on?'#ffe066':C.panel,C.ink);line(g,cx-9*s,y1-9*s,cx+9*s,y1+9*s,C.ink,1.5);line(g,cx-9*s,y1+9*s,cx+9*s,y1-9*s,C.ink,1.5);
+    text(g,t<=0?'燈泡':on?'亮了':t>.5?'不亮':'…',cx,y1-30*s,{size:14,bold:true,align:'center',col:on?C.accent:C.muted});
+    mChunk(g,cx,y2,W*.32,H*.13,m);text(g,m[1],cx,y2+H*.13,{size:13,bold:true,align:'center'});
+    if(on){const ph=performance.now()/1000*90,P=[[x1,cy-12],[x1,y1],[x2,y1],[x2,y2],[cx+W*.16,y2]],L=[];let tot=0;for(let i=0;i<P.length-1;i++){const d=Math.hypot(P[i+1][0]-P[i][0],P[i+1][1]-P[i][1]);L.push(d);tot+=d;}
+      for(let q=ph%28;q<tot;q+=28){let a=q,i=0;while(i<L.length-1&&a>L[i]){a-=L[i];i++;}const u=a/L[i];ball(g,P[i][0]+(P[i+1][0]-P[i][0])*u,P[i][1]+(P[i+1][1]-P[i][1])*u,3,C.ec);}}
+    return;}
+  if(Mp.test==='heat'){const x1=W*.2,x2=W*.86,y=H*.46,k=m[7]?1:.13;if(m[5]==='液體'){text(g,'汞是液體，這個實驗改用其他金屬做',cx,cy,{size:13,col:C.muted,align:'center'});return;}
+    g.fillStyle=m[3];g.strokeStyle='rgba(0,0,0,.4)';g.lineWidth=1.5;g.beginPath();g.roundRect(x1,y-9*s,x2-x1,18*s,4);g.fill();g.stroke();
+    const hot=Math.min(1,Math.sqrt(t*k/6.2));if(t>0){const gr=g.createLinearGradient(x1,0,x1+(x2-x1)*Math.max(.05,hot)*1.15,0);gr.addColorStop(0,'rgba(240,62,62,.8)');gr.addColorStop(1,'rgba(240,62,62,0)');g.fillStyle=gr;g.fillRect(x1,y-9*s,x2-x1,18*s);}
+    line(g,x1+10,y+9*s,x1+10,H*.9,C.muted,3);line(g,x2-10,y+9*s,x2-10,H*.9,C.muted,3);
+    /* 酒精燈 */const fx=x1+34*s,fy=H*.8;g.fillStyle=C.blue;g.beginPath();g.roundRect(fx-22*s,fy,44*s,24*s,6);g.fill();if(t>0){const fl=1+.12*Math.sin(performance.now()/90);g.fillStyle='#ff922b';g.beginPath();g.moveTo(fx-10*s,fy);g.quadraticCurveTo(fx,fy-(fy-y-12*s)*1.25*fl,fx+10*s,fy);g.fill();}
+    for(let i=0;i<4;i++){const u=.3+.2*i,wx=x1+(x2-x1)*u,tm=u*u*6.2/k*.9,melt=t>tm,dy=melt?Math.min(H*.3,(t-tm)*H*.5):0;if(!(melt&&dy>=H*.3)){ball(g,wx,y+12*s+8+dy,7*s,'#fff3bf','rgba(0,0,0,.4)');}
+      text(g,melt?'✓':'',wx,y-16*s,{size:14,bold:true,col:C.green,align:'center'});}
+    text(g,m[1]+'棒',x2-4,y-16*s,{size:13,bold:true,align:'right'});text(g,'經過 '+nf(t*10,0)+' 秒',cx,H*.14,{size:13,col:C.muted,align:'center'});return;}
+  if(Mp.test==='hit'){const base=H*.74,hitT=.8,after=t>hitT;rrect2(g,cx-W*.3,base,W*.6,14*s,C.muted);
+    if(m[8]===-1){mChunk(g,cx,base-H*.1,W*.3,H*.2,m);text(g,'液體沒辦法敲',cx,H*.2,{size:14,col:C.muted,align:'center'});return;}
+    if(!after)mChunk(g,cx,base-H*.09,W*.2,H*.18,m);
+    else if(m[8]===1){const k=Math.min(1,(t-hitT)/.5),w=W*(.2+.26*k),h=H*(.18-.14*k);mChunk(g,cx,base-h/2,w,h,m);}
+    else{for(let i=0;i<9;i++){const a=(i/9)*Math.PI-Math.PI,d=Math.min(1,(t-hitT)/.6),px=cx+Math.cos(a)*W*.2*d*(.5+(i%3)*.3),py=base-10*s-Math.abs(Math.sin(a))*H*.1*(1-d)*d*4;g.fillStyle=m[3];g.strokeStyle='rgba(0,0,0,.4)';g.beginPath();g.roundRect(px-9*s,py-7*s,(12+i%3*5)*s,(10+i%2*5)*s,3);g.fill();g.stroke();}}
+    /* 鐵鎚 */const ang=t<=0?-.9:t<hitT?-.9+(t/hitT)*1.0:Math.max(-.5,.1-(t-hitT)*1.2);g.save();g.translate(cx+W*.26,base-H*.12);g.rotate(ang);g.fillStyle='#8d6e4a';g.fillRect(-W*.24,-6*s,W*.24,12*s);g.fillStyle='#495057';g.fillRect(-W*.3,-26*s,W*.085,52*s);g.restore();
+    if(after)text(g,m[8]===1?'打扁了，沒有碎':'碎掉了',cx,H*.16,{size:15,bold:true,align:'center',col:m[8]===1?C.green:C.red});return;}
+  /* burn */
+  const o=m[10];if(!o){text(g,'這個實驗不做',cx,cy,{size:14,col:C.muted,align:'center'});return;}
+  const jx=W*.28,bx=W*.72,jy=H*.3,jw=W*.26,jh=H*.5,burning=t>0&&t<3,inW=t>=3.6;
+  g.strokeStyle=C.ink;g.lineWidth=2;g.strokeRect(jx-jw/2,jy,jw,jh);text(g,'氧氣瓶',jx,jy+jh+18,{size:12,col:C.muted,align:'center'});
+  line(g,jx,jy-H*.12,jx,jy+jh*.45,C.muted,2.5);g.fillStyle=C.muted;g.beginPath();g.ellipse(jx,jy+jh*.5,16*s,6*s,0,0,TAU);g.fill();
+  if(t<3)mChunk(g,jx,jy+jh*.5-9*s,22*s,14*s,m);
+  if(burning){const fc=m[0]==='Mg'?'255,255,255':m[0]==='Na'?'255,212,59':m[0]==='S'?'132,94,247':m[0]==='Fe'?'255,146,43':'255,169,77',fl=1+.2*Math.sin(performance.now()/70);
+    const gr=g.createRadialGradient(jx,jy+jh*.42,2,jx,jy+jh*.42,60*s*fl);gr.addColorStop(0,`rgba(${fc},.95)`);gr.addColorStop(1,`rgba(${fc},0)`);g.fillStyle=gr;g.beginPath();g.arc(jx,jy+jh*.42,60*s*fl,0,TAU);g.fill();
+    if(m[0]==='Fe')for(let k=0;k<10;k++){const a=k*.63+performance.now()/200;line(g,jx,jy+jh*.42,jx+Math.cos(a)*50*s,jy+jh*.42+Math.sin(a)*50*s,'#ffd43b',1.5);}
+    if(m[0]==='P'){g.fillStyle='rgba(248,249,250,.7)';g.fillRect(jx-jw/2+2,jy+2,jw-4,jh*.4);}}
+  if(t>=3&&t<3.6&&o.col)mChunk(g,jx,jy+jh*.5-8*s,20*s,10*s,['','','非金屬',o.col,0,'固體']);
+  if(t>=3)text(g,'生成 '+o.n+'（'+o.f+'）',jx,jy-H*.14,{size:13.5,bold:true,align:'center',bg:C.panel});
+  /* 燒杯 */const ph=o.ph,wc=!inW?'#51cf66':ph>=2?'#7048e8':ph===1?'#4c6ef5':ph===-1?'#ffa94d':ph<=-2?'#fa5252':'#51cf66';
+  g.fillStyle=wc;g.globalAlpha=.55;g.fillRect(bx-jw/2+2,jy+jh*.3,jw-4,jh*.7-2);g.globalAlpha=1;g.strokeStyle=C.ink;g.lineWidth=2;g.beginPath();g.moveTo(bx-jw/2,jy+jh*.1);g.lineTo(bx-jw/2,jy+jh);g.lineTo(bx+jw/2,jy+jh);g.lineTo(bx+jw/2,jy+jh*.1);g.stroke();
+  text(g,'水＋廣用指示劑',bx,jy+jh+18,{size:12,col:C.muted,align:'center'});
+  if(t>=3&&t<3.6)arrow(g,jx+jw*.55,jy+jh*.4,bx-jw*.55,jy+jh*.4,C.accent,3);
+  if(inW){if(ph===0&&o.col)mChunk(g,bx,jy+jh-9*s,34*s,12*s,['','','非金屬',o.col,0,'固體']);
+    text(g,ph>0?(ph>1?'強鹼性（紫色）':'鹼性（藍色）'):ph<0?(ph<-1?'酸性（紅色）':'弱酸性（橙色）'):'不溶，還是中性（綠色）',bx,jy+2,{size:14,bold:true,align:'center',col:ph>0?C.blue:ph<0?C.red:C.green,bg:C.panel});}
+};
+function rrect2(g,x,y,w,h,col){g.fillStyle=col;g.beginPath();g.roundRect(x,y,w,h,4);g.fill();}
+UI.prop=()=>{Mp.done[Mp.i+'|look']=1;mUI();};
+
 const h0=(location.hash||'').slice(1);
 UI.build();UI.model();UI.table();qNew();UI.formula();
 xMake(SUBS.find(q=>q.id===X.sub).mix,MOLS,14);UI.matter();
