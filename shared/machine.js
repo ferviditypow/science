@@ -275,7 +275,7 @@ export function mountMachine(sec,O){const P=O.prefix,id=s=>P+s,motor=O.role==='m
     line(g,x0,y0,x0,y1,C.ink,1.5);line(g,x0,ym,x1,ym,C.ink,1.2);for(let d=0;d<=360;d+=45){line(g,X(d),y1-4,X(d),y1,C.muted,1);text(g,d+'°',X(d),y1+14,{size:10.5,col:C.muted,align:'center',mono:true});
       if(d%90===0&&d%360)line(g,X(d),y0,X(d),y1,C.line,1,[3,4]);}
     const curves=motor?[[ph=>Ia(ph)/S.I,'#f08c00','a 邊的電流',null],[ph=>tau(ph)/(S.N*Bt()*Am*S.I),'#e03131','力矩',null]]
-      :[[ph=>Math.sin(ph),'#7048e8','穿過線圈的磁力線（磁通量）',[6,4]],[ph=>Ia(ph),'#f08c00','線圈裡的感應電流',[2,3]],[ph=>Iext(ph),'#e03131','外電路電流（燈泡）',null]];
+      :[[ph=>Math.sin(ph),'#7048e8','穿過線圈的磁力線（磁通量）',[6,4]],[ph=>Ia(ph)*1.5/S.w,'#f08c00','線圈裡的感應電流',[2,3]],[ph=>Iext(ph)*1.5/S.w,'#e03131','外電路電流（燈泡）',null]];
     if(motor&&S.type==='ac'&&!S.sync){text(g,'沒有同步時電流和角度沒有固定關係，不畫圖。',(x0+x1)/2,ym-10,{size:13,col:C.muted,align:'center'});}
     else curves.forEach(([fn,col,nm,dash],k)=>{g.strokeStyle=col;g.lineWidth=k===curves.length-1?3:2.2;g.setLineDash(dash||[]);g.beginPath();for(let i=0;i<=360;i++){const v=clamp(fn(i*Math.PI/180),-1.2,1.2);i?g.lineTo(X(i),Y(v)):g.moveTo(X(i),Y(v));}g.stroke();g.setLineDash([]);
       text(g,'━ '+nm,x0+8+k*Math.min(190,(x1-x0)/curves.length),y0+10,{size:12,bold:true,col,bg:C.panel});ball(g,X(deg(S.phi)),Y(clamp(fn(S.phi),-1.2,1.2)),5,col,C.panel,2);});

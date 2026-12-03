@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>電磁感應</title>
+<meta name="description" content="五個實驗台：磁鐵插拔線圈（冷次、法拉第）、法拉第的兩個線圈、直流與交流發電機（立體拆解，一步一步看）、變壓器、電磁爐。">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="自然科模擬動畫">
+<meta property="og:title" content="電磁感應">
+<meta property="og:description" content="冷次定律、法拉第定律、發電機、變壓器、電磁爐。">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700;900&display=swap">
+<link rel="stylesheet" href="../shared/ui.css">
+<link rel="stylesheet" href="../shared/kit.css">
+<style>
+.three3d canvas{display:block;width:100%;touch-action:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <div class="eyebrow"><a href="../">自然科模擬動畫</a> · 國3 電與磁／高1 電與磁 · <a href="../magnet/">上一頁：電流的磁效應</a></div>
+      <h1>電磁感應</h1>
+    </div>
+    <p>磁場一改變，線圈裡就產生電流。拖著磁鐵進出線圈看冷次定律，重做法拉第的兩個線圈實驗，再把發電機拆開來一個角度一個角度看，最後看變壓器和電磁爐怎麼利用它。</p>
+  </header>
+
+  <nav class="panel benchbar" aria-label="實驗台">
+    <span class="tlabel">實驗台</span>
+    <span class="seg" id="benchSeg" role="group">
+      <button data-v="coil" aria-pressed="true"><span class="n">1</span>磁鐵與線圈</button>
+      <button data-v="faraday" aria-pressed="false"><span class="n">2</span>兩個線圈</button>
+      <button data-v="gen" aria-pressed="false"><span class="n">3</span>發電機</button>
+      <button data-v="trans" aria-pressed="false"><span class="n">4</span>變壓器</button>
+      <button data-v="cook" aria-pressed="false"><span class="n">5</span>電磁爐</button>
+    </span>
+  </nav>
+
+  <!-- ============ 1 磁鐵與線圈 ============ -->
+  <section class="bench" id="b-coil">
+    <section class="panel">
+      <div class="toolbar">
+        <span class="tlabel">朝向線圈的磁極</span>
+        <span class="seg" id="cPole"><button data-v="1" aria-pressed="true">N 極</button><button data-v="-1">S 極</button></span>
+        <span class="tlabel">線圈匝數</span>
+        <span class="seg" id="cN"><button data-v="10">10</button><button data-v="30" aria-pressed="true">30</button><button data-v="60">60</button></span>
+        <button class="btn" id="cAuto">▶ 自動進出</button>
+        <div class="slider" style="min-width:180px"><span class="tlabel">自動的速度</span><input type="range" id="cSp" min="0.3" max="2" step="0.1" value="1"><output id="cSpo"></output></div>
+      </div>
+      <div class="toolbar">
+        <span class="tlabel">顯示</span>
+        <label class="tog"><input type="checkbox" id="cShB" checked> 磁鐵的磁力線</label>
+        <label class="tog"><input type="checkbox" id="cShI" checked> 線圈感應出的磁極</label>
+      </div>
+      <div class="cbox"><canvas class="cv" id="cvC" aria-label="磁鐵與線圈"></canvas></div>
+      <p class="hint">用手指或滑鼠<b>拖著磁鐵</b>進出線圈。拖得越快，檢流計偏得越大；停住不動，指針就回到 0。</p>
+    </section>
+    <div class="verdict" id="cSay"></div>
+    <section class="panel"><p class="ptitle">最近幾秒的變化 <small>紫色：穿過線圈的磁力線（磁通量）・紅色：感應電流</small></p><div class="cbox"><canvas class="cv" id="cvCG" aria-label="磁通量與感應電流"></canvas></div></section>
+    <div class="grid2 even">
+      <section class="panel box"><h3>冷次定律：感應電流的方向</h3>
+        <ul>
+          <li>感應電流產生的磁場，總是<b>阻止</b>線圈裡磁力線數目（磁通量）的<b>改變</b>。</li>
+          <li>N 極靠近：線圈靠磁鐵那一端變成 <b>N 極</b>，把磁鐵推開（排斥）。</li>
+          <li>N 極離開：那一端變成 <b>S 極</b>，想把磁鐵留住（吸引）。</li>
+          <li>所以不管靠近或離開，你都要花力氣——這些功就變成了電能。</li>
+        </ul>
+      </section>
+      <section class="panel box"><h3>法拉第定律：感應電流的大小</h3>
+        <ul>
+          <li>磁通量變化<b>越快</b>，感應電動勢越大：磁鐵動得快、磁鐵強、線圈匝數多。</li>
+          <li>磁鐵停在線圈裡面不動：磁力線雖然很多，但<b>沒有變化</b>，就沒有感應電流。</li>
+          <li>高1：ε＝−N ΔΦ／Δt，負號就是冷次定律。</li>
+        </ul>
+      </section>
+    </div>
+  </section>
+
+  <!-- ============ 2 兩個線圈 ============ -->
+  <section class="bench" id="b-faraday" hidden>
+    <section class="panel">
+      <div class="toolbar">
+        <button class="btn primary" id="fSw">開關：按下接通</button>
+        <div class="slider" style="min-width:220px"><span class="tlabel">可變電阻</span><input type="range" id="fR" min="2" max="10" step="0.1" value="4"><output id="fRo"></output></div>
+        <span class="tlabel">鐵芯</span><span class="seg" id="fCore"><button data-v="1" aria-pressed="true">鐵環</button><button data-v="0">沒有鐵環</button></span>
+        <span class="tlabel">電源</span><span class="seg" id="fAC"><button data-v="0" aria-pressed="true">電池（直流）</button><button data-v="1">交流電</button></span>
+      </div>
+      <div class="cbox"><canvas class="cv" id="cvF" aria-label="法拉第的兩個線圈實驗"></canvas></div>
+      <p class="hint">按開關接通、再斷開，看右邊的檢流計；接通之後拖動可變電阻，也會偏一下。也可以直接點畫面上的開關。</p>
+    </section>
+    <div class="verdict" id="fSay"></div>
+    <section class="panel"><p class="ptitle">最近幾秒的變化 <small>橘色：左邊線圈的電流・紅色：右邊線圈的感應電流</small></p><div class="cbox"><canvas class="cv" id="cvFG" aria-label="兩個線圈的電流"></canvas></div></section>
+    <section class="panel box"><h3>1831 年法拉第的實驗</h3>
+      <ul>
+        <li>兩個線圈繞在同一個鐵環上，彼此<b>沒有導線相連</b>。左邊線圈通電後，在鐵環裡產生磁場，磁力線也穿過右邊線圈。</li>
+        <li>只有在左邊電流<b>改變</b>的瞬間（接通、斷開、調電阻），右邊的磁通量才會改變，檢流計才偏轉；電流穩定之後就回到 0。</li>
+        <li>接通和斷開時，檢流計偏轉的方向<b>相反</b>。斷開時電流消失得很快，所以偏得更大。</li>
+        <li>接交流電：左邊電流一直在變，右邊就一直有感應電流——這就是<b>變壓器</b>的原理。</li>
+      </ul>
+    </section>
+  </section>
+
+  <!-- ============ 3 發電機 ============ -->
+  <section class="bench" id="b-gen" hidden></section>
+
+  <!-- ============ 4 變壓器 ============ -->
+  <section class="bench" id="b-trans" hidden>
+    <section class="panel">
+      <div class="toolbar">
+        <span class="tlabel">電源</span><span class="seg" id="tSrc"><button data-v="ac" aria-pressed="true">交流電</button><button data-v="dc">直流電（電池）</button></span>
+        <span class="tlabel">輸入電壓</span><span class="seg" id="tVp"><button data-v="110" aria-pressed="true">110 V</button><button data-v="220">220 V</button></span>
+        <button class="chip" data-p="up">升壓 1:2</button><button class="chip" data-p="down">降壓 2:1</button><button class="chip" data-p="phone">手機充電器 110 V → 5 V</button>
+      </div>
+      <div class="toolbar">
+        <div class="slider" style="min-width:220px"><span class="tlabel">主線圈 N₁</span><input type="range" id="tNp" min="50" max="2000" step="50" value="400"><output id="tNpo"></output></div>
+        <div class="slider" style="min-width:220px"><span class="tlabel">副線圈 N₂</span><input type="range" id="tNs" min="10" max="2000" step="10" value="200"><output id="tNso"></output></div>
+        <div class="slider" style="min-width:200px"><span class="tlabel">負載電阻</span><input type="range" id="tR" min="5" max="200" step="5" value="50"><output id="tRo"></output></div>
+      </div>
+      <div class="cbox"><canvas class="cv" id="cvT" aria-label="變壓器"></canvas></div>
+    </section>
+    <div class="verdict" id="tSay"></div>
+    <div class="grid2 even">
+      <section class="panel"><p class="ptitle">電壓隨時間</p><div class="cbox"><canvas class="cv" id="cvTG" aria-label="主、副線圈電壓"></canvas></div></section>
+      <section class="panel box"><h3>數值（理想變壓器）</h3><dl class="fk" id="tKV"></dl></section>
+    </div>
+    <section class="panel box"><h3>變壓器的原理</h3>
+      <ul>
+        <li>兩組線圈繞在同一個鐵芯上。主線圈接<b>交流電</b>，鐵芯裡的磁場一直在改變，副線圈的磁通量跟著變，就感應出交流電。</li>
+        <li>每一匝感應的電壓一樣，所以 <b>V₁：V₂＝N₁：N₂</b>。副線圈匝數多就升壓，少就降壓。</li>
+        <li>理想變壓器不消耗能量：<b>V₁I₁＝V₂I₂</b>，電壓升高幾倍，電流就變成幾分之一。發電廠升高電壓輸電，就是要讓電流變小、減少電線發熱的損失（電功率頁面的高壓輸電）。</li>
+        <li>接<b>直流電</b>：電流穩定、磁場不變，副線圈沒有感應電流——變壓器只能用在交流電。</li>
+      </ul>
+    </section>
+  </section>
+
+  <!-- ============ 5 電磁爐 ============ -->
+  <section class="bench" id="b-cook" hidden>
+    <section class="panel">
+      <div class="toolbar">
+        <button class="btn primary" id="kOn">▶ 開火</button>
+        <span class="tlabel">鍋子</span>
+        <span class="seg" id="kPot"><button data-v="fe" aria-pressed="true">鐵鍋</button><button data-v="ss">不鏽鋼鍋（會被磁鐵吸）</button><button data-v="al">鋁鍋</button><button data-v="cu">銅鍋</button><button data-v="gl">玻璃鍋</button><button data-v="no">把鍋子拿起來</button></span>
+        <button class="btn" id="kReset">⟲ 換一鍋冷水</button>
+      </div>
+      <div class="cbox"><canvas class="cv" id="cvK" aria-label="電磁爐剖面"></canvas></div>
+      <p class="hint">實際的電磁爐每秒改變方向兩萬多次；這裡放慢到看得出來。</p>
+    </section>
+    <div class="verdict" id="kSay"></div>
+    <section class="panel box"><h3>電磁爐為什麼會熱</h3>
+      <ul>
+        <li>爐面底下是線圈，通上<b>高頻率的交流電</b>，產生一直快速改變的磁場，磁力線穿過鍋底。</li>
+        <li>鍋底是導體，磁通量一變就感應出一圈一圈的電流，叫做<b>渦電流</b>。電流在鍋底流動發熱（電流的熱效應），是<b>鍋子自己發熱</b>，爐面本身不發熱（只是被鍋子燙熱）。</li>
+        <li>鐵鍋、會被磁鐵吸的不鏽鋼鍋最好用：會被磁化、電阻也比較大，發熱多。鋁鍋、銅鍋電阻太小又不會被磁化，一般電磁爐加熱很慢或偵測後不加熱；玻璃、陶瓷不導電，完全不會熱。</li>
+      </ul>
+    </section>
+  </section>
+
+  <div class="notes">
+    <div><h2>什麼時候有感應電流</h2><p>線圈裡的磁通量<b>改變</b>時才有：磁鐵進出、線圈轉動、旁邊的電流改變。磁場再強，只要不變，就沒有感應電流。</p></div>
+    <div><h2>冷次定律＝能量守恆</h2><p>感應電流總是阻止產生它的變化，所以要一直花力氣（作功）才能維持感應電流。發電機越多燈泡亮，搖起來越重。</p></div>
+    <div><h2>電動機和發電機</h2><p>構造幾乎一樣。通電讓它轉是電動機（電能→力學能）；用外力讓它轉是發電機（力學能→電能）。</p></div>
+    <div><h2>生活中的電磁感應</h2><p>發電廠的發電機、變壓器、電磁爐、無線充電、悠遊卡、腳踏車發電燈、機場金屬探測門。</p></div>
+  </div>
+</div>
+<script src="../shared/site.js"></script>
+<script src="../shared/kit.js"></script>
+<script type="importmap">{"imports":{"three":"../vendor/three/three.module.min.js"}}</script>
+<script type="module">
+import {mountMachine} from '../shared/machine.js';
+const {$,clamp,TAU,C,fit,segSet,segOn,text,line,arrow,ball,rrect,handle,dragger,nf}=KIT;
+const B=KIT.benches(['coil','faraday','gen','trans','cook']);
+const {DRAW,TICK,UI,kick}=B;
+const SG=x=>x>0?1:x<0?-1:0;
+const RM=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* 捲動的歷史圖：series=[[陣列,顏色,名稱]]，值在 −1～1 */
+function histPlot(cv,series,win){const {g,W,H}=fit(cv,.2,150,220),x0=10,x1=W-10,ym=H/2,A=H/2-16;line(g,x0,ym,x1,ym,C.line,1.2);
+  series.forEach(([arr,col,nm],k)=>{if(arr.length>1){const tN=arr[arr.length-1][0];g.strokeStyle=col;g.lineWidth=2.4;g.beginPath();let st=false;
+      for(const[t,v]of arr){const x=x1-(tN-t)/win*(x1-x0);if(x<x0)continue;const y=ym-clamp(v,-1.1,1.1)*A;st?g.lineTo(x,y):(g.moveTo(x,y),st=true);}g.stroke();}
+    text(g,'━ '+nm,x0+4+k*170,14,{size:12,bold:true,col,bg:C.panel});});
+  text(g,'現在',x1,H-4,{size:11,col:C.muted,align:'right'});text(g,`← ${win} 秒前`,x0,H-4,{size:11,col:C.muted});}
+const push=(arr,t,v,win)=>{arr.push([t,v]);while(arr.length&&arr[0][0]<t-win-.5)arr.shift();};
+function galv(g,x,y,r,v,lbl){rrect(g,x-r-8,y-r-12,2*r+16,r+34,8,C.panel,C.ink,1.5);g.strokeStyle=C.muted;g.lineWidth=1.2;g.beginPath();g.arc(x,y,r,Math.PI*1.15,Math.PI*1.85);g.stroke();
+  for(let i=-4;i<=4;i++){const a=-Math.PI/2+i*.17;line(g,x+Math.cos(a)*r*.86,y+Math.sin(a)*r*.86,x+Math.cos(a)*r,y+Math.sin(a)*r,C.muted,i?1:2);}
+  const a=-Math.PI/2+clamp(v,-1,1)*.72;line(g,x,y,x+Math.cos(a)*r*.95,y+Math.sin(a)*r*.95,C.red,2.6);ball(g,x,y,4,C.ink);
+  text(g,'G',x,y+16,{size:13,bold:true,align:'center'});if(lbl)text(g,lbl,x,y+r*0+34,{size:11,col:C.muted,align:'center'});}
+
+/* =====================================================================
+   1 磁鐵與線圈
+   ===================================================================== */
+const CL={mx:-330,pole:1,N:30,auto:false,sp:1,t:0,ta:0,ind:0,indS:0,needle:0,prevF:null,v:0,hF:[],hI:[],shB:true,shI:true,drag:false,idle:0,geo:null,sayT:0};
+const CX=150,CLEN=230,CA=72,ML=170,MH=46;
+function fluxAt(mx,N){if(N===undefined)N=CL.N;const h=ML/2-12,P=[[mx+h,CL.pole],[mx-h,-CL.pole]];let f=0;   /* 兩個磁極各貢獻立體角，再加上磁鐵內部的磁通量 */
+  for(let k=0;k<12;k++){const xk=CX-CLEN/2+CLEN*(k+.5)/12;for(const[xp,q]of P){const d=xk-xp;f+=q/2*(SG(d)-d/Math.hypot(d,CA));}if(xk>mx-h&&xk<mx+h)f+=CL.pole;}return f*N/12;}
+let KD=1;{let m=0;for(let x=-600;x<600;x+=2)m=Math.max(m,Math.abs(fluxAt(x+1,30)-fluxAt(x-1,30))/2);KD=.8/(m*500);}
+const FMAX=Math.abs(fluxAt(CX,60));
+/* 磁鐵自己的磁力線（磁鐵座標，N 在右端），用兩個磁極追蹤一次 */
+const MLINES=(()=>{const P=[[ML/2-12,1],[-ML/2+12,-1]],Bf=(x,y)=>{let bx=0,by=0;for(const[px,q]of P){const dx=x-px,dy=y,r2=dx*dx+dy*dy+30,k=q/(r2*Math.sqrt(r2));bx+=k*dx;by+=k*dy;}return[bx,by];};
+  const out=[];for(const[sx,sy]of[[ML/2+4,8],[ML/2+4,18],[ML/2-10,MH/2+3],[ML/2-40,MH/2+3],[ML/2+4,-8],[ML/2+4,-18],[ML/2-10,-MH/2-3],[ML/2-40,-MH/2-3]]){let x=sx,y=sy;const pts=[[x,y]];
+    let hit=false;for(let n=0;n<1400;n++){let[bx,by]=Bf(x,y),m=Math.hypot(bx,by)||1;x+=3*bx/m;y+=3*by/m;pts.push([x,y]);if(Math.abs(x)<ML/2&&Math.abs(y)<MH/2){hit=true;break;}if(Math.hypot(x,y)>900)break;}out.push(pts);if(!hit)out.push(pts.map(([a,b])=>[-a,b]).reverse());}return out;})();
+TICK.coil=dt=>{if(!dt)return true;CL.t+=dt;const x0=CL.mx;
+  if(CL.auto){CL.ta+=dt*CL.sp*1.6;CL.mx=CX-235-235*Math.cos(CL.ta);}
+  const v=(CL.mx-x0)/dt;CL.v+=(v-CL.v)*Math.min(1,dt*6);
+  const f=fluxAt(CL.mx,CL.N);if(CL.prevF===null)CL.prevF=f;const ind=-(f-CL.prevF)/dt;CL.prevF=f;
+  CL.indS+=(ind-CL.indS)*Math.min(1,dt*7);CL.needle=clamp(CL.indS*KD,-1,1);
+  push(CL.hF,CL.t,f/FMAX,6);push(CL.hI,CL.t,CL.needle,6);
+  CL.idle=Math.abs(CL.needle)>.003||CL.auto||CL.drag?0:CL.idle+dt;
+  if(CL.t-CL.sayT>.25){CL.sayT=CL.t;cSay();}
+  return CL.idle<6.5&&!(RM()&&!CL.auto&&!CL.drag);};
+DRAW.coil=()=>{const {g,W,H}=fit($('cvC'),.5,320,560),nar=W<620,s=nar?W/700:W/900,X=x=>W/2+(x+(nar?60:110))*s,cy=H*.4,Y=y=>cy+y*s;
+  const mx=CL.mx,nR=CL.pole>0;   /* nR：N 極在右端（朝線圈） */
+  /* 磁鐵的磁力線（偶極） */
+  if(CL.shB)for(const Ln of MLINES){g.strokeStyle=C.blue;g.globalAlpha=.5;g.lineWidth=1.4;g.beginPath();Ln.forEach(([lx,ly],k)=>{const px=X(mx+lx*(nR?1:-1)),py=Y(ly);k?g.lineTo(px,py):g.moveTo(px,py);});g.stroke();g.globalAlpha=1;
+    const k=Math.floor(Ln.length*.5);if(Ln.length>10){const[a,b]=[Ln[k],Ln[k+2]];KIT.head(g,X(mx+b[0]*(nR?1:-1)),Y(b[1]),Math.atan2(b[1]-a[1],(b[0]-a[0])*(nR?1:-1)),C.blue,8);}}
+  /* 線圈：後半 */
+  const nw=Math.max(2,Math.round(CL.N/5)),xs=[...Array(nw)].map((_,i)=>CX-CLEN/2+CLEN*(i+.5)/nw),rx=Math.max(5,13*s);
+  g.globalAlpha=.55;for(const x of xs){g.strokeStyle='#b87333';g.lineWidth=2.2;g.beginPath();g.ellipse(X(x),Y(0),rx,CA*s,0,Math.PI/2,Math.PI*1.5);g.stroke();}g.globalAlpha=1;
+  /* 磁鐵 */
+  const L=X(mx-ML/2),R0=X(mx+ML/2),T=Y(-MH/2),hh=MH*s;rrect(g,L,T,(R0-L)/2,hh,5,nR?'#1c7ed6':'#e03131',null);rrect(g,(L+R0)/2,T,(R0-L)/2,hh,5,nR?'#e03131':'#1c7ed6',null);
+  text(g,nR?'S':'N',L+(R0-L)/4,Y(0)+7,{size:Math.round(18*s+6),bold:true,col:'#fff',align:'center'});text(g,nR?'N':'S',L+(R0-L)*.75,Y(0)+7,{size:Math.round(18*s+6),bold:true,col:'#fff',align:'center'});
+  g.strokeStyle=C.accent;g.lineWidth=3;g.setLineDash([6,4]);g.strokeRect(L-3,T-3,R0-L+6,hh+6);g.setLineDash([]);
+  /* 線圈：前半與感應電流 */
+  const nd=CL.needle,on=Math.abs(nd)>.03;
+  for(const x of xs){g.strokeStyle='#d9822b';g.lineWidth=3.2;g.beginPath();g.ellipse(X(x),Y(0),rx,CA*s,0,-Math.PI/2,Math.PI/2);g.stroke();
+    if(on&&CL.shI){const up=CL.indS<0?1:-1;/* 感應磁場朝 −x → 前面電流向上 */KIT.head(g,X(x)+rx,Y(0)-up*10,up>0?-Math.PI/2:Math.PI/2,C.red,9);}}
+  /* 感應的磁極 */
+  if(CL.shI&&on){const lN=CL.indS<0,a=clamp(Math.abs(nd)*2.5,.45,1);g.globalAlpha=a;
+    [[CX-CLEN/2-26,lN?'N':'S'],[CX+CLEN/2+26,lN?'S':'N']].forEach(([x,t])=>{ball(g,X(x),Y(-CA-14),15,t==='N'?'#e03131':'#1c7ed6');text(g,t,X(x),Y(-CA-14)+6,{size:15,bold:true,col:'#fff',align:'center'});});g.globalAlpha=1;
+    text(g,'線圈變成磁鐵',X(CX),Y(-CA-14)+5,{size:12,col:C.muted,align:'center',bg:C.panel});
+    /* 磁鐵受力 */
+    const app=CL.v*(CX-mx)>0,dir=app?-SG(CX-mx):SG(CX-mx),ex=dir>0?R0:L;if(Math.abs(CL.v)>5){arrow(g,ex+dir*6,Y(0)+hh*.9,ex+dir*(30+46*Math.abs(nd)),Y(0)+hh*.9,C.red,3);text(g,app?'排斥':'吸引',ex+dir*44,Y(0)+hh*.9+18,{size:12.5,bold:true,col:C.red,align:'center',bg:C.panel});}}
+  /* 導線與檢流計 */
+  const gr=clamp(38*s*1.3,24,38),gx=X(CX),gy=Math.min(H-34,Y(CA)+gr+42),ex1=X(CX-CLEN/2+4),ex2=X(CX+CLEN/2-4);
+  g.strokeStyle=C.ink;g.lineWidth=1.6;g.beginPath();g.moveTo(ex1,Y(CA));g.lineTo(ex1,gy-10);g.lineTo(gx-gr-10,gy-10);g.moveTo(ex2,Y(CA));g.lineTo(ex2,gy-10);g.lineTo(gx+gr+10,gy-10);g.stroke();
+  galv(g,gx,gy,gr,nd,'檢流計');
+  text(g,Math.abs(CL.v)<15?'磁鐵靜止':CL.v*(CX-mx)>0?'磁鐵靠近線圈':'磁鐵離開線圈',12,22,{size:15,bold:true,col:Math.abs(CL.v)<15?C.muted:C.ink});
+  CL.geo={X,Y,s,L,R0,T,hh};};
+dragger($('cvC'),()=>{const G=CL.geo;if(!G)return[];return[{x:(G.L+G.R0)/2,y:G.T+G.hh/2,hit:(x,y)=>x>G.L-10&&x<G.R0+10&&y>G.T-14&&y<G.T+G.hh+14?3:99,r:20,
+  start(){CL.drag=true;CL.auto=false;$('cAuto').textContent='▶ 自動進出';},move(x){CL.mx=clamp((x-G.X(0))/G.s,-540,480);},end(){CL.drag=false;}}];},kick);
+function cSay(){const n=CL.needle,v=CL.v,app=v*(CX-CL.mx)>0,pn=CL.pole>0?'N':'S',moving=Math.abs(v)>15;let t;
+  const inside=Math.abs(CL.mx-CX)<CLEN/2;
+  if(!moving||Math.abs(n)<.03)t=inside?'磁鐵停在線圈<b>裡面</b>：穿過線圈的磁力線很多，但<b>沒有改變</b>，所以沒有感應電流，檢流計指 0。':'磁鐵沒有動（或動得很慢），穿過線圈的磁力線幾乎不變，<b>沒有感應電流</b>。';
+  else{const inc=-CL.indS*CL.pole>0,lN=CL.indS<0;t=`${app?'磁鐵靠近':'磁鐵離開'}，穿過線圈的磁力線正在<b>${inc?'增加':'減少'}</b>。冷次定律：感應電流讓線圈<b>左端變成 ${lN?'N':'S'} 極、右端變成 ${lN?'S':'N'} 極</b>，`+
+    (app?'和磁鐵互相<b>排斥</b>，阻止它靠近。':'和磁鐵互相<b>吸引</b>，阻止它離開。')+` 檢流計偏轉 ${nf(Math.abs(n)*100,0)}%${Math.abs(n)>.98?'（滿格）':''}。`;}
+  $('cSay').innerHTML=t;}
+DRAW.coilG=()=>histPlot($('cvCG'),[[CL.hF,C.purple,'磁通量'],[CL.hI,C.red,'感應電流']],6);
+const _dc=DRAW.coil;DRAW.coil=()=>{_dc();DRAW.coilG();};
+segOn($('cPole'),v=>{CL.pole=+v;segSet($('cPole'),v);CL.prevF=null;CL.hF.length=0;CL.hI.length=0;kick();});
+segOn($('cN'),v=>{CL.N=+v;segSet($('cN'),v);CL.prevF=null;kick();});
+$('cAuto').onclick=()=>{CL.auto=!CL.auto;if(CL.auto)CL.ta=Math.acos(clamp((CX-235-CL.mx)/235,-1,1));$('cAuto').textContent=CL.auto?'⏸ 停止':'▶ 自動進出';CL.idle=0;kick();};
+KIT.slider('cSp',v=>CL.sp=v,v=>v.toFixed(1)+' 倍');KIT.tog('cShB',v=>CL.shB=v);KIT.tog('cShI',v=>CL.shI=v);
+UI.coil=()=>{CL.idle=0;cSay();};
+
+/* =====================================================================
+   2 兩個線圈（法拉第）
+   ===================================================================== */
+const FD={on:false,R:4,core:1,ac:0,I1:0,t:0,indS:0,needle:0,h1:[],h2:[],idle:0,geo:null,sw:null,sayT:0,dR:0};
+function fSwitch(){FD.on=!FD.on;$('fSw').textContent=FD.on?'開關：按下斷開':'開關：按下接通';$('fSw').classList.toggle('primary',!FD.on);FD.idle=0;kick();}
+TICK.faraday=dt=>{if(!dt)return true;FD.t+=dt;const tgt=FD.on?(FD.ac?6/FD.R*Math.sin(TAU*.7*FD.t):6/FD.R):0,tau=FD.ac?.05:FD.on?.3:.07,p=FD.I1;
+  FD.I1+=(tgt-FD.I1)*Math.min(1,dt/tau);const dI=(FD.I1-p)/dt,ind=-dI*(FD.core?1:.22);FD.indS+=(ind-FD.indS)*Math.min(1,dt*16);FD.needle=clamp(FD.indS*.085,-1,1);
+  push(FD.h1,FD.t,FD.I1/3,6);push(FD.h2,FD.t,FD.needle,6);FD.idle=Math.abs(FD.needle)>.003||FD.ac&&FD.on?0:FD.idle+dt;
+  if(FD.t-FD.sayT>.2){FD.sayT=FD.t;fSay();}return FD.idle<6.5;};
+function coilBar(g,x,y0,y1,n,col){for(let i=0;i<n;i++){const y=y0+(y1-y0)*(i+.5)/n;line(g,x-20,y+4,x+20,y-4,col,3);}}
+DRAW.faraday=()=>{const {g,W,H}=fit($('cvF'),.48,320,520),cx=W/2,cy=H*.46,rw=Math.min(W*.34,330),rh=Math.min(H*.58,260),th=Math.max(16,rw*.09),x0=cx-rw/2,x1=cx+rw/2,y0=cy-rh/2,y1=cy+rh/2;
+  /* 鐵環 */
+  if(FD.core){rrect(g,x0-th/2,y0-th/2,rw+th,rh+th,th,C.dark?'#495057':'#adb5bd',null);rrect(g,x0+th/2,y0+th/2,rw-th,rh-th,4,C.panel,null);}
+  else{g.setLineDash([5,5]);rrect(g,x0-th/2,y0-th/2,rw+th,rh+th,th,null,C.line,1.5);g.setLineDash([]);}
+  /* 磁力線（環內） */
+  const fm=FD.I1/3*(FD.core?1:.3);if(Math.abs(fm)>.02){g.globalAlpha=clamp(Math.abs(fm)*1.5,.15,1);const d=SG(fm);/* 左邊線圈電流（前面）往下 → 環內磁場在左臂向上 */
+    const pts=[[x0,cy+rh*.15,x0,cy-rh*.15],[cx-rw*.12,y0,cx+rw*.12,y0],[x1,cy-rh*.15,x1,cy+rh*.15],[cx+rw*.12,y1,cx-rw*.12,y1]];
+    pts.forEach(([a,b,c,e])=>d>0?arrow(g,a,b,c,e,C.blue,3):arrow(g,c,e,a,b,C.blue,3));g.globalAlpha=1;
+    text(g,'磁力線',cx,y0-th,{size:12,col:C.blue,align:'center',bg:C.panel});}
+  coilBar(g,x0,y0+rh*.18,y1-rh*.18,9,'#d9822b');coilBar(g,x1,y0+rh*.18,y1-rh*.18,9,'#d9822b');
+  text(g,'線圈 1',x0,y1+th+16,{size:12.5,bold:true,align:'center'});text(g,'線圈 2',x1,y1+th+16,{size:12.5,bold:true,align:'center'});
+  /* 左邊電路：開關（上）、電池（左）、可變電阻（下） */
+  const lx=Math.max(26,x0-rw*.62),ya=y0+rh*.18,yb=y1-rh*.18,ink=C.ink;g.strokeStyle=ink;g.lineWidth=1.8;
+  g.beginPath();g.moveTo(x0-20,ya);g.lineTo(lx,ya);g.lineTo(lx,cy-16);g.moveTo(lx,cy+16);g.lineTo(lx,yb);g.lineTo(x0-20,yb);g.stroke();
+  /* 電池 */
+  line(g,lx-16,cy-8,lx+16,cy-8,ink,2.5);line(g,lx-9,cy+8,lx+9,cy+8,ink,4);line(g,lx,cy-16,lx,cy-8,ink,1.8);line(g,lx,cy+8,lx,cy+16,ink,1.8);text(g,'＋',lx+20,cy-4,{size:12,col:C.red});text(g,'電池',lx-22,cy+4,{size:12,col:C.muted,align:'right'});
+  /* 開關 */
+  const sx=(lx+x0)/2-12;g.fillStyle=C.panel;g.fillRect(sx-4,ya-6,32,12);ball(g,sx,ya,4,ink);ball(g,sx+24,ya,4,ink);
+  if(FD.on)line(g,sx,ya,sx+24,ya,C.accent,4);else line(g,sx,ya,sx+21,ya-17,C.accent,4);text(g,FD.on?'開關（接通）':'開關（斷開）',sx+12,ya-22,{size:12,bold:true,col:C.accent,align:'center',bg:C.panel});
+  FD.sw={x:sx+12,y:ya};
+  /* 可變電阻 */
+  const rx0=(lx+x0)/2-36;g.fillStyle=C.panel;g.fillRect(rx0-2,yb-8,76,16);g.strokeStyle=ink;g.lineWidth=1.8;g.beginPath();g.moveTo(rx0,yb);for(let i=0;i<8;i++)g.lineTo(rx0+4.5+i*9,yb+(i%2?7:-7));g.lineTo(rx0+72,yb);g.stroke();
+  const ap=rx0+72*(FD.R-2)/8;arrow(g,ap-10,yb+22,ap+6,yb-12,C.accent,2);text(g,'可變電阻 '+nf(FD.R,1)+' Ω',rx0+36,yb+36,{size:12,col:C.muted,align:'center'});
+  /* 電流箭頭 */
+  if(Math.abs(FD.I1)>.05){const d=SG(FD.I1);d>0?arrow(g,lx+30,ya-0,lx+60,ya,C.accent,3):arrow(g,lx+60,ya,lx+30,ya,C.accent,3);text(g,'I₁＝'+nf(Math.abs(FD.I1),2)+' A',lx+46,ya+20,{size:12,mono:true,col:C.accent,align:'center',bg:C.panel});}
+  /* 右邊電路：檢流計 */
+  const rx=Math.min(W-50,x1+rw*.6),gy=cy;g.strokeStyle=ink;g.lineWidth=1.8;g.beginPath();g.moveTo(x1+20,ya);g.lineTo(rx,ya);g.lineTo(rx,gy-46);g.moveTo(rx,gy+24);g.lineTo(rx,yb);g.lineTo(x1+20,yb);g.stroke();
+  galv(g,rx,gy+4,34,FD.needle,'');
+  if(Math.abs(FD.needle)>.04){const d=SG(FD.needle);d>0?arrow(g,x1+30,ya,x1+62,ya,C.red,3):arrow(g,x1+62,ya,x1+30,ya,C.red,3);text(g,'感應電流',x1+46,ya-10,{size:12,bold:true,col:C.red,align:'center',bg:C.panel});}
+  FD.geo={W,H};histPlot($('cvFG'),[[FD.h1,'#f08c00','線圈 1 的電流'],[FD.h2,C.red,'線圈 2 的感應電流']],6);};
+$('cvF').addEventListener('pointerdown',e=>{const r=$('cvF').getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;if(FD.sw&&Math.hypot(x-FD.sw.x,y-FD.sw.y)<34)fSwitch();});
+function fSay(){const n=FD.needle,a=Math.abs(n)>.04,I=FD.I1;let t;
+  if(FD.ac&&FD.on)t='交流電：線圈 1 的電流方向一直來回改變，鐵環裡的磁場也跟著變，線圈 2 就<b>一直有感應電流</b>（也是交流）。這就是變壓器。';
+  else if(a)t=`線圈 1 的電流正在<b>${Math.abs(I)<Math.abs(6/FD.R)*.98&&FD.on?'變大':'變小'}</b>（${nf(Math.abs(I),2)} A），鐵環裡的磁力線跟著改變，穿過線圈 2 的磁通量改變 → 線圈 2 產生<b>感應電流</b>，檢流計${n>0?'向右':'向左'}偏。`+(FD.core?'':' 沒有鐵環，磁力線大多散掉，感應電流小很多。');
+  else t=FD.on?`開關接通、電流穩定在 ${nf(I,2)} A：磁場雖然存在但<b>不變</b>，線圈 2 <b>沒有感應電流</b>。試著拖動可變電阻，或斷開開關。`:'開關斷開，兩個線圈都沒有電流。按下開關看看檢流計。';
+  $('fSay').innerHTML=t;}
+$('fSw').onclick=fSwitch;KIT.slider('fR',v=>{FD.R=v;FD.idle=0;},v=>v.toFixed(1)+' Ω');
+segOn($('fCore'),v=>{FD.core=+v;segSet($('fCore'),v);FD.idle=0;kick();});segOn($('fAC'),v=>{FD.ac=+v;segSet($('fAC'),v);FD.idle=0;kick();});
+UI.faraday=()=>{FD.idle=0;fSay();};
+
+/* =====================================================================
+   3 發電機
+   ===================================================================== */
+mountMachine($('b-gen'),{B,key:'gen',role:'gen',prefix:'g',other:{href:'../magnet/#motor',label:'← 通電讓它轉，就是電動機'}});
+
+/* =====================================================================
+   4 變壓器
+   ===================================================================== */
+const TR={ac:true,Vp:110,Np:400,Ns:200,R:50,ph:0};
+const tVals=()=>{const Vs=TR.ac?TR.Vp*TR.Ns/TR.Np:0,Is=Vs/TR.R,P=Vs*Is,Ip=TR.ac?P/TR.Vp:TR.Vp/0.5;return{Vs,Is,P,Ip};};
+TICK.trans=dt=>{if(!TR.ac||RM())return false;TR.ph+=dt*TAU*.5;return true;};
+DRAW.trans=()=>{const {g,W,H}=fit($('cvT'),.46,300,500),cx=W/2,cy=H*.48,cw=Math.min(W*.4,380),ch=Math.min(H*.62,280),th=Math.max(18,cw*.1),x0=cx-cw/2,x1=cx+cw/2,y0=cy-ch/2,y1=cy+ch/2;
+  const {Vs,Is,P}=tVals(),c=TR.ac?Math.cos(TR.ph):1;
+  rrect(g,x0-th/2,y0-th/2,cw+th,ch+th,6,C.dark?'#495057':'#adb5bd',null);rrect(g,x0+th/2,y0+th/2,cw-th,ch-th,2,C.panel,null);text(g,'鐵芯',cx,y0-th/2-6,{size:12,col:C.muted,align:'center'});
+  /* 磁通量箭頭 */
+  const fa=Math.abs(c);if(fa>.05){g.globalAlpha=TR.ac?fa:.9;const d=SG(c),pts=[[x0,cy+ch*.12,x0,cy-ch*.12],[cx-cw*.1,y0,cx+cw*.1,y0],[x1,cy-ch*.12,x1,cy+ch*.12],[cx+cw*.1,y1,cx-cw*.1,y1]];
+    pts.forEach(([a,b,e,f])=>d>0?arrow(g,a,b,e,f,C.blue,3):arrow(g,e,f,a,b,C.blue,3));g.globalAlpha=1;}
+  const np=clamp(Math.round(TR.Np/50),2,24),ns=clamp(Math.round(TR.Ns/50),1,24);
+  coilBar(g,x0,y0+ch*.1,y1-ch*.1,np,'#d9822b');coilBar(g,x1,y0+ch*.1,y1-ch*.1,ns,'#d9822b');
+  text(g,'主線圈 N₁＝'+TR.Np,x0,y1+th+16,{size:12.5,bold:true,align:'center'});text(g,'副線圈 N₂＝'+TR.Ns,x1,y1+th+16,{size:12.5,bold:true,align:'center'});
+  /* 電源 */
+  const lx=Math.max(34,x0-cw*.45),ya=y0+ch*.1,yb=y1-ch*.1;g.strokeStyle=C.ink;g.lineWidth=1.8;g.beginPath();g.moveTo(x0-20,ya);g.lineTo(lx,ya);g.lineTo(lx,cy-22);g.moveTo(lx,cy+22);g.lineTo(lx,yb);g.lineTo(x0-20,yb);g.stroke();
+  if(TR.ac){ball(g,lx,cy,22,C.panel,C.ink,1.8);g.strokeStyle=C.ink;g.lineWidth=2;g.beginPath();for(let i=0;i<=20;i++){const x=lx-12+i*1.2,y=cy-7*Math.sin(i/20*TAU);i?g.lineTo(x,y):g.moveTo(x,y);}g.stroke();}
+  else{line(g,lx-16,cy-6,lx+16,cy-6,C.ink,2.5);line(g,lx-9,cy+6,lx+9,cy+6,C.ink,4);line(g,lx,cy-22,lx,cy-6,C.ink,1.8);line(g,lx,cy+6,lx,cy+22,C.ink,1.8);}
+  text(g,TR.Vp+' V',lx,cy+40,{size:13,bold:true,mono:true,align:'center',bg:C.panel});
+  /* 負載燈泡 */
+  const rx=Math.min(W-40,x1+cw*.45);g.strokeStyle=C.ink;g.lineWidth=1.8;g.beginPath();g.moveTo(x1+20,ya);g.lineTo(rx,ya);g.lineTo(rx,cy-20);g.moveTo(rx,cy+20);g.lineTo(rx,yb);g.lineTo(x1+20,yb);g.stroke();
+  const br=TR.ac?clamp(P/150,0,1)*(.55+.45*c*c):0;if(br>.02){const gr=g.createRadialGradient(rx,cy,4,rx,cy,60);gr.addColorStop(0,`rgba(255,212,59,${.8*br})`);gr.addColorStop(1,'rgba(255,212,59,0)');g.fillStyle=gr;g.beginPath();g.arc(rx,cy,60,0,TAU);g.fill();}
+  ball(g,rx,cy,20,br>.02?'#fff3bf':C.panel,C.ink,1.8);line(g,rx-8,cy+6,rx,cy-6,C.ink,1.4);line(g,rx,cy-6,rx+8,cy+6,C.ink,1.4);text(g,nf(Vs,Vs<10?1:0)+' V',rx,cy+40,{size:13,bold:true,mono:true,align:'center',bg:C.panel});
+  if(!TR.ac)text(g,'直流電：磁場不變，副線圈沒有電壓',cx,H-10,{size:13,bold:true,col:C.red,align:'center',bg:C.panel});
+  /* 波形圖 */
+  const G2=fit($('cvTG'),.42,180,260),g2=G2.g,w=G2.W,h=G2.H,m=Math.max(TR.Vp,Vs,1),ym=h/2,A=h/2-18;line(g2,8,ym,w-8,ym,C.line,1.2);
+  [[TR.Vp,'#f08c00','V₁ 主線圈'],[Vs,C.red,'V₂ 副線圈']].forEach(([V,col,nm],k)=>{g2.strokeStyle=col;g2.lineWidth=k?3:2.2;g2.beginPath();for(let i=0;i<=200;i++){const x=8+(w-16)*i/200,v=TR.ac?V/m*Math.cos(TR.ph-i/200*TAU*2):(k?0:V/m);i?g2.lineTo(x,ym-v*A):g2.moveTo(x,ym-v*A);}g2.stroke();
+    text(g2,'━ '+nm,12+k*130,14,{size:12,bold:true,col,bg:C.panel});});};
+function tUI(){const {Vs,Is,P,Ip}=tVals();
+  $('tKV').innerHTML=TR.ac?`<dt>匝數比 N₁：N₂</dt><dd>${TR.Np}：${TR.Ns}</dd><dt>V₂＝V₁×N₂／N₁</dt><dd>${nf(Vs,Vs<10?2:1)} V</dd><dt>副線圈電流 I₂＝V₂／R</dt><dd>${nf(Is,Is<1?3:2)} A</dd><dt>功率 P₂＝V₂I₂</dt><dd>${nf(P,1)} W</dd><dt>主線圈電流 I₁＝P／V₁</dt><dd>${nf(Ip,3)} A</dd>`
+    :`<dt>副線圈電壓</dt><dd>0 V</dd><dt>說明</dt><dd>直流電流穩定，鐵芯的磁場不變，不會感應</dd>`;
+  $('tSay').innerHTML=TR.ac?(TR.Ns>TR.Np?`<b>升壓</b>：副線圈匝數是主線圈的 ${nf(TR.Ns/TR.Np,2)} 倍，電壓升高到 <b>${nf(Vs,1)} V</b>；能量守恆，副線圈電流只有主線圈的 ${nf(TR.Np/TR.Ns,2)} 倍。`:TR.Ns<TR.Np?`<b>降壓</b>：副線圈匝數是主線圈的 ${nf(TR.Ns/TR.Np,3)} 倍，電壓降到 <b>${nf(Vs,Vs<10?2:1)} V</b>；副線圈電流反而是主線圈的 ${nf(TR.Np/TR.Ns,1)} 倍。`:'匝數相同，電壓不變（只是隔離）。'):'接直流電：主線圈電流穩定，鐵芯裡的磁場<b>不會改變</b>，副線圈<b>沒有電壓</b>。而且主線圈電阻很小，會變成很大的電流把線圈燒壞。';kick();}
+const sNp=KIT.slider('tNp',v=>{TR.Np=v;tUI();},v=>v+' 匝'),sNs=KIT.slider('tNs',v=>{TR.Ns=v;tUI();},v=>v+' 匝');KIT.slider('tR',v=>{TR.R=v;tUI();},v=>v+' Ω');
+segOn($('tSrc'),v=>{TR.ac=v==='ac';segSet($('tSrc'),v);tUI();});segOn($('tVp'),v=>{TR.Vp=+v;segSet($('tVp'),v);tUI();});
+document.querySelectorAll('#b-trans .chip').forEach(b=>b.onclick=()=>{const p=b.dataset.p;if(p==='up'){TR.Np=300;TR.Ns=600;}else if(p==='down'){TR.Np=600;TR.Ns=300;}else{TR.Np=1100;TR.Ns=50;TR.Vp=110;segSet($('tVp'),'110');}
+  TR.ac=true;segSet($('tSrc'),'ac');sNp(TR.Np);sNs(TR.Ns);tUI();});
+UI.trans=tUI;
+
+/* =====================================================================
+   5 電磁爐
+   ===================================================================== */
+const POT={fe:['鐵鍋',1,.85,'#495057'],ss:['不鏽鋼鍋',.85,.7,'#868e96'],al:['鋁鍋',.06,1,'#ced4da'],cu:['銅鍋',.04,1,'#d9822b'],gl:['玻璃鍋',0,0,'#a5d8ff'],no:['（沒有鍋子）',0,0,null]};
+const K={on:false,pot:'fe',T:25,ph:0,time:0,sayT:0};
+TICK.cook=dt=>{if(!K.on)return false;K.ph+=dt*TAU*.6;K.time+=dt;const f=POT[K.pot][1];if(K.pot!=='no'){K.T+=(f*2000/4186*10-(K.T-25)*.004)*dt;K.T=Math.min(100,K.T);}
+  if(K.time-K.sayT>.3){K.sayT=K.time;kSay();}return true;};
+DRAW.cook=()=>{const {g,W,H}=fit($('cvK'),.5,340,540),nar=W<620,cx=nar?W*.5:W*.42,s=Math.min(W/(nar?560:900),H/(nar?400:460))*1.15,P=POT[K.pot],f=P[1],cond=P[2],c=K.on?Math.sin(K.ph):0,d=SG(c),amp=Math.abs(c);
+  const topY=H*.56,pw=300*s,coilY=topY+46*s;
+  /* 爐子 */
+  rrect(g,cx-200*s,topY,400*s,14*s,3,C.dark?'#212529':'#343a40',null);text(g,'玻璃爐面（本身不發熱）',cx+205*s,topY+12*s,{size:12,col:C.muted});
+  rrect(g,cx-210*s,topY+14*s,420*s,90*s,6,null,C.line,1.2);
+  /* 線圈剖面 */
+  for(let i=0;i<6;i++)for(const sd of[-1,1]){const x=cx+sd*(40+i*24)*s,y=coilY;ball(g,x,y,8*s+2,'#fff3bf','#d9822b',2);if(K.on&&amp>.1){const dd=d*sd;if(dd>0)ball(g,x,y,2.5*s+1,'#c92a2a');else{const r=4*s+1;line(g,x-r,y-r,x+r,y+r,'#c92a2a',2);line(g,x-r,y+r,x+r,y-r,'#c92a2a',2);}}}
+  text(g,'線圈（高頻交流電）',cx,coilY+30*s,{size:12,col:C.muted,align:'center'});
+  /* 磁力線 */
+  if(K.on&&amp>.05){g.globalAlpha=amp*.9;for(const r of[70,110,150]){for(const sd of[-1,1]){g.strokeStyle=C.blue;g.lineWidth=1.8;g.beginPath();g.ellipse(cx+sd*r*s*.62,coilY-6*s,r*s*.6,r*s*.95,0,Math.PI,TAU);g.stroke();}}g.globalAlpha=1;}
+  /* 鍋子 */
+  if(P[3]){const by=topY-18*s,wallH=120*s,col=P[3];
+    if(f>0&&K.on){const gr=g.createLinearGradient(0,by-20*s,0,by+16*s);gr.addColorStop(0,'rgba(250,82,82,0)');gr.addColorStop(1,`rgba(250,82,82,${.75*f})`);g.fillStyle=gr;g.fillRect(cx-pw/2,by-26*s,pw,44*s);}
+    rrect(g,cx-pw/2,by,pw,16*s,4,K.pot==='gl'?'rgba(165,216,255,.5)':col,C.ink,1.2);
+    g.strokeStyle=K.pot==='gl'?'#74c0fc':col;g.lineWidth=7*s;g.beginPath();g.moveTo(cx-pw/2+3,by);g.lineTo(cx-pw/2+3,by-wallH);g.moveTo(cx+pw/2-3,by);g.lineTo(cx+pw/2-3,by-wallH);g.stroke();
+    /* 水 */
+    const hot=clamp((K.T-25)/75,0,1);g.fillStyle=`rgba(${Math.round(77+170*hot)},${Math.round(171-80*hot)},${Math.round(247-170*hot)},.45)`;g.fillRect(cx-pw/2+7*s,by-wallH*.75,pw-14*s,wallH*.75);
+    if(K.T>=99.5){for(let i=0;i<18;i++){const x=cx-pw/2+20*s+((i*53+K.time*40)%(pw-40*s)),y=by-((K.time*90*s+i*37)%(wallH*.72));ball(g,x,y,3*s+1,null,'#fff',1.5);}}
+    text(g,P[0],cx,by-wallH-10,{size:14,bold:true,align:'center'});
+    /* 渦電流（鍋底） */
+    if(K.on&&cond>0&&amp>.1){for(let i=0;i<5;i++)for(const sd of[-1,1]){const x=cx+sd*(40+i*26)*s,y=by+8*s,dd=-d*sd,r=3.5*s+1;g.globalAlpha=cond;if(dd>0)ball(g,x,y,r*.7,'#e03131');else{line(g,x-r,y-r,x+r,y+r,'#e03131',2);line(g,x-r,y+r,x+r,y-r,'#e03131',2);}g.globalAlpha=1;}
+      text(g,'渦電流',cx+pw/2+10,by+12*s,{size:12,bold:true,col:C.red});}
+    /* 溫度計 */
+    const tx=cx+pw/2+44*s,tT=by-wallH,tB=by-10*s;rrect(g,tx-6,tT,12,tB-tT,6,C.panel,C.ink,1.2);const lv=tB-(tB-tT)*clamp((K.T-0)/105,0,1);rrect(g,tx-3,lv,6,tB-lv,3,C.red,null);ball(g,tx,tB+6,9,C.red);
+    text(g,nf(K.T,0)+' °C',tx+14,tT+14,{size:14,bold:true,mono:true});}
+  /* 俯視圖 */
+  const ir=Math.min(60,W*.1),ix=nar?ir+14:Math.min(W-70,cx+pw/2+150*s),iy=nar?ir+30:H*.24;text(g,'從上往下看鍋底',ix,iy-ir-10,{size:12,col:C.muted,align:'center'});ball(g,ix,iy,ir,P[3]?P[3]+'55':null,C.ink,1.2);
+  if(K.on&&cond>0&&amp>.1){g.globalAlpha=cond;for(const r of[.35,.62,.88]){g.strokeStyle=C.red;g.lineWidth=2.2;g.beginPath();g.arc(ix,iy,ir*r,.3,TAU-.3);g.stroke();const a=d>0?TAU-.3:.3;KIT.head(g,ix+Math.cos(a)*ir*r,iy+Math.sin(a)*ir*r,a+(d>0?Math.PI/2:-Math.PI/2),C.red,8);}g.globalAlpha=1;}
+  else if(!P[3])text(g,'沒有鍋子',ix,iy+4,{size:12,col:C.muted,align:'center'});};
+function kSay(){const P=POT[K.pot],f=P[1];let t;
+  if(!K.on)t='還沒開火。按「開火」，線圈通上高頻率的交流電。';
+  else if(K.pot==='no')t='沒有鍋子：線圈的磁場在空中改變，沒有導體可以產生渦電流，<b>什麼都不會熱</b>（電磁爐會偵測到沒有鍋子而自動停止）。';
+  else if(K.pot==='gl')t='玻璃不導電，磁通量雖然在變，但<b>沒有電流可以流</b>，鍋子不會熱。';
+  else if(f<.1)t=`${P[0]}導電很好但<b>電阻太小、又不會被磁化</b>，一般電磁爐送不進多少能量，加熱非常慢（很多電磁爐會直接顯示「鍋具不適用」）。水溫 ${nf(K.T,0)} °C。`;
+  else t=`${P[0]}的鍋底感應出一圈一圈的<b>渦電流</b>，電流在鍋底發熱，鍋子自己變燙。水溫 <b>${nf(K.T,0)} °C</b>${K.T>=99.5?'，已經沸騰':''}（畫面加速約 10 倍）。`;
+  $('kSay').innerHTML=t;}
+$('kOn').onclick=()=>{K.on=!K.on;$('kOn').textContent=K.on?'⏸ 關火':'▶ 開火';$('kOn').classList.toggle('primary',!K.on);kSay();kick();};
+segOn($('kPot'),v=>{K.pot=v;segSet($('kPot'),v);kSay();kick();});$('kReset').onclick=()=>{K.T=25;kSay();kick();};
+UI.cook=kSay;
+
+B.start();
+</script>
+</body>
+</html>
