@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>電池、電解與電鍍</title>
+<meta name="description" content="四個實驗台：鋅銅電池（鹽橋、電子與離子怎麼走）、電解水、電解硫酸銅與電鍍、鉛蓄電池的放電與充電。">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="自然科模擬動畫">
+<meta property="og:title" content="電池、電解與電鍍">
+<meta property="og:description" content="鋅銅電池、電解水、電解硫酸銅與電鍍、鉛蓄電池。">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700;900&display=swap">
+<link rel="stylesheet" href="../shared/ui.css">
+<link rel="stylesheet" href="../shared/kit.css">
+<style>
+:root{--wire:#495057;--ec:#f08c00;--pos:#e03131;--neg:#1c7ed6;--water:#e7f5ff;--cu:#c9793a;--zn:#aab2bd;--carbon:#343a40}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--wire:#ced4da;--ec:#ffd43b;--pos:#ff6b6b;--neg:#74c0fc;--water:#16324a;--cu:#d98b4f;--zn:#aab2bd;--carbon:#5c636a}}
+:root[data-theme="dark"]{--wire:#ced4da;--ec:#ffd43b;--pos:#ff6b6b;--neg:#74c0fc;--water:#16324a;--cu:#d98b4f;--zn:#aab2bd;--carbon:#5c636a}
+table.pn td,table.pn th{text-align:left;vertical-align:top;font-size:.92rem}
+table.pn td:first-child{white-space:nowrap}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <div class="eyebrow"><a href="../">自然科模擬動畫</a> · 國3 · 電流的化學效應 · <a href="../power/">上一課：電功率與電能</a></div>
+      <h1>電池、電解與電鍍</h1>
+    </div>
+    <p>四個實驗台：鋅銅電池裡電子和離子怎麼走；通電把水分解成氫氣和氧氣；電解硫酸銅溶液，換電極就變成電鍍；鉛蓄電池的放電與充電。</p>
+  </header>
+
+  <nav class="panel benchbar" aria-label="實驗台">
+    <span class="tlabel">實驗台</span>
+    <span class="seg" id="benchSeg" role="group">
+      <button data-v="cell" aria-pressed="true"><span class="n">1</span>鋅銅電池</button>
+      <button data-v="water" aria-pressed="false"><span class="n">2</span>電解水</button>
+      <button data-v="cu" aria-pressed="false"><span class="n">3</span>電解硫酸銅與電鍍</button>
+      <button data-v="pb" aria-pressed="false"><span class="n">4</span>鉛蓄電池</button>
+    </span>
+  </nav>
+
+  <!-- ============ 1 鋅銅電池 ============ -->
+  <section class="bench" id="b-cell">
+    <section class="panel">
+      <div class="toolbar">
+        <span class="tlabel">電池</span>
+        <span class="seg" id="cKind"><button data-v="zncu" aria-pressed="true">鋅銅電池</button><button data-v="cuag">銅銀電池</button><button data-v="volta">伏打電池（鋅、銅泡在稀硫酸）</button></span>
+        <button class="btn primary" id="cRun">⏸ 暫停</button><button class="btn" id="cReset">⟲ 換新的</button>
+      </div>
+      <div class="toolbar">
+        <label class="tog" id="cBrL"><input type="checkbox" id="cBr" checked> 放上鹽橋</label>
+        <label class="tog"><input type="checkbox" id="cE" checked> 畫出電子</label>
+        <label class="tog"><input type="checkbox" id="cIon" checked> 畫出離子的移動</label>
+      </div>
+    </section>
+    <div class="grid2 wide">
+      <section class="panel"><div class="cbox"><canvas class="cv" id="cvC" aria-label="化學電池"></canvas></div>
+        <p class="hint">黃色小點是導線裡的<b>電子</b>；<b>電流</b>的方向和電子流動的方向相反。鹽橋裡裝的是不會參加反應的電解質（例如硝酸鉀），讓兩杯溶液保持電中性。</p></section>
+      <section class="panel box"><h3 id="cTitle">—</h3>
+        <table class="tb pn" id="cTab"></table>
+        <dl class="fk" style="margin-top:8px">
+          <dt>經過的時間</dt><dd id="cT"></dd>
+          <dt id="cM1L">—</dt><dd id="cM1"></dd>
+          <dt id="cM2L">—</dt><dd id="cM2"></dd>
+        </dl>
+        <p class="mini" id="cEq"></p>
+      </section>
+    </div>
+    <div class="verdict" id="cSay"></div>
+    <div class="grid2 even">
+      <section class="panel box"><h3>電池是怎麼來電的</h3>
+        <ul>
+          <li>兩種<b>活性不同</b>的金屬當電極，泡在電解質溶液裡，就能把<b>化學能變成電能</b>。</li>
+          <li>活性<b>大</b>的金屬比較容易丟掉電子，是<b>負極</b>；電子經過導線流到活性小的金屬（<b>正極</b>）。</li>
+          <li>負極：金屬原子丟掉電子變成離子，溶進溶液 → <b>負極變輕</b>。</li>
+          <li>正極：溶液裡的金屬離子拿到電子變成原子，附著在電極上 → <b>正極變重</b>。</li>
+          <li>電子：負極 → 導線 → 正極；電流方向相反：正極 → 導線 → 負極。</li>
+        </ul>
+      </section>
+      <section class="panel box"><h3>鹽橋在做什麼</h3>
+        <ul>
+          <li>負極那杯一直多出正離子（Zn²⁺），正極那杯一直少掉正離子（Cu²⁺）。如果不管它，兩杯很快就帶電，反應就停了。</li>
+          <li>鹽橋裡的<b>負離子（NO₃⁻）往負極那杯</b>移動、<b>正離子（K⁺）往正極那杯</b>移動，讓兩杯都保持電中性，電池才能持續放電。</li>
+          <li>鹽橋還把兩杯溶液<b>連成通路</b>。拿掉鹽橋就是斷路，燈泡不亮。</li>
+          <li>伏打電池把兩片金屬泡在同一杯稀硫酸裡，不需要鹽橋；但正極會冒出氫氣泡泡黏在銅片上，電流很快就變小。</li>
+        </ul>
+      </section>
+    </div>
+  </section>
+
+  <!-- ============ 2 電解水 ============ -->
+  <section class="bench" id="b-water" hidden>
+    <section class="panel">
+      <div class="toolbar">
+        <button class="btn primary" id="wRun">▶ 通電</button>
+        <span class="tlabel">速度</span>
+        <span class="seg" id="wSp"><button data-v="1" aria-pressed="true">慢</button><button data-v="4">快</button></span>
+        <button class="btn" id="wSwap">⇄ 正負極對調</button><button class="btn" id="wReset">⟲ 重來</button>
+        <label class="tog"><input type="checkbox" id="wNa" checked> 水裡加一點氫氧化鈉</label>
+        <button class="btn" id="wTest">🔥 檢驗兩管氣體</button>
+      </div>
+    </section>
+    <div class="grid2">
+      <section class="panel"><div class="cbox"><canvas class="cv" id="cvW" aria-label="電解水"></canvas></div>
+        <p class="hint">兩支裝滿水的試管倒扣在電極上，氣體產生後往上跑，把水擠出來。</p></section>
+      <section class="panel box"><h3>收集到的氣體</h3>
+        <table class="tb" id="wTab"></table>
+        <p style="font:600 1.25rem var(--f-mono);text-align:center;margin:12px 0 4px">2H₂O → 2H₂ ＋ O₂</p>
+        <p class="mini">口訣：<b>負氫正氧</b>、體積比 <b>2：1</b>。電解是用電能讓物質分解，屬於<b>化學變化</b>（電能 → 化學能）。</p>
+      </section>
+    </div>
+    <div class="verdict" id="wSay"></div>
+  </section>
+
+  <!-- ============ 3 電解硫酸銅與電鍍 ============ -->
+  <section class="bench" id="b-cu" hidden>
+    <section class="panel">
+      <div class="toolbar">
+        <span class="tlabel">接正極的是</span>
+        <span class="seg" id="uP"><button data-v="c" aria-pressed="true">碳棒</button><button data-v="cu">銅片</button></span>
+        <span class="tlabel">接負極的是</span>
+        <span class="seg" id="uN"><button data-v="c" aria-pressed="true">碳棒</button><button data-v="cu">銅片</button><button data-v="key">鐵鑰匙</button></span>
+      </div>
+      <div class="toolbar">
+        <button class="btn primary" id="uRun">▶ 通電</button>
+        <div class="slider" style="min-width:210px"><span class="tlabel">電流</span><input type="range" id="uI" min="0.1" max="2" step="0.1" value="0.5"><output id="uIo"></output></div>
+        <span class="tlabel">時間快轉</span>
+        <span class="seg" id="uSp"><button data-v="60" aria-pressed="true">1 秒＝1 分鐘</button><button data-v="300">1 秒＝5 分鐘</button></span>
+        <button class="btn" id="uReset">⟲ 重來</button>
+        <button class="chip" id="uPlate">設成電鍍：在鑰匙上鍍銅</button>
+      </div>
+    </section>
+    <div class="grid2 wide">
+      <section class="panel"><div class="cbox"><canvas class="cv" id="cvU" aria-label="電解硫酸銅溶液"></canvas></div>
+        <p class="hint">溶液是藍色的硫酸銅。藍色來自 Cu²⁺：顏色變淡代表 Cu²⁺ 變少。</p></section>
+      <section class="panel box"><h3>兩個電極上發生的事</h3>
+        <table class="tb pn" id="uTab"></table>
+        <dl class="fk" style="margin-top:8px">
+          <dt>通電時間</dt><dd id="uT"></dd>
+          <dt>正極質量</dt><dd id="uMP"></dd>
+          <dt>負極質量</dt><dd id="uMN"></dd>
+          <dt>溶液裡的 Cu²⁺</dt><dd id="uC"></dd>
+        </dl>
+      </section>
+    </div>
+    <div class="verdict" id="uSay"></div>
+    <div class="grid2 even">
+      <section class="panel box"><h3>電解硫酸銅的規則</h3>
+        <ul>
+          <li><b>負極</b>不管是什麼材料，溶液裡的 Cu²⁺ 都會過來拿電子，變成紅色的銅附著上去 → 負極<b>變重</b>。</li>
+          <li><b>正極是碳棒</b>：碳棒不會反應，改由水放出<b>氧氣</b>。溶液的 Cu²⁺ 只出不進，藍色<b>變淡</b>，溶液變酸。</li>
+          <li><b>正極是銅片</b>：銅片自己丟掉電子變成 Cu²⁺ 溶進去 → 正極<b>變輕</b>。溶進來的和析出去的一樣多，所以溶液濃度、顏色<b>不變</b>。</li>
+        </ul>
+      </section>
+      <section class="panel box"><h3>電鍍要怎麼接</h3>
+        <ul>
+          <li><b>被鍍的東西接負極</b>（要讓金屬離子過來附著）。</li>
+          <li><b>要鍍上去的金屬接正極</b>（負責補充溶液裡的金屬離子）。</li>
+          <li><b>電鍍液</b>要含有那種金屬的離子（鍍銅用硫酸銅溶液）。</li>
+          <li>口訣：<b>負鍍、正溶</b>。接反了，鑰匙不但鍍不上，還會被溶掉。</li>
+        </ul>
+      </section>
+    </div>
+  </section>
+
+  <!-- ============ 4 鉛蓄電池 ============ -->
+  <section class="bench" id="b-pb" hidden>
+    <section class="panel">
+      <div class="toolbar">
+        <span class="seg" id="pMode"><button data-v="dis" aria-pressed="true">放電（接燈泡）</button><button data-v="chg">充電（接充電器）</button></span>
+        <button class="btn primary" id="pRun">▶ 開始</button>
+        <label class="tog"><input type="checkbox" id="pWrong"> 充電器接反</label>
+      </div>
+    </section>
+    <div class="grid2 wide">
+      <section class="panel"><div class="cbox"><canvas class="cv" id="cvP" aria-label="鉛蓄電池"></canvas></div>
+        <p class="hint">灰色是鉛（Pb），深棕色是二氧化鉛（PbO₂），白色是放電後生成的硫酸鉛（PbSO₄）。右邊的比重計量稀硫酸的濃度。</p></section>
+      <section class="panel box"><h3>電池現在的狀態</h3>
+        <dl class="fk">
+          <dt>電量</dt><dd class="big" id="pSoc"></dd>
+          <dt>稀硫酸的密度</dt><dd id="pD"></dd>
+          <dt>負極（鉛板）</dt><dd id="pN"></dd>
+          <dt>正極（二氧化鉛板）</dt><dd id="pP"></dd>
+        </dl>
+        <p style="font:600 .98rem/1.7 var(--f-mono);text-align:center;margin:10px 0 0">Pb ＋ PbO₂ ＋ 2H₂SO₄<br><span id="pArrow">⇌</span><br>2PbSO₄ ＋ 2H₂O</p>
+        <p class="mini" style="text-align:center">往下是放電，往上是充電</p>
+      </section>
+    </div>
+    <div class="verdict" id="pSay"></div>
+    <div class="grid2 even">
+      <section class="panel box"><h3>鉛蓄電池的重點</h3>
+        <ul>
+          <li>負極是<b>鉛</b>，正極是<b>二氧化鉛</b>，電解液是<b>稀硫酸</b>。一格約 2 V，汽車用的是 6 格串聯（12 V）。</li>
+          <li><b>放電</b>：兩個電極都變成硫酸鉛，所以<b>兩極都變重</b>；硫酸被用掉、又生成水，所以硫酸<b>濃度變小、密度變小</b>。</li>
+          <li><b>充電</b>：反應倒過來走，兩極恢復成鉛和二氧化鉛，硫酸濃度回升。</li>
+          <li>充電時<b>正極接充電器的正極、負極接負極</b>（正接正、負接負）。</li>
+          <li>可以反覆充電使用的叫<b>二次電池</b>（蓄電池）。</li>
+        </ul>
+      </section>
+      <section class="panel box"><h3>常見的電池</h3>
+        <table class="tb pn">
+          <tr><th>電池</th><th>電壓</th><th>能不能充電</th><th>說明</th></tr>
+          <tr><td>碳鋅電池（乾電池）</td><td>1.5 V</td><td>不能</td><td>鋅殼是負極，中間的碳棒是正極</td></tr>
+          <tr><td>鹼性電池</td><td>1.5 V</td><td>不能</td><td>電解質是氫氧化鉀，比碳鋅電池耐用</td></tr>
+          <tr><td>鉛蓄電池</td><td>每格 2 V</td><td>能</td><td>汽機車的電瓶</td></tr>
+          <tr><td>鋰離子電池</td><td>約 3.7 V</td><td>能</td><td>手機、筆電、電動車</td></tr>
+          <tr><td>鎳氫電池</td><td>1.2 V</td><td>能</td><td>充電式的 3 號、4 號電池</td></tr>
+        </table>
+        <p class="mini">電池放電：化學能 → 電能。電解與充電：電能 → 化學能。電池輸出的都是<b>直流電</b>。</p>
+      </section>
+    </div>
+  </section>
+
+  <div class="notes">
+    <div><h2>電池的正負極和電解的正負極</h2><p>電池：活性大的金屬是<b>負極</b>（它送出電子）。電解：接電源負極的就是負極，是外面的電源決定的。兩種情況下，<b>電子都是從負極經導線流出、流進正極</b>（電池）或從電源負極流進電解槽的負極。</p></div>
+    <div><h2>誰變重、誰變輕</h2><p>鋅銅電池：負極（鋅）變輕、正極（銅）變重。鉛蓄電池放電：<b>兩極都變重</b>（都變成硫酸鉛）。電解硫酸銅：負極一定變重；正極是銅片才會變輕，碳棒不變。「負極一定變輕」不是通則。</p></div>
+    <div><h2>純水幾乎不導電</h2><p>電解水時要加一點氫氧化鈉或稀硫酸幫助導電。它們只是讓水能導電，被分解的還是水。</p></div>
+    <div><h2>電流和電子方向相反</h2><p>導線裡真正在動的是電子（負極 → 正極）。電流的方向是當初規定的「正電荷流動的方向」，所以和電子相反（正極 → 負極）。</p></div>
+  </div>
+</div>
+<script src="../shared/site.js"></script>
+<script src="../shared/kit.js"></script>
+<script>
+(()=>{
+const {$,clamp,TAU,C,fit,segSet,segOn,text,line,arrow,ball,rrect,nf,rnd}=KIT;
+const B=KIT.benches(['cell','water','cu','pb'],['wire','ec','pos','neg','water','cu','zn','carbon']);
+const {DRAW,TICK,UI,kick}=B,slider=KIT.slider,tog=KIT.tog;
+const f2=x=>(+x).toFixed(2);
+function dotsOn(g,pts,phase,gap,col,r=3){let L=0;const seg=[];for(let i=0;i<pts.length-1;i++){const d=Math.hypot(pts[i+1][0]-pts[i][0],pts[i+1][1]-pts[i][1]);seg.push(d);L+=d;}
+  for(let s=((phase%gap)+gap)%gap;s<L;s+=gap){let a=s,i=0;while(i<seg.length-1&&a>seg[i]){a-=seg[i];i++;}const t=seg[i]?a/seg[i]:0;ball(g,pts[i][0]+(pts[i+1][0]-pts[i][0])*t,pts[i][1]+(pts[i+1][1]-pts[i][1])*t,r,col,'rgba(0,0,0,.5)',.6);}}
+function poly(g,pts,col,w){g.strokeStyle=col;g.lineWidth=w;g.lineJoin='round';g.setLineDash([]);g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.stroke();}
+function beaker(g,x0,x1,y0,y1,col,a=1){g.fillStyle=C.water;g.fillRect(x0+2,y0+14,x1-x0-4,y1-y0-16);if(col){g.globalAlpha=a;g.fillStyle=col;g.fillRect(x0+2,y0+14,x1-x0-4,y1-y0-16);g.globalAlpha=1;}
+  g.strokeStyle=C.ink;g.lineWidth=2.5;g.setLineDash([]);g.beginPath();g.moveTo(x0,y0);g.lineTo(x0,y1);g.lineTo(x1,y1);g.lineTo(x1,y0);g.stroke();}
+function bulb(g,x,y,r,on){if(on>0){const gr=g.createRadialGradient(x,y,1,x,y,r*3.2);gr.addColorStop(0,`rgba(255,212,59,${.85*on})`);gr.addColorStop(1,'rgba(255,212,59,0)');g.fillStyle=gr;g.beginPath();g.arc(x,y,r*3.2,0,TAU);g.fill();}
+  ball(g,x,y,r,on>0?`rgba(255,224,102,${.4+.6*on})`:C.panel,C.ink,2);line(g,x-r*.5,y-r*.5,x+r*.5,y+r*.5,C.ink,1.4);line(g,x-r*.5,y+r*.5,x+r*.5,y-r*.5,C.ink,1.4);}
+const tagPN=(g,x,y,pos)=>{rrect(g,x-26,y-11,52,22,6,pos?C.pos:C.neg,null);text(g,pos?'正極':'負極',x,y+5,{size:13,bold:true,align:'center',col:'#fff'});};
+
+/* ============ 1 化學電池 ============ */
+/* 每莫耳電子的質量變化（克）：Zn 32.7、Cu 31.8、Ag 107.9。這裡假設每分鐘轉移 0.001 莫耳電子 */
+const CK={zncu:{n:'鋅銅電池',neg:['Zn','鋅','--zn',32.7,'硫酸鋅',null],pos:['Cu','銅','--cu',31.8,'硫酸銅','77,171,247'],eq:'Zn ＋ Cu²⁺ → Zn²⁺ ＋ Cu',ni:'Zn²⁺',pi:'Cu²⁺'},
+  cuag:{n:'銅銀電池',neg:['Cu','銅','--cu',31.8,'硝酸銅','77,171,247'],pos:['Ag','銀','#e9ecef',107.9,'硝酸銀',null],eq:'Cu ＋ 2Ag⁺ → Cu²⁺ ＋ 2Ag',ni:'Cu²⁺',pi:'Ag⁺'},
+  volta:{n:'伏打電池',neg:['Zn','鋅','--zn',32.7,'稀硫酸',null],pos:['Cu','銅','--cu',0,'稀硫酸',null],eq:'Zn ＋ 2H⁺ → Zn²⁺ ＋ H₂',ni:'Zn²⁺',pi:'H⁺'}};
+const Ce={k:'zncu',run:true,br:true,e:true,ion:true,t:0,q:0,I:1,ph:0,bub:[]};
+const colOf=c=>c.startsWith('--')?C[c.slice(2)]:c;
+segOn($('cKind'),v=>{Ce.k=v;segSet($('cKind'),v);cReset();});
+function cReset(){Ce.t=0;Ce.q=0;Ce.I=1;Ce.bub=[];Ce.run=true;$('cRun').textContent='⏸ 暫停';$('cRun').classList.add('primary');$('cBrL').hidden=Ce.k==='volta';cUI();kick();}
+$('cRun').onclick=()=>{Ce.run=!Ce.run;$('cRun').textContent=Ce.run?'⏸ 暫停':'▶ 繼續';$('cRun').classList.toggle('primary',Ce.run);kick();};$('cReset').onclick=cReset;
+tog('cBr',v=>{Ce.br=v;cUI();});tog('cE',v=>{Ce.e=v;});tog('cIon',v=>{Ce.ion=v;});
+function cUI(){const k=CK[Ce.k],v=Ce.k==='volta',on=v||Ce.br;$('cTitle').textContent=k.n;
+  $('cTab').innerHTML=`<tr><th></th><th style="color:var(--neg)">負極</th><th style="color:var(--pos)">正極</th></tr><tr><td>電極</td><td>${k.neg[1]}片（活性大）</td><td>${k.pos[1]}片（活性小）</td></tr>`
+    +`<tr><td>發生的事</td><td>${k.neg[0]} 丟掉電子變成 ${k.ni}（氧化）</td><td>${v?'H⁺ 拿到電子變成氫氣（還原）':k.pi+' 拿到電子變成 '+k.pos[0]+'（還原）'}</td></tr>`
+    +`<tr><td>質量</td><td><b>變輕</b></td><td><b>${v?'不變（冒氫氣泡）':'變重'}</b></td></tr><tr><td>泡在</td><td>${k.neg[4]}溶液</td><td>${k.pos[4]}溶液</td></tr>`;
+  $('cT').textContent=nf(Ce.t,0)+' 分鐘';$('cM1L').textContent=`${k.neg[1]}片（負極）`;$('cM2L').textContent=`${k.pos[1]}片（正極）`;
+  $('cM1').textContent=f2(10-Ce.q*k.neg[3])+' g';$('cM2').textContent=f2(10+Ce.q*k.pos[3])+' g';$('cEq').innerHTML='全反應：<b style="font-family:var(--f-mono)">'+k.eq+'</b>';
+  $('cSay').innerHTML=!on?'<b>沒有鹽橋</b>：兩杯溶液沒有連通，等於斷路；就算剛接上時有一點點電子流過去，兩杯溶液馬上帶電，反應立刻停止，燈泡不亮。把鹽橋放回去。'
+    :`${k.neg[1]}的活性比${v?'氫':k.pos[1]}大，所以${k.neg[1]}片是<b>負極</b>：${k.neg[0]} 丟掉電子變成 ${k.ni} 溶進溶液（變輕）。電子沿著導線流到${k.pos[1]}片（<b>正極</b>），`
+      +(v?'溶液裡的 H⁺ 在銅片表面拿到電子，變成氫氣冒出來。氫氣泡黏在銅片上會擋住反應，所以電流越來越小——這是伏打電池的缺點。':`${k.pi} 在那裡拿到電子變成${k.pos[1]}附著上去（變重）。`)
+      +(v?'':`鹽橋裡的負離子往負極那杯、正離子往正極那杯移動，維持電中性。`)+(Ce.k==='zncu'?'　右杯的 Cu²⁺ 越來越少，藍色會慢慢變淡。':Ce.k==='cuag'?'　左杯的 Cu²⁺ 越來越多，會慢慢變藍。':'');}
+TICK.cell=dt=>{if(!Ce.run)return false;const v=Ce.k==='volta',on=v||Ce.br,tgt=!on?0:v?.3+.7*Math.exp(-Ce.t/25):1;Ce.I+=(tgt-Ce.I)*Math.min(1,dt*3);
+  const dm=dt*2*Ce.I;Ce.t+=dt*2*(on?1:0);Ce.q=Math.min(.15,Ce.q+dm*.001);Ce.ph+=dt*60*Ce.I;
+  if(v&&Ce.I>.05&&Math.random()<dt*6*Ce.I)Ce.bub.push({y:rnd(.2,.95),s:Math.random()<.5?-1:1,a:0});Ce.bub.forEach(b=>{b.a+=dt;if(b.a>1.5)b.y-=dt*.35;});Ce.bub=Ce.bub.filter(b=>b.y>-.05);
+  if(Math.floor(Ce.t*2)!==Ce._lt){Ce._lt=Math.floor(Ce.t*2);cUI();}return true;};
+DRAW.cell=()=>{const {g,W,H}=fit($('cvC'),.58,300,560),k=CK[Ce.k],v=Ce.k==='volta',s=Math.min(W/640,H/370),on=(v||Ce.br)&&Ce.I>.04;
+  const by0=H*.46,by1=H*.93,ey0=H*.3,ey1=H*.84,ew=18*s,wy=H*.12,xn=v?W*.36:W*.2,xp=v?W*.64:W*.8,mid=W/2;
+  const frac=clamp(Ce.q/.15,0,1);
+  if(v)beaker(g,W*.2,W*.8,by0,by1,null);
+  else{const nc=k.neg[5],pc=k.pos[5];beaker(g,W*.08,W*.42,by0,by1,nc?`rgb(${nc})`:null,nc?.15+.4*frac:0);beaker(g,W*.58,W*.92,by0,by1,pc?`rgb(${pc})`:null,pc?.55*(1-.7*frac):0);
+    text(g,k.neg[4]+'溶液',W*.25,by1+17,{size:12,col:C.muted,align:'center'});text(g,k.pos[4]+'溶液',W*.75,by1+17,{size:12,col:C.muted,align:'center'});}
+  if(v)text(g,'稀硫酸',mid,by1+17,{size:12,col:C.muted,align:'center'});
+  /* 鹽橋 */
+  if(!v&&Ce.br){const bx0=W*.36,bx1=W*.64,bt=H*.34,bb=H*.7;g.strokeStyle=C.ink;g.lineWidth=20*s;g.lineJoin='round';g.beginPath();g.moveTo(bx0,bb);g.lineTo(bx0,bt);g.lineTo(bx1,bt);g.lineTo(bx1,bb);g.stroke();
+    g.strokeStyle=C.panel;g.lineWidth=15*s;g.stroke();text(g,'鹽橋',mid,bt-16*s,{size:13,bold:true,align:'center'});
+    if(Ce.ion&&on){const u=(Ce.ph/90)%1;text(g,'NO₃⁻',mid-(bx1-bx0)*.08-u*(bx1-bx0)*.3,bt+4.5*s,{size:11,bold:true,col:C.neg,align:'center'});arrow(g,mid-8,bt+15*s+8,mid-50,bt+15*s+8,C.neg,2);
+      text(g,'K⁺',mid+(bx1-bx0)*.08+u*(bx1-bx0)*.3,bt+4.5*s,{size:11,bold:true,col:C.pos,align:'center'});arrow(g,mid+8,bt+15*s+8,mid+50,bt+15*s+8,C.pos,2);}}
+  /* 電極 */
+  const thin=1-.45*frac;rrect(g,xn-ew*thin/2,ey0,ew*thin,ey1-ey0,3,colOf(k.neg[2]),'rgba(0,0,0,.5)',1.5);
+  rrect(g,xp-ew/2,ey0,ew,ey1-ey0,3,colOf(k.pos[2]),'rgba(0,0,0,.5)',1.5);
+  if(!v&&frac>0){g.fillStyle=colOf(k.pos[2]);g.strokeStyle='rgba(0,0,0,.45)';g.lineWidth=1;const th=3+8*s*frac;[-1,1].forEach(sd=>{g.beginPath();g.roundRect(xp+sd*ew/2-(sd<0?th:0),by0+18,th,ey1-by0-18,2);g.fill();g.stroke();});}
+  text(g,k.neg[0],xn,ey0-8,{size:15,bold:true,align:'center'});text(g,k.pos[0],xp,ey0-8,{size:15,bold:true,align:'center'});tagPN(g,xn-46*s-10,ey0+14,false);tagPN(g,xp+46*s+10,ey0+14,true);
+  /* 離子 */
+  if(Ce.ion&&on){const u=(Ce.ph/70)%1;[0,.33,.66].forEach((o,i)=>{const uu=(u+o)%1,yy=by0+40+(ey1-by0-60)*(i/2.2);
+      const xa=xn+ew/2+4+uu*W*.08;ball(g,xa,yy,9*s+2,'#dee2e6','rgba(0,0,0,.4)');text(g,k.ni,xa,yy+3.5,{size:8.5,bold:true,align:'center',col:'#212529'});
+      const xb=xp-ew/2-4-(1-uu)*W*.08;ball(g,xb,yy+10,9*s+2,v?'#ffa8a8':k.pos[5]?'#4dabf7':'#f1f3f5','rgba(0,0,0,.4)');text(g,k.pi,xb,yy+13.5,{size:8.5,bold:true,align:'center',col:'#212529'});});}
+  Ce.bub.forEach(b=>{const yy=by0+20+(ey1-by0-24)*b.y;ball(g,xp+b.s*(ew/2+5),yy,4.5,'rgba(255,255,255,.7)',C.ink,1);});
+  if(v&&Ce.bub.length)text(g,'H₂',xp+ew/2+16,by0+6,{size:12,col:C.muted});
+  /* 導線、燈泡、電子 */
+  const wp=[[xn,ey0],[xn,wy],[mid-20*s,wy]],wp2=[[mid+20*s,wy],[xp,wy],[xp,ey0]];poly(g,wp,C.wire,2.5);poly(g,wp2,C.wire,2.5);bulb(g,mid,wy,16*s,on?Ce.I:0);
+  if(on&&Ce.e){dotsOn(g,wp,Ce.ph,26,C.ec,3.2);dotsOn(g,wp2,Ce.ph,26,C.ec,3.2);}
+  if(on){arrow(g,xn+18,wy-14*s,xn+70*s,wy-14*s,C.ec,2.5);text(g,'電子 e⁻',xn+18,wy-22*s,{size:12,bold:true,col:C.ec});
+    arrow(g,xp-18,wy+16*s,xp-70*s,wy+16*s,C.pos,2.5);text(g,'電流',xp-18,wy+33*s,{size:12,bold:true,col:C.pos,align:'right'});}
+  else text(g,v?'':'沒有電流',mid,wy+40*s,{size:14,bold:true,col:C.red,align:'center'});
+};
+UI.cell=cUI;
+
+/* ============ 2 電解水 ============ */
+const Wa={run:false,sp:1,swap:false,na:true,v:0,test:false,ph:0,MAX:24};
+$('wRun').onclick=()=>{Wa.run=!Wa.run;$('wRun').textContent=Wa.run?'⏸ 停止通電':'▶ 通電';$('wRun').classList.toggle('primary',!Wa.run);wUI();kick();};
+segOn($('wSp'),v=>{Wa.sp=+v;segSet($('wSp'),v);});$('wSwap').onclick=()=>{Wa.swap=!Wa.swap;Wa.v=0;Wa.test=false;wUI();kick();};
+$('wReset').onclick=()=>{Wa.v=0;Wa.test=false;Wa.run=false;$('wRun').textContent='▶ 通電';$('wRun').classList.add('primary');wUI();kick();};
+tog('wNa',v=>{Wa.na=v;wUI();});$('wTest').onclick=()=>{Wa.test=!Wa.test;wUI();kick();};
+function wUI(){const h=Wa.v,o=Wa.v/2,mg=v=>nf(v/24.5,2);
+  $('wTab').innerHTML=`<tr><th></th><th style="color:var(--neg)">負極</th><th style="color:var(--pos)">正極</th></tr><tr><td>氣體</td><td><b>氫氣 H₂</b></td><td><b>氧氣 O₂</b></td></tr><tr><td>體積</td><td>${nf(h,1)} mL</td><td>${nf(o,1)} mL</td></tr>`
+    +`<tr><td>體積比＝分子數比</td><td><b>2</b></td><td><b>1</b></td></tr><tr><td>質量</td><td>${nf(h/24.5*2,2)} mg</td><td>${nf(o/24.5*32,2)} mg</td></tr><tr><td>質量比</td><td><b>1</b></td><td><b>8</b></td></tr>`
+    +`<tr><td>怎麼檢驗</td><td>點火會有爆鳴聲（可燃）</td><td>讓帶火星的線香復燃（助燃）</td></tr>`;
+  $('wSay').innerHTML=!Wa.na?'<b>純水幾乎不導電</b>，通了電也幾乎看不到氣泡。加一點氫氧化鈉（或稀硫酸）幫助導電，被分解的還是水。'
+    :Wa.v<=0?'按「通電」。接電源<b>負極</b>的那一支會收集到氫氣，接<b>正極</b>的收集到氧氣（負氫正氧）。'
+    :`${Wa.swap?'左邊接正極、右邊接負極。':'左邊接負極、右邊接正極。'}負極收集到 <b>${nf(h,1)} mL 的氫氣</b>，正極收集到 <b>${nf(o,1)} mL 的氧氣</b>，體積比永遠是 <b>2：1</b>（因為 2H₂O → 2H₂ ＋ O₂）。`
+      +`雖然氫氣體積是 2 倍，但氧分子比氫分子重 16 倍，所以質量比是 1：8。`+(Wa.test?'　檢驗：氫氣點火有「啵」的爆鳴聲；氧氣讓快熄滅的線香重新燒起來。':'');}
+TICK.water=dt=>{if(!Wa.run)return false;Wa.ph+=dt;if(Wa.na){Wa.v=Math.min(Wa.MAX,Wa.v+dt*1.1*Wa.sp);if(Wa.v>=Wa.MAX){Wa.run=false;$('wRun').textContent='▶ 通電';$('wRun').classList.add('primary');}wUI();}return Wa.run;};
+DRAW.water=()=>{const {g,W,H}=fit($('cvW'),.72,300,560),s=Math.min(W/520,H/380),ty=H*.5,by=H*.86,tw=44*s,tt=H*.16,tb=H*.74;
+  beaker(g,W*.14,W*.86,ty,by,null);
+  [[W*.36,!Wa.swap],[W*.64,Wa.swap]].forEach(([x,isNeg])=>{const vol=isNeg?Wa.v:Wa.v/2,lv=tt+10+(tb-tt-14)*vol/Wa.MAX*.98;
+    g.fillStyle=C.water;g.fillRect(x-tw/2+2,tt+4,tw-4,tb-tt-4);g.fillStyle=C.panel;g.fillRect(x-tw/2+2,tt+4,tw-4,Math.max(0,lv-tt-4));
+    g.strokeStyle=C.ink;g.lineWidth=2.2;g.beginPath();g.moveTo(x-tw/2,tb);g.lineTo(x-tw/2,tt+tw/2);g.arc(x,tt+tw/2,tw/2,Math.PI,0);g.lineTo(x+tw/2,tb);g.stroke();
+    for(let m=0;m<=20;m+=4){const yy=tt+10+(tb-tt-14)*m/Wa.MAX*.98;line(g,x+tw/2-8,yy,x+tw/2,yy,C.muted,1);}
+    rrect(g,x-5*s,tb-34*s,10*s,by-tb+22*s,2,C.carbon,null);
+    if(Wa.run&&Wa.na)for(let i=0;i<(isNeg?6:3);i++){const u=(Wa.ph*.9+i/(isNeg?6:3))%1;ball(g,x+Math.sin(i*2.3+u*5)*tw*.26,tb-30*s-(tb-30*s-lv)*u,3,'rgba(255,255,255,.75)',C.ink,.8);}
+    text(g,isNeg?'氫氣 H₂':'氧氣 O₂',x,tt-22,{size:14,bold:true,align:'center',col:isNeg?C.neg:C.pos});text(g,nf(vol,1)+' mL',x,tt-6,{size:13,align:'center',mono:true});
+    tagPN(g,x,by+38*s,!isNeg);line(g,x,by-12*s,x,by+26*s,C.wire,2.5);
+    if(Wa.test&&vol>1)text(g,isNeg?'🔥 啵！（爆鳴聲）':'🔥 線香復燃',x,tt+34,{size:12.5,bold:true,align:'center',col:C.accent,bg:C.panel});});
+  /* 電源 */
+  const py=by+38*s;line(g,W*.36+28,py,W/2-16*s,py,C.wire,2.5);line(g,W/2+16*s,py,W*.64-28,py,C.wire,2.5);
+  const nl=Wa.swap?1:-1;line(g,W/2+nl*7*s,py-7*s,W/2+nl*7*s,py+7*s,C.ink,5);line(g,W/2-nl*7*s,py-14*s,W/2-nl*7*s,py+14*s,C.ink,2.2);text(g,'直流電源',W/2,py+30*s,{size:12,col:C.muted,align:'center'});
+  if(Wa.run&&Wa.na){const a=Wa.swap?W*.64:W*.36;dotsOn(g,[[W/2+nl*20*s,py],[a-nl*(-28),py]].map(p=>p),Wa.ph*50,18,C.ec,3);}
+  if(!Wa.na)text(g,'純水幾乎不導電',W/2,ty+30,{size:14,bold:true,col:C.red,align:'center',bg:C.panel});
+  text(g,Wa.na?'水＋少量氫氧化鈉':'純水',W*.84,ty+24,{size:12,col:C.muted,align:'right'});
+};
+UI.water=wUI;
+
+/* ============ 3 電解硫酸銅與電鍍 ============ */
+const EN={c:'碳棒',cu:'銅片',key:'鐵鑰匙'},M0={c:15,cu:20,key:12},FC=63.55/(2*96485);
+const U={p:'c',n:'c',I:.5,sp:60,run:false,t:0,dep:0,dis:0,cu2:.05,ph:0};   // t：秒；dep、dis：克；cu2：莫耳
+segOn($('uP'),v=>{U.p=v;segSet($('uP'),v);uReset();});segOn($('uN'),v=>{U.n=v;segSet($('uN'),v);uReset();});
+slider('uI',v=>{U.I=v;},v=>v.toFixed(1)+' A');segOn($('uSp'),v=>{U.sp=+v;segSet($('uSp'),v);});
+function uReset(){U.t=0;U.dep=0;U.dis=0;U.cu2=.05;U.run=false;$('uRun').textContent='▶ 通電';$('uRun').classList.add('primary');uUI();kick();}
+$('uReset').onclick=uReset;$('uRun').onclick=()=>{U.run=!U.run;$('uRun').textContent=U.run?'⏸ 停止通電':'▶ 通電';$('uRun').classList.toggle('primary',!U.run);kick();};
+$('uPlate').onclick=()=>{U.p='cu';U.n='key';segSet($('uP'),'cu');segSet($('uN'),'key');uReset();};
+function uUI(){const cuA=U.p==='cu',empty=U.cu2<=1e-6;
+  $('uTab').innerHTML=`<tr><th></th><th style="color:var(--pos)">正極（${EN[U.p]}）</th><th style="color:var(--neg)">負極（${EN[U.n]}）</th></tr>`
+    +`<tr><td>發生的事</td><td>${cuA?'銅片丟掉電子，變成 Cu²⁺ 溶進溶液':'碳棒不反應，水放出<b>氧氣</b>'}</td><td>Cu²⁺ 拿到電子，變成<b>銅</b>附著上去</td></tr>`
+    +`<tr><td>質量</td><td><b>${cuA?'變輕':'不變'}</b></td><td><b>變重</b></td></tr><tr><td>看得到的現象</td><td>${cuA?'銅片越來越薄':'冒氣泡'}</td><td>表面長出紅色的銅</td></tr>`
+    +`<tr><td>溶液</td><td colspan="2">${cuA?'Cu²⁺ 一邊溶進來、一邊析出去，<b>濃度與顏色不變</b>':'Cu²⁺ 越來越少，<b>藍色變淡</b>，溶液變酸'}</td></tr>`;
+  $('uT').textContent=nf(U.t/60,1)+' 分鐘';$('uMP').textContent=f2(M0[U.p]-U.dis)+' g'+(U.dis>0?`（－${nf(U.dis,3)}）`:'');$('uMN').textContent=f2(M0[U.n]+U.dep)+' g'+(U.dep>0?`（＋${nf(U.dep,3)}）`:'');
+  $('uC').textContent=nf(U.cu2/.05*100,0)+' %';
+  const plate=U.p==='cu'&&U.n==='key';
+  $('uSay').innerHTML=(plate?'<b>這就是電鍍</b>：被鍍的鑰匙接負極，要鍍上去的銅接正極，電鍍液是含有銅離子的硫酸銅溶液。':'')
+    +(U.t<=0?'按「通電」。不管負極是什麼，Cu²⁺ 都會過去拿電子變成銅；差別在正極。'
+     :empty?'溶液裡的 Cu²⁺ 已經<b>用完</b>，溶液變成無色，負極不再有銅析出（再通電下去就變成在電解水了）。'
+     :`通電 ${nf(U.t/60,1)} 分鐘，負極多了 <b>${nf(U.dep,3)} g</b> 的銅。`+(cuA?`正極的銅片少了 ${nf(U.dis,3)} g——<b>正極減少的＝負極增加的</b>，溶液的顏色沒有變。`:'正極的碳棒質量不變，只冒出氧氣；溶液裡的 Cu²⁺ 只出不進，藍色慢慢變淡。'))
+    +(U.n==='key'&&U.p==='c'?'　鑰匙也鍍得上銅，但溶液的 Cu²⁺ 會越來越少、鍍層越來越不均勻，所以真正電鍍時正極要用銅片來補充。':'');}
+TICK.cu=dt=>{if(!U.run)return false;const st=dt*U.sp;U.ph+=dt*40*U.I;
+  if(U.cu2>1e-6||U.p==='cu'){const m=U.I*st*FC,real=U.p==='cu'?m:Math.min(m,U.cu2*63.55);U.t+=st;U.dep+=real;if(U.p==='cu')U.dis+=real;else U.cu2=Math.max(0,U.cu2-real/63.55);}
+  else U.t+=st;
+  if(U.t>3600*10){U.run=false;$('uRun').textContent='▶ 通電';$('uRun').classList.add('primary');}uUI();return U.run;};
+function keyShape(g,x,y,h,col){g.fillStyle=col;g.strokeStyle='rgba(0,0,0,.5)';g.lineWidth=1.5;const r=h*.16;g.beginPath();g.arc(x,y+r,r,0,TAU);g.fill();g.stroke();g.beginPath();g.rect(x-r*.3,y+r*1.9,r*.6,h-r*2);g.fill();g.stroke();
+  g.beginPath();g.rect(x+r*.3,y+h*.7,r*.7,r*.4);g.rect(x+r*.3,y+h*.86,r*.9,r*.4);g.fill();g.stroke();g.fillStyle=C.panel;g.beginPath();g.arc(x,y+r,r*.4,0,TAU);g.fill();}
+DRAW.cu=()=>{const {g,W,H}=fit($('cvU'),.6,300,560),s=Math.min(W/600,H/370),bx0=W*.2,bx1=W*.8,by0=H*.42,by1=H*.92,xn=W*.34,xp=W*.66,ey0=H*.26,ey1=H*.82,wy=H*.1,ew=18*s;
+  beaker(g,bx0,bx1,by0,by1,'rgb(77,171,247)',.1+.5*U.cu2/.05);text(g,'硫酸銅溶液',W/2,by1+17,{size:12,col:C.muted,align:'center'});
+  const dk=clamp(U.dep/.6,0,1);
+  /* 負極 */
+  if(U.n==='key'){line(g,xn,ey0,xn,by0+24,C.wire,2.5);keyShape(g,xn,by0+22,ey1-by0-22,'#8d959d');if(U.dep>0){g.globalAlpha=clamp(U.dep/.12,0,1);keyShape(g,xn,by0+22,ey1-by0-22,C.cu);g.globalAlpha=1;}}
+  else{rrect(g,xn-ew/2,ey0,ew,ey1-ey0,3,U.n==='c'?C.carbon:C.cu,'rgba(0,0,0,.5)',1.5);if(U.dep>0){const th=2+9*s*dk;g.globalAlpha=clamp(U.dep/.1,0,1);g.fillStyle=C.cu;[-1,1].forEach(sd=>g.fillRect(xn+sd*ew/2-(sd<0?th:0),by0+18,th,ey1-by0-18));g.fillRect(xn-ew/2,by0+18,ew,ey1-by0-18);g.globalAlpha=1;}}
+  /* 正極 */
+  const thin=U.p==='cu'?1-.5*clamp(U.dis/6,0,1)-.25*dk:1;rrect(g,xp-ew*thin/2,ey0,ew*thin,ey1-ey0,3,U.p==='c'?C.carbon:C.cu,'rgba(0,0,0,.5)',1.5);
+  if(U.run&&U.p==='c')for(let i=0;i<5;i++){const u=(U.ph/60+i/5)%1;ball(g,xp+(i%2?1:-1)*(ew/2+5),ey1-(ey1-by0-16)*u,3.5,'rgba(255,255,255,.8)',C.ink,.8);}
+  if(U.p==='c'&&U.t>0)text(g,'O₂',xp+ew/2+14,by0+8,{size:12,col:C.muted});
+  text(g,EN[U.n],xn,ey0-8,{size:14,bold:true,align:'center'});text(g,EN[U.p],xp,ey0-8,{size:14,bold:true,align:'center'});tagPN(g,xn-58*s,ey0+12,false);tagPN(g,xp+58*s,ey0+12,true);
+  /* 離子 */
+  if(U.run){const u=(U.ph/70)%1;[0,.5].forEach((o,i)=>{const uu=(u+o)%1,yy=by0+46+i*(ey1-by0-70)*.7;if(U.cu2>1e-6||U.p==='cu'){const x=xp-ew-6-(xp-xn-2*ew-12)*uu;ball(g,x,yy,10*s+2,'#4dabf7','rgba(0,0,0,.4)');text(g,'Cu²⁺',x,yy+3.5,{size:8.5,bold:true,align:'center',col:'#212529'});}
+      const x2=xn+ew+6+(xp-xn-2*ew-12)*uu;ball(g,x2,yy+24*s,10*s+2,'#ffe066','rgba(0,0,0,.4)');text(g,'SO₄²⁻',x2,yy+24*s+3.5,{size:7.5,bold:true,align:'center',col:'#212529'});});}
+  /* 電源與導線 */
+  const wn=[[W/2-18*s,wy],[xn,wy],[xn,ey0]],wp=[[xp,ey0],[xp,wy],[W/2+18*s,wy]];poly(g,wn,C.wire,2.5);poly(g,wp,C.wire,2.5);
+  line(g,W/2-8*s,wy-7*s,W/2-8*s,wy+7*s,C.ink,5);line(g,W/2+8*s,wy-14*s,W/2+8*s,wy+14*s,C.ink,2.2);text(g,'－',W/2-22*s,wy-10*s,{size:13,col:C.neg,bold:true,align:'center'});text(g,'＋',W/2+22*s,wy-10*s,{size:13,col:C.pos,bold:true,align:'center'});
+  text(g,'直流電源　'+U.I.toFixed(1)+' A',W/2,wy+32*s,{size:12,col:C.muted,align:'center'});
+  if(U.run){dotsOn(g,wn,U.ph,24,C.ec,3.2);dotsOn(g,wp,U.ph,24,C.ec,3.2);}
+};
+UI.cu=uUI;
+
+/* ============ 4 鉛蓄電池 ============ */
+const Pb={mode:'dis',run:false,soc:1,wrong:false,ph:0};
+segOn($('pMode'),v=>{Pb.mode=v;segSet($('pMode'),v);Pb.run=false;pBtn();pUI();kick();});
+const pBtn=()=>{$('pRun').textContent=Pb.run?'⏸ 暫停':'▶ 開始';$('pRun').classList.toggle('primary',!Pb.run);};
+$('pRun').onclick=()=>{Pb.run=!Pb.run;pBtn();kick();};tog('pWrong',v=>{Pb.wrong=v;pUI();});
+function pUI(){const d=1-Pb.soc,dn=1.10+.18*Pb.soc;$('pSoc').textContent=nf(Pb.soc*100,0)+' %';$('pD').textContent=dn.toFixed(2)+' g/cm³';
+  $('pN').textContent=`${f2(100+24*d)} g（${d<.02?'鉛':'鉛＋硫酸鉛'}）`;$('pP').textContent=`${f2(100+16*d)} g（${d<.02?'二氧化鉛':'二氧化鉛＋硫酸鉛'}）`;
+  $('pArrow').textContent=Pb.run&&!(Pb.mode==='chg'&&Pb.wrong)?(Pb.mode==='dis'?'↓ 放電':'↑ 充電'):'⇌';
+  $('pSay').innerHTML=Pb.mode==='dis'
+    ?(Pb.soc<=.02?'電快用完了：兩塊極板表面都蓋滿白色的硫酸鉛，硫酸也變得很稀（密度 1.10）。該充電了。':'<b>放電</b>：鉛板（負極）送出電子，經過燈泡流到二氧化鉛板（正極）。兩塊極板都和硫酸反應，表面生成白色的<b>硫酸鉛</b>，所以<b>兩極都變重</b>；硫酸被消耗、又生成水，<b>濃度和密度都下降</b>。')
+    :(Pb.wrong?'<b>接反了</b>：充電器的正極接到電池的負極，沒辦法充電，還可能弄壞電池。充電一定要<b>正接正、負接負</b>。'
+      :Pb.soc>=.98?'充飽了：極板恢復成鉛和二氧化鉛，硫酸濃度也回到原本的樣子（密度 1.28）。':'<b>充電</b>：充電器把電子從正極抽走、推進負極，反應倒過來走。硫酸鉛變回鉛（負極）和二氧化鉛（正極），<b>兩極都變輕</b>；硫酸重新生成，<b>濃度和密度回升</b>。');}
+TICK.pb=dt=>{if(!Pb.run)return false;Pb.ph+=dt*60;if(Pb.mode==='dis'){Pb.soc=Math.max(0,Pb.soc-dt/14);if(Pb.soc<=0)Pb.run=false;}else if(!Pb.wrong){Pb.soc=Math.min(1,Pb.soc+dt/14);if(Pb.soc>=1)Pb.run=false;}
+  if(!Pb.run)pBtn();pUI();return Pb.run;};
+DRAW.pb=()=>{const {g,W,H}=fit($('cvP'),.6,300,560),s=Math.min(W/600,H/370),bx0=W*.14,bx1=W*.66,by0=H*.4,by1=H*.92,xn=W*.28,xp=W*.52,ey0=H*.28,ey1=H*.84,wy=H*.1,ew=34*s,d=1-Pb.soc;
+  beaker(g,bx0,bx1,by0,by1,'rgb(250,176,5)',.08+.22*Pb.soc);text(g,'稀硫酸',(bx0+bx1)/2,by1+17,{size:12,col:C.muted,align:'center'});
+  [[xn,'#868e96','Pb','鉛板',false],[xp,'#5c3d2e','PbO₂','二氧化鉛板',true]].forEach(([x,col,f,nm,pos])=>{rrect(g,x-ew/2,ey0,ew,ey1-ey0,3,col,'rgba(0,0,0,.5)',1.5);
+    g.globalAlpha=clamp(d,0,1)*.9;g.fillStyle='#f8f9fa';g.fillRect(x-ew/2-3,by0+18,ew+6,ey1-by0-18);g.globalAlpha=1;if(d>.05)text(g,'PbSO₄',x,(by0+ey1)/2+10,{size:11,bold:true,align:'center',col:'#495057'});
+    text(g,f,x,ey0-22,{size:15,bold:true,align:'center'});text(g,nm,x,ey0-7,{size:11,col:C.muted,align:'center'});tagPN(g,x,ey1+16*s>by1?by1-12:ey1+14*s,pos);});
+  /* 上方：燈泡或充電器 */
+  const mid=(xn+xp)/2,on=Pb.run&&!(Pb.mode==='chg'&&Pb.wrong),wn=[[xn,ey0-34],[xn,wy],[mid-24*s,wy]],wp=[[mid+24*s,wy],[xp,wy],[xp,ey0-34]];poly(g,wn,C.wire,2.5);poly(g,wp,C.wire,2.5);
+  if(Pb.mode==='dis'){bulb(g,mid,wy,17*s,on?.3+.7*Pb.soc:0);if(on){dotsOn(g,wn,Pb.ph,24,C.ec,3.2);dotsOn(g,wp,Pb.ph,24,C.ec,3.2);arrow(g,xn+10,wy-16*s,xn+60*s,wy-16*s,C.ec,2.5);text(g,'e⁻',xn+10,wy-24*s,{size:12,bold:true,col:C.ec});}}
+  else{rrect(g,mid-30*s,wy-18*s,60*s,36*s,6,C.panel,C.ink,2);text(g,'充電器',mid,wy+4,{size:12,bold:true,align:'center'});const l=Pb.wrong?'＋':'－',r=Pb.wrong?'－':'＋';
+    text(g,l,mid-40*s,wy-12*s,{size:14,bold:true,align:'center',col:Pb.wrong?C.pos:C.neg});text(g,r,mid+40*s,wy-12*s,{size:14,bold:true,align:'center',col:Pb.wrong?C.neg:C.pos});
+    if(on){dotsOn(g,wn.slice().reverse(),Pb.ph,24,C.ec,3.2);dotsOn(g,wp.slice().reverse(),Pb.ph,24,C.ec,3.2);arrow(g,xn+60*s,wy-26*s,xn+10,wy-26*s,C.ec,2.5);text(g,'e⁻',xn+62*s,wy-30*s,{size:12,bold:true,col:C.ec});}
+    if(Pb.wrong)text(g,'接反了！',mid,wy+40*s,{size:14,bold:true,col:C.red,align:'center'});}
+  /* 比重計 */
+  const hx=W*.84,ht=H*.3,hb=H*.9,dn=1.10+.18*Pb.soc;g.fillStyle=C.water;g.fillRect(hx-22*s,ht+30,44*s,hb-ht-30);g.globalAlpha=.08+.22*Pb.soc;g.fillStyle='rgb(250,176,5)';g.fillRect(hx-22*s,ht+30,44*s,hb-ht-30);g.globalAlpha=1;
+  g.strokeStyle=C.ink;g.lineWidth=2;g.strokeRect(hx-22*s,ht,44*s,hb-ht);const fy=ht+30+(hb-ht-30)*(.18+.3*(1-Pb.soc));rrect(g,hx-5*s,fy-70*s,10*s,70*s,3,C.panel,C.ink,1.5);rrect(g,hx-11*s,fy,22*s,60*s,8,C.accent,C.ink,1.5);
+  text(g,'比重計',hx,ht-22,{size:12,col:C.muted,align:'center'});text(g,dn.toFixed(2),hx,ht-6,{size:15,bold:true,align:'center',mono:true});text(g,'密度越小，沉得越深',hx,hb+17,{size:11,col:C.muted,align:'center'});
+};
+UI.pb=pUI;
+B.start();
+})();
+</script>
+</body>
+</html>
