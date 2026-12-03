@@ -69,6 +69,8 @@
     <div class="panel">
       <div class="toolbar">
         <button class="btn primary" id="clPlay">▶ 持續測量</button>
+        <span class="tlabel">速度</span>
+        <span class="seg" id="clSpd"><button data-v="2" aria-pressed="true">每秒 2 次</button><button data-v="20" aria-pressed="false">20 次</button><button data-v="300" aria-pressed="false">300 次</button><button data-v="5000" aria-pressed="false">很快</button></span>
         <button class="btn" id="clShot">＋ 測 200 次</button>
         <button class="btn" id="clClr">⟲ 清空</button>
         <span class="tlabel">軌域</span>
@@ -334,7 +336,7 @@ function sample(key,cnt){const o=ORB[key],rd=radial(o.n,o.l),A=ANG[o.a],out=new 
   return out;}
 
 /* ===================== 實驗台 1：軌道 vs 軌域 ===================== */
-const CL={orb:'1s',pts:[],run:false,q:90,bd:true,bohr:true,ph:0,acc:0};
+const CL={orb:'1s',pts:[],run:false,q:90,bd:true,bohr:true,ph:0,acc:0,spd:2,frac:0,flash:[]};
 const CLMAP={'1s':'1s','2s':'2s','2p':'2pz'};
 function clAdd(k){const key=CLMAP[CL.orb],s=sample(key,k);
   for(let i=0;i<k;i++)CL.pts.push([s[i*4],s[i*4+1],s[i*4+2],s[i*4+3]]);
@@ -366,6 +368,10 @@ function drawCl(){const o=ORB[CLMAP[CL.orb]],rd=radial(o.n,o.l),{g,w,h}=fit($('c
     g.fillStyle=p[3]>0?C.pos:C.neg;g.globalAlpha=.42;
     g.fillRect(px-.9,py-.9,1.8,1.8);}
   g.restore();
+  // 剛量到的那一次：畫一個會縮小淡出的圈，慢速時才看得出「這一次電子出現在這裡」
+  for(const f of CL.flash){const life=CL.spd<=2?.9:.45,u=f.t/life,px=cx2+f.p[0]*sc,py=cy-f.p[2]*sc;
+    g.save();g.globalAlpha=1-u;g.strokeStyle=C.accent;g.lineWidth=2.4;g.beginPath();g.arc(px,py,4+16*(1-u),0,Math.PI*2);g.stroke();
+    g.fillStyle=f.p[3]>0?C.pos:C.neg;g.globalAlpha=1;g.beginPath();g.arc(px,py,3.2,0,Math.PI*2);g.fill();g.restore();}
   g.fillStyle=C.ink;g.beginPath();g.arc(cx2,cy,4,0,7);g.fill();
   if(CL.bd){g.save();g.strokeStyle=C.accent;g.lineWidth=2.2;g.setLineDash([7,5]);
     g.beginPath();g.arc(cx2,cy,R90*sc,0,7);g.stroke();g.restore();
@@ -796,7 +802,10 @@ const kick=()=>{need=true;};
 window.kick=kick;
 function loop(t){const dt=Math.min(.05,(t-last)/1000||0);last=t;
   if(BENCH==='cloud'){
-    if(CL.run){clAdd(90);need=true;}
+    if(CL.run){CL.frac+=dt*CL.spd;const k=Math.min(120,Math.floor(CL.frac));
+      if(k>0){CL.frac-=k;clAdd(k);if(CL.spd<=20)CL.pts.slice(-k).forEach(p=>CL.flash.push({p,t:0}));}
+      need=true;}
+    if(CL.flash.length){CL.flash.forEach(f=>f.t+=dt);CL.flash=CL.flash.filter(f=>f.t<(CL.spd<=2?.9:.45));need=true;}
     CL.ph+=dt*1.5;if(CL.bohr)need=true;
     if(need){drawCl();clSay();need=false;}}
   else if(BENCH==='shape'){
@@ -820,6 +829,7 @@ segOn($('clOrb'),v=>{CL.orb=v;segSet($('clOrb'),v);CL.pts=[];CL.acc=0;clAdd(6000
 $('clPlay').onclick=()=>{CL.run=!CL.run;$('clPlay').textContent=CL.run?'⏸ 暫停':'▶ 持續測量';
   $('clPlay').classList.toggle('primary',!CL.run);kick();};
 $('clShot').onclick=()=>{clAdd(200);kick();};
+segOn($('clSpd'),v=>{CL.spd=+v;CL.frac=0;segSet($('clSpd'),v);kick();});
 $('clClr').onclick=()=>{CL.pts=[];CL.acc=0;kick();};
 $('clP').oninput=e=>{CL.q=+e.target.value;$('clPo').textContent=CL.q+'%';kick();};
 $('clB').onchange=e=>{CL.bd=e.target.checked;kick();};
