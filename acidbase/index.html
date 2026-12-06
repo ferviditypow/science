@@ -355,7 +355,7 @@ function drawCup(g,c,w,h,cpt){const s=SUBOF(c.sub),st=c.st;
   const nCell=clamp(Math.round(c.V/1.5),1,6);
   g.fillStyle=C.panel;g.fillRect(bat-8-nCell*6,cy-13,16+nCell*12,26);
   for(let c2=0;c2<nCell;c2++){const bxx=bat-nCell*6+c2*12+3;
-    line(g,bxx,cy-12,bxx,cy+12,wi,3.2);line(g,bxx+6,cy-6,bxx+6,cy+6,wi,2);}
+    line(g,bxx,cy-6,bxx,cy+6,wi,3.4);line(g,bxx+6,cy-12,bxx+6,cy+12,wi,1.8);}
   text(g,c.V.toFixed(1)+' V',bat,cy-24,C.accent,12,'center',700,true);
   text(g,'－',bat-nCell*6-4,cy+24,C.muted,12,'center',700);
   text(g,'＋',bat+nCell*6+4,cy+24,C.muted,12,'center',700);
