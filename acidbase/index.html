@@ -28,6 +28,9 @@
 .subtab th{background:var(--accent-soft);font-weight:700}
 .subtab tr.on td{background:var(--accent-soft);font-weight:700}
 .subtab td.l{text-align:left}
+#elCmp th,#elCmp td{white-space:nowrap}
+.subtab tr.cur td{background:var(--accent-soft);font-weight:700}
+.subtab td.go{color:var(--green);font-weight:700}.subtab td.no{color:var(--red);font-weight:700}
 .calc{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-family:var(--f-mono);font-size:1.02rem}
 .calc input{width:70px;padding:6px 8px;border:1.5px solid var(--line);border-radius:7px;background:var(--panel);
   color:var(--ink);font:600 1rem var(--f-mono);text-align:center;min-height:var(--tap)}
@@ -64,6 +67,17 @@
   <section class="bench" id="b-elec">
     <div class="panel">
       <div class="toolbar">
+        <span class="tlabel">幾杯一起看</span>
+        <span class="seg" id="elN"><button data-v="1" aria-pressed="true">1 杯</button><button data-v="2">2 杯</button><button data-v="3">3 杯</button><button data-v="4">4 杯</button></span>
+        <span class="tlabel" id="elCurL" hidden>下面的設定改的是</span><span class="seg" id="elCur" hidden></span>
+      </div>
+      <div class="toolbar" id="elCombo">
+        <span class="tlabel">一次排好</span>
+        <span class="chip" data-c="sw">強／弱／非電解質</span><span class="chip" data-c="st">NaCl 固態／熔融／水溶液</span>
+        <span class="chip" data-c="hcl">HCl 純液態 vs 水溶液</span><span class="chip" data-c="cc">NaCl 濃度 0.1／1／6 M</span>
+        <span class="chip" data-c="vv">NaCl 電壓 1.5／4.5／9 V</span><span class="chip" data-c="ab">酸／鹼／鹽</span>
+      </div>
+      <div class="toolbar">
         <span class="tlabel">放進去的東西</span>
         <span class="seg" id="elSub"></span>
       </div>
@@ -81,6 +95,7 @@
         <span class="chip" data-p="HAc|l|1">冰醋酸</span>
       </div>
       <div class="cbox"><canvas class="cv" id="cvEl" aria-label="電解質導電實驗"></canvas></div>
+      <div id="elCmpBox" hidden style="overflow-x:auto;margin:8px 0 4px"><table class="subtab" id="elCmp"></table></div>
       <p class="hint">電路：電池 → 安培計 → 燈泡 → 兩根鉑電極。<b>電流隨電壓成正比</b>（歐姆定律），但<b>會不會導電</b>完全由溶液裡有沒有離子決定——電壓再大，糖水還是 0。看粒子的時候注意這個差別：<b>電壓變大 → 每顆離子跑得更快</b>（電場變強）；<b>濃度變大 → 離子變多，但每顆的速度不變</b>。兩者都會讓電流變大，但原因不一樣。溶液裡<b>有可以自由移動的離子</b>才會形成電流：正離子往負極跑、負離子往正極跑。電流大小看的是<b>離子的總量</b>，所以同樣 1.0 M，完全解離的強電解質電流大、只解離一點點的弱電解質電流很小。<b>「純液態」不是只有一種</b>：離子化合物要加熱到幾百度才熔化（熔融態，整杯都是離子，導電）；氯化氫、氨要冷卻到零下才液化（只有分子，不導電）；醋酸、乙醇室溫就是液體（也只有分子，不導電）。</p>
     </div>
     <div class="verdict" id="elSay"></div>
@@ -93,7 +108,7 @@
           <li><b>非電解質</b>（蔗糖、乙醇）：溶在水裡仍然是完整的分子，沒有離子，所以水溶液也不導電。</li>
         </ul>
       </section>
-      <section class="panel box"><p class="ptitle">現在這一杯</p><dl class="kv" id="elKV"></dl>
+      <section class="panel box"><p class="ptitle" id="elKVt">現在這一杯</p><dl class="kv" id="elKV"></dl>
         <div style="overflow-x:auto;margin-top:10px"><table class="subtab" id="elTab"></table></div>
       </section>
     </div>
@@ -292,28 +307,30 @@ function current(s,Cc,st,V){/* 相對電流：1.0 M NaCl 在 1.5 V 時 ＝ 1.00�
   return s.ions.reduce((t,[,z,lam])=>t+Cc*a*Math.abs(z)*lam,0)/126*k;}
 
 /* ===================== 1 電解質與導電 ===================== */
-const EL={sub:'NaCl',st:'aq',C:1,V:1.5,zoom:true,wat:true,t:0,pts:null};
+const mkCup=(sub,st,C,V)=>({sub,st,C,V,zoom:true,wat:true,pts:null});
+const CUPS=[mkCup('NaCl','aq',1,1.5),mkCup('HAc','aq',1,1.5),mkCup('sug','aq',1,1.5),mkCup('NaCl','s',1,1.5)];
+let EL=CUPS[0],ELN=1,ELT=0,ELLAY=null;
 function elAvail(s,st){
   if(st==='s')return false;
   if(st==='l')return !!(s.liq&&s.ty==='ion');
   return s.el!=='non';}
-function elMake(){const s=SUBOF(EL.sub),P={w:[],i:[],m:[]},Z=EL.zoom;
+function elMake(c=EL){const s=SUBOF(c.sub),P={w:[],i:[],m:[]},Z=c.zoom;
   const mk=(n,k0)=>Array.from({length:n},(_,i)=>({x:hsh(i,k0),y:hsh(i,k0+1),
     v:.3+hsh(i,k0+2)*.9,ph:hsh(i,k0+3)*6.28}));
-  if(EL.st==='l'){
+  if(c.st==='l'){
     if(s.ty==='ion'){const n=Z?70:190;P.i=mk(n,1).map((p,i)=>(p.pos=i%2===0,p));}
     else P.m=mk(Z?60:160,5);}
-  else if(EL.st==='aq'){
-    if(EL.wat)P.w=mk(Z?34:92,9);
-    const unit=clamp(Math.round((Z?6:16)*EL.C),1,Z?18:48);
+  else if(c.st==='aq'){
+    if(c.wat)P.w=mk(Z?34:92,9);
+    const unit=clamp(Math.round((Z?6:16)*c.C),1,Z?18:48);
     if(s.el==='strong'){P.i=mk(unit*2,13).map((p,i)=>(p.pos=i%2===0,p));}
     else if(s.el==='weak'){
       const pair=Math.max(1,Math.round(unit*.22));
       P.i=mk(pair*2,13).map((p,i)=>(p.pos=i%2===0,p));
       P.m=mk(Math.max(1,unit-pair),17);}
     else P.m=mk(unit,17);}
-  EL.pts=P;}
-elMake();
+  c.pts=P;}
+CUPS.forEach(c=>elMake(c));
 function flame(g,x,y,sc,t,i){const H=22*sc,W=10*sc;
   const f=1+Math.sin(t*5+i*2.1)*.12;
   g.save();g.beginPath();g.moveTo(x,y-H*f);
@@ -324,22 +341,22 @@ function flame(g,x,y,sc,t,i){const H=22*sc,W=10*sc;
   g.bezierCurveTo(x+W*.45,y-H*.3*f,x+W*.4,y,x,y);
   g.bezierCurveTo(x-W*.4,y,x-W*.45,y-H*.3*f,x,y-H*.55*f);g.closePath();
   g.fillStyle='rgba(255,220,90,.9)';g.fill();g.restore();}
-function drawEl(){const s=SUBOF(EL.sub),st=EL.st,{g,w,h}=fit($('cvEl'),.50,340,600);
+function drawCup(g,c,w,h,cpt){const s=SUBOF(c.sub),st=c.st;
   g.fillStyle=C.panel;g.fillRect(0,0,w,h);
-  const on=elAvail(s,st),I=on?current(s,EL.C,st,EL.V):0,br=clamp(Math.pow(I/1.6,.55),0,1);
+  const on=elAvail(s,st),I=on?current(s,c.C,st,c.V):0,br=clamp(Math.pow(I/1.6,.55),0,1);
   const hot=st==='l'&&s.liq&&s.liq.m==='hot',cold=st==='l'&&s.liq&&s.liq.m==='cold';
-  const bw=Math.min(w*.52,430),bx=(w-bw)/2,btop=Math.round(h*.30),bbot=h-(hot?58:40),bh=bbot-btop;
-  const exL=bx+bw*.3,exR=bx+bw*.7,wi=C.wire;
+  const bw=cpt?w*.8:Math.min(w*.52,430),bx=(w-bw)/2,btop=cpt?Math.round(Math.max(h*.30,Math.min(46,h*.10)+18+82)):Math.round(h*.30),bbot=h-(hot?58:40),bh=bbot-btop;
+  const exL=bx+bw*(cpt?.2:.3),exR=bx+bw*(cpt?.8:.7),wi=C.wire;
   /* ---- 電路（單一串聯迴路） ---- */
-  const cy=Math.round(Math.min(46,h*.10));
+  const cy=Math.round(Math.min(46,h*.10))+(cpt?18:0);
   line(g,exL,cy,exR,cy,wi,2.4);
   line(g,exL,cy,exL,btop+6,wi,2.4);line(g,exR,cy,exR,btop+6,wi,2.4);
-  const bat=bx+bw*.3+(bw*.4)*.16,ax=bx+bw*.5,lx=bx+bw*.5+(bw*.4)*.46;
-  const nCell=clamp(Math.round(EL.V/1.5),1,6);
+  const bat=exL+(exR-exL)*.16,ax=(exL+exR)/2,lx=exL+(exR-exL)*.84;
+  const nCell=clamp(Math.round(c.V/1.5),1,6);
   g.fillStyle=C.panel;g.fillRect(bat-8-nCell*6,cy-13,16+nCell*12,26);
   for(let c2=0;c2<nCell;c2++){const bxx=bat-nCell*6+c2*12+3;
     line(g,bxx,cy-12,bxx,cy+12,wi,3.2);line(g,bxx+6,cy-6,bxx+6,cy+6,wi,2);}
-  text(g,EL.V.toFixed(1)+' V',bat,cy-24,C.accent,12,'center',700,true);
+  text(g,c.V.toFixed(1)+' V',bat,cy-24,C.accent,12,'center',700,true);
   text(g,'－',bat-nCell*6-4,cy+24,C.muted,12,'center',700);
   text(g,'＋',bat+nCell*6+4,cy+24,C.muted,12,'center',700);
   dot(g,ax,cy,23,C.panel,wi,2.2);
@@ -352,13 +369,13 @@ function drawEl(){const s=SUBOF(EL.sub),st=EL.st,{g,w,h}=fit($('cvEl'),.50,340,6
   text(g,br>.6?'很亮':br>.25?'亮':br>.06?'微亮':'不亮',lx,cy-27,br>.06?C.accent:C.muted,11,'center',700);
   /* ---- 容器 ---- */
   if(hot){/* 坩堝＋酒精燈 */
-    for(let k=0;k<3;k++)flame(g,bx+bw*(.3+k*.2),bbot+34,bh/190+.75,EL.t,k);
+    for(let k=0;k<3;k++)flame(g,bx+bw*(.3+k*.2),bbot+34,bh/190+.75,ELT,k);
     rrect(g,bx+bw*.22,bbot+34,bw*.56,10,4,C.dark?'#495057':'#adb5bd',null);
     g.save();g.beginPath();g.moveTo(bx-6,btop);g.lineTo(bx+bw+6,btop);
     g.lineTo(bx+bw-10,bbot);g.lineTo(bx+10,bbot);g.closePath();
     g.fillStyle=C.dark?'rgba(255,140,30,.26)':'rgba(255,160,60,.30)';g.fill();
     g.strokeStyle=C.dark?'#868e96':'#868e96';g.lineWidth=4;g.stroke();g.restore();
-    text(g,'坩堝（陶瓷）',bx-10,btop+bh*.72,C.muted,11,'right',500);
+    if(!cpt)text(g,'坩堝（陶瓷）',bx-10,btop+bh*.72,C.muted,11,'right',500);
 }
   else if(cold){/* 冷卻浴 */
     rrect(g,bx-14,btop-6,bw+28,bh+16,12,C.dark?'rgba(120,180,230,.14)':'rgba(190,225,250,.55)',C.glass,2);
@@ -368,15 +385,15 @@ function drawEl(){const s=SUBOF(EL.sub),st=EL.st,{g,w,h}=fit($('cvEl'),.50,340,6
     for(let k=0;k<4;k++)rrect(g,bx+10+hsh(k,63)*(bw-34),btop-5,12,9,3,
       C.dark?'rgba(200,235,255,.5)':'rgba(255,255,255,.9)','rgba(140,190,230,.8)',1);
     rrect(g,bx,btop,bw,bh,10,C.dark?'rgba(80,140,190,.2)':'rgba(205,235,255,.6)',C.glass,2.6);
-    text(g,'冷卻浴',bx-20,btop+bh*.72,C.muted,11,'right',500);}
+    if(!cpt)text(g,'冷卻浴',bx-20,btop+bh*.72,C.muted,11,'right',500);}
   else{rrect(g,bx,btop,bw,bh,10,st==='s'?'transparent':(C.dark?'rgba(80,140,190,.2)':'rgba(165,216,255,.4)'),C.glass,2.6);}
   const liqTop=btop+(st==='s'?bh*.5:(st==='l'?bh*.10:bh*.2));
   if(st!=='s'&&!hot)line(g,bx+3,liqTop,bx+bw-3,liqTop,C.glass,1.6);
   /* 標題與溫度 */
   const title=st==='s'?s.f+'　固態粉末'
     :st==='l'?s.f+'　純液態'
-    :s.f+'　溶於水（'+EL.C.toFixed(2)+' M）';
-  text(g,title,bx+bw/2,btop-30,C.ink,14,'center',700);
+    :s.f+'　溶於水（'+c.C.toFixed(2)+' M）';
+  text(g,title,bx+bw/2,btop-30,C.ink,cpt?13:14,'center',700);
   const sub2=st==='l'?(s.liq?s.liq.d+'（'+s.liq.t+'）':'')
     :st==='aq'?'水分子把它拆開／包起來':'室溫下的晶體';
   if(sub2)text(g,sub2,bx+bw/2,btop-13,hot?'#e8590c':cold?'#1c7ed6':C.muted,12,'center',600);
@@ -386,16 +403,16 @@ function drawEl(){const s=SUBOF(EL.sub),st=EL.st,{g,w,h}=fit($('cvEl'),.50,340,6
     rrect(g,x-9,edTop,18,edBot-edTop,3,C.dark?'#868e96':'#ced4da',wi,1.6);
     rrect(g,x-13,edTop-2,26,20,5,C.panel,c,1.8);
     text(g,p,x,edTop+8,c,14,'center',700);});
-  text(g,'鉑電極',bx-(hot?12:cold?24:6),edTop+8,C.muted,11,'right',500);
+  if(!cpt)text(g,'鉑電極',bx-(hot?12:cold?24:6),edTop+8,C.muted,11,'right',500);
   /* ---- 粒子 ---- */
   const px0=bx+16,px1=bx+bw-16,py0=liqTop+14,py1=bbot-14;
-  const P=EL.pts,tot=Math.max(1,P.w.length+P.i.length+P.m.length);
-  const R=clamp(Math.sqrt((px1-px0)*(py1-py0)/(tot*(EL.zoom?9:26))),3.4,13);
+  const P=c.pts,tot=Math.max(1,P.w.length+P.i.length+P.m.length);
+  const R=clamp(Math.sqrt((px1-px0)*(py1-py0)/(tot*(c.zoom?9:26))),3.4,13);
   g.save();g.beginPath();
   if(hot){g.moveTo(bx-2,btop+2);g.lineTo(bx+bw+2,btop+2);g.lineTo(bx+bw-13,bbot-3);g.lineTo(bx+13,bbot-3);g.closePath();}
   else g.rect(bx+2,btop+2,bw-4,bh-4);
   g.clip();
-  if(st==='s'){const cols=EL.zoom?9:15,rows=EL.zoom?5:7,RR=EL.zoom?10:6;
+  if(st==='s'){const cols=c.zoom?9:15,rows=c.zoom?5:7,RR=c.zoom?10:6;
     const gw=Math.min(bw*.66,cols*RR*2.3),gh=rows*RR*2.3,gx=bx+(bw-gw)/2,gy=bbot-gh-18;
     for(let r=0;r<rows;r++)for(let c2=0;c2<cols;c2++){
       const x=gx+(c2+.5)*gw/cols,y=gy+(r+.5)*gh/rows;
@@ -404,29 +421,39 @@ function drawEl(){const s=SUBOF(EL.sub),st=EL.st,{g,w,h}=fit($('cvEl'),.50,340,6
   else{
     /* 漂移速率由電場（電壓）決定，與離子多少無關：
        濃度只改變「離子數」＝電流變大，每顆離子的速度不變；電壓才會讓每顆跑得更快 */
-    const drift=on?clamp(EL.V/1.5*.055,.015,.42):0,span=px1-px0-20;
-    const jig=(p,k)=>Math.cos(EL.t*p.v*.6+p.ph*1.7)*(EL.zoom?6:3.5);
-    for(const p of P.w)dot(g,px0+p.x*(px1-px0)+Math.sin(EL.t*p.v*.5+p.ph)*5,
+    const drift=on?clamp(c.V/1.5*.055,.015,.42):0,span=px1-px0-20;
+    const jig=(p,k)=>Math.cos(ELT*p.v*.6+p.ph*1.7)*(c.zoom?6:3.5);
+    for(const p of P.w)dot(g,px0+p.x*(px1-px0)+Math.sin(ELT*p.v*.5+p.ph)*5,
       py0+p.y*(py1-py0)+jig(p),R*.62,C.dark?'#3d5c75':'#bcdcf5','rgba(0,0,0,.05)',.8);
-    for(const p of P.m)dot(g,px0+p.x*(px1-px0)+Math.sin(EL.t*p.v*.7+p.ph)*(EL.zoom?8:4),
+    for(const p of P.m)dot(g,px0+p.x*(px1-px0)+Math.sin(ELT*p.v*.7+p.ph)*(c.zoom?8:4),
       py0+p.y*(py1-py0)+jig(p),R*.92,C.mol,C.line,1.1);
     for(const p of P.i){let x;
-      if(drift>0){let t=(p.x+EL.t*drift*p.v*(p.pos?-1:1))%1;if(t<0)t+=1;x=px0+10+t*span;}
-      else x=px0+p.x*(px1-px0)+Math.sin(EL.t*p.v*.8+p.ph)*6;
+      if(drift>0){let t=(p.x+ELT*drift*p.v*(p.pos?-1:1))%1;if(t<0)t+=1;x=px0+10+t*span;}
+      else x=px0+p.x*(px1-px0)+Math.sin(ELT*p.v*.8+p.ph)*6;
       ionDot(g,x,py0+p.y*(py1-py0)+jig(p),R,p.pos);}}
   g.restore();
   /* ---- 圖例 ---- */
   const lgy=bbot+(hot?34:16);let lgx=bx;
   const leg=(col,txt,ring)=>{dot(g,lgx+6,lgy-2,6,col,ring?C.line:null,1);
-    text(g,txt,lgx+16,lgy,C.ink,12,'left',600);lgx+=22+txt.length*12.5;};
+    text(g,txt,lgx+16,lgy,C.ink,cpt?11:12,'left',600);lgx+=22+txt.length*(cpt?11:12.5);};
   if(st==='s')text(g,s.ty==='ion'?'●＋／●－ 是被固定住的離子':'●是分子',bx,lgy,C.muted,12,'left',600);
   else{
     if(P.i.length){leg(C['ion-p'],s.ions[0][0]);leg(C['ion-n'],s.ions[1][0]);}
     if(P.m.length)leg(C.mol,(s.el==='weak'?'未解離的 ':'')+s.f);
     if(P.w.length)leg(C.dark?'#3d5c75':'#bcdcf5','水分子',true);
-    if(!P.i.length)text(g,'　→ 沒有離子，不導電',lgx,lgy,C.red,12,'left',700);}
+    if(!P.i.length)text(g,cpt?' → 不導電':'　→ 沒有離子，不導電',lgx,lgy,C.red,12,'left',700);}
   if(st==='aq'&&s.el==='weak')
-    text(g,`※ 畫面上的離子比例已放大，實際只解離 ${(alphaOf(s,EL.C)*100).toFixed(2)}%`,bx+bw,lgy,C.muted,11,'right',500);}
+    text(g,`※ 離子比例已放大，實際只解離 ${(alphaOf(s,c.C)*100).toFixed(2)}%`,cpt?bx:bx+bw,cpt?lgy+17:lgy,C.muted,11,cpt?'left':'right',500);}
+function elLayout(W){const n=ELN;if(n===1)return{cols:1,rows:1};const cols=n===2?2:W>=1000?n:(n===3&&W>=700?3:2);return{cols,rows:Math.ceil(n/cols)};}
+function drawEl(){const cv=$('cvEl'),W0=cv.parentElement.clientWidth||800,L=elLayout(W0),rw0=W0/L.cols,
+    rh0=ELN===1?clamp(W0*.5,340,600):clamp(rw0*1.12,330,470),{g,w,h}=fit(cv,L.rows*rh0/W0,L.rows*Math.min(rh0,330),L.rows*rh0+40);
+  g.fillStyle=C.panel;g.fillRect(0,0,w,h);
+  if(ELN===1){drawCup(g,CUPS[0]===EL?EL:CUPS[0],w,h,false);ELLAY=null;return;}
+  const rw=w/L.cols,rh=h/L.rows;ELLAY={cols:L.cols,rw,rh};
+  for(let k=0;k<ELN;k++){const x=(k%L.cols)*rw,y=Math.floor(k/L.cols)*rh;g.save();g.translate(x,y);g.beginPath();g.rect(0,0,rw,rh);g.clip();
+    const sc=Math.min(1,rw/300);g.scale(sc,sc);drawCup(g,CUPS[k],rw/sc,rh/sc,true);g.restore();const on=CUPS[k]===EL;
+    rrect(g,x+4,y+4,rw-8,rh-8,12,null,on?C.accent:C.line,on?3:1.2);
+    rrect(g,x+10,y+10,54,24,8,on?C.accent:C.panel,on?null:C.line,1.2);text(g,'第 '+(k+1)+' 杯',x+37,y+22,on?'#fff':C.ink,12,'center',700);}}
 function ionDot(g,x,y,r,pos){dot(g,x,y,r,pos?C['ion-p']:C['ion-n'],'rgba(0,0,0,.12)',1);
   text(g,pos?'＋':'－',x,y,'#fff',r*1.15,'center',700);}
 function elSay(){const s=SUBOF(EL.sub),st=EL.st,on=elAvail(s,st),I=on?current(s,EL.C,st,EL.V):0,a=alphaOf(s,EL.C);
@@ -443,7 +470,7 @@ function elSay(){const s=SUBOF(EL.sub),st=EL.st,on=elAvail(s,st),I=on?current(s,
     else if(s.el==='strong')v+=`<b>強電解質</b>，幾乎 100% 解離成 ${s.ions[0][0]} 與 ${s.ions[1][0]}。`;
     else v+=`<b>弱電解質</b>，${EL.C.toFixed(2)} M 時只解離 <b>${(a*100).toFixed(2)}%</b>，`
       +`大部分還是 ${s.f} 分子，所以同濃度的電流遠小於強電解質。`;}
-  $('elSay').innerHTML=v;
+  $('elSay').innerHTML=(ELN>1?`<b>第 ${CUPS.indexOf(EL)+1} 杯</b>　`:'')+v;elCmp();
   const ref=current(SUBOF('NaCl'),EL.C,'aq',EL.V);
   $('elKV').innerHTML=[['物質',s.f+'（'+s.nm+'）'],['鍵結類型',s.ty==='ion'?'離子化合物':'分子化合物'],
     ['電解質分類',{strong:'強電解質',weak:'弱電解質',non:'非電解質'}[s.el]],
@@ -746,7 +773,7 @@ function nuSay(){const S=titr(),[salt,acidity]=saltName();
 let BENCH='elec',need=true,last=0;
 const kick=()=>{need=true;};
 function loop(t){const dt=Math.min(.05,(t-last)/1000||0);last=t;
-  if(BENCH==='elec'){EL.t+=dt;drawEl();}
+  if(BENCH==='elec'){ELT+=dt;drawEl();}
   else if(BENCH==='ph'){if(need){drawPh();need=false;}}
   else if(BENCH==='kw'){KW.t+=dt;if(KW.part)drawKw();else if(need){drawKw();need=false;}}
   else if(BENCH==='neut'){NU.t+=dt;
@@ -773,16 +800,36 @@ segOn($('elSub'),v=>{EL.sub=v;segSet($('elSub'),v);elSync();});
 segOn($('elSt'),v=>{EL.st=v;segSet($('elSt'),v);elSync();});
 $('elC').oninput=e=>{EL.C=+e.target.value;$('elCo').textContent=EL.C.toFixed(2)+' M';elMake();elSay();kick();};
 $('elV').oninput=e=>{EL.V=+e.target.value;$('elVo').textContent=EL.V.toFixed(1)+' V';elSay();kick();};
-$('elZ').onchange=e=>{EL.zoom=e.target.checked;elMake();kick();};
-$('elW').onchange=e=>{EL.wat=e.target.checked;elMake();kick();};
+$('elZ').onchange=e=>{CUPS.forEach(c=>{c.zoom=e.target.checked;elMake(c);});kick();};
+$('elW').onchange=e=>{CUPS.forEach(c=>{c.wat=e.target.checked;elMake(c);});kick();};
 document.querySelectorAll('#b-elec .chip[data-p]').forEach(c=>c.onclick=()=>{
   const [sub,st,cc]=c.dataset.p.split('|');
   EL.sub=sub;segSet($('elSub'),sub);EL.st=st;segSet($('elSt'),st);
   EL.C=+cc;$('elC').value=EL.C;$('elCo').textContent=EL.C.toFixed(2)+' M';
   document.querySelectorAll('#b-elec .chip[data-p]').forEach(x=>x.classList.remove('on'));c.classList.add('on');
   elSync();});
-$('elCo').textContent=EL.C.toFixed(2)+' M';$('elVo').textContent=EL.V.toFixed(1)+' V';
-segSet($('elSt'),EL.st);elSync();
+function elUI(){segSet($('elSub'),EL.sub);segSet($('elSt'),EL.st);$('elC').value=EL.C;$('elV').value=EL.V;
+  $('elCo').textContent=EL.C.toFixed(2)+' M';$('elVo').textContent=EL.V.toFixed(1)+' V';
+  const k=CUPS.indexOf(EL);$('elCur').innerHTML=CUPS.slice(0,ELN).map((c,i)=>`<button data-v="${i}" aria-pressed="${i===k}">第 ${i+1} 杯</button>`).join('');
+  $('elCur').hidden=$('elCurL').hidden=ELN===1;$('elCmpBox').hidden=ELN===1;$('elKVt').textContent=ELN>1?`第 ${k+1} 杯`:'現在這一杯';elSync();}
+function elPick(k){EL=CUPS[k];document.querySelectorAll('#b-elec .chip[data-p]').forEach(x=>x.classList.remove('on'));elUI();}
+function elSetN(n){ELN=n;segSet($('elN'),String(n));if(CUPS.indexOf(EL)>=n)EL=CUPS[0];elUI();}
+segOn($('elN'),v=>elSetN(+v));
+$('elCur').addEventListener('click',e=>{const b=e.target.closest('button');if(b)elPick(+b.dataset.v);});
+$('cvEl').addEventListener('pointerdown',e=>{if(!ELLAY)return;const r=$('cvEl').getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,
+  k=Math.floor(y/ELLAY.rh)*ELLAY.cols+Math.floor(x/ELLAY.rw);if(k>=0&&k<ELN&&CUPS[k]!==EL)elPick(k);});
+const COMBO={sw:[['HCl','aq',1,1.5],['HAc','aq',1,1.5],['sug','aq',1,1.5]],st:[['NaCl','s',1,1.5],['NaCl','l',1,1.5],['NaCl','aq',1,1.5]],
+  hcl:[['HCl','l',1,1.5],['HCl','aq',1,1.5]],cc:[['NaCl','aq',.1,1.5],['NaCl','aq',1,1.5],['NaCl','aq',6,1.5]],
+  vv:[['NaCl','aq',1,1.5],['NaCl','aq',1,4.5],['NaCl','aq',1,9]],ab:[['HCl','aq',1,1.5],['NaOH','aq',1,1.5],['NaCl','aq',1,1.5]]};
+document.querySelectorAll('#elCombo .chip').forEach(ch=>ch.onclick=()=>{const L=COMBO[ch.dataset.c];
+  L.forEach(([sub,st,C2,V2],i)=>{Object.assign(CUPS[i],{sub,st,C:C2,V:V2});elMake(CUPS[i]);});
+  document.querySelectorAll('#elCombo .chip').forEach(x=>x.classList.toggle('on',x===ch));EL=CUPS[0];elSetN(L.length);});
+function elCmp(){if(ELN===1)return;const k=CUPS.indexOf(EL),stn={s:'固態',l:'純液態',aq:'水溶液'};
+  $('elCmp').innerHTML='<thead><tr><th>杯</th><th>物質</th><th>狀態</th><th>濃度</th><th>電壓</th><th>導電？</th><th>相對電流</th><th>燈泡</th></tr></thead><tbody>'+
+  CUPS.slice(0,ELN).map((c,i)=>{const sb=SUBOF(c.sub),on=elAvail(sb,c.st),I=on?current(sb,c.C,c.st,c.V):0,br=clamp(Math.pow(I/1.6,.55),0,1);
+    return `<tr class="${i===k?'cur':''}"><td>${i+1}</td><td>${sb.f}</td><td>${stn[c.st]}</td><td>${c.st==='aq'?c.C.toFixed(2)+' M':'—'}</td><td>${c.V.toFixed(1)} V</td>`+
+      `<td class="${on?'go':'no'}">${on?'會':'不會'}</td><td>${on?(I<0.0005?'≈0':I.toFixed(I<1?3:2)):'0'}</td><td>${br>.6?'很亮':br>.25?'亮':br>.06?'微亮':'不亮'}</td></tr>`;}).join('')+'</tbody>';}
+elUI();
 
 /* --- 2 --- */
 $('phV').oninput=e=>{PH.v=+e.target.value;$('phVo').textContent=PH.v.toFixed(2);phSay();kick();};
