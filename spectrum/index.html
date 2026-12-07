@@ -91,9 +91,10 @@ dl.fk dd{margin:0;font-family:var(--f-mono);font-weight:600;text-align:right}
         <label class="tog"><input type="checkbox" id="eRay" checked> 畫出光路</label>
       </div>
       <div class="toolbar">
-        <div class="slider"><span class="tlabel">稜鏡→底片</span><input type="range" id="eL" min="10" max="70" step="1" value="36"><output id="eLo"></output></div>
-        <div class="slider"><span class="tlabel">狹縫寬</span><input type="range" id="eSlit" min="0.05" max="1.2" step="0.05" value="0.3"><output id="eSlito"></output></div>
-        <div class="slider" id="eI1row"><span class="tlabel">入射角</span><input type="range" id="eI1" min="35" max="75" step="1" value="50"><output id="eI1o"></output></div>
+        <div class="slider"><span class="tlabel">稜鏡→底片</span><input type="range" id="eL" min="10" max="70" step="1" value="62"><output id="eLo"></output></div>
+        <div class="slider"><span class="tlabel">狹縫寬</span><input type="range" id="eSlit" min="0.05" max="1.2" step="0.05" value="0.2"><output id="eSlito"></output></div>
+        <div class="slider" id="eI1row"><span class="tlabel">入射角</span><input type="range" id="eI1" min="35" max="75" step="1" value="35"><output id="eI1o"></output></div>
+        <button class="btn" id="eReset">⟲ 回復預設</button>
       </div>
       <div class="cbox"><canvas class="cv" id="cvEmit" aria-label="光譜管、稜鏡與屏幕"></canvas></div>
       <p class="hint"><b>光源、狹縫、三稜鏡、底片都可以直接拖曳</b>（底片沿著出射光路前後移動）。底片離稜鏡愈遠，譜線分得愈開——這就是光譜儀為什麼要拉長。下面那條是「沖洗出來的底片」，拖曳橘色游標可以量位置與波長。氣體放電管發出的是<b>線光譜</b>，每種元素的線條位置都不一樣，像指紋一樣可以用來辨認元素；白熾燈泡（固體燈絲）發出的是<b>連續光譜</b>。</p>
@@ -310,7 +311,7 @@ const SRC=[
  ['Na','鈉 Na',[[589.0,1],[589.6,.95]],'只有黃色的兩條（D 線），這就是鈉燈和焰色反應的黃光。'],
  ['cont','白熾燈',null,'固體燈絲發光是連續光譜，所有波長都有，看不到線。'],
  ['sun','太陽',[[656.3,.9],[589.0,.8],[527.0,.7],[486.1,.85],[430.8,.9],[396.8,1]],'太陽的連續光譜上有一條條暗線（夫朗和斐線），是外層較冷的氣體吸收造成的。']];
-const E1={k:'H',mix:'',lab:true,ray:true,disp:'prism',xs:8,xsl:26,xp:52,L:36,i1:50,slit:.3,dgr:600,cur:589};
+const E1={k:'H',mix:'',lab:true,ray:true,disp:'prism',xs:8,xsl:26,xp:52,L:62,i1:35,slit:.2,dgr:600,cur:589,curMM:0};
 $('eSrc').innerHTML=SRC.map((s,i)=>`<button data-v="${s[0]}" aria-pressed="${i===0}">${s[1]}</button>`).join('');
 segOn($('eSrc'),v=>{E1.k=v;segSet($('eSrc'),v);hideStory();kick();});
 segOn($('eMix'),v=>{E1.mix=v;segSet($('eMix'),v);hideStory();kick();});
@@ -431,8 +432,10 @@ DRAW.emit=()=>{const cv=$('cvEmit'),{W,H}=fit(cv,.52,340,500),g=cv.getContext('2
   // 由位置反推波長
   let lam=null,bd=1e9;for(let i=0;i<=1200;i++){const l=WL0+(WL1-WL0)*i/1200,ym=ymm(l,1);
     if(ym!=null){const d=Math.abs(ym-cmm);if(d<bd){bd=d;lam=l;}}}
+  if(lam){const l0=lam;for(let l=l0-1.5;l<=l0+1.5;l+=.01){const ym=ymm(l,1);if(ym!=null){const d=Math.abs(ym-cmm);if(d<bd){bd=d;lam=l;}}}}
   if(bd>1.5)lam=null;
-  text(g,(lam?nf(lam,1)+' nm':'—')+'　('+nf(cmm,1)+' mm)',px2(cmm),cy2+38,{col:C.accent,size:13,bold:true,align:'center'});
+  text(g,'游標 '+(lam?nf(lam,1)+' nm':'—')+'　('+nf(cmm,1)+' mm)',px2(cmm),cy2+38,{col:C.accent,size:13,bold:true,align:'center'});
+  if(!cmm)text(g,'← 拖曳橘點量波長 →',px2(cmm),cy2+56,{col:C.muted,size:11.5,align:'center'});
   // ---- 文字 ----
   const dmin=E1.disp==='prism'?nf(devMin(REF)/D2R,1):null;
   $('eName').textContent=src[1]+(mode==='cont'?'：連續光譜':mode==='abs'?'：連續光譜＋吸收暗線':'：線光譜')+(E1.mix?'（混入'+SRC.find(x=>x[0]===E1.mix)[1]+'）':'');
@@ -675,9 +678,10 @@ dragger($('cvAbs'),()=>{const cv=$('cvAbs'),W=cv.clientWidth,H=cv._fh||340,G=aGe
 // ======================================================================
 // 題目情境
 // ======================================================================
-function goE(o){setBench('emit');Object.assign(E1,{k:'H',mix:'',disp:'prism',L:36,slit:.3,i1:50,dgr:600,curMM:0},o);segSet($('eSrc'),E1.k);segSet($('eMix'),E1.mix||'');
+function goE(o){setBench('emit');Object.assign(E1,{k:'H',mix:'',disp:'prism',L:62,slit:.2,i1:35,dgr:600,curMM:0},o);segSet($('eSrc'),E1.k);segSet($('eMix'),E1.mix||'');
   segSet($('eDisp'),E1.disp);segSet($('eDgr'),String(E1.dgr));$('eDgr').hidden=E1.disp!=='grating';$('eI1row').hidden=E1.disp!=='prism';
   setEL(E1.L);setESlit(E1.slit);setEI1(E1.i1);kick();}
+$('eReset').onclick=()=>{Object.assign(E1,{xs:8,xsl:26,xp:52,lab:true,ray:true});$('eLab').checked=true;$('eRay').checked=true;if(typeof hideStory==='function')hideStory();goE({});};
 function goB(o){setBench('bohr');if(o.Z!=null){Z=o.Z;B.lines=[];}else Z=1;
   Object.assign(B,o);B.msg='';setBLam(B.lam);setBKe(B.ke);
   if(o.all){B.lines=[];for(let n=3;n<=6;n++)B.lines.push(LAM(EN(2)-EN(n)));$('bAll').checked=true;}
