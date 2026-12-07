@@ -348,30 +348,30 @@ const AP={xb:108,zt:17.5,zb:31};
 const SHX=.42,SY=.6,SZ=.92;
 const LDISP=()=>15+E1.L*.45;                              // 底片距離在畫面上的長度（公分，壓縮顯示）
 const FILMW=24,KMM=FILMW/90;                              // 底片畫 20 公分寬，代表 ±45 mm
-function apGeo(W,H,print,z=1){const nar=!print&&W<620,top=print?20*z:nar?44:14,stripH=print?52*z:46,sceneTop=top+stripH+(print?36*z:44);
+function apGeo(W,H,print,z=1){const nar=!print&&W<620,top=print?34*z:nar?52:38,stripH=print?Math.min(H*.22,104*z):nar?Math.max(64,W*.17):Math.min(190,Math.max(96,H*.2)),sceneTop=top+stripH+(print?40*z:nar?34:40);
   const s=Math.min((W-30)/AP.xb,(H-sceneTop-8)/(AP.zt+AP.zb));
   const ox=14+s*8,oy=sceneTop+s*AP.zt+(print?Math.max(0,(H-sceneTop-8)-s*(AP.zt+AP.zb))*.5:0);
   const P=(X,Y,Z)=>[ox+s*(X-SHX*Y),oy+s*(SY*Y-SZ*Z)];
   const pr={x:E1.xp,y:0},a=E1.disp==='prism'?(devP(REF,E1.i1)||48*D2R):(thG(REF,1)||0),dir=[Math.cos(a),Math.sin(a)],nrm=[-Math.sin(a),Math.cos(a)];
   const Ld=LDISP(),F={x:pr.x+dir[0]*Ld,y:pr.y+dir[1]*Ld};
-  const sx=nar?14:Math.max(W*.36,W-Math.min(W*.62,760)-14),sw=W-14-sx;
+  const sx=nar?14:print?W*.1:Math.max(240,W*.2),sw=W-(print?W*.04:14)-sx;
   return{s,ox,oy,P,pr,a,dir,nrm,Ld,F,strip:{x:sx,y:top,w:sw,h:stripH},sceneTop};}
 /* 底片上 ym（mm）的位置 → 世界座標 */
 const filmPt=(G,ym)=>({x:G.F.x+G.nrm[0]*ym*KMM*(E1.disp==='prism'?1:1),y:G.F.y+G.nrm[1]*ym*KMM});
 function rrect(g,x,y,w,h,r,fill,stroke,lw=1.5){g.beginPath();g.roundRect(x,y,w,h,r);if(fill){g.fillStyle=fill;g.fill();}if(stroke){g.strokeStyle=stroke;g.lineWidth=lw;g.stroke();}}
 function poly(g,pts,fill,stroke,lw=1.2){g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();if(fill){g.fillStyle=fill;g.fill();}if(stroke){g.strokeStyle=stroke;g.lineWidth=lw;g.stroke();}}
 const lett=l=>l<425?'V':l<470?'B':l<560?'G':l<590?'Y':l<620?'O':'R';
-function drawApparatus(g,W,H,opt={}){const pr=!!opt.print,G=apGeo(W,H,pr,opt.z||1),{P,s}=G;
-  const ink=pr?'#222':'#dfe6ee',sub=pr?'#555':'#9aa5b1',glassE=pr?'rgba(60,90,120,.85)':'rgba(220,236,255,.75)',glassF=pr?'rgba(170,205,230,.35)':'rgba(160,200,235,.22)';
+function drawApparatus(g,W,H,opt={}){const pr=!!opt.print,lt=true,G=apGeo(W,H,pr,opt.z||1),{P,s}=G;
+  const ink=lt?'#222':'#dfe6ee',sub=lt?'#555':'#9aa5b1',glassE=lt?'rgba(60,90,120,.85)':'rgba(220,236,255,.75)',glassF=lt?'rgba(170,205,230,.35)':'rgba(160,200,235,.22)';
   /* 背景 */
-  if(pr){g.fillStyle='#fff';g.fillRect(0,0,W,H);}
+  if(lt){g.fillStyle='#fff';g.fillRect(0,0,W,H);}
   else{const bg=g.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#0e1119');bg.addColorStop(1,'#1c2130');g.fillStyle=bg;g.fillRect(0,0,W,H);
     const fl=g.createRadialGradient(P(60,8,0)[0],P(60,8,0)[1],10,P(60,8,0)[0],P(60,8,0)[1],s*80);fl.addColorStop(0,'rgba(120,140,180,.10)');fl.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=fl;g.fillRect(0,0,W,H);}
   const{src,lines}=eLines(),mode=eMode(),orders=E1.disp==='grating'?[0,1,-1,2,-2]:[0];
   const zz=opt.z||1,lab=(t,X,Y,Z,al='center')=>{const[x,y]=P(X,Y,Z);text(g,t,x,y,{col:sub,size:pr?14*zz:Math.max(11,Math.min(14,s*1.25)),bold:true,align:al});};
   /* 光學台（導軌） */
   const rail=[P(-2,-3,-6.6),P(E1.xp+6,-3,-6.6),P(E1.xp+6,3,-6.6),P(-2,3,-6.6)];
-  poly(g,rail,pr?'#eceff2':'rgba(255,255,255,.04)',pr?'#c5cbd2':'rgba(255,255,255,.10)',1);
+  poly(g,rail,lt?'#eceff2':'rgba(255,255,255,.04)',lt?'#c5cbd2':'rgba(255,255,255,.10)',1);
   const xs=E1.xs,xsl=E1.xsl,xp=E1.xp,l1=(xs+xsl)/2,l2=(xsl+xp)/2;
   /* 入射光（暖色光帶）：燈 → 透鏡 → 狹縫 → 透鏡 → 稜鏡 */
   const sw2=Math.max(.05,E1.slit*.5);
@@ -381,99 +381,100 @@ function drawApparatus(g,W,H,opt={}){const pr=!!opt.print,G=apGeo(W,H,pr,opt.z||
   /* 放電管（直立玻璃管＋發光） */
   { const X=xs,r=2.2,h0=-5,h1=13;const[cx0,cy0]=P(X,0,h0),[cx1,cy1]=P(X,0,h1),rx=r*s,ry=r*s*.42;
     const glowC=E1.k==='sun'?'255,212,59':E1.k==='cont'?'255,238,180':srcColor().replace(/rgb\(|\)/g,'');
-    const gl=g.createRadialGradient(cx0,(cy0+cy1)/2,2,cx0,(cy0+cy1)/2,s*13);gl.addColorStop(0,`rgba(${glowC},${pr?.35:.55})`);gl.addColorStop(1,`rgba(${glowC},0)`);g.fillStyle=gl;g.beginPath();g.arc(cx0,(cy0+cy1)/2,s*13,0,TAU);g.fill();
+    const gl=g.createRadialGradient(cx0,(cy0+cy1)/2,2,cx0,(cy0+cy1)/2,s*13);gl.addColorStop(0,`rgba(${glowC},${lt?.35:.55})`);gl.addColorStop(1,`rgba(${glowC},0)`);g.fillStyle=gl;g.beginPath();g.arc(cx0,(cy0+cy1)/2,s*13,0,TAU);g.fill();
     if(E1.k==='sun'){const[x,y]=P(X,0,4);const sg=g.createRadialGradient(x,y,2,x,y,s*3.4);sg.addColorStop(0,'#fff8d6');sg.addColorStop(1,'#ffb703');g.fillStyle=sg;g.beginPath();g.arc(x,y,s*3.2,0,TAU);g.fill();}
-    else{const gg=g.createLinearGradient(cx0-rx,0,cx0+rx,0);gg.addColorStop(0,pr?'rgba(200,215,230,.5)':'rgba(200,220,240,.18)');gg.addColorStop(.5,pr?'rgba(255,255,255,.2)':'rgba(255,255,255,.05)');gg.addColorStop(1,pr?'rgba(170,190,210,.6)':'rgba(200,220,240,.25)');
+    else{const gg=g.createLinearGradient(cx0-rx,0,cx0+rx,0);gg.addColorStop(0,lt?'rgba(200,215,230,.5)':'rgba(200,220,240,.18)');gg.addColorStop(.5,lt?'rgba(255,255,255,.2)':'rgba(255,255,255,.05)');gg.addColorStop(1,lt?'rgba(170,190,210,.6)':'rgba(200,220,240,.25)');
       g.fillStyle=gg;g.fillRect(cx0-rx,cy1,rx*2,cy0-cy1);g.strokeStyle=glassE;g.lineWidth=1.3;g.beginPath();g.moveTo(cx0-rx,cy1);g.lineTo(cx0-rx,cy0);g.moveTo(cx0+rx,cy1);g.lineTo(cx0+rx,cy0);g.stroke();
-      const core=E1.k==='cont'?'#ffe8a3':`rgb(${glowC})`;g.strokeStyle=core;g.lineWidth=Math.max(2,s*.45);g.shadowColor=core;g.shadowBlur=pr?4:14;g.beginPath();g.moveTo(cx0,cy0-ry*2);g.lineTo(cx0,cy1+ry*2);g.stroke();g.shadowBlur=0;
+      const core=E1.k==='cont'?'#ffe8a3':`rgb(${glowC})`;g.strokeStyle=core;g.lineWidth=Math.max(2,s*.45);g.shadowColor=core;g.shadowBlur=lt?4:14;g.beginPath();g.moveTo(cx0,cy0-ry*2);g.lineTo(cx0,cy1+ry*2);g.stroke();g.shadowBlur=0;
       [[h0,1],[h1,-1]].forEach(([z,sg])=>{const[x,y]=P(X,0,z);const cap=g.createLinearGradient(x-rx,0,x+rx,0);cap.addColorStop(0,'#6c757d');cap.addColorStop(.45,'#dee2e6');cap.addColorStop(1,'#495057');
         g.fillStyle=cap;g.fillRect(x-rx*1.08,y-(sg>0?0:s*1.6),rx*2.16,s*1.6);g.beginPath();g.ellipse(x,y+(sg>0?s*1.6:-s*1.6),rx*1.08,ry*1.08,0,0,TAU);g.fill();g.fillStyle='#ced4da';g.beginPath();g.ellipse(x,y,rx*1.08,ry*1.08,0,0,TAU);g.fill();});
       /* 高壓電導線 */
-      const[tx,ty]=P(X,0,h1+1.6),[bx,by]=P(X,0,h0-1.6);g.strokeStyle=pr?'#555':'#adb5bd';g.lineWidth=2;g.beginPath();g.moveTo(tx,ty);g.lineTo(tx,ty-s*1.2);g.lineTo(tx-s*3,ty-s*1.2);g.moveTo(bx,by);g.lineTo(bx,by+s*1.2);g.lineTo(bx-s*3,by+s*1.2);g.stroke();
-      text(g,'＋',tx-s*3.6,ty-s*1.2+5,{col:pr?'#c92a2a':'#ff8787',size:pr?14*zz:14,bold:true,align:'center'});text(g,'－',bx-s*3.6,by+s*1.2+5,{col:pr?'#1c7ed6':'#74c0fc',size:pr?14*zz:14,bold:true,align:'center'});
+      const[tx,ty]=P(X,0,h1+1.6),[bx,by]=P(X,0,h0-1.6);g.strokeStyle=lt?'#555':'#adb5bd';g.lineWidth=2;g.beginPath();g.moveTo(tx,ty);g.lineTo(tx,ty-s*1.2);g.lineTo(tx-s*3,ty-s*1.2);g.moveTo(bx,by);g.lineTo(bx,by+s*1.2);g.lineTo(bx-s*3,by+s*1.2);g.stroke();
+      text(g,'＋',tx-s*3.6,ty-s*1.2+5,{col:lt?'#c92a2a':'#ff8787',size:pr?14*zz:14,bold:true,align:'center'});text(g,'－',bx-s*3.6,by+s*1.2+5,{col:lt?'#1c7ed6':'#74c0fc',size:pr?14*zz:14,bold:true,align:'center'});
       const[hx,hy]=P(X-5.4,0,4);g.save();g.translate(hx,hy);const hs=pr?14*zz:Math.max(11,Math.min(14,s*1.25));g.font=`700 ${hs}px "Noto Sans TC",sans-serif`;g.fillStyle=sub;g.textAlign='center';['高','壓','電'].forEach((c,i)=>g.fillText(c,0,(i-1)*hs*1.1));g.restore();}
     lab(E1.k==='sun'?'太陽':E1.k==='cont'?'白熾燈':'氫氣管'.replace('氫',SRC.find(x=>x[0]===E1.k)[1].slice(0,1)),X,0,-10);}
   /* 透鏡 */
   const lens=X=>{const R=4.6,pts=[];for(let i=0;i<=40;i++){const t=i/40*TAU;pts.push(P(X,Math.cos(t)*R*.55,Math.sin(t)*R));}
-    const[cx,cy]=P(X,0,0);const lg=g.createLinearGradient(cx-s*2,cy-s*3,cx+s*2,cy+s*3);lg.addColorStop(0,pr?'rgba(210,230,245,.9)':'rgba(220,240,255,.42)');lg.addColorStop(.5,pr?'rgba(240,248,255,.6)':'rgba(255,255,255,.14)');lg.addColorStop(1,pr?'rgba(180,205,225,.9)':'rgba(170,200,230,.38)');
+    const[cx,cy]=P(X,0,0);const lg=g.createLinearGradient(cx-s*2,cy-s*3,cx+s*2,cy+s*3);lg.addColorStop(0,lt?'rgba(210,230,245,.9)':'rgba(220,240,255,.42)');lg.addColorStop(.5,lt?'rgba(240,248,255,.6)':'rgba(255,255,255,.14)');lg.addColorStop(1,lt?'rgba(180,205,225,.9)':'rgba(170,200,230,.38)');
     poly(g,pts,lg,glassE,1.4);const hl=[];for(let i=8;i<=16;i++){const t=i/40*TAU;hl.push(P(X,Math.cos(t)*R*.42,Math.sin(t)*R*.85));}g.strokeStyle='rgba(255,255,255,.7)';g.lineWidth=1.6;g.beginPath();hl.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.stroke();
     lab('透鏡',X,0,-10);};
   lens(l1);
   /* 狹縫板（立體方塊） */
   { const X=xsl,t=.9,wy=5.2,hz=6,gap=Math.max(.06,E1.slit*.35);
     const face=(y0,y1)=>[P(X+t,y0,hz),P(X+t,y1,hz),P(X+t,y1,-hz),P(X+t,y0,-hz)];
-    const mf=pr?'#ced4da':'#5c6773',mt=pr?'#e9ecef':'#7d8894',ms=pr?'#adb5bd':'#3f4852';
+    const mf=lt?'#ced4da':'#5c6773',mt=lt?'#e9ecef':'#7d8894',ms=lt?'#adb5bd':'#3f4852';
     poly(g,[P(X,-wy,hz),P(X+t,-wy,hz),P(X+t,wy,hz),P(X,wy,hz)],mt,null);       // 頂
     poly(g,[P(X,wy,hz),P(X+t,wy,hz),P(X+t,wy,-hz),P(X,wy,-hz)],ms,null);       // 前側
     poly(g,face(-wy,-gap),mf,null);poly(g,face(gap,wy),mf,null);
-    poly(g,face(-gap,gap),pr?'#fff':'rgba(255,240,200,.9)',null);
-    g.strokeStyle=pr?'#868e96':'rgba(255,255,255,.18)';g.lineWidth=1;poly(g,face(-wy,wy),null,g.strokeStyle,1);
+    poly(g,face(-gap,gap),lt?'#fff':'rgba(255,240,200,.9)',null);
+    g.strokeStyle=lt?'#868e96':'rgba(255,255,255,.18)';g.lineWidth=1;poly(g,face(-wy,wy),null,g.strokeStyle,1);
     lab(pr?'狹縫':'狹縫 '+nf(E1.slit,2)+' mm',X,-4,hz+3.6);}
   lens(l2);
   /* 分光元件 */
   const[pxx,pyy]=P(xp,0,0);
   if(E1.disp==='prism'){const rot=(E1.i1-35)*D2R*.6,R=5,hz=5.6,tri=[0,1,2].map(k=>{const t=rot-Math.PI/2+.5+k*TAU/3;return[xp+Math.cos(t)*R,Math.sin(t)*R];});
-    const fill=pr?'rgba(190,215,235,.55)':'rgba(170,205,235,.20)';
+    const fill=lt?'rgba(190,215,235,.55)':'rgba(170,205,235,.20)';
     const cxp=(tri[0][0]+tri[1][0]+tri[2][0])/3,cyp=(tri[0][1]+tri[1][1]+tri[2][1])/3,vis=[];
     tri.forEach((p,k)=>{const q=tri[(k+1)%3];let nx=q[1]-p[1],ny=-(q[0]-p[0]);if(nx*((p[0]+q[0])/2-cxp)+ny*((p[1]+q[1])/2-cyp)<0){nx=-nx;ny=-ny;}vis.push(nx*.42+ny>0);});
     /* 看不到的邊用虛線 */
-    tri.forEach((p,k)=>{if(vis[k])return;const q=tri[(k+1)%3];const a1=P(p[0],p[1],-hz),a2=P(q[0],q[1],-hz);line(g,a1[0],a1[1],a2[0],a2[1],pr?'rgba(60,90,120,.35)':'rgba(220,236,255,.25)',1,[4,4]);});
+    tri.forEach((p,k)=>{if(vis[k])return;const q=tri[(k+1)%3];const a1=P(p[0],p[1],-hz),a2=P(q[0],q[1],-hz);line(g,a1[0],a1[1],a2[0],a2[1],lt?'rgba(60,90,120,.35)':'rgba(220,236,255,.25)',1,[4,4]);});
     tri.forEach((p,k)=>{if(!vis[k])return;const q=tri[(k+1)%3],fq=[P(p[0],p[1],-hz),P(q[0],q[1],-hz),P(q[0],q[1],hz),P(p[0],p[1],hz)];
-      const gr=g.createLinearGradient(fq[0][0],0,fq[1][0],0);gr.addColorStop(0,pr?'rgba(175,205,230,.75)':'rgba(170,205,235,.28)');gr.addColorStop(1,pr?'rgba(215,232,245,.75)':'rgba(220,240,255,.14)');poly(g,fq,gr,glassE,1.3);});
-    poly(g,tri.map(p=>P(p[0],p[1],hz)),pr?'rgba(235,244,252,.95)':'rgba(230,245,255,.38)',glassE,1.5);
+      const gr=g.createLinearGradient(fq[0][0],0,fq[1][0],0);gr.addColorStop(0,lt?'rgba(175,205,230,.75)':'rgba(170,205,235,.28)');gr.addColorStop(1,lt?'rgba(215,232,245,.75)':'rgba(220,240,255,.14)');poly(g,fq,gr,glassE,1.3);});
+    poly(g,tri.map(p=>P(p[0],p[1],hz)),lt?'rgba(235,244,252,.95)':'rgba(230,245,255,.38)',glassE,1.5);
     lab('三稜鏡',xp,0,-10);}
-  else{const hz=5.6,wy=4.6,q=[P(xp,-wy,hz),P(xp,wy,hz),P(xp,wy,-hz),P(xp,-wy,-hz)];poly(g,q,pr?'rgba(200,220,240,.7)':'rgba(170,205,235,.25)',glassE,1.4);
-    for(let i=-wy+.4;i<wy;i+=.45){const a1=P(xp,i,hz-.4),a2=P(xp,i,-hz+.4);line(g,a1[0],a1[1],a2[0],a2[1],pr?'rgba(80,110,140,.45)':'rgba(220,240,255,.35)',.8);}
+  else{const hz=5.6,wy=4.6,q=[P(xp,-wy,hz),P(xp,wy,hz),P(xp,wy,-hz),P(xp,-wy,-hz)];poly(g,q,lt?'rgba(200,220,240,.7)':'rgba(170,205,235,.25)',glassE,1.4);
+    for(let i=-wy+.4;i<wy;i+=.45){const a1=P(xp,i,hz-.4),a2=P(xp,i,-hz+.4);line(g,a1[0],a1[1],a2[0],a2[1],lt?'rgba(80,110,140,.45)':'rgba(220,240,255,.35)',.8);}
     lab('光柵 '+E1.dgr+' 條/mm',xp,0,-10);}
   /* 出射光帶（扇形） */
   const ribbon=(l,al,m)=>{const ym=ymm(l,m);if(ym==null||Math.abs(ym)>45)return;const f=filmPt(G,ym),h0=2.8,h1=2.2;
     const q=[P(xp,0,h0),P(f.x,f.y,h1),P(f.x,f.y,-h1),P(xp,0,-h0)],c=wrgb(l);
-    g.globalAlpha=al*(pr?.45:.32);poly(g,q,c,null);g.globalAlpha=Math.min(1,al*(pr?1:.95));g.strokeStyle=c;g.lineWidth=1.3;g.beginPath();g.moveTo(q[0][0],q[0][1]);g.lineTo(q[1][0],q[1][1]);g.moveTo(q[3][0],q[3][1]);g.lineTo(q[2][0],q[2][1]);g.stroke();g.globalAlpha=1;};
+    g.globalAlpha=al*(lt?.45:.32);poly(g,q,c,null);g.globalAlpha=Math.min(1,al*(lt?1:.95));g.strokeStyle=c;g.lineWidth=1.3;g.beginPath();g.moveTo(q[0][0],q[0][1]);g.lineTo(q[1][0],q[1][1]);g.moveTo(q[3][0],q[3][1]);g.lineTo(q[2][0],q[2][1]);g.stroke();g.globalAlpha=1;};
   if(E1.ray){orders.forEach(m=>{if(mode==='emit'&&lines)lines.forEach(L=>ribbon(L[0],(.45+.55*L[1])*(Math.abs(m)>1?.5:1),m));
       else for(let i=0;i<=26;i++)ribbon(WL0+(WL1-WL0)*i/26,.3,m);});
     if(E1.disp==='grating'){const x1=xp+G.Ld*1.05;g.globalAlpha=.3;poly(g,[P(xp,0,2.8),P(x1,0,2.4),P(x1,0,-2.4),P(xp,0,-2.8)],'#fff',null);g.globalAlpha=1;lab('零級（不分光）',x1,0,4);}}
   /* 底片（立體的黑板，打到的地方亮起來） */
   const e0=filmPt(G,-45),e1=filmPt(G,45),fz=4.6,ft=.7;
   const fq=[P(e0.x,e0.y,fz),P(e1.x,e1.y,fz),P(e1.x,e1.y,-fz),P(e0.x,e0.y,-fz)];
-  poly(g,[P(e0.x,e0.y,fz),P(e1.x,e1.y,fz),P(e1.x+G.dir[0]*ft,e1.y+G.dir[1]*ft,fz),P(e0.x+G.dir[0]*ft,e0.y+G.dir[1]*ft,fz)],pr?'#868e96':'#3a414c',null);
-  poly(g,fq,'#0b0c10',pr?'#333':'#6b7480',1.4);
+  poly(g,[P(e0.x,e0.y,fz),P(e1.x,e1.y,fz),P(e1.x+G.dir[0]*ft,e1.y+G.dir[1]*ft,fz),P(e0.x+G.dir[0]*ft,e0.y+G.dir[1]*ft,fz)],lt?'#868e96':'#3a414c',null);
+  poly(g,fq,'#0b0c10',lt?'#333':'#6b7480',1.4);
   const mark=(l,int,m)=>{const ym=ymm(l,m);if(ym==null||Math.abs(ym)>45)return;const f=filmPt(G,ym),a1=P(f.x,f.y,fz-.3),a2=P(f.x,f.y,-fz+.3);
-    g.strokeStyle=wrgb(l);g.globalAlpha=Math.min(1,.35+.65*int);g.lineWidth=Math.max(1.6,E1.slit*3);g.shadowColor=wrgb(l);g.shadowBlur=pr?0:8;g.beginPath();g.moveTo(a1[0],a1[1]);g.lineTo(a2[0],a2[1]);g.stroke();g.shadowBlur=0;g.globalAlpha=1;};
+    g.strokeStyle=wrgb(l);g.globalAlpha=Math.min(1,.35+.65*int);g.lineWidth=Math.max(1.6,E1.slit*3);g.shadowColor=wrgb(l);g.shadowBlur=lt?0:8;g.beginPath();g.moveTo(a1[0],a1[1]);g.lineTo(a2[0],a2[1]);g.stroke();g.shadowBlur=0;g.globalAlpha=1;};
   orders.forEach(m=>{if(mode==='emit'&&lines)lines.forEach(L=>mark(L[0],L[1]*(Math.abs(m)>1?.4:1),m));else for(let i=0;i<=70;i++)mark(WL0+(WL1-WL0)*i/70,.8,m);
     if(mode==='abs'&&lines)lines.forEach(L=>{const ym=ymm(L[0],m);if(ym==null||Math.abs(ym)>45)return;const f=filmPt(G,ym),a1=P(f.x,f.y,fz-.3),a2=P(f.x,f.y,-fz+.3);line(g,a1[0],a1[1],a2[0],a2[1],'#0b0c10',3);});});
   { const f=filmPt(G,45);const[x,y]=P(f.x,f.y,-fz-1);text(g,'底片'+(pr?'':'　L＝'+E1.L+' cm'),x+8,y+12*zz,{col:sub,size:pr?14*zz:Math.max(11,Math.min(14,s*1.25)),bold:true});}
   /* ---- 放大的底片（上方），虛線連到底片兩端 ---- */
   let r0=-45,r1=45;if(opt.handout&&lines){const ys=lines.map(L=>ymm(L[0],1)).filter(v=>v!=null&&Math.abs(v)<=45);if(ys.length){const a=Math.min(...ys),b=Math.max(...ys),c=(a+b)/2,h=Math.max(6,(b-a)/2*1.3+2);r0=c-h;r1=c+h;}}
   const S=G.strip,MM=S.w/(r1-r0),px2=mm=>S.x+S.w*(r1-mm)/(r1-r0);   /* 底片在畫面上 ym 正的一端在左邊，放大圖跟著同一個方向 */
-  const q0=filmPt(G,r1),q1=filmPt(G,r0),c0=P(q0.x,q0.y,fz),c1=P(q1.x,q1.y,fz);g.setLineDash([5,5]);g.strokeStyle=pr?'#888':'rgba(200,210,225,.45)';g.lineWidth=1.2;
+  const q0=filmPt(G,r1),q1=filmPt(G,r0),c0=P(q0.x,q0.y,fz),c1=P(q1.x,q1.y,fz);g.setLineDash([5,5]);g.strokeStyle=lt?'#888':'rgba(200,210,225,.45)';g.lineWidth=1.2;
   g.beginPath();g.moveTo(c0[0],c0[1]);g.lineTo(S.x,S.y+S.h);g.moveTo(c1[0],c1[1]);g.lineTo(S.x+S.w,S.y+S.h);g.stroke();g.setLineDash([]);
-  rrect(g,S.x,S.y,S.w,S.h,4,pr?'#1e2228':'#0b0c10',pr?'#333':'#3a414c',1.2);
+  rrect(g,S.x,S.y,S.w,S.h,4,lt?'#1e2228':'#0b0c10',lt?'#333':'#3a414c',1.2);
   orders.forEach(m=>{
-    if(mode==='emit'&&lines)lines.forEach(L=>{const ym=ymm(L[0],m);if(ym==null||Math.abs(ym)>45)return;const x=px2(ym),c=wrgb(L[0]),w2=Math.max(2.4,E1.slit*5);
+    if(mode==='emit'&&lines)lines.forEach(L=>{const ym=ymm(L[0],m);if(ym==null||Math.abs(ym)>45)return;const x=px2(ym),c=wrgb(L[0]),w2=Math.max(S.h*.04,E1.slit*S.h*.09);
       const gr=g.createLinearGradient(0,S.y,0,S.y+S.h);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(.12,c);gr.addColorStop(.88,c);gr.addColorStop(1,'rgba(0,0,0,0)');
       g.globalAlpha=Math.min(1,(.35+.65*L[1])*(Math.abs(m)>1?.45:1));g.fillStyle=gr;g.fillRect(x-w2/2,S.y,w2,S.h);g.globalAlpha*=.28;g.fillRect(x-w2*2,S.y,w2*4,S.h);g.globalAlpha=1;});
     else{for(let i=0;i<=400;i++){const l=WL0+(WL1-WL0)*i/400,ym=ymm(l,m);if(ym==null||Math.abs(ym)>45)continue;g.fillStyle=wrgb(l);g.fillRect(px2(ym)-1.3,S.y+2,2.6,S.h-4);}
       if(mode==='abs'&&lines)lines.forEach(L=>{const ym=ymm(L[0],m);if(ym==null||Math.abs(ym)>45)return;g.fillStyle='#0b0c10';g.fillRect(px2(ym)-2,S.y+2,4,S.h-4);});}});
   /* 波長標示：線旁邊直寫「410 nm」，上方字母 V B G R */
   if(E1.lab&&mode!=='cont'&&lines)lines.forEach(L=>{const ym=ymm(L[0],1);if(ym==null||Math.abs(ym)>45)return;const x=px2(ym);
-    g.save();g.translate(x+(S.h>50?9:8),S.y+S.h/2);g.rotate(-Math.PI/2);g.font=`600 ${pr?12*zz:10.5}px "IBM Plex Mono",monospace`;g.fillStyle='rgba(255,255,255,.92)';g.textAlign='center';g.fillText(nf(L[0],0)+' nm',0,0);g.restore();
-    text(g,lett(L[0]),x,S.y-5,{col:ink,size:pr?13*zz:12,bold:true,align:'center'});});
+    g.save();const fsz=Math.max(11,Math.min(22,S.h*.17));g.translate(x+S.h*.02+fsz*.85,S.y+S.h/2);g.rotate(-Math.PI/2);g.font=`600 ${fsz}px "IBM Plex Mono",monospace`;g.fillStyle='rgba(255,255,255,.95)';g.textAlign='center';g.fillText(nf(L[0],0)+' nm',0,0);g.restore();
+    text(g,lett(L[0]),x,S.y-6,{col:ink,size:Math.max(12,Math.min(22,S.h*.17)),bold:true,align:'center'});});
   if(!opt.handout){for(let d=-40;d<=40;d+=10){line(g,px2(-d),S.y+S.h,px2(-d),S.y+S.h+5,sub,1.1);text(g,d+'',px2(-d),S.y+S.h+16,{col:sub,size:10.5,align:'center',mono:true});}
     text(g,'mm',S.x+S.w,S.y+S.h+28,{col:sub,size:10,align:'right'});}
   return G;}
-DRAW.emit=()=>{const cv=$('cvEmit'),{W,H}=fit(cv,(cv.clientWidth||800)<620?.95:.46,(cv.clientWidth||800)<620?330:430,880),g=cv.getContext('2d');g.clearRect(0,0,W,H);
+DRAW.emit=()=>{const cv=$('cvEmit'),{W,H}=fit(cv,(cv.clientWidth||800)<620?1.05:.54,(cv.clientWidth||800)<620?380:480,940),g=cv.getContext('2d');g.clearRect(0,0,W,H);
   const G=drawApparatus(g,W,H),{P}=G,{src,lines}=eLines(),mode=eMode();
   /* 拖曳點：放在導軌前緣（沿光學台滑動）；底片在它的下緣 */
   handle(g,...P(E1.xs,-3,-6.6),8);handle(g,...P(E1.xsl,-3,-6.6),8);handle(g,...P(E1.xp,-3,-6.6),8);
   const fb=filmPt(G,0);handle(g,...P(fb.x,fb.y,-4.6),9);
   /* 游標 */
   const S=G.strip,MM=S.w/90,px2=mm=>S.x+S.w/2-mm*MM;let cmm=E1.curMM==null?0:E1.curMM;
-  line(g,px2(cmm),S.y-2,px2(cmm),S.y+S.h+4,C.accent,2);handle(g,px2(cmm),S.y+S.h+6,7);
+  line(g,px2(cmm),S.y-2,px2(cmm),S.y+S.h+4,C.accent,2.4);handle(g,px2(cmm),S.y+S.h+8,9);
   let lam=null,bd=1e9;for(let i=0;i<=1200;i++){const l=WL0+(WL1-WL0)*i/1200,ym=ymm(l,1);if(ym!=null){const d=Math.abs(ym-cmm);if(d<bd){bd=d;lam=l;}}}
   if(lam){const l0=lam;for(let l=l0-1.5;l<=l0+1.5;l+=.01){const ym=ymm(l,1);if(ym!=null){const d=Math.abs(ym-cmm);if(d<bd){bd=d;lam=l;}}}}
   if(bd>1.5)lam=null;
-  const nar=W<620;text(g,'游標 '+(lam?nf(lam,1)+' nm':'—')+'（'+nf(-cmm,1)+' mm）',14,nar?18:S.y+16,{col:'#ffa94d',size:nar?13.5:15,bold:true});
-  text(g,'拖曳上面底片的橘點量波長',nar?W-14:14,nar?18:S.y+36,{col:'#9aa5b1',size:11.5,align:nar?'right':'left'});
+  const nar=W<620;text(g,'游標 '+(lam?nf(lam,1)+' nm':'—'),14,nar?22:S.y+S.h*.45,{col:C.accent,size:nar?15:22,bold:true});
+  text(g,'位置 '+nf(-cmm,1)+' mm',nar?W-14:14,nar?22:S.y+S.h*.45+26,{col:'#495057',size:nar?12:14,align:nar?'right':'left',mono:true});
+  if(!nar)text(g,'拖曳放大底片上的橘點量波長',14,S.y+S.h*.45+48,{col:'#868e96',size:12});
   // ---- 文字 ----
   const dmin=E1.disp==='prism'?nf(devMin(REF)/D2R,1):null;
   $('eName').textContent=src[1]+(mode==='cont'?'：連續光譜':mode==='abs'?'：連續光譜＋吸收暗線':'：線光譜')+(E1.mix?'（混入'+SRC.find(x=>x[0]===E1.mix)[1]+'）':'');
