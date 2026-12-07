@@ -73,7 +73,7 @@ header .foldbtn{display:none}
   .fsbtn{position:absolute;top:6px;right:6px;z-index:6;width:34px;height:34px;padding:0;border-radius:9px;
     border:1.5px solid var(--line);background:var(--panel);color:var(--ink);font-size:16px;line-height:1;cursor:pointer;opacity:.85}
   .fsbtn:hover,.fsbtn:focus-visible{opacity:1;border-color:var(--accent);color:var(--ink)}
-  :fullscreen{overflow:auto}
+  :fullscreen{overflow:auto;scrollbar-gutter:stable}   /* 捲軸固定留位置：不然捲軸一出現就改變寬度→畫布高度→捲軸又消失，畫面會一直晃 */
   .wrap:fullscreen{max-width:none;width:100vw;height:100vh;margin:0;padding:10px 18px 18px;background:var(--bg)}
   .wrap:fullscreen header,.wrap:fullscreen .notes,.wrap:fullscreen .optnav,.wrap:fullscreen #qpanel,.wrap:fullscreen .foldbtn{display:none!important}
   .wrap:fullscreen svg#scene{max-height:58vh}
@@ -183,7 +183,7 @@ header .foldbtn{display:none}
   };
   function fsSolve(pass) {
     const fe = document.fullscreenElement;
-    if (!fe) { if (FS.k !== 1) { FS.k = 1; dispatchEvent(new Event('resize')); } return; }
+    if (!fe) { if (FS.k !== 1) { FS.k = 1; FS.prev = 0; dispatchEvent(new Event('resize')); } return; }
     const wrap = fe.querySelector(':scope > .fszoom'); if (!wrap) return;
     if (window.__fsZoom && window.__fsZoom.s !== 1) return;          // 使用者正在放大看，不要動版面
     const cvs = [...wrap.querySelectorAll('canvas')].filter(c => c._fsk && c.clientHeight > 0 && c.getClientRects().length);
@@ -195,9 +195,12 @@ header .foldbtn{display:none}
     R += bot - top;
     if (R < 60) return;
     const cs = getComputedStyle(fe);
-    const avail = fe.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - 2;
+    const avail = fe.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - 10;   // 留一點餘裕，不要剛好卡在會出現捲軸的邊緣
     const k = Math.min(3.2, Math.max(.42, FS.k * (R + avail - wrap.offsetHeight) / R));
-    if (Math.abs(k - FS.k) > .012) { FS.k = k; dispatchEvent(new Event('resize')); }
+    /* 只有差得夠多才調整；而且如果這次要調回上上次的值（來回擺盪），就停在比較小的那個 */
+    if (Math.abs(k - FS.k) > .02) {
+      if (FS.prev && Math.abs(k - FS.prev) < .02) { FS.k = Math.min(k, FS.k); FS.prev = 0; dispatchEvent(new Event('resize')); return; }
+      FS.prev = FS.k; FS.k = k; dispatchEvent(new Event('resize')); }
     if ((pass || 0) < 4) { clearTimeout(FS.t); FS.t = setTimeout(() => fsSolve((pass || 0) + 1), 140); }
   }
   window.__fsSolve = () => { clearTimeout(FS.t); FS.t = setTimeout(() => fsSolve(0), 120); };
@@ -365,7 +368,7 @@ header .foldbtn{display:none}
       // 全螢幕時只有該元素的子孫會顯示，所以把浮動按鈕搬進去
       const host = fe || document.body;
       document.querySelectorAll('.stepbar,.touchbtn,.fsfix,.fsz11,.fabtog,#inkCv,#inkGo,#inkBar').forEach(el => host.appendChild(el));
-      FS.k = 1;
+      FS.k = 1; FS.prev = 0;
       [0, 60].forEach(d => setTimeout(() => dispatchEvent(new Event('resize')), d));
       setTimeout(() => fsSolve(0), 200);
     });
