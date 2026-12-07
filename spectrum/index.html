@@ -481,7 +481,7 @@ const DUR={emit:3.0,absorb:2.7,ebeam:2.9,miss:2.4,bounce:2.4,ion:2.9};
 ['Ni','Nf'].forEach(k=>{$('b'+k).innerHTML=[1,2,3,4,5,6].map(n=>`<button data-v="${n}">${n}</button>`).join('');});
 function bStop(){B.anim=null;B.queue=[];B.dragR=null;}
 segOn($('bNi'),v=>{bStop();B.n=+v;B.last=null;B.msg='';hideStory();UI.bohr();kick();});
-segOn($('bNf'),v=>{B.nf=+v;segSet($('bNf'),v);hideStory();kick();});
+segOn($('bNf'),v=>{B.nf=+v;segSet($('bNf'),v);if(!B.anim)B.last=null;hideStory();kick();});
 segOn($('bZ'),v=>{Z=+v;segSet($('bZ'),v);bStop();B.lines=[];B.last=null;B.msg='';hideStory();kick();});
 segOn($('bMode'),v=>{B.mode=v;bStop();B.msg='';hideStory();UI.bohr();kick();});
 segOn($('bSer'),v=>{B.ser=v;segSet($('bSer'),v);$('bPlay').disabled=!SERN[v];hideStory();kick();});
@@ -540,8 +540,9 @@ function electronPos(W,H){const cx=W*.5,cy=H*.5,a=B.anim,u=animU(a);let r;
   return r==null?null:{x:cx+Math.cos(B.ang)*r,y:cy+Math.sin(B.ang)*r,r};}
 DRAW.bohr=()=>{const cv=$('cvAtom'),{W,H}=fit(cv,.85,300,440),g=cv.getContext('2d');g.clearRect(0,0,W,H);
   const cx=W*.5,cy=H*.5,RN=n=>RN6(n,W,H),a=B.anim,L=B.last,u=animU(a),R6=RN(6);
-  for(let n=1;n<=6;n++){const on=L&&(n===L.from||n===L.to),here=!a&&n===B.n;
-    g.strokeStyle=on||here?C.accent:C.line;g.lineWidth=on||here?2:1;g.setLineDash(on||here?[]:[3,4]);
+  const tgt=(!a&&!L&&B.mode==='drag'&&B.n!=null&&B.nf!==B.n)?B.nf:null;
+  for(let n=1;n<=6;n++){const on=L&&(n===L.from||n===L.to)||n===tgt,here=!a&&n===B.n;
+    g.strokeStyle=on||here?C.accent:C.line;g.lineWidth=on||here?2:1;g.setLineDash(n===tgt?[7,5]:on||here?[]:[3,4]);
     g.beginPath();g.arc(cx,cy,RN(n),0,TAU);g.stroke();g.setLineDash([]);
     if(B.scale!=='real'||n>=3){const la=-Math.PI/2+.38;text(g,'n='+n,cx+RN(n)*Math.cos(la)+3,cy+RN(n)*Math.sin(la)-3,{col:on||here?C.accent:C.muted,size:11,mono:true,bold:on||here,bg:C.panel});}}
   if(B.scale==='real')text(g,'真實比例 r ∝ n²：n＝1、2 擠在原子核旁',8,H-10,{col:C.muted,size:11});
@@ -570,13 +571,14 @@ DRAW.bohr=()=>{const cv=$('cvAtom'),{W,H}=fit(cv,.85,300,440),g=cv.getContext('2
     a.type==='miss'?'能量不對，光子穿過去':a.type==='ebeam'?(a.t<1.1?'電子撞過來…':'被撞上去'):a.type==='bounce'?'動能不夠，彈開':'游離';
   if(st)text(g,st,cx,H-(B.scale==='real'?28:10),{col:lamA&&a&&a.type!=='miss'?lamCol(lamA):C.ink,size:13,bold:true,align:'center',bg:C.panel});
   text(g,B.mode==='drag'&&!a?'拖曳電子到別的軌道':'',8,16,{col:C.muted,size:11});
+  if(tgt)text(g,`n＝${B.n} → n＝${tgt}（虛線是要跳去的軌道）`,cx,H-10,{col:C.accent,size:12.5,bold:true,align:'center',bg:C.panel});
   /* ---- 能階圖 ---- */
   const cl=$('cvLev'),L2=fit(cl,.85,300,440),gl=cl.getContext('2d');gl.clearRect(0,0,L2.W,L2.H);
   const lx=L2.W*.15,lw=L2.W*.66,top=40,bot=L2.H-22,Y=n=>levY(n,top,bot);
   line(gl,lx,top,lx+lw,top,C.muted,1.4,[4,4]);text(gl,'n＝∞（E＝0，游離）',lx+lw,top-7,{col:C.muted,size:11,align:'right'});
   text(gl,'能階圖'+(B.scale==='real'?'（真實比例）':'（上課用比例）')+(Z>1?'　Z＝'+Z:''),lx-4,16,{col:C.muted,size:12,bold:true});
   const curN=a?null:B.n;
-  for(let n=1;n<=6;n++){const y=Y(n),on=(L&&(n===L.from||n===L.to))||n===curN;
+  for(let n=1;n<=6;n++){const y=Y(n),on=(L&&(n===L.from||n===L.to))||n===curN||n===tgt;
     gl.strokeStyle=on?C.accent:C.ink;gl.lineWidth=on?2.6:1.5;gl.beginPath();gl.moveTo(lx,y);gl.lineTo(lx+lw,y);gl.stroke();
     if(B.scale!=='real'||n<=4){text(gl,'n='+n,lx-6,y+4,{col:on?C.accent:C.muted,size:11.5,align:'right',mono:true,bold:on});
       text(gl,nf(EN(n),2)+' eV',lx+lw+6,y+4,{col:on?C.accent:C.muted,size:11,mono:true});}}
@@ -594,7 +596,10 @@ DRAW.bohr=()=>{const cv=$('cvAtom'),{W,H}=fit(cv,.85,300,440),g=cv.getContext('2
   if(L&&L.from!==L.to){const x=lx+lw*.88,y0=Y(L.from),y1=Y(L.to),yy=y0+(y1-y0)*u,col=lamCol(LAM(EN(L.to)-EN(L.from)));
     if(u>.02)arrow(gl,x,y0,x,yy,col,3.4);gl.fillStyle=C.blue;gl.beginPath();gl.arc(x,yy,5.5,0,TAU);gl.fill();
     text(gl,'這一次',x,Math.min(y0,y1)-8,{col:C.ink,size:11,bold:true,align:'center',bg:C.panel});}
-  else if(curN){const x=lx+lw*.88;gl.fillStyle=C.blue;gl.beginPath();gl.arc(x,Y(curN),5.5,0,TAU);gl.fill();text(gl,'電子',x,Y(curN)-9,{col:C.blue,size:11,bold:true,align:'center'});}
+  else if(curN){const x=lx+lw*.88;
+    if(tgt){const col=lamCol(LAM(EN(tgt)-EN(curN)));gl.globalAlpha=.55;line(gl,x,Y(curN),x,Y(tgt)+(tgt<curN?-8:8),col,2.6,[6,5]);head(gl,x,Y(tgt),tgt<curN?Math.PI/2:-Math.PI/2,col,11);gl.globalAlpha=1;
+      text(gl,'按「躍遷」',x+8,(Y(curN)+Y(tgt))/2,{col:C.muted,size:11,bg:C.panel});}
+    gl.fillStyle=C.blue;gl.beginPath();gl.arc(x,Y(curN),5.5,0,TAU);gl.fill();text(gl,'電子',x,Y(curN)-9,{col:C.blue,size:11,bold:true,align:'center'});}
   /* ---- 累積譜線 ---- */
   const cs=$('cvBSpec'),S2=fit(cs,.09,100,124),gs=cs.getContext('2d');gs.clearRect(0,0,S2.W,S2.H);
   const sx=24,sw=S2.W-60,sy=22;
