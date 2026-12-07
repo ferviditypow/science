@@ -32,6 +32,7 @@ canvas.cv{display:block;width:100%}
 .qgrp{margin-bottom:12px}
 .qgrp h4{margin:0 0 6px;font-size:.82rem;color:var(--muted);font-weight:500;letter-spacing:.06em}
 .qchips{display:flex;flex-wrap:wrap;gap:7px}
+.bgrp{display:inline-flex;flex-wrap:wrap;align-items:center;gap:8px}.bgrp[hidden]{display:none}
 .qchip{border:1px solid var(--line);background:var(--panel);border-radius:999px;min-height:36px;padding:3px 13px;cursor:pointer;font-size:.88rem;text-align:left;color:var(--ink)}
 .qchip:hover{border-color:var(--accent)}
 .qchip[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
@@ -120,36 +121,24 @@ dl.fk dd{margin:0;font-family:var(--f-mono);font-weight:600;text-align:right}
       <div class="toolbar">
         <span class="tlabel">原子</span>
         <span class="seg" id="bZ"><button data-v="1" aria-pressed="true">氫 H</button><button data-v="2" aria-pressed="false">He⁺</button><button data-v="3" aria-pressed="false">Li²⁺</button></span>
-        <span class="tlabel">電子現在在 n =</span>
-        <span class="seg" id="bNi"></span>
-        <button class="btn" id="bClr">⟲ 清除累積的譜線</button>
-      </div>
-      <div class="toolbar">
         <span class="tlabel">互動方式</span>
         <span class="seg" id="bMode"><button data-v="drag" aria-pressed="true">直接讓它跳</button><button data-v="photon" aria-pressed="false">射一個光子進去</button><button data-v="ebeam" aria-pressed="false">用電子撞擊</button></span>
-      </div>
-      <div class="toolbar" id="bRowDrag">
-        <span class="tlabel">跳到 n =</span>
-        <span class="seg" id="bNf"></span>
-        <button class="btn primary" id="bGo">▶ 躍遷</button>
-        <span class="mini">（也可以直接把藍色電子拖到別的軌道上）</span>
-      </div>
-      <div class="toolbar" id="bRowPh" hidden>
-        <div class="slider"><span class="tlabel">光子波長</span><input type="range" id="bLam" min="80" max="2000" step="1" value="656"><output id="bLamo"></output></div>
-        <button class="btn primary" id="bShoot">▶ 射出光子</button>
-        <button class="btn" id="bFit">⇥ 對準最近的能階差</button>
-      </div>
-      <div class="toolbar" id="bRowEb" hidden>
-        <div class="slider"><span class="tlabel">電子動能</span><input type="range" id="bKe" min="0" max="30" step="0.1" value="12.1"><output id="bKeo"></output></div>
-        <button class="btn primary" id="bHit">▶ 撞擊</button>
-        <span class="mini">（法蘭克－赫茲實驗：動能不夠就只是彈開）</span>
+        <button class="btn" id="bClr">⟲ 清除</button>
       </div>
       <div class="toolbar">
-        <span class="tlabel">能階圖上的系列</span>
-        <span class="seg" id="bSer"><button data-v="none">不畫</button><button data-v="1">萊曼</button><button data-v="2" aria-pressed="true">巴耳末</button><button data-v="3">帕申</button><button data-v="all">三個都畫</button></span>
-        <button class="btn" id="bPlay">▶ 依序播放這個系列</button>
+        <span class="tlabel" id="bNiL">從 n＝</span><span class="seg" id="bNi"></span>
+        <span class="bgrp" id="bRowDrag"><span class="tlabel">跳到 n＝</span><span class="seg" id="bNf"></span><button class="btn primary" id="bGo">▶ 躍遷</button></span>
+        <span class="bgrp" id="bRowPh" hidden><div class="slider"><span class="tlabel">光子波長</span><input type="range" id="bLam" min="80" max="2000" step="1" value="656"><output id="bLamo"></output></div>
+          <button class="btn primary" id="bShoot">▶ 射出光子</button><button class="btn" id="bFit">⇥ 對準最近的能階差</button></span>
+        <span class="bgrp" id="bRowEb" hidden><div class="slider"><span class="tlabel">電子動能</span><input type="range" id="bKe" min="0" max="30" step="0.1" value="12.1"><output id="bKeo"></output></div>
+          <button class="btn primary" id="bHit">▶ 撞擊</button></span>
+      </div>
+      <div class="toolbar">
+        <span class="tlabel">系列</span>
+        <span class="seg" id="bSer"><button data-v="none" aria-pressed="true">不畫</button><button data-v="1">萊曼</button><button data-v="2">巴耳末</button><button data-v="3">帕申</button></span>
+        <button class="btn" id="bPlay" hidden>▶ 依序播放這個系列</button>
         <span class="tlabel">比例</span>
-        <span class="seg" id="bScale"><button data-v="teach" aria-pressed="true">上課用（拉開高能階）</button><button data-v="real">真實比例</button></span>
+        <span class="seg" id="bScale"><button data-v="teach" aria-pressed="true">上課用</button><button data-v="real">真實比例</button></span>
       </div>
       <div class="grid2">
         <div class="cbox" style="padding:0"><canvas class="cv" id="cvAtom" aria-label="波耳原子模型"></canvas></div>
@@ -472,35 +461,31 @@ dragger($('cvEmit'),()=>{const cv=$('cvEmit'),W=cv.clientWidth,H=cv._fh||340,G=e
 // ======================================================================
 let Z=1;
 const EN=n=>-13.6*Z*Z/(n*n), LAM=dE=>1239.84/Math.abs(dE);
-const lamCol=l=>l>=WL0&&l<=WL1?wrgb(l):(l<WL0?C.lyman:C.paschen);
+const VIS=l=>l>=WL0&&l<=WL1;
+/* 一套顏色規則：可見光用它本身的顏色，紫外線、紅外線看不到，一律灰色 */
+const lamCol=l=>VIS(l)?wrgb(l):C.ghost;
+const colName=l=>l<WL0?'紫外線（看不到）':l>WL1?'紅外線（看不到）':l<425?'紫光':l<470?'藍光':l<500?'青光':l<565?'綠光':l<590?'黃光':l<625?'橙光':'紅光';
 const ease=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
-const SERN={'1':'萊曼系','2':'巴耳末系','3':'帕申系'},SERC=k=>({'1':C.lyman,'2':C.balmer,'3':C.paschen})[k];
-/* n：電子現在的能階（null＝已游離）；last：要在能階圖上標出的這一次躍遷；anim：正在播的動畫 */
-const B={n:3,nf:2,mode:'drag',ser:'2',scale:'teach',lam:656,ke:12.1,lines:[],last:null,anim:null,queue:[],ang:-.7,msg:'',flash:null,dragR:null};
+const SERN={'1':'萊曼系','2':'巴耳末系','3':'帕申系'};
+/* n：電子現在的能階（null＝已游離）；last：剛完成的那一次躍遷；anim：正在播的動畫 */
+const B={n:3,nf:2,mode:'drag',ser:'none',scale:'teach',lam:656,ke:12.1,lines:[],last:null,anim:null,queue:[],ang:-.7,msg:'',flash:null,dragR:null};
 const DUR={emit:3.0,absorb:2.7,ebeam:2.9,miss:2.4,bounce:2.4,ion:2.9};
 ['Ni','Nf'].forEach(k=>{$('b'+k).innerHTML=[1,2,3,4,5,6].map(n=>`<button data-v="${n}">${n}</button>`).join('');});
 function bStop(){B.anim=null;B.queue=[];B.dragR=null;}
 segOn($('bNi'),v=>{bStop();B.n=+v;B.last=null;B.msg='';hideStory();UI.bohr();kick();});
-segOn($('bNf'),v=>{B.nf=+v;segSet($('bNf'),v);if(!B.anim)B.last=null;hideStory();kick();});
-segOn($('bZ'),v=>{Z=+v;segSet($('bZ'),v);bStop();B.lines=[];B.last=null;B.msg='';hideStory();kick();});
-segOn($('bMode'),v=>{B.mode=v;bStop();B.msg='';hideStory();UI.bohr();kick();});
-segOn($('bSer'),v=>{B.ser=v;segSet($('bSer'),v);$('bPlay').disabled=!SERN[v];hideStory();kick();});
-segOn($('bScale'),v=>{B.scale=v;segSet($('bScale'),v);kick();});
+segOn($('bNf'),v=>{B.nf=+v;if(!B.anim)B.last=null;B.msg='';hideStory();UI.bohr();kick();});
+segOn($('bZ'),v=>{Z=+v;bStop();B.lines=[];B.last=null;B.msg='';hideStory();UI.bohr();kick();});
+segOn($('bMode'),v=>{B.mode=v;bStop();B.last=null;B.msg='';hideStory();UI.bohr();kick();});
+segOn($('bSer'),v=>{B.ser=v;hideStory();UI.bohr();kick();});
+segOn($('bScale'),v=>{B.scale=v;UI.bohr();kick();});
 const setBLam=sliderBind('bLam',v=>{B.lam=v;B.msg='';},v=>v+' nm（'+nf(1239.84/v,2)+' eV）');
 const setBKe=sliderBind('bKe',v=>{B.ke=v;B.msg='';},v=>nf(v,1)+' eV');
-function startAnim(type,from,to,o={}){B.anim=Object.assign({type,from,to,t:0,added:false},o);
-  B.last=(type==='miss'||type==='bounce')?null:{from,to};B.n=from;kick();}
-/* 放出／吸收：drag 模式往外跳也畫一個「被吸收的光子」 */
-function jump(from,to,why){if(from===to||from==null)return;B.msg=why||'';
-  startAnim(to<from?'emit':'absorb',from,to,{lam:LAM(EN(to)-EN(from))});}
-$('bGo').addEventListener('click',()=>{hideStory();B.queue=[];if(B.n==null){B.n=1;}
-  if(B.n===B.nf){B.msg='電子已經在 n＝'+B.nf+'，選一個不同的能階。';kick();return;}
-  jump(B.n,B.nf,B.nf<B.n?`n ${B.n} → ${B.nf}：往內跳，放出一個光子。`:`n ${B.n} → ${B.nf}：往外跳，必須吸收一個能量剛好的光子。`);});
+function startAnim(type,from,to,o={}){B.anim=Object.assign({type,from,to,t:0,added:false},o);B.last=null;B.n=from;UI.bohr();kick();}
+function jump(from,to,why){if(from===to||from==null)return;B.msg=why||'';startAnim(to<from?'emit':'absorb',from,to,{lam:LAM(EN(to)-EN(from))});}
+$('bGo').addEventListener('click',()=>{hideStory();B.queue=[];if(B.n==null)B.n=1;if(B.n===B.nf){B.msg='電子已經在 n＝'+B.nf+'，選一個不同的能階。';kick();return;}jump(B.n,B.nf);});
 $('bClr').addEventListener('click',()=>{bStop();B.lines=[];B.last=null;B.flash=null;B.msg='';kick();});
-$('bPlay').addEventListener('click',()=>{const f=+B.ser;if(!SERN[B.ser])return;hideStory();bStop();
-  for(let n=f+1;n<=6;n++)B.queue.push([n,f]);nextQ();});
-function nextQ(){const q=B.queue.shift();if(!q)return;const k=q[0]-(+B.ser);
-  B.msg=`${SERN[B.ser]}第 ${k} 條：n ${q[0]} → ${q[1]}`;startAnim('emit',q[0],q[1],{lam:LAM(EN(q[1])-EN(q[0]))});}
+$('bPlay').addEventListener('click',()=>{const f=+B.ser;if(!SERN[B.ser])return;hideStory();bStop();for(let n=f+1;n<=6;n++)B.queue.push([n,f]);nextQ();});
+function nextQ(){const q=B.queue.shift();if(!q)return;B.msg='';B.nf=q[1];startAnim('emit',q[0],q[1],{lam:LAM(EN(q[1])-EN(q[0]))});}
 $('bFit').addEventListener('click',()=>{if(B.n==null)return;let best=null,bd=1e9;
   for(let n=B.n+1;n<=6;n++){const l=LAM(EN(n)-EN(B.n));const d=Math.abs(l-B.lam);if(d<bd){bd=d;best=l;}}
   if(best){B.lam=Math.round(best);setBLam(B.lam);}kick();});
@@ -510,24 +495,23 @@ $('bShoot').addEventListener('click',()=>{hideStory();bStop();if(B.n==null)B.n=1
   else{B.msg=`光子的能量 ${nf(1239.84/B.lam,3)} eV 和任何一個能階差都對不上，所以<b>不會被吸收</b>，直接穿過去。這就是吸收光譜只有特定幾條暗線的原因。`;startAnim('miss',B.n,B.n,{lam:B.lam});}});
 $('bHit').addEventListener('click',()=>{hideStory();bStop();if(B.n==null)B.n=1;const n0=B.n;
   let top=0;for(let n=n0+1;n<=6;n++){if(B.ke>=EN(n)-EN(n0))top=n;}
-  if(B.ke>=-EN(n0)){B.msg=`動能 ${nf(B.ke,1)} eV ≥ 游離能 ${nf(-EN(n0),2)} eV：電子被<b>撞出原子</b>（游離），剩下的是離子。點「電子現在在 n＝」可以放回一個電子。`;startAnim('ion',n0,n0,{ke:B.ke});}
+  if(B.ke>=-EN(n0)){B.msg=`動能 ${nf(B.ke,1)} eV ≥ 游離能 ${nf(-EN(n0),2)} eV：電子被<b>撞出原子</b>（游離）。選「電子在 n＝」可以放回一個電子。`;startAnim('ion',n0,n0,{ke:B.ke});}
   else if(top){const left=B.ke-(EN(top)-EN(n0));B.msg=`入射電子的動能 ${nf(B.ke,1)} eV ≥ n ${n0} → ${top} 需要的 ${nf(EN(top)-EN(n0),2)} eV，把電子撞到 n＝${top}，自己剩下 ${nf(left,2)} eV 離開。`;startAnim('ebeam',n0,top,{ke:B.ke,left});}
   else{B.msg=`動能 ${nf(B.ke,1)} eV 不夠（跳到 n＝${n0+1} 至少要 ${nf(EN(n0+1)-EN(n0),2)} eV），入射電子只是彈開，原子沒有被激發。`;startAnim('bounce',n0,n0,{ke:B.ke});}});
-/* 動畫進度：u＝電子從 from 移到 to 的比例 */
 function animU(a){if(!a)return 1;const t=a.t;return a.type==='emit'?ease((t-.4)/1.0):(a.type==='absorb'||a.type==='ebeam')?ease((t-1.1)/1.0):a.type==='ion'?ease((t-1.1)/1.4):0;}
 TICK.bohr=dt=>{let more=false;
   if(B.flash){B.flash.t+=dt;if(B.flash.t>1.4)B.flash=null;else more=true;}
   const a=B.anim;if(!a)return more;
   a.t+=dt;B.ang+=dt*1.15;
-  if(a.type==='emit'&&!a.added&&a.t>2.25){a.added=true;if(a.lam>=WL0&&a.lam<=WL1){if(!B.lines.some(x=>Math.abs(x-a.lam)<1))B.lines.push(a.lam);B.flash={lam:a.lam,t:0};}}
-  if(a.t>=DUR[a.type]){B.anim=null;if(a.type==='ion')B.n=null;else B.n=a.to;UI.bohr();if(B.queue.length)nextQ();}
+  if(a.type==='emit'&&!a.added&&a.t>2.25){a.added=true;if(VIS(a.lam)){if(!B.lines.some(x=>Math.abs(x-a.lam)<1))B.lines.push(a.lam);B.flash={lam:a.lam,t:0};}}
+  if(a.t>=DUR[a.type]){B.anim=null;B.n=a.type==='ion'?null:a.to;if(a.from!==a.to&&a.type!=='ion')B.last={from:a.from,to:a.to};UI.bohr();if(B.queue.length)nextQ();}
   return true;};
 UI.bohr=()=>{segSet($('bNi'),B.n==null?'':String(B.n));segSet($('bNf'),String(B.nf));segSet($('bZ'),String(Z));segSet($('bMode'),B.mode);
-  segSet($('bSer'),B.ser);segSet($('bScale'),B.scale);$('bPlay').disabled=!SERN[B.ser];
+  segSet($('bSer'),B.ser);segSet($('bScale'),B.scale);$('bPlay').hidden=!SERN[B.ser];$('bNiL').textContent=B.mode==='drag'?'從 n＝':'電子在 n＝';
   $('bRowDrag').hidden=B.mode!=='drag';$('bRowPh').hidden=B.mode!=='photon';$('bRowEb').hidden=B.mode!=='ebeam';};
 /* 軌道半徑：上課用＝等距；真實比例＝r ∝ n² */
 const RN6=(n,W,H)=>{const R=Math.min(W,H)*.44;return B.scale==='real'?R*n*n/36:R*(.17+.166*(n-1));};
-/* 能階圖的 y（0＝E＝0，1＝n＝1）：上課用壓縮 n＝1～2，拉開 n＝4～6 */
+/* 能階圖的 y：上課用壓縮 n＝1～2、拉開 n＝4～6 */
 const TY={1:1,2:.62,3:.42,4:.27,5:.165,6:.085};
 const levY=(n,top,bot)=>B.scale==='real'?top+(bot-top)*(EN(n)/EN(1)):top+(bot-top)*TY[n];
 function wave(g,x0,y0,ang,len,col,amp=4){g.strokeStyle=col;g.lineWidth=2.6;g.beginPath();
@@ -538,98 +522,97 @@ function electronPos(W,H){const cx=W*.5,cy=H*.5,a=B.anim,u=animU(a);let r;
   else if(a)r=RN6(a.from,W,H)+u*(RN6(a.to,W,H)-RN6(a.from,W,H));
   else r=B.n==null?null:RN6(B.n,W,H);
   return r==null?null:{x:cx+Math.cos(B.ang)*r,y:cy+Math.sin(B.ang)*r,r};}
+/* 現在要畫的那一次躍遷：動畫中、剛完成、或還沒按的預覽（drag 模式） */
+function curT(){const a=B.anim;
+  if(a&&a.from!==a.to&&a.type!=='ion')return{from:a.from,to:a.to,state:'run'};
+  if(B.last)return{from:B.last.from,to:B.last.to,state:'done'};
+  if(!a&&B.mode==='drag'&&B.n!=null&&B.nf!==B.n)return{from:B.n,to:B.nf,state:'plan'};
+  return null;}
+function caption(T){const a=B.anim;
+  if(a&&a.type==='miss')return`光子 ${nf(a.lam,0)} nm 的能量對不上，直接穿過去`;
+  if(a&&a.type==='bounce')return'入射電子動能不夠，彈開';
+  if(a&&a.type==='ion')return'電子被撞出原子（游離）';
+  if(B.n==null)return'電子已經被撞出去（游離）';
+  if(!T)return`電子在 n＝${B.n}`;
+  const l=LAM(EN(T.to)-EN(T.from)),em=T.to<T.from,lt=`${nf(l,1)} nm ${colName(l)}`;
+  if(T.state==='plan')return`n＝${T.from} → n＝${T.to}：會放出 ${lt}`.replace('會放出',em?'會放出':'要吸收')+'　按「躍遷」';
+  return`n＝${T.from} → n＝${T.to}：${em?'放出':'吸收'} ${lt}`;}
 DRAW.bohr=()=>{const cv=$('cvAtom'),{W,H}=fit(cv,.85,300,440),g=cv.getContext('2d');g.clearRect(0,0,W,H);
-  const cx=W*.5,cy=H*.5,RN=n=>RN6(n,W,H),a=B.anim,L=B.last,u=animU(a),R6=RN(6);
-  const tgt=(!a&&!L&&B.mode==='drag'&&B.n!=null&&B.nf!==B.n)?B.nf:null;
-  for(let n=1;n<=6;n++){const on=L&&(n===L.from||n===L.to)||n===tgt,here=!a&&n===B.n;
-    g.strokeStyle=on||here?C.accent:C.line;g.lineWidth=on||here?2:1;g.setLineDash(n===tgt?[7,5]:on||here?[]:[3,4]);
-    g.beginPath();g.arc(cx,cy,RN(n),0,TAU);g.stroke();g.setLineDash([]);
-    if(B.scale!=='real'||n>=3){const la=-Math.PI/2+.38;text(g,'n='+n,cx+RN(n)*Math.cos(la)+3,cy+RN(n)*Math.sin(la)-3,{col:on||here?C.accent:C.muted,size:11,mono:true,bold:on||here,bg:C.panel});}}
-  if(B.scale==='real')text(g,'真實比例 r ∝ n²：n＝1、2 擠在原子核旁',8,H-10,{col:C.muted,size:11});
+  const cx=W*.5,cy=H*.5,RN=n=>RN6(n,W,H),a=B.anim,u=animU(a),R6=RN(6),T=curT();
+  const tl=T?LAM(EN(T.to)-EN(T.from)):null,tc=T?lamCol(tl):C.accent;
+  /* 軌道：只標「出發」（實線）和「要去」（虛線；到了就變實線） */
+  for(let n=1;n<=6;n++){const isFrom=T&&n===T.from&&T.state!=='done',isTo=T&&n===T.to,isHere=!T&&n===B.n;
+    const hi=isFrom||isTo||isHere,dash=isTo&&T.state!=='done'?[7,5]:hi?[]:[3,4];
+    g.strokeStyle=hi?C.accent:C.line;g.lineWidth=hi?2.2:1;g.setLineDash(dash);g.beginPath();g.arc(cx,cy,RN(n),0,TAU);g.stroke();g.setLineDash([]);
+    if(B.scale!=='real'||n>=3){const la=-Math.PI/2+.38;text(g,'n='+n,cx+RN(n)*Math.cos(la)+3,cy+RN(n)*Math.sin(la)-3,{col:hi?C.accent:C.muted,size:11,mono:true,bold:hi,bg:C.panel});}}
   g.fillStyle=C.red;g.beginPath();g.arc(cx,cy,B.scale==='real'?6:10,0,TAU);g.fill();
   text(g,'+'+Z,cx,cy+4,{col:C.panel,size:B.scale==='real'?9:11,bold:true,align:'center'});
-  const e=electronPos(W,H),lamA=a&&a.lam?a.lam:null;
-  /* 入射的東西 */
+  const e=electronPos(W,H);
+  /* 入射的光子或電子 */
   if(a&&e){const t=a.t,x0=cx-R6*1.3;
     if(a.type==='absorb'||a.type==='miss'){const end=a.type==='miss'?2.2:1.1,p=clamp(t/end,0,1);
-      if(a.type==='miss'||t<1.1){const px=x0+p*((a.type==='miss'?cx+R6*1.3:e.x)-x0)-46,py=a.type==='miss'?cy+R6*.15:e.y;wave(g,px,py,0,46,lamCol(a.lam));
-        text(g,nf(a.lam,0)+' nm',px+23,py-10,{col:lamCol(a.lam),size:11.5,bold:true,align:'center',bg:C.panel});}
+      if(a.type==='miss'||t<1.1){const px=x0+p*((a.type==='miss'?cx+R6*1.3:e.x)-x0)-46,py=a.type==='miss'?cy+R6*.15:e.y;wave(g,px,py,0,46,lamCol(a.lam));}
       if(a.type==='absorb'&&t>1.05&&t<1.6){g.globalAlpha=1-(t-1.05)/.55;g.fillStyle=lamCol(a.lam);g.beginPath();g.arc(e.x,e.y,10+30*(t-1.05),0,TAU);g.fill();g.globalAlpha=1;}}
     if(a.type==='ebeam'||a.type==='bounce'||a.type==='ion'){let px,py=e.y;
       if(t<1.1)px=x0+(e.x-14-x0)*(t/1.1);else px=a.type==='bounce'?e.x-14-(t-1.1)/1.1*(e.x-14-x0):e.x-14+(t-1.1)*(a.type==='ion'?40:70);
       if(a.type!=='bounce'&&t>1.1)py=e.y+(t-1.1)*36;
-      g.fillStyle=C.muted;g.beginPath();g.arc(px,py,6.5,0,TAU);g.fill();text(g,'e⁻',px,py-10,{col:C.muted,size:10.5,align:'center'});
-      text(g,t<1.1?nf(a.ke,1)+' eV':(a.type==='ebeam'?'剩 '+nf(a.left,2)+' eV':a.type==='bounce'?nf(a.ke,1)+' eV（彈開）':''),px,py+18,{col:C.muted,size:10.5,align:'center',bg:C.panel});}}
-  /* 原子的電子 */
-  if(e){g.globalAlpha=a&&a.type==='ion'?1-.7*u:1;g.fillStyle=C.blue;g.beginPath();g.arc(e.x,e.y,7.5,0,TAU);g.fill();g.globalAlpha=1;
-    text(g,'e⁻',e.x+11,e.y+4,{col:C.blue,size:11,bold:true});if(!a)handle(g,e.x,e.y,11);}
-  else text(g,'電子已經被撞出去（游離）',cx,cy+R6*.5,{col:C.red,size:13,bold:true,align:'center',bg:C.panel});
+      g.fillStyle=C.muted;g.beginPath();g.arc(px,py,6.5,0,TAU);g.fill();}}
+  /* 電子：永遠是藍色小點；可以拖的時候外面加一圈橘色 */
+  if(e){g.globalAlpha=a&&a.type==='ion'?1-.7*u:1;
+    if(!a&&B.mode==='drag'){g.strokeStyle=C.accent;g.lineWidth=3;g.beginPath();g.arc(e.x,e.y,12,0,TAU);g.stroke();}
+    g.fillStyle=C.blue;g.beginPath();g.arc(e.x,e.y,7.5,0,TAU);g.fill();g.globalAlpha=1;}
   /* 放出的光子 */
-  if(a&&a.type==='emit'&&e){const p=clamp((a.t-1.2)/1.3,0,1);if(p>0&&p<1){const r0=e.r+8+p*(R6*1.25-e.r),ax=cx+Math.cos(B.ang)*r0,ay=cy+Math.sin(B.ang)*r0;
-      wave(g,ax,ay,B.ang,50,lamCol(a.lam));text(g,nf(a.lam,1)+' nm',ax+Math.cos(B.ang)*25,ay+Math.sin(B.ang)*25-12,{col:lamCol(a.lam),size:12,bold:true,align:'center',bg:C.panel});}}
-  const st=!a?(L?(L.to<L.from?'剛才：放出光子':'剛才：吸收能量'):''):a.type==='emit'?(a.t<1.2?'往內跳…':'放出光子'):a.type==='absorb'?(a.t<1.1?'光子飛過來…':'吸收光子，往外跳'):
-    a.type==='miss'?'能量不對，光子穿過去':a.type==='ebeam'?(a.t<1.1?'電子撞過來…':'被撞上去'):a.type==='bounce'?'動能不夠，彈開':'游離';
-  if(st)text(g,st,cx,H-(B.scale==='real'?28:10),{col:lamA&&a&&a.type!=='miss'?lamCol(lamA):C.ink,size:13,bold:true,align:'center',bg:C.panel});
-  text(g,B.mode==='drag'&&!a?'拖曳電子到別的軌道':'',8,16,{col:C.muted,size:11});
-  if(tgt)text(g,`n＝${B.n} → n＝${tgt}（虛線是要跳去的軌道）`,cx,H-10,{col:C.accent,size:12.5,bold:true,align:'center',bg:C.panel});
+  if(a&&a.type==='emit'&&e){const p=clamp((a.t-1.2)/1.3,0,1);if(p>0&&p<1){const r0=e.r+8+p*(R6*1.25-e.r);wave(g,cx+Math.cos(B.ang)*r0,cy+Math.sin(B.ang)*r0,B.ang,50,lamCol(a.lam));}}
+  text(g,caption(T),cx,H-10,{col:T&&T.state!=='plan'&&tl&&VIS(tl)?C.ink:C.ink,size:13.5,bold:true,align:'center',bg:C.panel});
   /* ---- 能階圖 ---- */
   const cl=$('cvLev'),L2=fit(cl,.85,300,440),gl=cl.getContext('2d');gl.clearRect(0,0,L2.W,L2.H);
-  const lx=L2.W*.15,lw=L2.W*.66,top=40,bot=L2.H-22,Y=n=>levY(n,top,bot);
-  line(gl,lx,top,lx+lw,top,C.muted,1.4,[4,4]);text(gl,'n＝∞（E＝0，游離）',lx+lw,top-7,{col:C.muted,size:11,align:'right'});
-  text(gl,'能階圖'+(B.scale==='real'?'（真實比例）':'（上課用比例）')+(Z>1?'　Z＝'+Z:''),lx-4,16,{col:C.muted,size:12,bold:true});
-  const curN=a?null:B.n;
-  for(let n=1;n<=6;n++){const y=Y(n),on=(L&&(n===L.from||n===L.to))||n===curN||n===tgt;
-    gl.strokeStyle=on?C.accent:C.ink;gl.lineWidth=on?2.6:1.5;gl.beginPath();gl.moveTo(lx,y);gl.lineTo(lx+lw,y);gl.stroke();
-    if(B.scale!=='real'||n<=4){text(gl,'n='+n,lx-6,y+4,{col:on?C.accent:C.muted,size:11.5,align:'right',mono:true,bold:on});
-      text(gl,nf(EN(n),2)+' eV',lx+lw+6,y+4,{col:on?C.accent:C.muted,size:11,mono:true});}}
+  const lx=L2.W*.15,lw=L2.W*.66,top=40,bot=L2.H-30,Y=n=>levY(n,top,bot);
+  line(gl,lx,top,lx+lw,top,C.muted,1.4,[4,4]);text(gl,'n＝∞（E＝0）',lx+lw,top-7,{col:C.muted,size:11,align:'right'});
+  text(gl,'能階圖'+(Z>1?'（Z＝'+Z+'）':''),lx-4,16,{col:C.muted,size:12,bold:true});
+  const curN=T?null:B.n;
+  for(let n=1;n<=6;n++){const y=Y(n),hi=T?(n===T.from||n===T.to):n===curN;
+    gl.strokeStyle=hi?C.accent:C.ink;gl.lineWidth=hi?2.6:1.5;gl.beginPath();gl.moveTo(lx,y);gl.lineTo(lx+lw,y);gl.stroke();
+    if(B.scale!=='real'||n<=4){text(gl,'n='+n,lx-6,y+4,{col:hi?C.accent:C.muted,size:11.5,align:'right',mono:true,bold:hi});
+      text(gl,nf(EN(n),2)+' eV',lx+lw+6,y+4,{col:hi?C.accent:C.muted,size:11,mono:true});}}
   if(B.scale==='real')text(gl,'n=5、6',lx-6,Y(6)-4,{col:C.muted,size:10.5,align:'right',mono:true});
-  /* 系列箭頭 */
-  const sers=B.ser==='all'?['1','2','3']:SERN[B.ser]?[B.ser]:[];
-  const band={'1':[.03,.30],'2':[.34,.56],'3':[.60,.74]};
-  sers.forEach(k=>{const f=+k,col=SERC(k),[b0,b1]=B.ser==='all'?band[k]:[.05,.72],ns=[];for(let n=f+1;n<=6;n++)ns.push(n);
-    ns.forEach((n,i)=>{const x=lx+lw*(b0+(b1-b0)*(ns.length>1?i/(ns.length-1):.5)),hot=L&&L.from===n&&L.to===f;
-      arrow(gl,x,Y(n),x,Y(f),col,hot?3.2:1.8);
-      if(B.ser!=='all'){const l=LAM(EN(f)-EN(n));text(gl,nf(l,1),x+4,(Y(n)+Y(f))/2,{col,size:10.5,mono:true,bg:C.panel});}});
-    text(gl,SERN[k],lx+lw*(b0+b1)/2,Y(f)+15,{col,size:11.5,bold:true,align:'center',bg:C.panel});});
-  if(sers.length&&B.ser!=='all')text(gl,'數字＝波長（nm）',lx+lw*.05,Y(1)+16,{col:C.muted,size:10.5});
-  /* 這一次躍遷：跟著電子一起長出來 */
-  if(L&&L.from!==L.to){const x=lx+lw*.88,y0=Y(L.from),y1=Y(L.to),yy=y0+(y1-y0)*u,col=lamCol(LAM(EN(L.to)-EN(L.from)));
-    if(u>.02)arrow(gl,x,y0,x,yy,col,3.4);gl.fillStyle=C.blue;gl.beginPath();gl.arc(x,yy,5.5,0,TAU);gl.fill();
-    text(gl,'這一次',x,Math.min(y0,y1)-8,{col:C.ink,size:11,bold:true,align:'center',bg:C.panel});}
-  else if(curN){const x=lx+lw*.88;
-    if(tgt){const col=lamCol(LAM(EN(tgt)-EN(curN)));gl.globalAlpha=.55;line(gl,x,Y(curN),x,Y(tgt)+(tgt<curN?-8:8),col,2.6,[6,5]);head(gl,x,Y(tgt),tgt<curN?Math.PI/2:-Math.PI/2,col,11);gl.globalAlpha=1;
-      text(gl,'按「躍遷」',x+8,(Y(curN)+Y(tgt))/2,{col:C.muted,size:11,bg:C.panel});}
-    gl.fillStyle=C.blue;gl.beginPath();gl.arc(x,Y(curN),5.5,0,TAU);gl.fill();text(gl,'電子',x,Y(curN)-9,{col:C.blue,size:11,bold:true,align:'center'});}
+  /* 箭頭：系列模式＝只畫這個系列（正在跳的那支加粗）；否則只畫這一次 */
+  const lab=(x,n,l)=>text(gl,nf(l,1),x,Y(n)+15,{col:VIS(l)?C.ink:C.muted,size:10.5,mono:true,align:'center',bg:C.panel});
+  const prog=(T&&T.state==='run')?u:1;
+  const drawT=(x,col,w)=>{const y0=Y(T.from),y1=Y(T.to),yy=y0+(y1-y0)*prog;
+    if(T.state==='plan'){gl.globalAlpha=.6;line(gl,x,y0,x,y1+(T.to<T.from?-8:8),col,2.6,[6,5]);head(gl,x,y1,T.to<T.from?Math.PI/2:-Math.PI/2,col,11);gl.globalAlpha=1;}
+    else if(prog>.02)arrow(gl,x,y0,x,yy,col,w);
+    gl.fillStyle=C.blue;gl.beginPath();gl.arc(x,T.state==='plan'?y0:yy,5.5,0,TAU);gl.fill();};
+  let drawn=false;
+  if(SERN[B.ser]){const f=+B.ser,ns=[];for(let n=f+1;n<=6;n++)ns.push(n);
+    ns.forEach((n,i)=>{const x=lx+lw*(.1+.68*(ns.length>1?i/(ns.length-1):.5)),l=LAM(EN(f)-EN(n)),col=lamCol(l),me=T&&T.from===n&&T.to===f;
+      if(me){drawT(x,col,4);drawn=true;}else{gl.globalAlpha=T?.35:1;arrow(gl,x,Y(n),x,Y(f),col,2);gl.globalAlpha=1;}lab(x,f,l);});
+    text(gl,SERN[B.ser]+(f===1?'（全部是紫外線）':f===3?'（全部是紅外線）':'（可見光）'),lx+lw*.44,Y(f)+32,{col:C.muted,size:11.5,bold:true,align:'center',bg:C.panel});}
+  if(T&&!drawn){const x=lx+lw*(SERN[B.ser]?.92:.5);drawT(x,tc,4);if(!SERN[B.ser]||true)lab(x,T.to<T.from?T.to:T.to,tl);}
+  else if(!T&&curN){const x=lx+lw*.5;gl.fillStyle=C.blue;gl.beginPath();gl.arc(x,Y(curN),5.5,0,TAU);gl.fill();}
   /* ---- 累積譜線 ---- */
   const cs=$('cvBSpec'),S2=fit(cs,.09,100,124),gs=cs.getContext('2d');gs.clearRect(0,0,S2.W,S2.H);
   const sx=24,sw=S2.W-60,sy=22;
   strip(gs,sx,sy,sw,44,B.lines.map(l=>[l,1]),'emit',true);
   if(B.flash){const px=wx(B.flash.lam,sx,sw),k=1-B.flash.t/1.4;gs.globalAlpha=k;gs.fillStyle='#fff';gs.fillRect(px-3,sy,6,44);gs.globalAlpha=k*.4;gs.fillStyle=wrgb(B.flash.lam);gs.fillRect(px-16,sy,32,44);gs.globalAlpha=1;}
   B.lines.forEach(l=>text(gs,nf(l,1),wx(l,sx,sw),sy-6,{col:C.ink,size:10.5,align:'center',mono:true}));
-  let ref=[];sers.forEach(k=>{for(let n=+k+1;n<=6;n++)ref.push(LAM(EN(+k)-EN(n)));});
-  ref=ref.filter(l=>l>=WL0&&l<=WL1&&!B.lines.some(x=>Math.abs(x-l)<1));
-  ref.forEach(l=>{const px=wx(l,sx,sw);line(gs,px,sy+2,px,sy+42,C.ghost,1.2,[3,3]);});
-  if(sers.length){const vis=sers.some(k=>{for(let n=+k+1;n<=6;n++){const l=LAM(EN(+k)-EN(n));if(l>=WL0&&l<=WL1)return true;}return false;});
-    text(gs,vis?(ref.length?'虛線＝這個系列還沒出現的譜線位置':''):(B.ser==='1'?'萊曼系全部在紫外線，這條可見光光譜上看不到':B.ser==='3'?'帕申系全部在紅外線，這條可見光光譜上看不到':''),sx,S2.H-4,{col:C.muted,size:11});}
+  if(SERN[B.ser]){const f=+B.ser;for(let n=f+1;n<=6;n++){const l=LAM(EN(f)-EN(n));if(VIS(l)&&!B.lines.some(x=>Math.abs(x-l)<1)){const px=wx(l,sx,sw);line(gs,px,sy+2,px,sy+42,C.ghost,1.2,[3,3]);}}}
   /* ---- 文字 ---- */
-  if(L&&L.from!==L.to){const dE=EN(L.to)-EN(L.from),emis=L.to<L.from,l=LAM(dE);
-    $('bFormula').innerHTML=`E<sub>n</sub> ＝ −13.6 × ${Z}² ÷ n²　　E<sub>${L.from}</sub> ＝ ${nf(EN(L.from),2)} eV、E<sub>${L.to}</sub> ＝ ${nf(EN(L.to),2)} eV<br>`+
-      `ΔE ＝ ${nf(Math.abs(dE),3)} eV（${emis?'放出':'吸收'}）　λ ＝ 1240 ÷ ΔE ＝ <b>${nf(l,1)} nm</b>`;
-    $('bNow').innerHTML=`<dt>躍遷</dt><dd>n ${L.from} → ${L.to}</dd><dt>光子能量</dt><dd>${nf(Math.abs(dE),3)} eV</dd><dt>波長</dt><dd>${nf(l,1)} nm（${l<WL0?'紫外':l>WL1?'紅外':'可見光'}）</dd>`;
-    $('bSay').innerHTML=B.msg||(l<WL0?`波長 ${nf(l,1)} nm 在紫外線，眼睛看不到。`:l>WL1?`波長 ${nf(l,1)} nm 在紅外線，眼睛看不到。`:`波長 ${nf(l,1)} nm 是可見光，${emis?'會出現在下面的光譜上':'吸收時是光譜上的一條暗線'}。`);}
+  if(T){const dE=EN(T.to)-EN(T.from),emis=T.to<T.from;
+    $('bFormula').innerHTML=`E<sub>n</sub> ＝ −13.6 × ${Z}² ÷ n²　　E<sub>${T.from}</sub> ＝ ${nf(EN(T.from),2)} eV、E<sub>${T.to}</sub> ＝ ${nf(EN(T.to),2)} eV<br>`+
+      `ΔE ＝ ${nf(Math.abs(dE),3)} eV（${emis?'放出':'吸收'}）　λ ＝ 1240 ÷ ΔE ＝ <b>${nf(tl,1)} nm</b>`;
+    $('bNow').innerHTML=`<dt>躍遷</dt><dd>n ${T.from} → ${T.to}</dd><dt>光子能量</dt><dd>${nf(Math.abs(dE),3)} eV</dd><dt>波長</dt><dd>${nf(tl,1)} nm（${colName(tl)}）</dd>`;}
   else{$('bFormula').innerHTML=`E<sub>n</sub> ＝ −13.6 × ${Z}² ÷ n²`+(B.n?`　　電子在 n＝${B.n}：E ＝ ${nf(EN(B.n),2)} eV`:'');
-    $('bNow').innerHTML=B.n?`<dt>電子在</dt><dd>n＝${B.n}</dd><dt>能量</dt><dd>${nf(EN(B.n),2)} eV</dd><dt>游離能</dt><dd>${nf(-EN(B.n),2)} eV</dd>`:'<dt>狀態</dt><dd>已游離</dd>';
-    $('bSay').innerHTML=B.msg||'選一種互動方式讓電子躍遷：往內跳放出光子，往外跳要吸收能量。';}
+    $('bNow').innerHTML=B.n?`<dt>電子在</dt><dd>n＝${B.n}</dd><dt>能量</dt><dd>${nf(EN(B.n),2)} eV</dd><dt>游離能</dt><dd>${nf(-EN(B.n),2)} eV</dd>`:'<dt>狀態</dt><dd>已游離</dd>';}
+  $('bSay').innerHTML=B.msg||(T?(T.to<T.from?'往內跳（n 變小）會<b>放出</b>光子，能量＝兩個能階的差。':'往外跳（n 變大）必須<b>吸收</b>能量剛好的光子。'):'選一種互動方式讓電子躍遷。');
   const rows=[[2,1]];for(let n=3;n<=6;n++)rows.push([n,2]);rows.push([4,3]);
   $('bTable').innerHTML='<tr><th>躍遷</th><th class="n">ΔE (eV)</th><th class="n">λ (nm)</th><th>區域</th></tr>'+
-    rows.map(([i,f])=>{const l=LAM(EN(f)-EN(i));return`<tr${L&&i===L.from&&f===L.to?' class="on"':''}><td>n ${i} → ${f}</td><td class="n">${nf(1239.84/l,3)}</td><td class="n">${nf(l,1)}</td><td>${l<WL0?'紫外':l>WL1?'紅外':'可見光'}</td></tr>`;}).join('');};
-// 拖曳電子到別的軌道
+    rows.map(([i,f])=>{const l=LAM(EN(f)-EN(i));return`<tr${T&&i===T.from&&f===T.to?' class="on"':''}><td>n ${i} → ${f}</td><td class="n">${nf(1239.84/l,3)}</td><td class="n">${nf(l,1)}</td><td>${l<WL0?'紫外':l>WL1?'紅外':'可見光'}</td></tr>`;}).join('');};
 let dragTo=null;
 dragger($('cvAtom'),()=>{if(B.anim||B.n==null||B.mode!=='drag')return[];const cv=$('cvAtom'),W=cv.clientWidth,H=cv._fh||300,e=electronPos(W,H);
   return[{x:e.x,y:e.y,r:34,free:true,
     move:(x,y)=>{const cx=W*.5,cy=H*.5,d=Math.hypot(x-cx,y-cy);B.ang=Math.atan2(y-cy,x-cx);B.dragR=clamp(d,RN6(1,W,H),RN6(6,W,H));
-      let best=1,bd=1e9;for(let n=1;n<=6;n++){const dd=Math.abs(d-RN6(n,W,H));if(dd<bd){bd=dd;best=n;}}dragTo=best;B.nf=best;segSet($('bNf'),String(best));},
-    end:()=>{B.dragR=null;if(dragTo&&dragTo!==B.n)jump(B.n,dragTo,'你把電子拖到 n＝'+dragTo+'：'+(dragTo<B.n?'往內跳會放出一個光子。':'往外跳必須吸收一個光子才做得到。'));dragTo=null;}}];},
+      let best=1,bd=1e9;for(let n=1;n<=6;n++){const dd=Math.abs(d-RN6(n,W,H));if(dd<bd){bd=dd;best=n;}}dragTo=best;B.nf=best;B.last=null;segSet($('bNf'),String(best));},
+    end:()=>{B.dragR=null;if(dragTo&&dragTo!==B.n)jump(B.n,dragTo);dragTo=null;}}];},
   ()=>{hideStory();kick();});
 
 // ======================================================================
@@ -730,10 +713,10 @@ function goE(o){setBench('emit');Object.assign(E1,{k:'H',mix:'',disp:'prism',L:6
   setEL(E1.L);setESlit(E1.slit);setEI1(E1.i1);kick();}
 $('eReset').onclick=()=>{Object.assign(E1,{xs:8,xsl:26,xp:52,lab:true,ray:true});$('eLab').checked=true;$('eRay').checked=true;if(typeof hideStory==='function')hideStory();goE({});};
 function goB(o){setBench('bohr');bStop();Z=o.Z!=null?o.Z:1;B.lines=[];B.last=null;B.flash=null;B.msg='';
-  if(o.mode)B.mode=o.mode;if(o.ni!=null)B.n=o.ni;if(o.nf!=null)B.nf=o.nf;if(o.lam!=null)B.lam=o.lam;if(o.ke!=null)B.ke=o.ke;if(o.ser)B.ser=o.ser;
+  if(o.mode)B.mode=o.mode;if(o.ni!=null)B.n=o.ni;if(o.nf!=null)B.nf=o.nf;if(o.lam!=null)B.lam=o.lam;if(o.ke!=null)B.ke=o.ke;B.ser=o.ser||'none';
   setBLam(B.lam);setBKe(B.ke);UI.bohr();
   if(o.series){$('bPlay').click();}
-  else if(o.go)jump(B.n,B.nf,o.ni>o.nf?`n ${o.ni} → ${o.nf}：往內跳，放出一個光子。`:'');
+  else if(o.go)jump(B.n,B.nf);
   if(o.shoot)$('bShoot').click();
   if(o.hit)$('bHit').click();
   kick();}
