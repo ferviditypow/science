@@ -29,6 +29,10 @@
 .subtab tr.on td{background:var(--accent-soft);font-weight:700}
 .subtab td.l{text-align:left}
 #elCmp th,#elCmp td{white-space:nowrap}
+#b-elec .panel:fullscreen .hint{display:none}
+#b-elec .panel:fullscreen #elCombo{display:none}
+#b-elec .panel:fullscreen{overflow:auto}
+#b-elec .panel:fullscreen .toolbar{padding-top:4px;padding-bottom:4px}
 .subtab tr.cur td{background:var(--accent-soft);font-weight:700}
 .subtab td.go{color:var(--green);font-weight:700}.subtab td.no{color:var(--red);font-weight:700}
 .calc{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-family:var(--f-mono);font-size:1.02rem}
@@ -393,6 +397,7 @@ function drawCup(g,c,w,h,cpt){const s=SUBOF(c.sub),st=c.st;
   const title=st==='s'?s.f+'　固態粉末'
     :st==='l'?s.f+'　純液態'
     :s.f+'　溶於水（'+c.C.toFixed(2)+' M）';
+  {const fs=cpt?13:14;g.font=`700 ${fs}px "Noto Sans TC",sans-serif`;const tw=g.measureText(title).width;g.fillStyle=C.panel;g.fillRect(bx+bw/2-tw/2-5,btop-30-fs/2-3,tw+10,fs*2+12);}
   text(g,title,bx+bw/2,btop-30,C.ink,cpt?13:14,'center',700);
   const sub2=st==='l'?(s.liq?s.liq.d+'（'+s.liq.t+'）':'')
     :st==='aq'?'水分子把它拆開／包起來':'室溫下的晶體';

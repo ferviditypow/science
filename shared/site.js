@@ -618,3 +618,23 @@ header .foldbtn{display:none}
   function init() { fold(); nav(); touchMode(); zoomRedraw(); fsBtns(); frameStep(); inkLayer(); fab(); benchScroll(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
+
+/* 離開全螢幕後回到原本的位置（2026-12-07）：進全螢幕前記下各區塊在畫面上的位置，
+   離開後畫布會重新量尺寸、頁面長度改變，瀏覽器常常把頁面捲到最下面；這裡在接下來約 0.8 秒內把它捲回來。 */
+(function () {
+  if (window.__fsKeep) return; window.__fsKeep = true;
+  let pre = null, held = null;
+  const snap = () => { const m = new Map(); document.querySelectorAll('.wrap,.panel,.cbox,.bench').forEach(el => m.set(el, el.getBoundingClientRect().top)); pre = { y: scrollY, m }; };
+  document.addEventListener('pointerdown', snap, true);
+  document.addEventListener('keydown', e => { if (e.key === 'f' || e.key === 'F' || e.key === 'Enter' || e.key === ' ') snap(); }, true);
+  document.addEventListener('fullscreenchange', () => {
+    const fe = document.fullscreenElement;
+    if (fe) { held = { el: fe, top: pre && pre.m.has(fe) ? pre.m.get(fe) : null, y: pre ? pre.y : scrollY }; return; }
+    if (!held) return; const h = held; held = null; const t0 = performance.now();
+    const fix = () => {
+      if (h.top != null && h.el.isConnected) { const d = h.el.getBoundingClientRect().top - h.top; if (Math.abs(d) > 1) scrollBy(0, d); }
+      else if (Math.abs(scrollY - h.y) > 1) scrollTo(0, h.y);
+      if (performance.now() - t0 < 800) requestAnimationFrame(fix); };
+    requestAnimationFrame(fix);
+  });
+})();
