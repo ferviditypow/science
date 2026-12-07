@@ -33,6 +33,7 @@ canvas.cv{display:block;width:100%}
 .qgrp h4{margin:0 0 6px;font-size:.82rem;color:var(--muted);font-weight:500;letter-spacing:.06em}
 .qchips{display:flex;flex-wrap:wrap;gap:7px}
 .bgrp{display:inline-flex;flex-wrap:wrap;align-items:center;gap:8px}.bgrp[hidden]{display:none}
+.figcard{margin-bottom:14px}.figbox{background:#fff;border-radius:10px;padding:8px;display:flex;justify-content:center}
 .qchip{border:1px solid var(--line);background:var(--panel);border-radius:999px;min-height:36px;padding:3px 13px;cursor:pointer;font-size:.88rem;text-align:left;color:var(--ink)}
 .qchip:hover{border-color:var(--accent)}
 .qchip[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
@@ -65,6 +66,7 @@ dl.fk dd{margin:0;font-family:var(--f-mono);font-weight:600;text-align:right}
       <button data-v="emit" aria-pressed="true"><span class="n">1</span>放射光譜</button>
       <button data-v="bohr" aria-pressed="false"><span class="n">2</span>波耳模型與能階</button>
       <button data-v="abs" aria-pressed="false"><span class="n">3</span>吸收光譜</button>
+      <button data-v="figs" aria-pressed="false"><span class="n">4</span>講義圖</button>
     </span>
   </nav>
 
@@ -96,6 +98,7 @@ dl.fk dd{margin:0;font-family:var(--f-mono);font-weight:600;text-align:right}
         <div class="slider"><span class="tlabel">狹縫寬</span><input type="range" id="eSlit" min="0.05" max="1.2" step="0.05" value="0.2"><output id="eSlito"></output></div>
         <div class="slider" id="eI1row"><span class="tlabel">入射角</span><input type="range" id="eI1" min="35" max="75" step="1" value="35"><output id="eI1o"></output></div>
         <button class="btn" id="eReset">⟲ 回復預設</button>
+        <button class="btn" id="eFig">⤓ 講義用圖</button>
       </div>
       <div class="cbox"><canvas class="cv" id="cvEmit" aria-label="光譜管、稜鏡與屏幕"></canvas></div>
       <p class="hint"><b>光源、狹縫、三稜鏡、底片都可以直接拖曳</b>（底片沿著出射光路前後移動）。底片離稜鏡愈遠，譜線分得愈開——這就是光譜儀為什麼要拉長。下面那條是「沖洗出來的底片」，拖曳橘色游標可以量位置與波長。氣體放電管發出的是<b>線光譜</b>，每種元素的線條位置都不一樣，像指紋一樣可以用來辨認元素；白熾燈泡（固體燈絲）發出的是<b>連續光譜</b>。</p>
@@ -204,6 +207,11 @@ dl.fk dd{margin:0;font-family:var(--f-mono);font-weight:600;text-align:right}
     <div class="cbox" id="qbox"></div>
   </section>
 
+  <section class="bench" id="b-figs" hidden>
+    <p class="hint" style="margin:0 0 10px">講義裡的每一張圖都在這裡重畫，和上面的動畫用同一套畫法。按「下載 PNG」會存成白底、三倍解析度的圖，可以直接貼進 Word。</p>
+    <div id="figList"></div>
+  </section>
+
   <div class="notes">
     <div><h2>線光譜</h2><p>原子的能階是分立的，所以只會放出特定幾個能量的光子，在光譜上就是幾條亮線。每種元素的能階不同，線的位置也不同，可以當作元素的指紋。固體、液體或高壓氣體發光則是連續光譜。</p></div>
     <div><h2>能量與波長</h2><p>光子能量 E ＝ hν ＝ hc／λ。用電子伏特和奈米時 λ(nm) ＝ 1240 ÷ E(eV)：能階差愈大，放出的光波長愈短（能量愈高）。</p></div>
@@ -248,7 +256,7 @@ const nf=(x,d=1)=>{const r=(Math.round(x*Math.pow(10,d))/Math.pow(10,d));return 
 
 function sliderBind(id,fn,fmt){const el=$(id),o=$(id+'o');const up=()=>{o.textContent=fmt(+el.value);};el.addEventListener('input',()=>{fn(+el.value);up();hideStory();kick();});up();return v=>{el.value=v;o.textContent=fmt(v);};}
 // ================= 實驗台切換與迴圈 =================
-let bench='emit';const BENCHES=['emit','bohr','abs'];
+let bench='emit';const BENCHES=['emit','bohr','abs','figs'];
 const DRAW={},TICK={},UI={};
 function setBench(b,noHash){if(!BENCHES.includes(b))b='emit';bench=b;segSet($('benchSeg'),b);
   BENCHES.forEach(k=>$('b-'+k).hidden=k!==b);if(!noHash)history.replaceState(null,'','#'+b);UI[b]&&UI[b]();kick();}
@@ -303,7 +311,7 @@ const SRC=[
  ['Na','鈉 Na',[[589.0,1],[589.6,.95]],'只有黃色的兩條（D 線），這就是鈉燈和焰色反應的黃光。'],
  ['cont','白熾燈',null,'固體燈絲發光是連續光譜，所有波長都有，看不到線。'],
  ['sun','太陽',[[656.3,.9],[589.0,.8],[527.0,.7],[486.1,.85],[430.8,.9],[396.8,1]],'太陽的連續光譜上有一條條暗線（夫朗和斐線），是外層較冷的氣體吸收造成的。']];
-const E1={k:'H',mix:'',lab:true,ray:true,disp:'prism',xs:8,xsl:26,xp:52,L:62,i1:35,slit:.2,dgr:600,cur:589,curMM:0};
+const E1={k:'H',mix:'',lab:true,ray:true,disp:'prism',xs:8,xsl:30,xp:52,L:62,i1:35,slit:.2,dgr:600,cur:589,curMM:0};
 $('eSrc').innerHTML=SRC.map((s,i)=>`<button data-v="${s[0]}" aria-pressed="${i===0}">${s[1]}</button>`).join('');
 segOn($('eSrc'),v=>{E1.k=v;segSet($('eSrc'),v);hideStory();kick();});
 segOn($('eMix'),v=>{E1.mix=v;segSet($('eMix'),v);hideStory();kick();});
@@ -323,7 +331,7 @@ const i1Min=l=>Math.asin(nGl(l)*Math.sin(30*D2R))/D2R;
 const thG=(l,m)=>{const s=m*l*E1.dgr/1e6;return Math.abs(s)>1?null:Math.asin(s);};
 const REF=550;
 function ymm(l,m){                                      // 底片上的位置（mm，以中央為 0）
-  if(E1.disp==='grating'){const t=thG(l,m),t0=0;return t==null?null:10*E1.L*Math.tan(t);}
+  if(E1.disp==='grating'){const t=thG(l,m),t0=thG(REF,1)||0;return t==null?null:10*E1.L*Math.tan(t-t0);}
   const d=devP(l,E1.i1),d0=devP(REF,E1.i1);return(d==null||d0==null)?null:10*E1.L*Math.tan(d-d0);}
 function eLines(){const s=SRC.find(x=>x[0]===E1.k);let L=s[2]?s[2].slice():null;
   if(E1.mix){const m=SRC.find(x=>x[0]===E1.mix);if(m&&m[2])L=(L||[]).concat(m[2].map(x=>[x[0],x[1],1]));}
@@ -333,101 +341,139 @@ function srcColor(){const{lines}=eLines();if(!lines)return'#fff6e0';
   let r=0,g2=0,b=0,tot=0;lines.forEach(L=>{const c=wrgb(L[0]).match(/\d+/g).map(Number);r+=c[0]*L[1];g2+=c[1]*L[1];b+=c[2]*L[1];tot+=L[1];});
   return`rgb(${Math.round(r/tot)},${Math.round(g2/tot)},${Math.round(b/tot)})`;}
 // ---- 幾何（光學台） ----
-function eGeo(W,H){
-  const bh=H*.56,sc=(W-40)/92;                          // 進光端：1 公分 = sc px
-  const y0=bh*.3,px0=20+E1.xp*sc;
-  const d0=E1.disp==='prism'?(devP(REF,E1.i1)||40*D2R):0;
-  const arm=E1.disp==='prism'?Math.min(d0,52*D2R):0;     // 出射臂的方向（往右下）
-  const armPx=clamp(70+(E1.L-10)*2.4,70,230);            // 出射臂畫面上壓縮顯示
-  const scx=px0+Math.cos(arm)*armPx,scy=y0+Math.sin(arm)*armPx;
-  return{bh,sc,y0,px0,arm,armPx,scx,scy,sx:20+E1.xs*sc,sl:20+E1.xsl*sc};}
-DRAW.emit=()=>{const cv=$('cvEmit'),{W,H}=fit(cv,.52,340,500),g=cv.getContext('2d');
-  g.clearRect(0,0,W,H);
-  const{src,lines}=eLines(),mode=eMode(),G=eGeo(W,H);
-  const{bh,sc,y0,px0,arm,armPx,scx,scy,sx,sl}=G;
-  g.fillStyle=C.dark;g.fillRect(8,6,W-16,bh);
-  // 光源
-  if(E1.k==='sun'){g.fillStyle='#ffd43b';g.beginPath();g.arc(sx,y0,20,0,TAU);g.fill();}
-  else{g.fillStyle=C.tube;g.beginPath();g.roundRect(sx-26,y0-10,52,20,8);g.fill();
-    g.fillStyle=srcColor();g.globalAlpha=.9;g.beginPath();g.roundRect(sx-21,y0-6,42,12,6);g.fill();g.globalAlpha=1;}
-  text(g,E1.k==='sun'?'太陽':(E1.k==='cont'?'燈泡':'放電管'),sx,y0+30,{col:C.ghost,size:11,bold:true,align:'center'});
-  handle(g,sx,y0-22,7);
-  // 狹縫
-  const sw2=Math.max(2,E1.slit*7);
-  g.fillStyle=C.dark2;g.fillRect(sl-4,y0-46,8,46-sw2/2);g.fillRect(sl-4,y0+sw2/2,8,46);
-  text(g,'狹縫 '+nf(E1.slit,2)+' mm',sl,y0+62,{col:C.ghost,size:11,align:'center'});
-  handle(g,sl,y0-52,7);
-  // 入射光
-  if(E1.ray){g.strokeStyle='#fff';g.globalAlpha=.5;g.lineWidth=2.5;g.beginPath();g.moveTo(sx+26,y0);g.lineTo(px0-18,y0);g.stroke();g.globalAlpha=1;}
-  // 分光元件
-  if(E1.disp==='prism'){g.save();g.translate(px0,y0);g.rotate((E1.i1-i1Min(REF))*D2R*.6);
-    g.fillStyle='#9ec5d8';g.globalAlpha=.45;g.beginPath();g.moveTo(0,-30);g.lineTo(-26,24);g.lineTo(26,24);g.closePath();g.fill();g.globalAlpha=1;
-    g.strokeStyle='#cfe4ee';g.lineWidth=1.5;g.stroke();g.restore();
-    text(g,'三稜鏡',px0,y0+48,{col:C.ghost,size:11,align:'center'});}
-  else{g.strokeStyle='#9ec5d8';g.lineWidth=2;g.beginPath();g.moveTo(px0,y0-34);g.lineTo(px0,y0+34);g.stroke();
-    for(let i=-32;i<=32;i+=4)line(g,px0-3,y0+i,px0+3,y0+i,'#cfe4ee',1);
-    text(g,'光柵 '+E1.dgr+' 條/mm',px0,y0+50,{col:C.ghost,size:11,align:'center'});}
-  handle(g,px0,y0-40,7);
-  // 出射光束（示意：角度放大，才看得出扇形）
-  const GAIN=E1.disp==='prism'?7:1;
-  const orders=E1.disp==='grating'?[0,1,-1,2,-2]:[0];
-  const FMMB=Math.min(bh*.72,160)/90;
-  const drawRay=(l,alpha,m)=>{const ym=ymm(l,m);if(ym==null||Math.abs(ym)>45)return;
-    const off=ym*FMMB;                                   // 底片上的位置（畫面單位）
-    g.strokeStyle=wrgb(l);g.globalAlpha=alpha;g.lineWidth=2.2;
-    g.beginPath();g.moveTo(px0,y0);g.lineTo(scx-Math.sin(arm)*off,scy+Math.cos(arm)*off);g.stroke();g.globalAlpha=1;};
-  if(E1.ray){orders.forEach(m=>{
-      if(mode==='emit'&&lines)lines.forEach(L=>drawRay(L[0],.3+.6*L[1],m));
-      else for(let i=0;i<=22;i++)drawRay(WL0+(WL1-WL0)*i/22,.5,m);});}
-  // 底片（在出射臂上，可拖）
-  const fh=Math.min(bh*.72,160),fx=scx,fy=scy;   // 底片（畫面上）
-  g.save();g.translate(fx,fy);g.rotate(arm+Math.PI/2);
-  g.fillStyle='#0b0c10';g.fillRect(-fh/2,-7,fh,14);
-  g.strokeStyle=C.ghost;g.lineWidth=1.4;g.strokeRect(-fh/2,-7,fh,14);
-  const FMM=fh/90;                                   // 底片顯示 ±45 mm
-  const drawLine=(l,int,m)=>{const ym=ymm(l,m);if(ym==null||Math.abs(ym)>45)return;
-    g.fillStyle=wrgb(l);g.globalAlpha=Math.min(1,.35+.65*int);
-    const w2=Math.max(1.6,E1.slit*3);g.fillRect(ym*FMM-w2/2,-7,w2,14);g.globalAlpha=1;};
-  orders.forEach(m=>{if(mode==='emit'&&lines)lines.forEach(L=>drawLine(L[0],L[1]*(Math.abs(m)>1?.4:1),m));
-    else{for(let i=0;i<=120;i++){const l=WL0+(WL1-WL0)*i/120;drawLine(l,.9,m);}
-      if(mode==='abs'&&lines)lines.forEach(L=>{const ym=ymm(L[0],m);if(ym==null||Math.abs(ym)>45)return;
-        g.fillStyle='#0b0c10';g.fillRect(ym*FMM-1.6,-7,3.2,14);});}});
-  g.restore();
-  handle(g,fx,fy,8);
-  text(g,'底片 L＝'+E1.L+' cm',fx+Math.cos(arm)*26,fy+Math.sin(arm)*26+14,{col:C.ghost,size:11,bold:true});
-  // ---- 沖洗出來的底片（放大顯示、可量測） ----
-  const sy=bh+34,sx2=26,sw=W-70;
-  const MM=sw/90;                                     // ±45 mm
-  g.fillStyle='#0b0c10';g.fillRect(sx2,sy,sw,44);
-  const px2=mm=>sx2+sw/2+mm*MM;
+/* ---- 光學台（立體斜視圖，和講義的裝置圖同一個樣子） ----
+   世界座標（公分）：X 沿光學台、Y 朝觀察者（出射光往這邊偏）、Z 往上。
+   斜投影：畫面 x ＝ X − 0.35Y、y ＝ 0.42Y − 0.95Z。 */
+const AP={xb:108,zt:17.5,zb:31};
+const SHX=.42,SY=.6,SZ=.92;
+const LDISP=()=>15+E1.L*.45;                              // 底片距離在畫面上的長度（公分，壓縮顯示）
+const FILMW=24,KMM=FILMW/90;                              // 底片畫 20 公分寬，代表 ±45 mm
+function apGeo(W,H,print,z=1){const nar=!print&&W<620,top=print?20*z:nar?44:14,stripH=print?52*z:46,sceneTop=top+stripH+(print?36*z:44);
+  const s=Math.min((W-30)/AP.xb,(H-sceneTop-8)/(AP.zt+AP.zb));
+  const ox=14+s*8,oy=sceneTop+s*AP.zt+(print?Math.max(0,(H-sceneTop-8)-s*(AP.zt+AP.zb))*.5:0);
+  const P=(X,Y,Z)=>[ox+s*(X-SHX*Y),oy+s*(SY*Y-SZ*Z)];
+  const pr={x:E1.xp,y:0},a=E1.disp==='prism'?(devP(REF,E1.i1)||48*D2R):(thG(REF,1)||0),dir=[Math.cos(a),Math.sin(a)],nrm=[-Math.sin(a),Math.cos(a)];
+  const Ld=LDISP(),F={x:pr.x+dir[0]*Ld,y:pr.y+dir[1]*Ld};
+  const sx=nar?14:Math.max(W*.36,W-Math.min(W*.62,760)-14),sw=W-14-sx;
+  return{s,ox,oy,P,pr,a,dir,nrm,Ld,F,strip:{x:sx,y:top,w:sw,h:stripH},sceneTop};}
+/* 底片上 ym（mm）的位置 → 世界座標 */
+const filmPt=(G,ym)=>({x:G.F.x+G.nrm[0]*ym*KMM*(E1.disp==='prism'?1:1),y:G.F.y+G.nrm[1]*ym*KMM});
+function rrect(g,x,y,w,h,r,fill,stroke,lw=1.5){g.beginPath();g.roundRect(x,y,w,h,r);if(fill){g.fillStyle=fill;g.fill();}if(stroke){g.strokeStyle=stroke;g.lineWidth=lw;g.stroke();}}
+function poly(g,pts,fill,stroke,lw=1.2){g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();if(fill){g.fillStyle=fill;g.fill();}if(stroke){g.strokeStyle=stroke;g.lineWidth=lw;g.stroke();}}
+const lett=l=>l<425?'V':l<470?'B':l<560?'G':l<590?'Y':l<620?'O':'R';
+function drawApparatus(g,W,H,opt={}){const pr=!!opt.print,G=apGeo(W,H,pr,opt.z||1),{P,s}=G;
+  const ink=pr?'#222':'#dfe6ee',sub=pr?'#555':'#9aa5b1',glassE=pr?'rgba(60,90,120,.85)':'rgba(220,236,255,.75)',glassF=pr?'rgba(170,205,230,.35)':'rgba(160,200,235,.22)';
+  /* 背景 */
+  if(pr){g.fillStyle='#fff';g.fillRect(0,0,W,H);}
+  else{const bg=g.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#0e1119');bg.addColorStop(1,'#1c2130');g.fillStyle=bg;g.fillRect(0,0,W,H);
+    const fl=g.createRadialGradient(P(60,8,0)[0],P(60,8,0)[1],10,P(60,8,0)[0],P(60,8,0)[1],s*80);fl.addColorStop(0,'rgba(120,140,180,.10)');fl.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=fl;g.fillRect(0,0,W,H);}
+  const{src,lines}=eLines(),mode=eMode(),orders=E1.disp==='grating'?[0,1,-1,2,-2]:[0];
+  const zz=opt.z||1,lab=(t,X,Y,Z,al='center')=>{const[x,y]=P(X,Y,Z);text(g,t,x,y,{col:sub,size:pr?14*zz:Math.max(11,Math.min(14,s*1.25)),bold:true,align:al});};
+  /* 光學台（導軌） */
+  const rail=[P(-2,-3,-6.6),P(E1.xp+6,-3,-6.6),P(E1.xp+6,3,-6.6),P(-2,3,-6.6)];
+  poly(g,rail,pr?'#eceff2':'rgba(255,255,255,.04)',pr?'#c5cbd2':'rgba(255,255,255,.10)',1);
+  const xs=E1.xs,xsl=E1.xsl,xp=E1.xp,l1=(xs+xsl)/2,l2=(xsl+xp)/2;
+  /* 入射光（暖色光帶）：燈 → 透鏡 → 狹縫 → 透鏡 → 稜鏡 */
+  const sw2=Math.max(.05,E1.slit*.5);
+  const band=(x0,h0,x1,h1,al)=>{const q=[P(x0,0,h0),P(x1,0,h1),P(x1,0,-h1),P(x0,0,-h0)];const gr=g.createLinearGradient(q[0][0],0,q[1][0],0);
+    const c=E1.k==='cont'||E1.k==='sun'?'255,236,170':'255,226,190';gr.addColorStop(0,`rgba(${c},${al[0]})`);gr.addColorStop(1,`rgba(${c},${al[1]})`);poly(g,q,gr,null);};
+  if(E1.ray){band(xs+2.2,2.2,l1,3.6,[.55,.35]);band(l1,3.6,xsl,sw2,[.35,.6]);band(xsl,sw2,l2,3,[.6,.4]);band(l2,3,xp-1.6,3,[.42,.42]);}
+  /* 放電管（直立玻璃管＋發光） */
+  { const X=xs,r=2.2,h0=-5,h1=13;const[cx0,cy0]=P(X,0,h0),[cx1,cy1]=P(X,0,h1),rx=r*s,ry=r*s*.42;
+    const glowC=E1.k==='sun'?'255,212,59':E1.k==='cont'?'255,238,180':srcColor().replace(/rgb\(|\)/g,'');
+    const gl=g.createRadialGradient(cx0,(cy0+cy1)/2,2,cx0,(cy0+cy1)/2,s*13);gl.addColorStop(0,`rgba(${glowC},${pr?.35:.55})`);gl.addColorStop(1,`rgba(${glowC},0)`);g.fillStyle=gl;g.beginPath();g.arc(cx0,(cy0+cy1)/2,s*13,0,TAU);g.fill();
+    if(E1.k==='sun'){const[x,y]=P(X,0,4);const sg=g.createRadialGradient(x,y,2,x,y,s*3.4);sg.addColorStop(0,'#fff8d6');sg.addColorStop(1,'#ffb703');g.fillStyle=sg;g.beginPath();g.arc(x,y,s*3.2,0,TAU);g.fill();}
+    else{const gg=g.createLinearGradient(cx0-rx,0,cx0+rx,0);gg.addColorStop(0,pr?'rgba(200,215,230,.5)':'rgba(200,220,240,.18)');gg.addColorStop(.5,pr?'rgba(255,255,255,.2)':'rgba(255,255,255,.05)');gg.addColorStop(1,pr?'rgba(170,190,210,.6)':'rgba(200,220,240,.25)');
+      g.fillStyle=gg;g.fillRect(cx0-rx,cy1,rx*2,cy0-cy1);g.strokeStyle=glassE;g.lineWidth=1.3;g.beginPath();g.moveTo(cx0-rx,cy1);g.lineTo(cx0-rx,cy0);g.moveTo(cx0+rx,cy1);g.lineTo(cx0+rx,cy0);g.stroke();
+      const core=E1.k==='cont'?'#ffe8a3':`rgb(${glowC})`;g.strokeStyle=core;g.lineWidth=Math.max(2,s*.45);g.shadowColor=core;g.shadowBlur=pr?4:14;g.beginPath();g.moveTo(cx0,cy0-ry*2);g.lineTo(cx0,cy1+ry*2);g.stroke();g.shadowBlur=0;
+      [[h0,1],[h1,-1]].forEach(([z,sg])=>{const[x,y]=P(X,0,z);const cap=g.createLinearGradient(x-rx,0,x+rx,0);cap.addColorStop(0,'#6c757d');cap.addColorStop(.45,'#dee2e6');cap.addColorStop(1,'#495057');
+        g.fillStyle=cap;g.fillRect(x-rx*1.08,y-(sg>0?0:s*1.6),rx*2.16,s*1.6);g.beginPath();g.ellipse(x,y+(sg>0?s*1.6:-s*1.6),rx*1.08,ry*1.08,0,0,TAU);g.fill();g.fillStyle='#ced4da';g.beginPath();g.ellipse(x,y,rx*1.08,ry*1.08,0,0,TAU);g.fill();});
+      /* 高壓電導線 */
+      const[tx,ty]=P(X,0,h1+1.6),[bx,by]=P(X,0,h0-1.6);g.strokeStyle=pr?'#555':'#adb5bd';g.lineWidth=2;g.beginPath();g.moveTo(tx,ty);g.lineTo(tx,ty-s*1.2);g.lineTo(tx-s*3,ty-s*1.2);g.moveTo(bx,by);g.lineTo(bx,by+s*1.2);g.lineTo(bx-s*3,by+s*1.2);g.stroke();
+      text(g,'＋',tx-s*3.6,ty-s*1.2+5,{col:pr?'#c92a2a':'#ff8787',size:pr?14*zz:14,bold:true,align:'center'});text(g,'－',bx-s*3.6,by+s*1.2+5,{col:pr?'#1c7ed6':'#74c0fc',size:pr?14*zz:14,bold:true,align:'center'});
+      const[hx,hy]=P(X-5.4,0,4);g.save();g.translate(hx,hy);const hs=pr?14*zz:Math.max(11,Math.min(14,s*1.25));g.font=`700 ${hs}px "Noto Sans TC",sans-serif`;g.fillStyle=sub;g.textAlign='center';['高','壓','電'].forEach((c,i)=>g.fillText(c,0,(i-1)*hs*1.1));g.restore();}
+    lab(E1.k==='sun'?'太陽':E1.k==='cont'?'白熾燈':'氫氣管'.replace('氫',SRC.find(x=>x[0]===E1.k)[1].slice(0,1)),X,0,-10);}
+  /* 透鏡 */
+  const lens=X=>{const R=4.6,pts=[];for(let i=0;i<=40;i++){const t=i/40*TAU;pts.push(P(X,Math.cos(t)*R*.55,Math.sin(t)*R));}
+    const[cx,cy]=P(X,0,0);const lg=g.createLinearGradient(cx-s*2,cy-s*3,cx+s*2,cy+s*3);lg.addColorStop(0,pr?'rgba(210,230,245,.9)':'rgba(220,240,255,.42)');lg.addColorStop(.5,pr?'rgba(240,248,255,.6)':'rgba(255,255,255,.14)');lg.addColorStop(1,pr?'rgba(180,205,225,.9)':'rgba(170,200,230,.38)');
+    poly(g,pts,lg,glassE,1.4);const hl=[];for(let i=8;i<=16;i++){const t=i/40*TAU;hl.push(P(X,Math.cos(t)*R*.42,Math.sin(t)*R*.85));}g.strokeStyle='rgba(255,255,255,.7)';g.lineWidth=1.6;g.beginPath();hl.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.stroke();
+    lab('透鏡',X,0,-10);};
+  lens(l1);
+  /* 狹縫板（立體方塊） */
+  { const X=xsl,t=.9,wy=5.2,hz=6,gap=Math.max(.06,E1.slit*.35);
+    const face=(y0,y1)=>[P(X+t,y0,hz),P(X+t,y1,hz),P(X+t,y1,-hz),P(X+t,y0,-hz)];
+    const mf=pr?'#ced4da':'#5c6773',mt=pr?'#e9ecef':'#7d8894',ms=pr?'#adb5bd':'#3f4852';
+    poly(g,[P(X,-wy,hz),P(X+t,-wy,hz),P(X+t,wy,hz),P(X,wy,hz)],mt,null);       // 頂
+    poly(g,[P(X,wy,hz),P(X+t,wy,hz),P(X+t,wy,-hz),P(X,wy,-hz)],ms,null);       // 前側
+    poly(g,face(-wy,-gap),mf,null);poly(g,face(gap,wy),mf,null);
+    poly(g,face(-gap,gap),pr?'#fff':'rgba(255,240,200,.9)',null);
+    g.strokeStyle=pr?'#868e96':'rgba(255,255,255,.18)';g.lineWidth=1;poly(g,face(-wy,wy),null,g.strokeStyle,1);
+    lab(pr?'狹縫':'狹縫 '+nf(E1.slit,2)+' mm',X,-4,hz+3.6);}
+  lens(l2);
+  /* 分光元件 */
+  const[pxx,pyy]=P(xp,0,0);
+  if(E1.disp==='prism'){const rot=(E1.i1-35)*D2R*.6,R=5,hz=5.6,tri=[0,1,2].map(k=>{const t=rot-Math.PI/2+.5+k*TAU/3;return[xp+Math.cos(t)*R,Math.sin(t)*R];});
+    const fill=pr?'rgba(190,215,235,.55)':'rgba(170,205,235,.20)';
+    const cxp=(tri[0][0]+tri[1][0]+tri[2][0])/3,cyp=(tri[0][1]+tri[1][1]+tri[2][1])/3,vis=[];
+    tri.forEach((p,k)=>{const q=tri[(k+1)%3];let nx=q[1]-p[1],ny=-(q[0]-p[0]);if(nx*((p[0]+q[0])/2-cxp)+ny*((p[1]+q[1])/2-cyp)<0){nx=-nx;ny=-ny;}vis.push(nx*.42+ny>0);});
+    /* 看不到的邊用虛線 */
+    tri.forEach((p,k)=>{if(vis[k])return;const q=tri[(k+1)%3];const a1=P(p[0],p[1],-hz),a2=P(q[0],q[1],-hz);line(g,a1[0],a1[1],a2[0],a2[1],pr?'rgba(60,90,120,.35)':'rgba(220,236,255,.25)',1,[4,4]);});
+    tri.forEach((p,k)=>{if(!vis[k])return;const q=tri[(k+1)%3],fq=[P(p[0],p[1],-hz),P(q[0],q[1],-hz),P(q[0],q[1],hz),P(p[0],p[1],hz)];
+      const gr=g.createLinearGradient(fq[0][0],0,fq[1][0],0);gr.addColorStop(0,pr?'rgba(175,205,230,.75)':'rgba(170,205,235,.28)');gr.addColorStop(1,pr?'rgba(215,232,245,.75)':'rgba(220,240,255,.14)');poly(g,fq,gr,glassE,1.3);});
+    poly(g,tri.map(p=>P(p[0],p[1],hz)),pr?'rgba(235,244,252,.95)':'rgba(230,245,255,.38)',glassE,1.5);
+    lab('三稜鏡',xp,0,-10);}
+  else{const hz=5.6,wy=4.6,q=[P(xp,-wy,hz),P(xp,wy,hz),P(xp,wy,-hz),P(xp,-wy,-hz)];poly(g,q,pr?'rgba(200,220,240,.7)':'rgba(170,205,235,.25)',glassE,1.4);
+    for(let i=-wy+.4;i<wy;i+=.45){const a1=P(xp,i,hz-.4),a2=P(xp,i,-hz+.4);line(g,a1[0],a1[1],a2[0],a2[1],pr?'rgba(80,110,140,.45)':'rgba(220,240,255,.35)',.8);}
+    lab('光柵 '+E1.dgr+' 條/mm',xp,0,-10);}
+  /* 出射光帶（扇形） */
+  const ribbon=(l,al,m)=>{const ym=ymm(l,m);if(ym==null||Math.abs(ym)>45)return;const f=filmPt(G,ym),h0=2.8,h1=2.2;
+    const q=[P(xp,0,h0),P(f.x,f.y,h1),P(f.x,f.y,-h1),P(xp,0,-h0)],c=wrgb(l);
+    g.globalAlpha=al*(pr?.45:.32);poly(g,q,c,null);g.globalAlpha=Math.min(1,al*(pr?1:.95));g.strokeStyle=c;g.lineWidth=1.3;g.beginPath();g.moveTo(q[0][0],q[0][1]);g.lineTo(q[1][0],q[1][1]);g.moveTo(q[3][0],q[3][1]);g.lineTo(q[2][0],q[2][1]);g.stroke();g.globalAlpha=1;};
+  if(E1.ray){orders.forEach(m=>{if(mode==='emit'&&lines)lines.forEach(L=>ribbon(L[0],(.45+.55*L[1])*(Math.abs(m)>1?.5:1),m));
+      else for(let i=0;i<=26;i++)ribbon(WL0+(WL1-WL0)*i/26,.3,m);});
+    if(E1.disp==='grating'){const x1=xp+G.Ld*1.05;g.globalAlpha=.3;poly(g,[P(xp,0,2.8),P(x1,0,2.4),P(x1,0,-2.4),P(xp,0,-2.8)],'#fff',null);g.globalAlpha=1;lab('零級（不分光）',x1,0,4);}}
+  /* 底片（立體的黑板，打到的地方亮起來） */
+  const e0=filmPt(G,-45),e1=filmPt(G,45),fz=4.6,ft=.7;
+  const fq=[P(e0.x,e0.y,fz),P(e1.x,e1.y,fz),P(e1.x,e1.y,-fz),P(e0.x,e0.y,-fz)];
+  poly(g,[P(e0.x,e0.y,fz),P(e1.x,e1.y,fz),P(e1.x+G.dir[0]*ft,e1.y+G.dir[1]*ft,fz),P(e0.x+G.dir[0]*ft,e0.y+G.dir[1]*ft,fz)],pr?'#868e96':'#3a414c',null);
+  poly(g,fq,'#0b0c10',pr?'#333':'#6b7480',1.4);
+  const mark=(l,int,m)=>{const ym=ymm(l,m);if(ym==null||Math.abs(ym)>45)return;const f=filmPt(G,ym),a1=P(f.x,f.y,fz-.3),a2=P(f.x,f.y,-fz+.3);
+    g.strokeStyle=wrgb(l);g.globalAlpha=Math.min(1,.35+.65*int);g.lineWidth=Math.max(1.6,E1.slit*3);g.shadowColor=wrgb(l);g.shadowBlur=pr?0:8;g.beginPath();g.moveTo(a1[0],a1[1]);g.lineTo(a2[0],a2[1]);g.stroke();g.shadowBlur=0;g.globalAlpha=1;};
+  orders.forEach(m=>{if(mode==='emit'&&lines)lines.forEach(L=>mark(L[0],L[1]*(Math.abs(m)>1?.4:1),m));else for(let i=0;i<=70;i++)mark(WL0+(WL1-WL0)*i/70,.8,m);
+    if(mode==='abs'&&lines)lines.forEach(L=>{const ym=ymm(L[0],m);if(ym==null||Math.abs(ym)>45)return;const f=filmPt(G,ym),a1=P(f.x,f.y,fz-.3),a2=P(f.x,f.y,-fz+.3);line(g,a1[0],a1[1],a2[0],a2[1],'#0b0c10',3);});});
+  { const f=filmPt(G,45);const[x,y]=P(f.x,f.y,-fz-1);text(g,'底片'+(pr?'':'　L＝'+E1.L+' cm'),x+8,y+12*zz,{col:sub,size:pr?14*zz:Math.max(11,Math.min(14,s*1.25)),bold:true});}
+  /* ---- 放大的底片（上方），虛線連到底片兩端 ---- */
+  let r0=-45,r1=45;if(opt.handout&&lines){const ys=lines.map(L=>ymm(L[0],1)).filter(v=>v!=null&&Math.abs(v)<=45);if(ys.length){const a=Math.min(...ys),b=Math.max(...ys),c=(a+b)/2,h=Math.max(6,(b-a)/2*1.3+2);r0=c-h;r1=c+h;}}
+  const S=G.strip,MM=S.w/(r1-r0),px2=mm=>S.x+S.w*(r1-mm)/(r1-r0);   /* 底片在畫面上 ym 正的一端在左邊，放大圖跟著同一個方向 */
+  const q0=filmPt(G,r1),q1=filmPt(G,r0),c0=P(q0.x,q0.y,fz),c1=P(q1.x,q1.y,fz);g.setLineDash([5,5]);g.strokeStyle=pr?'#888':'rgba(200,210,225,.45)';g.lineWidth=1.2;
+  g.beginPath();g.moveTo(c0[0],c0[1]);g.lineTo(S.x,S.y+S.h);g.moveTo(c1[0],c1[1]);g.lineTo(S.x+S.w,S.y+S.h);g.stroke();g.setLineDash([]);
+  rrect(g,S.x,S.y,S.w,S.h,4,pr?'#1e2228':'#0b0c10',pr?'#333':'#3a414c',1.2);
   orders.forEach(m=>{
-    if(mode==='emit'&&lines)lines.forEach(L=>{const ym=ymm(L[0],m);if(ym==null||Math.abs(ym)>45)return;
-      g.fillStyle=wrgb(L[0]);g.globalAlpha=Math.min(1,(.35+.65*L[1])*(Math.abs(m)>1?.45:1));
-      const w2=Math.max(2,E1.slit*5);g.fillRect(px2(ym)-w2/2,sy,w2,44);
-      g.globalAlpha=.22;g.fillRect(px2(ym)-w2*2,sy,w2*4,44);g.globalAlpha=1;});
-    else{for(let i=0;i<=400;i++){const l=WL0+(WL1-WL0)*i/400,ym=ymm(l,m);
-        if(ym==null||Math.abs(ym)>45)continue;g.fillStyle=wrgb(l);g.fillRect(px2(ym)-1.2,sy,2.4,44);}
-      if(mode==='abs'&&lines)lines.forEach(L=>{const ym=ymm(L[0],m);if(ym==null||Math.abs(ym)>45)return;
-        g.fillStyle='#0b0c10';g.fillRect(px2(ym)-2,sy,4,44);});}});
-  g.strokeStyle=C.line;g.lineWidth=1;g.strokeRect(sx2,sy,sw,44);
-  for(let mm=-40;mm<=40;mm+=10){line(g,px2(mm),sy+44,px2(mm),sy+50,C.muted,1.2);
-    text(g,mm+'',px2(mm),sy+62,{col:C.muted,size:11,align:'center',mono:true});}
-  text(g,'底片位置（mm）',sx2,sy-6,{col:C.muted,size:12,bold:true});
-  // 標出波長
-  if(E1.lab&&mode!=='cont'&&lines)lines.forEach(L=>{const ym=ymm(L[0],1);if(ym==null||Math.abs(ym)>45)return;
-    line(g,px2(ym),sy-4,px2(ym),sy-14,C.muted,1);text(g,nf(L[0],1),px2(ym),sy-18,{col:C.muted,size:10.5,align:'center',mono:true});});
-  // 游標：量位置 → 反推波長
-  const cy2=sy+44;
-  let cmm=E1.curMM==null?0:E1.curMM;
-  line(g,px2(cmm),sy-6,px2(cmm),cy2+8,C.accent,2);
-  handle(g,px2(cmm),cy2+16,8);
-  // 由位置反推波長
-  let lam=null,bd=1e9;for(let i=0;i<=1200;i++){const l=WL0+(WL1-WL0)*i/1200,ym=ymm(l,1);
-    if(ym!=null){const d=Math.abs(ym-cmm);if(d<bd){bd=d;lam=l;}}}
+    if(mode==='emit'&&lines)lines.forEach(L=>{const ym=ymm(L[0],m);if(ym==null||Math.abs(ym)>45)return;const x=px2(ym),c=wrgb(L[0]),w2=Math.max(2.4,E1.slit*5);
+      const gr=g.createLinearGradient(0,S.y,0,S.y+S.h);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(.12,c);gr.addColorStop(.88,c);gr.addColorStop(1,'rgba(0,0,0,0)');
+      g.globalAlpha=Math.min(1,(.35+.65*L[1])*(Math.abs(m)>1?.45:1));g.fillStyle=gr;g.fillRect(x-w2/2,S.y,w2,S.h);g.globalAlpha*=.28;g.fillRect(x-w2*2,S.y,w2*4,S.h);g.globalAlpha=1;});
+    else{for(let i=0;i<=400;i++){const l=WL0+(WL1-WL0)*i/400,ym=ymm(l,m);if(ym==null||Math.abs(ym)>45)continue;g.fillStyle=wrgb(l);g.fillRect(px2(ym)-1.3,S.y+2,2.6,S.h-4);}
+      if(mode==='abs'&&lines)lines.forEach(L=>{const ym=ymm(L[0],m);if(ym==null||Math.abs(ym)>45)return;g.fillStyle='#0b0c10';g.fillRect(px2(ym)-2,S.y+2,4,S.h-4);});}});
+  /* 波長標示：線旁邊直寫「410 nm」，上方字母 V B G R */
+  if(E1.lab&&mode!=='cont'&&lines)lines.forEach(L=>{const ym=ymm(L[0],1);if(ym==null||Math.abs(ym)>45)return;const x=px2(ym);
+    g.save();g.translate(x+(S.h>50?9:8),S.y+S.h/2);g.rotate(-Math.PI/2);g.font=`600 ${pr?12*zz:10.5}px "IBM Plex Mono",monospace`;g.fillStyle='rgba(255,255,255,.92)';g.textAlign='center';g.fillText(nf(L[0],0)+' nm',0,0);g.restore();
+    text(g,lett(L[0]),x,S.y-5,{col:ink,size:pr?13*zz:12,bold:true,align:'center'});});
+  if(!opt.handout){for(let d=-40;d<=40;d+=10){line(g,px2(-d),S.y+S.h,px2(-d),S.y+S.h+5,sub,1.1);text(g,d+'',px2(-d),S.y+S.h+16,{col:sub,size:10.5,align:'center',mono:true});}
+    text(g,'mm',S.x+S.w,S.y+S.h+28,{col:sub,size:10,align:'right'});}
+  return G;}
+DRAW.emit=()=>{const cv=$('cvEmit'),{W,H}=fit(cv,(cv.clientWidth||800)<620?.95:.46,(cv.clientWidth||800)<620?330:430,880),g=cv.getContext('2d');g.clearRect(0,0,W,H);
+  const G=drawApparatus(g,W,H),{P}=G,{src,lines}=eLines(),mode=eMode();
+  /* 拖曳點：放在導軌前緣（沿光學台滑動）；底片在它的下緣 */
+  handle(g,...P(E1.xs,-3,-6.6),8);handle(g,...P(E1.xsl,-3,-6.6),8);handle(g,...P(E1.xp,-3,-6.6),8);
+  const fb=filmPt(G,0);handle(g,...P(fb.x,fb.y,-4.6),9);
+  /* 游標 */
+  const S=G.strip,MM=S.w/90,px2=mm=>S.x+S.w/2-mm*MM;let cmm=E1.curMM==null?0:E1.curMM;
+  line(g,px2(cmm),S.y-2,px2(cmm),S.y+S.h+4,C.accent,2);handle(g,px2(cmm),S.y+S.h+6,7);
+  let lam=null,bd=1e9;for(let i=0;i<=1200;i++){const l=WL0+(WL1-WL0)*i/1200,ym=ymm(l,1);if(ym!=null){const d=Math.abs(ym-cmm);if(d<bd){bd=d;lam=l;}}}
   if(lam){const l0=lam;for(let l=l0-1.5;l<=l0+1.5;l+=.01){const ym=ymm(l,1);if(ym!=null){const d=Math.abs(ym-cmm);if(d<bd){bd=d;lam=l;}}}}
   if(bd>1.5)lam=null;
-  text(g,'游標 '+(lam?nf(lam,1)+' nm':'—')+'　('+nf(cmm,1)+' mm)',px2(cmm),cy2+38,{col:C.accent,size:13,bold:true,align:'center'});
-  if(!cmm)text(g,'← 拖曳橘點量波長 →',px2(cmm),cy2+56,{col:C.muted,size:11.5,align:'center'});
+  const nar=W<620;text(g,'游標 '+(lam?nf(lam,1)+' nm':'—')+'（'+nf(-cmm,1)+' mm）',14,nar?18:S.y+16,{col:'#ffa94d',size:nar?13.5:15,bold:true});
+  text(g,'拖曳上面底片的橘點量波長',nar?W-14:14,nar?18:S.y+36,{col:'#9aa5b1',size:11.5,align:nar?'right':'left'});
   // ---- 文字 ----
   const dmin=E1.disp==='prism'?nf(devMin(REF)/D2R,1):null;
   $('eName').textContent=src[1]+(mode==='cont'?'：連續光譜':mode==='abs'?'：連續光譜＋吸收暗線':'：線光譜')+(E1.mix?'（混入'+SRC.find(x=>x[0]===E1.mix)[1]+'）':'');
@@ -435,26 +481,26 @@ DRAW.emit=()=>{const cv=$('cvEmit'),{W,H}=fit(cv,.52,340,500),g=cv.getContext('2
     ?`三稜鏡：n(λ)＝1.5046＋4200/λ²，偏向角 δ ＝ i₁ ＋ i₂ − 60°<br>現在 i₁ ＝ ${E1.i1}°（最小偏向角發生在 i₁ ＝ ${nf(i1Min(REF),1)}°，δ<sub>min</sub> ＝ ${dmin}°）<br>短波長（紫）偏折較多 → 紫在外側`
     :`光柵：d·sinθ ＝ mλ，d ＝ 1/${E1.dgr} mm<br>一級（m＝1）：400 nm → ${nf((thG(400,1)||0)/D2R,1)}°、700 nm → ${nf((thG(700,1)||0)/D2R,1)}°<br>長波長（紅）偏折較多 → 和稜鏡相反`)
     +`<br>底片距離 L ＝ ${E1.L} cm：位置 y ＝ L·tan(Δθ)，<b>L 加倍，間隔就加倍</b>`;
-  const ls=(lines||[]).map(L=>[L[0],ymm(L[0],1)]).filter(r=>r[1]!=null&&Math.abs(r[1])<=45).sort((a,b)=>a[1]-b[1]);
+  const ls=(lines||[]).map(L=>{const y=ymm(L[0],1);return[L[0],y==null?null:-y];}).filter(r=>r[1]!=null&&Math.abs(r[1])<=45).sort((a,b)=>a[1]-b[1]);
   $('eTable').innerHTML=ls.length?('<tr><th class="n">波長 (nm)</th><th>顏色</th><th class="n">底片位置 (mm)</th><th class="n">與前一條的間隔</th></tr>'+
     ls.map((r,i)=>`<tr><td class="n">${nf(r[0],1)}</td><td><span style="display:inline-block;width:24px;height:12px;border-radius:3px;background:${wrgb(r[0])}"></span></td><td class="n">${nf(r[1],1)}</td><td class="n">${i?nf(r[1]-ls[i-1][1],1)+' mm':''}</td></tr>`).join(''))
     :'<tr><td class="mini" style="color:var(--muted)">連續光譜：每個波長都有，沒有分立的線。</td></tr>';
-  $('eNow').innerHTML=`<dt>游標位置</dt><dd>${nf(cmm,1)} mm</dd><dt>對應波長</dt><dd>${lam?nf(lam,1)+' nm':'—'}</dd>`+
+  $('eNow').innerHTML=`<dt>游標位置</dt><dd>${nf(-cmm,1)} mm</dd><dt>對應波長</dt><dd>${lam?nf(lam,1)+' nm':'—'}</dd>`+
     (lam?`<dt>光子能量</dt><dd>${nf(1239.8/lam,2)} eV</dd>`:'')+
     `<dt>底片距離</dt><dd>${E1.L} cm</dd>`;
-  const near=ls.length?ls.reduce((a,r)=>Math.abs(r[1]-cmm)<Math.abs(a[1]-cmm)?r:a,ls[0]):null;
+  const near=ls.length?ls.reduce((a,r)=>Math.abs(r[1]+cmm)<Math.abs(a[1]+cmm)?r:a,ls[0]):null;
   $('eSay').textContent=!lam?'游標超出這個分光元件能成像的範圍。':
-    (near&&Math.abs(near[1]-cmm)<1.2?`游標落在 ${nf(near[0],1)} nm 這條譜線上（位置 ${nf(near[1],1)} mm）。`:
+    (near&&Math.abs(near[1]+cmm)<1.2?`游標落在 ${nf(near[0],1)} nm 這條譜線上（位置 ${nf(near[1],1)} mm）。`:
      mode==='cont'?'連續光譜：這個位置也有光。':'這個位置沒有譜線，所以是黑的。');};
-// 拖曳：光源、狹縫、稜鏡、底片、游標
-dragger($('cvEmit'),()=>{const cv=$('cvEmit'),W=cv.clientWidth,H=cv._fh||340,G=eGeo(W,H);
-  const{bh,sc,y0,px0,arm,armPx,scx,scy,sx,sl}=G,sy=bh+34,sx2=26,sw=W-70,MM=sw/90;
+// 拖曳：光源、狹縫、稜鏡沿導軌；底片前後；游標
+dragger($('cvEmit'),()=>{const cv=$('cvEmit'),W=cv.clientWidth,H=cv._fh||430,G=apGeo(W,H),{P,s:sc,ox,oy}=G,S=G.strip,MM=S.w/90;
+  const toX=x=>(x-ox)/sc-SHX*3,fb=filmPt(G,0),fp=P(fb.x,fb.y,-4.6);
   return[
-   {x:sx,y:y0-22,r:26,move:x=>{E1.xs=clamp((x-20)/sc,2,E1.xsl-6);}},
-   {x:sl,y:y0-52,r:26,move:x=>{E1.xsl=clamp((x-20)/sc,E1.xs+6,E1.xp-8);}},
-   {x:px0,y:y0-40,r:26,move:x=>{E1.xp=clamp((x-20)/sc,E1.xsl+8,78);}},
-   {x:scx,y:scy,r:30,move:(x,y)=>{const d=(x-px0)*Math.cos(arm)+(y-y0)*Math.sin(arm);E1.L=clamp(Math.round(10+(d-70)/2.4),10,70);setEL(E1.L);}},
-   {x:sx2+sw/2+(E1.curMM||0)*MM,y:sy+60,r:30,move:x=>{E1.curMM=clamp((x-sx2-sw/2)/MM,-45,45);}}];},()=>{hideStory();kick();});
+   {x:P(E1.xs,-3,-6.6)[0],y:P(E1.xs,-3,-6.6)[1],r:26,move:x=>{E1.xs=clamp(toX(x),2,E1.xsl-8);}},
+   {x:P(E1.xsl,-3,-6.6)[0],y:P(E1.xsl,-3,-6.6)[1],r:26,move:x=>{E1.xsl=clamp(toX(x),E1.xs+8,E1.xp-8);}},
+   {x:P(E1.xp,-3,-6.6)[0],y:P(E1.xp,-3,-6.6)[1],r:26,move:x=>{E1.xp=clamp(toX(x),E1.xsl+8,70);}},
+   {x:fp[0],y:fp[1],r:30,move:(x,y)=>{const Y=((y-oy)/sc-SZ*4.6)/SY,X=(x-ox)/sc+SHX*Y,Ld=(X-E1.xp)*G.dir[0]+Y*G.dir[1];E1.L=clamp(Math.round((Ld-15)/.45),10,70);setEL(E1.L);}},
+   {x:S.x+S.w/2-(E1.curMM||0)*MM,y:S.y+S.h/2,r:30,hit:(x,y)=>(y>S.y-6&&y<S.y+S.h+20)?Math.abs(x-(S.x+S.w/2-(E1.curMM||0)*MM)):99,move:x=>{E1.curMM=clamp(-(x-S.x-S.w/2)/MM,-45,45);}}];},()=>{hideStory();kick();});
 
 // ======================================================================
 // 2 波耳模型與能階
@@ -616,6 +662,106 @@ dragger($('cvAtom'),()=>{if(B.anim||B.n==null||B.mode!=='drag')return[];const cv
   ()=>{hideStory();kick();});
 
 // ======================================================================
+// 4 講義圖：講義裡每一張圖的精美版，可下載白底高解析 PNG
+//   畫法以「字的單位 u＝16·z」排版：網頁上 z＝1；貼進講義時依照圖在紙上的寬度算 z，讓字印出來約 9～10 pt。
+// ======================================================================
+const FG={ink:'#1f2328',sub:'#495057',faint:'#adb5bd',grid:'#dee2e6',ser:{1:'#6741d9',2:'#1971c2',3:'#e8590c',4:'#2f9e44',5:'#c2255c'},z:1};
+const SERNAME={1:'來曼系',2:'巴耳末系',3:'帕申系',4:'布拉克系',5:'佈芬土系'};
+const BAL={3:656.3,4:486.1,5:434.0,6:410.2,7:397.0,8:388.9};
+const HL=(ni,nf)=>nf===2&&BAL[ni]?BAL[ni]:91.15/(1/(nf*nf)-1/(ni*ni));
+const FREQ=(ni,nf)=>1/(nf*nf)-1/(ni*ni);
+const ft=(g,s,x,y,o={})=>{g.font=`${o.bold?700:500} ${(o.size||16)*FG.z}px ${o.mono?'"IBM Plex Mono",monospace':'"Noto Sans TC","Noto Sans CJK TC","Microsoft JhengHei",sans-serif'}`;g.textAlign=o.align||'left';g.textBaseline=o.base||'alphabetic';g.fillStyle=o.col||FG.ink;g.fillText(s,x,y);};
+const LW=w=>w*Math.max(1,FG.z*.8);
+const fl=(g,x1,y1,x2,y2,col,w=1.6,dash)=>{g.strokeStyle=col;g.lineWidth=LW(w);g.setLineDash((dash||[]).map(d=>d*FG.z));g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke();g.setLineDash([]);};
+const fa=(g,x1,y1,x2,y2,col,w=2,hs=11)=>{hs*=Math.max(1,FG.z*.8);const a=Math.atan2(y2-y1,x2-x1);fl(g,x1,y1,x2-Math.cos(a)*hs*.7,y2-Math.sin(a)*hs*.7,col,w);g.fillStyle=col;g.beginPath();g.moveTo(x2,y2);g.lineTo(x2-hs*Math.cos(a-.38),y2-hs*Math.sin(a-.38));g.lineTo(x2-hs*Math.cos(a+.38),y2-hs*Math.sin(a+.38));g.closePath();g.fill();};
+const sub=(g,base,s2,x,y,o={})=>{ft(g,base,x,y,o);const w=g.measureText(base).width;ft(g,s2,x+w,y+(o.size||16)*FG.z*.28,Object.assign({},o,{size:(o.size||16)*.68,align:'left'}));};
+const white=(g,W,H)=>{g.fillStyle='#fff';g.fillRect(0,0,W,H);};
+/* 頻率軸的兩區譜線圖（考題用，黑白） */
+function figTwoZone(g,W,H,o){white(g,W,H);const u=16*FG.z,fs=1.05;
+  const x0=u*.9,x1=W-u*.9,gap=Math.max(u*1.6,W*.06),mid=(x0+x1)/2;
+  const yT=o.brace==='top'?u*2.1:u*.4,yB=o.brace==='top'?H-u*1.6:o.brace==='bottom'?H-u*3.6:H-u*2.9;
+  [[x0,mid-gap/2],[mid+gap/2,x1]].forEach(([a,b])=>{fl(g,a,yT,b,yT,FG.ink,1.8);fl(g,a,yB,b,yB,FG.ink,1.8);});
+  [yT,yB].forEach(y=>{[-1,1].forEach(k=>{const cx=mid+k*gap*.2,d=u*.35;g.strokeStyle=FG.ink;g.lineWidth=LW(1.6);g.beginPath();g.moveTo(cx-d,y+d);g.lineTo(cx+d,y-d);g.stroke();});});
+  const pos=[];[[x0,mid-gap/2,2],[mid+gap/2,x1,1]].forEach(([a,b,nf])=>{const f0=FREQ(nf+1,nf),fL=1/(nf*nf),X=f=>a+u*.4+(b-a-u*.8)*(f-f0)/(fL-f0)*.97;const xs=[];
+    for(let n=nf+1;n<=nf+14;n++){const x=X(FREQ(n,nf));xs.push(x);fl(g,x,yT,x,yB,FG.ink,n-nf<5?1.7:1.1);}fl(g,X(fL),yT,X(fL),yB,FG.faint,1,[2,2]);pos.push(xs);});
+  o.labels.forEach((L,zi)=>L.forEach((t,i)=>{if(t)ft(g,t,pos[zi][i],yB+u*1.25,{size:16*fs,align:'center'});}));
+  o.zone.forEach((t,zi)=>{const xs=pos[zi],a=xs[0],b=xs[xs.length-1],m=(a+b)/2;g.strokeStyle=FG.ink;g.lineWidth=LW(1.4);
+    if(o.brace==='top'){const y=yT-u*.25,h=u*.55;g.beginPath();g.moveTo(a,y);g.quadraticCurveTo(a,y-h,a+h,y-h);g.lineTo(m-u*.8,y-h);g.moveTo(m+u*.8,y-h);g.lineTo(b-h,y-h);g.quadraticCurveTo(b,y-h,b,y);g.stroke();ft(g,t,m,y-h+u*.35,{size:17,align:'center',bold:true});}
+    else if(o.brace==='bottom'){const y=yB+u*1.55,h=u*.45;g.beginPath();g.moveTo(a,y);g.quadraticCurveTo(a,y+h,a+h,y+h);g.lineTo(m-h,y+h);g.lineTo(m,y+h*1.8);g.lineTo(m+h,y+h);g.lineTo(b-h,y+h);g.quadraticCurveTo(b,y+h,b,y);g.stroke();ft(g,t,m,y+h*1.8+u*1.05,{size:16,align:'center',bold:true});}
+    else ft(g,t,m,yB+u*2.55,{size:15,align:'center'});});}
+const FIGS=[
+ {k:'app',t:'氫原子光譜的實驗裝置',d:'放電管 → 透鏡 → 狹縫 → 透鏡 → 三稜鏡 → 底片，上方是底片放大',W:1000,H:700,draw:(g,W,H)=>{const keep=Object.assign({},E1);Object.assign(E1,{k:'H',mix:'',disp:'prism',L:62,i1:35,slit:.2,xs:8,xsl:30,xp:52,lab:true,ray:true});
+   drawApparatus(g,W,H,{print:true,handout:true,z:FG.z});Object.assign(E1,keep);}},
+ {k:'full',t:'氫原子光譜（0～2100 nm）',d:'三個系列在波長軸上的位置',W:1100,H:330,draw:(g,W,H)=>{white(g,W,H);const u=16*FG.z;
+   const x0=u*1.4,x1=W-u*1.4,X=l=>x0+(x1-x0)*l/2100,sy=u*1.9,sh=Math.max(u*1.5,H-sy-u*4.7);
+   const sg=g.createLinearGradient(0,sy,0,sy+sh);sg.addColorStop(0,'#15181e');sg.addColorStop(1,'#0b0c10');g.fillStyle=sg;g.beginPath();g.roundRect(x0,sy,x1-x0,sh,u*.25);g.fill();
+   const draw=l=>{const vis=l>=380&&l<=760,c=vis?wrgb(l):'rgba(235,240,248,.9)';g.strokeStyle=c;g.lineWidth=LW(vis?2.6:1.3);if(vis){g.shadowColor=c;g.shadowBlur=6*FG.z;}g.beginPath();g.moveTo(X(l),sy+u*.2);g.lineTo(X(l),sy+sh-u*.2);g.stroke();g.shadowBlur=0;};
+   [[1,2],[2,3],[3,4]].forEach(([nf,n0])=>{for(let n=n0;n<=30;n++)draw(HL(n,nf));});
+   const ay=sy+sh+u*.5;fl(g,x0,ay,x1,ay,FG.ink,1.5);for(let l=0;l<=2100;l+=300){fl(g,X(l),ay,X(l),ay+u*.35,FG.ink,1.5);ft(g,l+'',X(l),ay+u*1.4,{size:15,align:'center',mono:true});}
+   const by=ay+u*2,bh=u*.5;g.fillStyle='#d0bfff';g.fillRect(X(0),by,X(380)-X(0),bh);const vg=g.createLinearGradient(X(380),0,X(760),0);for(let i=0;i<=10;i++)vg.addColorStop(i/10,wrgb(380+38*i));g.fillStyle=vg;g.fillRect(X(380),by,X(760)-X(380),bh);g.fillStyle='#ffc9c9';g.fillRect(X(760),by,X(2100)-X(760),bh);
+   const ly=by+bh+u*1.15;ft(g,'紫外光',(X(0)+X(380))/2,ly,{size:15,align:'center',col:FG.sub});ft(g,'可見光',(X(380)+X(760))/2,ly,{size:15,align:'center',col:FG.sub});ft(g,'紅外光',X(1150),ly,{size:15,align:'center',col:FG.sub});ft(g,'波長（nm）',x1,ly,{size:15,align:'right'});
+   [[1,91.2,121.6],[2,364.6,656.3],[3,820.4,1875]].forEach(([nf,a,b])=>{const y=sy-u*.35,c=FG.ser[nf];g.strokeStyle=c;g.lineWidth=LW(2);g.beginPath();g.moveTo(X(a),y+u*.3);g.lineTo(X(a),y);g.lineTo(X(b),y);g.lineTo(X(b),y+u*.3);g.stroke();
+     ft(g,SERNAME[nf],(X(a)+X(b))/2,y-u*.35,{size:16,bold:true,align:nf===1?'left':'center',col:c});});}},
+ {k:'lev',t:'氫原子能階與五個光譜系列',d:'能階圖的躍遷連到可見光區的巴耳末系譜線',W:1200,H:520,draw:(g,W,H)=>{white(g,W,H);const u=16*FG.z;
+   const lx=u*3.4,lw=W*.47,top=u*1.4,bot=H-u*1.6,TY2={1:1,2:.6,3:.4,4:.275,5:.19,6:.13,7:.088},Y=n=>n==='inf'?top:top+(bot-top)*TY2[n];
+   fl(g,lx,Y('inf'),lx+lw,Y('inf'),FG.sub,1.3,[6,5]);ft(g,'n＝∞',lx-u*.4,Y('inf')+u*.35,{size:15,align:'right',mono:true,col:FG.sub});
+   for(let n=1;n<=7;n++){fl(g,lx,Y(n),lx+lw,Y(n),FG.ink,n<=3?2:1.4);if(n<=5||n===7)ft(g,'n＝'+n+(n===7?'':''),lx-u*.4,Y(n)+u*.35,{size:15,align:'right',mono:true});}
+   const band={1:[.04,.24],2:[.29,.47],3:[.52,.66],4:[.71,.81],5:[.86,.93]},tip={};
+   [1,2,3,4,5].forEach(nf=>{const[b0,b1]=band[nf],ns=[];for(let n=nf+1;n<=7;n++)ns.push(n);
+     ns.forEach((n,i)=>{const x=lx+lw*(b0+(b1-b0)*(ns.length>1?i/(ns.length-1):.5));const c=nf===2?wrgb(HL(n,2)):FG.ser[nf];fa(g,x,Y(n),x,Y(nf),c,nf===2?2.4:1.8,10);if(nf===2)tip[n]=[x,Y(2)];});
+     if(nf===2)ft(g,SERNAME[nf],lx+lw*(b1+.015),Y(nf)-u*.4,{size:15,bold:true,col:FG.ser[nf]});else ft(g,SERNAME[nf],lx+lw*(b0+b1)/2,Y(nf)+u*1.1,{size:15,bold:true,align:'center',col:FG.ser[nf]});});
+   const sx0=lx+lw+u*3,sx1=W-u*2.4,sy=Y(2)+Math.max(u*3.2,(Y(1)-Y(2))*.42),sh=u*1.9,SX=l=>sx0+(sx1-sx0)*(l-380)/(760-380);
+   const vg=g.createLinearGradient(sx0,0,sx1,0);for(let i=0;i<=19;i++)vg.addColorStop(i/19,wrgb(380+20*i));g.fillStyle='#0b0c10';g.fillRect(sx0,sy,sx1-sx0,sh);g.globalAlpha=.3;g.fillStyle=vg;g.fillRect(sx0,sy,sx1-sx0,sh);g.globalAlpha=1;
+   g.strokeStyle=FG.ink;g.lineWidth=LW(1.1);g.strokeRect(sx0,sy,sx1-sx0,sh);
+   for(let l=400;l<=700;l+=100){fl(g,SX(l),sy+sh,SX(l),sy+sh+u*.3,FG.ink,1.3);ft(g,l+'',SX(l),sy+sh+u*2.9,{size:14,align:'center',mono:true,col:FG.sub});}
+   ft(g,'nm',sx1+u*.2,sy+sh+u*2.9,{size:14,col:FG.sub});ft(g,'紫',sx0-u*.4,sy+sh/2+u*.35,{size:16,bold:true,col:'#7048e8',align:'right'});ft(g,'紅',sx1+u*.3,sy+sh/2+u*.35,{size:16,bold:true,col:'#e03131'});
+   [3,4,5,6].forEach(n=>{const l=HL(n,2),x=SX(l),c=wrgb(l);g.shadowColor=c;g.shadowBlur=5*FG.z;fl(g,x,sy+2,x,sy+sh-2,c,3);g.shadowBlur=0;
+     const[tx,ty]=tip[n];g.strokeStyle=c;g.globalAlpha=.85;g.lineWidth=LW(1.8);g.beginPath();g.moveTo(tx,ty+3);g.bezierCurveTo(tx,ty+u*2+(n-3)*u*.9,x,sy-u*4.2+(n-3)*u*.4,x,sy-2);g.stroke();g.globalAlpha=1;
+     ft(g,nf(l,1),x+(n===6?-u*.25:n===4?u*.25:0),sy+sh+(n===5?u*2.05:u*1.05),{size:12.5,align:n===6?'right':n===4?'left':'center',mono:true,bold:true});});
+   ft(g,'巴耳末系落在可見光區',(sx0+sx1)/2,Math.max(top+u,sy-u*5.4),{size:16,bold:true,align:'center',col:FG.ser[2]});}},
+ {k:'orb',t:'氫原子的軌域能量（kJ/mol）',d:'同一個 n 的軌域能量相同',W:430,H:720,draw:(g,W,H)=>{white(g,W,H);const u=16*FG.z;
+   const ax=u*4.6,top=u*1,bot=H-u*1.5,Y=E=>top+(bot-top)*(-E)/1312,bw=u*1.9,sp=Math.min(u*2.7,(W-ax-u*.8)/4);
+   fl(g,ax,top-u*.4,ax,bot+u*.4,FG.ink,1.6);
+   [[0,''],[-82,'4'],[-146,'3'],[-328,'2'],[-1312,'1']].forEach(([E,n])=>{const y=Y(E);fl(g,ax-u*.35,y,ax,y,FG.ink,1.4);ft(g,E+'',ax-u*.5,y+u*.33,{size:14,align:'right',mono:true});
+     if(n){fl(g,ax+u*.3,y,W-u*.3,y,FG.grid,1,[4,5]);const orbs={1:['1s'],2:['2s','2p'],3:['3s','3p','3d'],4:['4s','4p','4d','4f']}[n];
+       orbs.forEach((o2,j)=>{const x=ax+u*.6+j*sp;fl(g,x,y,x+bw,y,FG.ink,2.6);ft(g,o2,x+bw/2,y+u*1.05,{size:14,align:'center'});});}});
+   g.save();g.translate(u*.95,(top+bot)/2);g.rotate(-Math.PI/2);ft(g,'軌域能量（kJ/mol）',0,0,{size:15,align:'center',bold:true});g.restore();}},
+ {k:'bal4',t:'巴耳末系的四條可見光譜線',d:'波長（nm）',W:920,H:232,draw:(g,W,H)=>{white(g,W,H);const u=16*FG.z;
+   const x0=u*1,x1=W-u*3.6,X=l=>x0+(x1-x0)*(l-385)/(690-385),yT=u*.4,yB=H-u*4.2;
+   g.fillStyle='#0b0c10';g.fillRect(x0,yT,x1-x0,yB-yT);
+   [656.3,486.1,434.1,410.2].forEach(l=>{const x=X(l),c=wrgb(l),lo=l===434.1;g.shadowColor=c;g.shadowBlur=6*FG.z;fl(g,x,yT+2,x,yB-2,c,3);g.shadowBlur=0;
+     fa(g,x,yB+u*(lo?2.4:1.4),x,yB+u*.2,FG.ink,1.3,9);ft(g,nf(l,1),x,yB+u*(lo?3.5:2.5),{size:15,align:'center',mono:true});});
+   fl(g,x0,yB,x1+u*.6,yB,FG.ink,1.5);ft(g,'波長',x1+u*.9,yB+u*.4,{size:15});ft(g,'（nm）',x1+u*.6,yB+u*1.5,{size:14});}},
+ {k:'zAF',t:'紫外光區與可見光區的譜線（A～F）',d:'橫軸是頻率：每一區的譜線愈往右愈密',W:880,H:250,draw:(g,W,H)=>figTwoZone(g,W,H,{brace:'top',labels:[['A','B','C'],['D','E','F']],zone:['Ⅰ','Ⅱ']})},
+ {k:'zaf',t:'紫外光區與可見光區的譜線（a～f）',d:'橫軸是頻率',W:880,H:200,draw:(g,W,H)=>figTwoZone(g,W,H,{brace:'bottom',labels:[['a','b','c'],['d','e','f']],zone:['Ⅰ','Ⅱ']})},
+ {k:'zjia',t:'可見光區與紫外光區的譜線（甲～辛）',d:'橫軸是頻率',W:860,H:205,draw:(g,W,H)=>figTwoZone(g,W,H,{brace:'none',labels:[['甲','乙','丙','丁'],['戊','己','庚','辛']],zone:['（Ⅱ）區','（Ⅰ）區']})},
+ {k:'l3',t:'部分能階：λ₁、λ₂、λ₃',d:'n＝1、2、3 之間的三個躍遷',W:440,H:310,draw:(g,W,H)=>{white(g,W,H);const u=16*FG.z;
+   const x0=u*.6,x1=W-u*3,Y={3:u*.8,2:u*.8+(H-u*1.6)*.3,1:H-u*.8};[3,2,1].forEach(n=>{fl(g,x0,Y[n],x1,Y[n],FG.ink,2.4);ft(g,'n＝'+n,x1+u*.35,Y[n]+u*.42,{size:17});});
+   const xa=x0+(x1-x0)*.86,xb=x0+(x1-x0)*.22,xc=x0+(x1-x0)*.55;
+   fa(g,xa,Y[3],xa,Y[2],FG.ink,2,11);sub(g,'λ','1',xa+u*.3,(Y[3]+Y[2])/2+u*.4,{size:17});
+   fa(g,xb,Y[2],xb,Y[1],FG.ink,2,11);sub(g,'λ','2',xb+u*.3,(Y[2]+Y[1])/2+u*.4,{size:17});
+   fa(g,xc,Y[3],xc,Y[1],FG.ink,2,11);sub(g,'λ','3',xc+u*.3,(Y[2]+Y[1])/2+u*.4,{size:17});}},
+ {k:'lAF',t:'能階與譜線 A～F',d:'A、B、C 落到 n＝2；D、E、F 落到 n＝1',W:640,H:410,draw:(g,W,H)=>{white(g,W,H);const u=16*FG.z;
+   const x0=u*3,x1=W-u*.5,top=u*.7,bot=H-u*.7,f={5:0,4:.12,3:.28,2:.52,1:1},Y=n=>top+(bot-top)*f[n];
+   [5,4,3,2,1].forEach(n=>{fl(g,x0,Y(n),x1,Y(n),FG.ink,2);ft(g,'n＝'+n,x0-u*.4,Y(n)+u*.38,{size:16,align:'right'});});
+   [['A',3,2,.18],['B',4,2,.30],['C',5,2,.42],['D',2,1,.60],['E',3,1,.72],['F',5,1,.84]].forEach(([t,a,b,fx])=>{const x=x0+(x1-x0)*fx;fa(g,x,Y(a),x,Y(b),FG.ink,2,11);
+     const ly=t==='F'?(Y(2)+Y(1))/2-u*.6:t==='C'?(Y(4)+Y(3))/2+u*.4:(Y(a)+Y(b))/2+u*.4;ft(g,t,x+(t<'D'?-u*.3:u*.3),ly,{size:17,align:t<'D'?'right':'left'});});}}];
+let figsBuilt=false;
+function buildFigs(){if(figsBuilt)return;figsBuilt=true;
+  $('figList').innerHTML=FIGS.map(f=>`<section class="panel figcard"><div class="toolbar" style="justify-content:space-between"><div><b>${f.t}</b> <span class="mini">${f.d}</span></div>
+    <button class="btn" data-dl="${f.k}">⤓ 下載 PNG（講義用）</button></div><div class="cbox figbox"><canvas class="cv" id="fg-${f.k}" data-nofs="1"></canvas></div></section>`).join('');
+  $('figList').addEventListener('click',e=>{const b=e.target.closest('[data-dl]');if(b)figPNG(FIGS.find(f=>f.k===b.dataset.dl));});}
+/* 匯出：w、h 是邏輯尺寸，z 是字的倍率，scale 是解析度倍率 */
+function figCanvas(f,w,h,z,scale){const c=document.createElement('canvas');c.width=Math.round(w*scale);c.height=Math.round(h*scale);const g=c.getContext('2d');g.scale(scale,scale);const z0=FG.z;FG.z=z;try{f.draw(g,w,h);}finally{FG.z=z0;}return c;}
+function figPNG(f){const z=f.k==='app'?1.15:1.25;const c=figCanvas(f,f.W,f.H,z,3);
+  const a=document.createElement('a');a.download='講義圖-'+f.t.replace(/[（）()／\/：:，、～\s₁₂₃]/g,'')+'.png';a.href=c.toDataURL('image/png');document.body.appendChild(a);a.click();a.remove();}
+window.__figPNG=(k,w,h,z,scale)=>{const f=FIGS.find(x=>x.k===k);return figCanvas(f,w||f.W,h||f.H,z||1,scale||3).toDataURL('image/png');};
+DRAW.figs=()=>{buildFigs();FIGS.forEach(f=>{const cv=$('fg-'+f.k);if(!cv)return;const w=Math.min(cv.parentElement.clientWidth-16||f.W,f.W*1.2),h=w*f.H/f.W,d=Math.min(3,(devicePixelRatio||1));
+  if(cv.width!==Math.round(w*d)){cv.width=Math.round(w*d);cv.height=Math.round(h*d);cv.style.width=w+'px';cv.style.height=h+'px';}
+  const g=cv.getContext('2d');g.setTransform(d*w/f.W,0,0,d*w/f.W,0,0);f.draw(g,f.W,f.H);});};
+UI.figs=()=>{buildFigs();};
+
+// ======================================================================
 // 3 吸收光譜
 // ======================================================================
 const ELS={H:[[656.3,1],[486.1,.7],[434.0,.45],[410.2,.3]],
@@ -711,7 +857,8 @@ dragger($('cvAbs'),()=>{const cv=$('cvAbs'),W=cv.clientWidth,H=cv._fh||340,G=aGe
 function goE(o){setBench('emit');Object.assign(E1,{k:'H',mix:'',disp:'prism',L:62,slit:.2,i1:35,dgr:600,curMM:0},o);segSet($('eSrc'),E1.k);segSet($('eMix'),E1.mix||'');
   segSet($('eDisp'),E1.disp);segSet($('eDgr'),String(E1.dgr));$('eDgr').hidden=E1.disp!=='grating';$('eI1row').hidden=E1.disp!=='prism';
   setEL(E1.L);setESlit(E1.slit);setEI1(E1.i1);kick();}
-$('eReset').onclick=()=>{Object.assign(E1,{xs:8,xsl:26,xp:52,lab:true,ray:true});$('eLab').checked=true;$('eRay').checked=true;if(typeof hideStory==='function')hideStory();goE({});};
+$('eFig').onclick=()=>figPNG(FIGS[0]);
+$('eReset').onclick=()=>{Object.assign(E1,{xs:8,xsl:30,xp:52,lab:true,ray:true});$('eLab').checked=true;$('eRay').checked=true;if(typeof hideStory==='function')hideStory();goE({});};
 function goB(o){setBench('bohr');bStop();Z=o.Z!=null?o.Z:1;B.lines=[];B.last=null;B.flash=null;B.msg='';
   if(o.mode)B.mode=o.mode;if(o.ni!=null)B.n=o.ni;if(o.nf!=null)B.nf=o.nf;if(o.lam!=null)B.lam=o.lam;if(o.ke!=null)B.ke=o.ke;B.ser=o.ser||'none';
   setBLam(B.lam);setBKe(B.ke);UI.bohr();
