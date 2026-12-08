@@ -252,7 +252,16 @@ const qStr=q=>q>0?'＋'+q:q<0?'−'+(-q):'0';
 const PAIRS={fur:{c:'毛皮',r:'塑膠尺',s:-1,kind:'ruler',cloth:'fur'},silk:{c:'絲絹',r:'玻璃棒',s:1,kind:'glass',cloth:'silk'},wool:{c:'毛布',r:'氣球',s:-1,kind:'balloon',cloth:'wool'},cu:{c:'毛皮',r:'銅棒',s:-1,kind:'copper',cloth:'fur'}};
 const RB={pair:'fur',grip:false,wet:false,auto:0,x:.58,y:.2,T:0,leak:0,t:0,bits:[],fly:[],lastN:0};let WR=600,HR=320;
 for(let i=0;i<14;i++)RB.bits.push({x:.62+rnd(i)*.32,y:.9+rnd(i+3)*.05,dy:0,rot:rnd(i+40)*1.2-.6,w:14+rnd(i+7)*10,h:9+rnd(i+9)*6,c:['#fbfaf5','#f6efd9','#fde2e4','#e3f0fb','#eaf6e1'][i%5]});
-function rbRod(W,H){const bal=RB.pair==='wool',L=bal?Math.min(W*.2,220):Math.min(W*.42,420),x=RB.x*W,th=bal?L*.42:Math.max(26,Math.min(44,H*.075)),y=Math.max(RB.y*H,th+40);return {x0:x-L/2,x1:x+L/2,y,L,th};}
+function rbRod(W,H){const bal=RB.pair==='wool',L=bal?Math.min(W*.26,290):Math.min(W*.42,420),x=RB.x*W,th=bal?L*.42:Math.max(54,Math.min(84,H*.17)),y=Math.max(RB.y*H,th+40);return {x0:x-L/2,x1:x+L/2,y,L,th};}
+/* 棒上的電荷：原本 16 對（＋與－成對），q＞0 少了 q 個電子，q＜0 多了 |q| 個電子 */
+function rodCharges(g,x0,x1,y,th,q,bal){const pts=[],ext=[];let r;
+  if(bal){r=Math.min(th*.075,9);const L=x1-x0,cx=(x0+x1)/2-L*.03;[4,5,4].forEach((m,ri)=>{const yy=y+(ri-1)*th*.3;for(let c=0;c<m;c++)pts.push([cx+(c-(m-1)/2)*L*.17,yy]);});
+    for(let k=0;k<16;k++){const a=k/16*TAU+.4;ext.push([cx+Math.cos(a)*L*.4,y+Math.sin(a)*th*.42]);}}
+  else{r=Math.min(th*.14,11);const cols=8,gx=(x1-x0-20)/cols,X=c=>x0+10+gx*c;
+    for(let ri=0;ri<2;ri++)for(let c=0;c<cols;c++)pts.push([X(c+.5),y+(ri?1:-1)*th*.27]);
+    for(let c=0;c<cols;c++)ext.push([X(c+.5),y]);for(let c=1;c<cols;c++)ext.push([X(c),y]);ext.push([X(0)+r,y],[X(cols)-r,y]);}
+  const d=r*.95,lose=q>0?Math.min(q,pts.length):0;pts.forEach((p,k)=>{badge(g,p[0]-d,p[1],1,r);if(k>=lose)badge(g,p[0]+d,p[1],-1,r);});
+  for(let k=0;k<Math.min(q<0?-q:0,ext.length);k++)badge(g,ext[k][0],ext[k][1],-1,r);}
 function rbCloth(W,H){return {x:W*.06,y:H*.14,w:W*.4,h:H*.4};}
 function rbQ(){const P=PAIRS[RB.pair];const leaks=RB.pair==='cu'&&!RB.grip;return {rod:leaks?0:P.s*Math.round(RB.T),cloth:-P.s*Math.round(RB.T),leaks};}
 /* 電荷徽章：彩色圓點＋白色符號，放在任何背景上都看得清楚 */
@@ -300,22 +309,27 @@ function rodShape(g,kind,x0,x1,y,th){const L=x1-x0;g.save();
     g.strokeStyle='#8b9299';g.lineWidth=1.6;g.beginPath();g.moveTo(x1+12,y);g.bezierCurveTo(x1+50,y+14,x1+30,y+60,x1+70,y+90);g.stroke();}
   g.restore();}
 /* 漫畫風的手（粗外框、平塗）。指著：tip＝食指指尖，手往 ang 方向延伸 */
-const TOON={skin:'#ffd9b8',line:'#4a3426',cuff:'#4dabf7'};
-function toonPoint(g,x,y,ang,s=1){g.save();g.translate(x,y);g.rotate(ang);g.scale(s,s);g.lineJoin='round';g.lineWidth=2.6;g.strokeStyle=TOON.line;
-  g.fillStyle=TOON.cuff;g.beginPath();g.roundRect(64,-20,18,44,6);g.fill();g.stroke();
-  g.fillStyle=TOON.skin;g.beginPath();g.roundRect(26,-20,44,42,18);g.fill();g.stroke();
-  g.beginPath();g.roundRect(0,-8,40,15,7.5);g.fill();g.stroke();
-  g.fillStyle=TOON.skin;g.beginPath();g.ellipse(40,-19,12,7,-.25,0,TAU);g.fill();g.stroke();
-  g.beginPath();g.moveTo(36,9);g.quadraticCurveTo(48,11,58,9);g.moveTo(36,16);g.quadraticCurveTo(48,18,58,16);g.lineWidth=2;g.stroke();
-  g.fillStyle='rgba(255,140,140,.45)';g.beginPath();g.ellipse(54,0,5,3.5,0,0,TAU);g.fill();
-  g.fillStyle='rgba(255,255,255,.7)';g.beginPath();g.ellipse(7,-3,4,2,0,0,TAU);g.fill();
-  g.restore();return{x:x+Math.cos(ang)*82,y:y+Math.sin(ang)*82};}
-function toonFist(g,x,y,s=1){g.save();g.translate(x,y);g.scale(s,s);g.lineJoin='round';g.lineWidth=2.6;g.strokeStyle=TOON.line;
-  g.fillStyle=TOON.cuff;g.beginPath();g.roundRect(30,-14,18,46,6);g.fill();g.stroke();
-  g.fillStyle=TOON.skin;g.beginPath();g.roundRect(-20,-24,54,50,18);g.fill();g.stroke();
-  g.lineWidth=2;for(let k=0;k<3;k++){g.beginPath();g.moveTo(-20+(k+1)*12,-24);g.lineTo(-20+(k+1)*12,-10);g.stroke();}
-  g.fillStyle=TOON.skin;g.lineWidth=2.6;g.beginPath();g.ellipse(-6,-24,14,7,0,0,TAU);g.fill();g.stroke();
-  g.fillStyle='rgba(255,140,140,.45)';g.beginPath();g.ellipse(18,10,5,3.5,0,0,TAU);g.fill();g.restore();}
+/* 卡通黑色橡膠手套（圓胖手指） */
+const TOON={glove:'#2b2f36',line:'#0b0c0f',shine:'rgba(255,255,255,.32)'};
+function gPart(g,f){g.beginPath();f();g.fillStyle=TOON.glove;g.fill();g.stroke();}
+function gShine(g,x0,y0,x1,y1){g.save();g.strokeStyle=TOON.shine;g.lineWidth=3;g.lineCap='round';g.beginPath();g.moveTo(x0,y0);g.lineTo(x1,y1);g.stroke();g.restore();}
+function gCuff(g,x,w,h){gPart(g,()=>{g.moveTo(x,-h*.42);g.lineTo(x+w,-h*.55);g.quadraticCurveTo(x+w+5,0,x+w,h*.6);g.lineTo(x,h*.48);g.closePath();});
+  g.save();g.lineWidth=2;g.strokeStyle='rgba(255,255,255,.18)';g.beginPath();g.moveTo(x+w*.45,-h*.48);g.lineTo(x+w*.45,h*.54);g.stroke();g.restore();}
+/* 指人的手：食指指向 -x，指尖在 (x,y)；回傳手腕端 */
+function toonPoint(g,x,y,ang,s=1){g.save();g.translate(x,y);g.rotate(ang);g.scale(s,s);g.lineJoin='round';g.lineWidth=2.8;g.strokeStyle=TOON.line;
+  gCuff(g,70,22,50);
+  gPart(g,()=>g.roundRect(28,-20,48,48,22));
+  for(let i=2;i>=0;i--)gPart(g,()=>g.roundRect(20+i*3,10+i*8.5,30,12,6));
+  gPart(g,()=>g.roundRect(0,-10,46,20,10));gShine(g,8,-4.5,34,-4.5);
+  gPart(g,()=>g.ellipse(40,-18,14,8,-.18,0,TAU));gShine(g,52,-12,64,-6);
+  g.restore();return{x:x+Math.cos(ang)*92,y:y+Math.sin(ang)*92};}
+/* 握拳（握住棒子右端，棒子由左邊伸進來） */
+function toonFist(g,x,y,s=1){g.save();g.translate(x,y);g.scale(s,s);g.lineJoin='round';g.lineWidth=2.8;g.strokeStyle=TOON.line;
+  gCuff(g,34,22,50);
+  gPart(g,()=>g.roundRect(-14,-28,54,58,22));gShine(g,26,-16,30,6);
+  for(let i=0;i<4;i++)gPart(g,()=>g.roundRect(-24,-24+i*12.5,28,14,7));
+  gPart(g,()=>g.ellipse(-2,-28,17,8,0,0,TAU));gShine(g,-12,-30,4,-31);
+  g.restore();}
 function drawRub(g,W,H){const kk=clamp(W/900,.55,1),INK='#1f2328',P=PAIRS[RB.pair],Q=rbQ(),Cl=rbCloth(W,H),R=rbRod(W,H),tbl=H*.86;
   /* 牆與桌子 */const wall=g.createLinearGradient(0,0,0,tbl);wall.addColorStop(0,'#f5f1ea');wall.addColorStop(1,'#e8e1d5');g.fillStyle=wall;g.fillRect(0,0,W,tbl);
   const wd=g.createLinearGradient(0,tbl,0,H);wd.addColorStop(0,'#b98a5c');wd.addColorStop(.15,'#a47448');wd.addColorStop(1,'#7c5432');g.fillStyle=wd;g.fillRect(0,tbl,W,H-tbl);
@@ -337,9 +351,9 @@ function drawRub(g,W,H){const kk=clamp(W/900,.55,1),INK='#1f2328',P=PAIRS[RB.pai
   if(RB.pair==='cu'&&RB.grip){g.save();const hx=R.x1-56,gr=g.createLinearGradient(0,R.y-R.th*.7,0,R.y+R.th*.7);gr.addColorStop(0,'#555');gr.addColorStop(.4,'#222');gr.addColorStop(1,'#000');g.fillStyle=gr;g.beginPath();g.roundRect(hx,R.y-R.th*.7,70,R.th*1.4,6);g.fill();
     for(let i=0;i<8;i++)line(g,hx+8+i*7,R.y-R.th*.6,hx+8+i*7,R.y+R.th*.6,'rgba(255,255,255,.12)',2);g.restore();}
   rodShape(g,P.kind,R.x0,P.kind==='balloon'?R.x1:(RB.pair==='cu'&&RB.grip?R.x1-56:R.x1),R.y,R.th);
-  if(RB.pair==='cu'&&!RB.grip){toonFist(g,R.x1-6,R.y,R.th/30);text(g,'用手直接握住',R.x1+10,R.y+R.th*1.3+18,{size:Math.round(14*kk+2),bold:true,col:'#4a3426',align:'center',bg:'rgba(245,241,234,.85)'});}
+  if(RB.pair==='cu'&&!RB.grip){toonFist(g,R.x1-6,R.y,R.th/50);text(g,'用手直接握住',R.x1+10,R.y+R.th*1.3+18,{size:Math.round(14*kk+2),bold:true,col:'#4a3426',align:'center',bg:'rgba(245,241,234,.85)'});}
   const rq=Q.rod,m=Math.min(14,Math.abs(rq)),span=(P.kind==='balloon'?R.L*.7:R.L-(RB.pair==='cu'?90:30));
-  for(let i=0;i<m;i++){if(P.kind==='balloon'){const a=i/14*TAU+.3,rr=.55+.25*(i%2);badge(g,R.x0+R.L*.47+Math.cos(a)*R.L*.36*rr,R.y+Math.sin(a)*R.th*.62*rr,Math.sign(rq),9*kk);}else{const x=R.x0+15+(i+.5)*span/14;badge(g,x,R.y,Math.sign(rq),Math.min(R.th*.34,11)*Math.max(kk,.75));}}
+  rodCharges(g,R.x0,P.kind==='balloon'?R.x1:R.x0+span+30,R.y,R.th,rq,P.kind==='balloon');
   RB.bits.filter(b=>b.dy>6).forEach(drawBit);
   /* 飛行中的電子 */
   RB.fly.forEach(f=>{const e=f.t*f.t*(3-2*f.t),x=lerp(f.x0,f.x1,e),y=lerp(f.y0,f.y1,e)-Math.sin(Math.PI*f.t)*22;g.globalAlpha=f.fade?1-f.t:1;badge(g,x,y,-1,8);g.globalAlpha=1;});
@@ -438,15 +452,15 @@ function drawInd(g,W,H){g.fillStyle=C.panel;g.fillRect(0,0,W,H);const R=idR();li
   else ID.parts.forEach((p,i)=>{const P=idPx(p,i);drawStand(g,P.x,P.y,R,H);metalBall(g,P.x,P.y,R);chargesOn(g,P.x,P.y,R,p.Q,i);
     const q=Math.round(p.Q);text(g,p.n+'　'+qStr(q),P.x,P.y-R-12,{size:18,bold:true,align:'center',col:q>0?CC.pos:q<0?CC.neg:C.ink});if(ID.parts.length>1)handle(g,P.x,P.y+R+14,7);});
   // 接地
-  if(ID.gnd){const gi=gndIndex(),P=idPx(ID.parts[gi],gi);const hx=P.x+R*.9,hy=P.y+R*.2;const tipA=.3,tx=P.x+Math.cos(tipA)*R*.98,ty=P.y+Math.sin(tipA)*R*.98,cuffE=toonPoint(g,tx,ty,.42,clamp(R/70,.7,1.2));
+  if(ID.gnd){const gi=gndIndex(),P=idPx(ID.parts[gi],gi);const hx=P.x+R*.9,hy=P.y+R*.2;const tipA=.3,tx=P.x+Math.cos(tipA)*R*.98,ty=P.y+Math.sin(tipA)*R*.98,cuffE=toonPoint(g,tx,ty,.42,clamp(R/60,.8,1.4));
     const gx2=Math.max(cuffE.x+20,hx+70);g.strokeStyle=C.ink;g.lineWidth=2;g.beginPath();g.moveTo(cuffE.x,cuffE.y);g.quadraticCurveTo(gx2,cuffE.y,gx2,H*.86-10);g.stroke();for(let k=0;k<3;k++)line(g,gx2-12+k*4,H*.86-10+k*5,gx2+12-k*4,H*.86-10+k*5,C.ink,2);
     text(g,'接地（人體連到大地）',gx2+10,cuffE.y-28,{size:15,bold:true,col:C.muted});
     if(ID.flow>0){const u=(ID.t*1.8)%1;for(let k=0;k<4;k++){const f=(u+k/4)%1,ff=ID.flowDir>0?f:1-f;// flowDir>0：電荷增加 → 電子流出到地面
         const ff2=ID.flowDir>0?f:1-f,x=ff2<.5?lerp(cuffE.x,gx2,ff2*2):gx2,y=ff2<.5?cuffE.y:lerp(cuffE.y,H*.86-10,(ff2-.5)*2);sym(g,x,y,-1,5);}
       text(g,ID.flowDir>0?'電子由球流向地面 ↓':'電子由地面流入球 ↑',gx2+10,cuffE.y-8,{size:16,bold:true,col:C.accent});}}
   drawRod(g,W,H);}
-function drawRod(g,W,H){const T=rodTip(),L=Math.min(W*.4,380),th=Math.max(26,Math.min(40,H*.075));rodShape(g,ID.rodS>0?'glass':'ruler',T.x-L,T.x,T.y,th);
-  const n=Math.round(ID.rodQ);for(let k=0;k<Math.min(n,12);k++)badge(g,T.x-16-k*((L-30)/12),T.y,ID.rodS,Math.min(th*.34,11));
+function drawRod(g,W,H){const T=rodTip(),L=Math.min(W*.4,380),th=Math.max(52,Math.min(76,H*.15));rodShape(g,ID.rodS>0?'glass':'ruler',T.x-L,T.x,T.y,th);
+  const n=Math.round(ID.rodQ);rodCharges(g,T.x-L,T.x-10,T.y,th,ID.rodS*n,false);
   text(g,(ID.rodS>0?'帶正電的玻璃棒':'帶負電的塑膠尺')+'　'+qStr(ID.rodS*n),Math.max(8,T.x-L),T.y-th/2-12,{size:16,bold:true,bg:C.panel});handle(g,T.x-L*.45,T.y,10);}
 function drawPaper(g,W,H){const T=rodTip(),tbl=H*.86;ID.bits.forEach((b,i)=>{const x=b.x*W,y=tbl-6-b.lift;const th=Math.atan2(T.y-y,T.x-x);const near=Math.hypot(T.x-x,T.y-y);const pol=clamp(ID.rodQ*14/Math.max(near,30),0,1);
     g.save();g.translate(x,y);g.fillStyle='#f3efe4';g.strokeStyle='#999';g.fillRect(-14,-8,28,16);g.strokeRect(-14,-8,28,16);
