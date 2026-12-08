@@ -309,26 +309,30 @@ function rodShape(g,kind,x0,x1,y,th){const L=x1-x0;g.save();
     g.strokeStyle='#8b9299';g.lineWidth=1.6;g.beginPath();g.moveTo(x1+12,y);g.bezierCurveTo(x1+50,y+14,x1+30,y+60,x1+70,y+90);g.stroke();}
   g.restore();}
 /* 漫畫風的手（粗外框、平塗）。指著：tip＝食指指尖，手往 ang 方向延伸 */
-/* 卡通黑色橡膠手套（圓胖手指） */
-const TOON={glove:'#2b2f36',line:'#0b0c0f',shine:'rgba(255,255,255,.32)'};
+/* 卡通白手套＋黑色水管手臂 */
+const TOON={glove:'#ffffff',line:'#15171a',arm:'#15171a'};
 function gPart(g,f){g.beginPath();f();g.fillStyle=TOON.glove;g.fill();g.stroke();}
-function gShine(g,x0,y0,x1,y1){g.save();g.strokeStyle=TOON.shine;g.lineWidth=3;g.lineCap='round';g.beginPath();g.moveTo(x0,y0);g.lineTo(x1,y1);g.stroke();g.restore();}
-function gCuff(g,x,w,h){gPart(g,()=>{g.moveTo(x,-h*.42);g.lineTo(x+w,-h*.55);g.quadraticCurveTo(x+w+5,0,x+w,h*.6);g.lineTo(x,h*.48);g.closePath();});
-  g.save();g.lineWidth=2;g.strokeStyle='rgba(255,255,255,.18)';g.beginPath();g.moveTo(x+w*.45,-h*.48);g.lineTo(x+w*.45,h*.54);g.stroke();g.restore();}
-/* 指人的手：食指指向 -x，指尖在 (x,y)；回傳手腕端 */
-function toonPoint(g,x,y,ang,s=1){g.save();g.translate(x,y);g.rotate(ang);g.scale(s,s);g.lineJoin='round';g.lineWidth=2.8;g.strokeStyle=TOON.line;
-  gCuff(g,70,22,50);
-  gPart(g,()=>g.roundRect(28,-20,48,48,22));
-  for(let i=2;i>=0;i--)gPart(g,()=>g.roundRect(20+i*3,10+i*8.5,30,12,6));
-  gPart(g,()=>g.roundRect(0,-10,46,20,10));gShine(g,8,-4.5,34,-4.5);
-  gPart(g,()=>g.ellipse(40,-18,14,8,-.18,0,TAU));gShine(g,52,-12,64,-6);
-  g.restore();return{x:x+Math.cos(ang)*92,y:y+Math.sin(ang)*92};}
+function gArm(g,pts,w){g.save();g.strokeStyle=TOON.arm;g.lineWidth=w;g.lineCap='round';g.beginPath();g.moveTo(pts[0],pts[1]);g.bezierCurveTo(pts[2],pts[3],pts[4],pts[5],pts[6],pts[7]);g.stroke();g.restore();}
+function gCuff(g,x,h){gPart(g,()=>g.roundRect(x,-h/2+4,16,h,7));g.save();g.lineWidth=1.6;g.beginPath();g.moveTo(x+6,-h/2+10);g.lineTo(x+6,h/2-2);g.stroke();g.restore();}
+/* 指人的手：食指指向 -x，指尖在 (x,y)；回傳袖口下緣（接導線） */
+function toonPoint(g,x,y,ang,s=1){const c=Math.cos(ang),sn=Math.sin(ang),W=(u,v)=>[x+(u*c-v*sn)*s,y+(u*sn+v*c)*s];const A=W(96,4);
+  gArm(g,[A[0],A[1],A[0]+48*s,A[1]-4*s,A[0]+78*s,A[1]-40*s,A[0]+84*s,A[1]-96*s],17*s);
+  g.save();g.translate(x,y);g.rotate(ang);g.scale(s,s);g.lineJoin='round';g.lineCap='round';g.lineWidth=2.8;g.strokeStyle=TOON.line;
+  gCuff(g,84,46);
+  gPart(g,()=>g.roundRect(34,-15,54,44,19));
+  for(let i=2;i>=0;i--)gPart(g,()=>g.roundRect(28+i*2,4+i*9,28,12,6));
+  gPart(g,()=>g.roundRect(0,-9,52,17,8.5));
+  gPart(g,()=>{g.moveTo(40,-6);g.quadraticCurveTo(46,-20,64,-15);g.quadraticCurveTo(72,-12,68,-4);});
+  g.lineWidth=1.8;g.beginPath();g.moveTo(66,4);g.lineTo(76,4);g.moveTo(66,11);g.lineTo(76,11);g.stroke();
+  g.restore();const E=W(92,27);return{x:E[0],y:E[1]};}
 /* 握拳（握住棒子右端，棒子由左邊伸進來） */
-function toonFist(g,x,y,s=1){g.save();g.translate(x,y);g.scale(s,s);g.lineJoin='round';g.lineWidth=2.8;g.strokeStyle=TOON.line;
-  gCuff(g,34,22,50);
-  gPart(g,()=>g.roundRect(-14,-28,54,58,22));gShine(g,26,-16,30,6);
+function toonFist(g,x,y,s=1){g.save();g.translate(x,y);g.scale(s,s);g.lineJoin='round';g.lineCap='round';g.lineWidth=2.8;g.strokeStyle=TOON.line;
+  gArm(g,[52,4,96,4,118,20,126,70],17);
+  gCuff(g,40,50);
+  gPart(g,()=>g.roundRect(-14,-28,58,58,22));
   for(let i=0;i<4;i++)gPart(g,()=>g.roundRect(-24,-24+i*12.5,28,14,7));
-  gPart(g,()=>g.ellipse(-2,-28,17,8,0,0,TAU));gShine(g,-12,-30,4,-31);
+  gPart(g,()=>g.ellipse(-2,-28,17,8,0,0,TAU));
+  g.lineWidth=1.8;g.beginPath();g.moveTo(22,-8);g.lineTo(32,-8);g.moveTo(22,0);g.lineTo(32,0);g.stroke();
   g.restore();}
 function drawRub(g,W,H){const kk=clamp(W/900,.55,1),INK='#1f2328',P=PAIRS[RB.pair],Q=rbQ(),Cl=rbCloth(W,H),R=rbRod(W,H),tbl=H*.86;
   /* 牆與桌子 */const wall=g.createLinearGradient(0,0,0,tbl);wall.addColorStop(0,'#f5f1ea');wall.addColorStop(1,'#e8e1d5');g.fillStyle=wall;g.fillRect(0,0,W,tbl);
@@ -454,10 +458,10 @@ function drawInd(g,W,H){g.fillStyle=C.panel;g.fillRect(0,0,W,H);const R=idR();li
   // 接地
   if(ID.gnd){const gi=gndIndex(),P=idPx(ID.parts[gi],gi);const hx=P.x+R*.9,hy=P.y+R*.2;const tipA=.3,tx=P.x+Math.cos(tipA)*R*.98,ty=P.y+Math.sin(tipA)*R*.98,cuffE=toonPoint(g,tx,ty,.42,clamp(R/60,.8,1.4));
     const gx2=Math.max(cuffE.x+20,hx+70);g.strokeStyle=C.ink;g.lineWidth=2;g.beginPath();g.moveTo(cuffE.x,cuffE.y);g.quadraticCurveTo(gx2,cuffE.y,gx2,H*.86-10);g.stroke();for(let k=0;k<3;k++)line(g,gx2-12+k*4,H*.86-10+k*5,gx2+12-k*4,H*.86-10+k*5,C.ink,2);
-    text(g,'接地（人體連到大地）',gx2+10,cuffE.y-28,{size:15,bold:true,col:C.muted});
+    text(g,'接地（人體連到大地）',gx2+12,cuffE.y+44,{size:15,bold:true,col:C.muted});
     if(ID.flow>0){const u=(ID.t*1.8)%1;for(let k=0;k<4;k++){const f=(u+k/4)%1,ff=ID.flowDir>0?f:1-f;// flowDir>0：電荷增加 → 電子流出到地面
         const ff2=ID.flowDir>0?f:1-f,x=ff2<.5?lerp(cuffE.x,gx2,ff2*2):gx2,y=ff2<.5?cuffE.y:lerp(cuffE.y,H*.86-10,(ff2-.5)*2);sym(g,x,y,-1,5);}
-      text(g,ID.flowDir>0?'電子由球流向地面 ↓':'電子由地面流入球 ↑',gx2+10,cuffE.y-8,{size:16,bold:true,col:C.accent});}}
+      text(g,ID.flowDir>0?'電子由球流向地面 ↓':'電子由地面流入球 ↑',gx2+12,cuffE.y+68,{size:16,bold:true,col:C.accent});}}
   drawRod(g,W,H);}
 function drawRod(g,W,H){const T=rodTip(),L=Math.min(W*.4,380),th=Math.max(52,Math.min(76,H*.15));rodShape(g,ID.rodS>0?'glass':'ruler',T.x-L,T.x,T.y,th);
   const n=Math.round(ID.rodQ);rodCharges(g,T.x-L,T.x-10,T.y,th,ID.rodS*n,false);
