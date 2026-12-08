@@ -289,10 +289,10 @@ function clothTex(kind,w,h){const k=kind+w+'x'+h,d=Math.min(2,DPR());if(clothCac
 /* ---- 棒子 ---- */
 function rodShape(g,kind,x0,x1,y,th){const L=x1-x0;g.save();
   g.shadowColor='rgba(0,0,0,.28)';g.shadowBlur=th*.6;g.shadowOffsetY=th*.35;
-  if(kind==='ruler'){const gr=g.createLinearGradient(0,y-th/2,0,y+th/2);gr.addColorStop(0,'rgba(196,224,246,.96)');gr.addColorStop(.5,'rgba(150,196,232,.92)');gr.addColorStop(1,'rgba(98,150,196,.95)');
+  if(kind==='ruler'){const gr=g.createLinearGradient(0,y-th/2,0,y+th/2);gr.addColorStop(0,'#fff8d6');gr.addColorStop(.5,'#fde68a');gr.addColorStop(1,'#e2bd4f');
     g.fillStyle=gr;g.beginPath();g.roundRect(x0,y-th/2,L,th,3);g.fill();g.shadowColor='transparent';
-    g.strokeStyle='rgba(40,80,120,.55)';g.lineWidth=1;g.stroke();
-    const n=Math.floor(L/6);for(let i=1;i<n;i++){const x=x0+i*6,l=i%10===0?th*.5:i%5===0?th*.36:th*.22;line(g,x,y-th/2,x,y-th/2+l,'rgba(20,50,90,.7)',1);}
+    g.strokeStyle='rgba(140,100,20,.6)';g.lineWidth=1;g.stroke();
+    const n=Math.floor(L/6);for(let i=1;i<n;i++){const x=x0+i*6,l=i%10===0?th*.3:i%5===0?th*.22:th*.13;line(g,x,y-th/2,x,y-th/2+l,'rgba(110,75,10,.55)',1);}
     g.fillStyle='rgba(255,255,255,.55)';g.fillRect(x0+3,y-th/2+2,L-6,2);}
   else if(kind==='glass'){const r=th/2,gr=g.createLinearGradient(0,y-r,0,y+r);gr.addColorStop(0,'rgba(150,190,210,.65)');gr.addColorStop(.25,'rgba(240,250,255,.85)');gr.addColorStop(.45,'rgba(200,228,240,.45)');gr.addColorStop(.8,'rgba(150,190,210,.55)');gr.addColorStop(1,'rgba(90,130,150,.8)');
     g.fillStyle=gr;g.beginPath();g.roundRect(x0,y-r,L,th,r);g.fill();g.shadowColor='transparent';g.strokeStyle='rgba(80,120,140,.6)';g.lineWidth=1.2;g.stroke();
