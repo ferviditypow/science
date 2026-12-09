@@ -695,9 +695,10 @@ HQ.a.T0=20;HQ.b.T0=20;
 function hReset(){HQ.t=0;HQ.run=false;HQ.a.T=HQ.a.T0;HQ.b.T=HQ.b.T0;HQ.hist=[{t:0,a:HQ.a.T,b:HQ.b.T}];
   HQ.Tf=(HQ.a.m*sub(HQ.a.k)[2]*HQ.a.T0+HQ.b.m*sub(HQ.b.k)[2]*HQ.b.T0)/(HQ.a.m*sub(HQ.a.k)[2]+HQ.b.m*sub(HQ.b.k)[2]);
   UI.heat();kick();}
-segOn($('hMode'),v=>{HQ.mode=v;segSet($('hMode'),v);$('hProw').hidden=v!=='heat';hReset();hideStory();});
+segOn($('hMode'),v=>{HQ.mode=v;segSet($('hMode'),v);$('hProw').hidden=v!=='heat';if(v==='mix'&&HQ.a.T0===HQ.b.T0){HQ.a.T0=80;setHTa(80);}hReset();hideStory();});
 segOn($('hSpd'),v=>{HQ.spd=+v;segSet($('hSpd'),v);});
-$('hPlay').addEventListener('click',()=>{if(HQ.t>=THMAX)hReset();HQ.run=!HQ.run;hideStory();UI.heat();kick();});
+$('hPlay').addEventListener('click',()=>{if(HQ.t>=THMAX||(HQ.mode==='mix'&&HQ.t>0&&Math.abs(HQ.a.T-HQ.b.T)<.05))hReset();
+  if(HQ.mode==='mix'&&HQ.a.T0===HQ.b.T0){const say=$('hSay');say.textContent='兩杯一開始就一樣溫度，倒在一起不會有熱的流動。先把甲或乙的起始溫度調成不一樣再按。';say.scrollIntoView({block:'nearest',behavior:'smooth'});return;}HQ.run=!HQ.run;hideStory();UI.heat();kick();});
 $('hReset').addEventListener('click',()=>{hReset();hideStory();});
 UI.heat=()=>{$('hPlay').textContent=HQ.mode==='mix'?(HQ.run?'⏸ 暫停':(HQ.t>0?'▶ 繼續':'▶ 倒在一起')):(HQ.run?'⏸ 暫停':(HQ.t>0?'▶ 繼續加熱':'▶ 開始加熱'));
   $('hProw').hidden=HQ.mode!=='heat';segSet($('hMode'),HQ.mode);};
