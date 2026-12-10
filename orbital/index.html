@@ -370,6 +370,8 @@ const ANG={
   pz:(x,y,z)=>z, px:(x,y,z)=>x, py:(x,y,z)=>y,
   dz2:(x,y,z)=>(3*z*z-1)/2, dxy:(x,y,z)=>2*x*y, dxz:(x,y,z)=>2*x*z, dyz:(x,y,z)=>2*y*z,
   dx2:(x,y,z)=>x*x-y*y};
+/* 邊界面形狀：p 軌域用 |角部分|² 畫（介於「兩顆相切的球」和課本細長啞鈴之間） */
+const PK=2.5;const shp=(a,key)=>ORB[key]&&ORB[key].l===1?Math.sign(a)*Math.pow(Math.abs(a),PK):a;
 /* 軌域定義 */
 const ORB={
   '1s':{n:1,l:0,a:'s',R:6,  tag:'1s'},
@@ -589,7 +591,7 @@ function lobeMesh(key,fixed){/* 課本畫法的邊界面：半徑正比於 |角�
   const cp=new THREE.Color(fixed||C.pos),cn=new THREE.Color(fixed||C.neg);
   for(let i=0;i<=NT;i++){const th=Math.PI*i/NT,st=Math.sin(th),ct=Math.cos(th);
     for(let j=0;j<=NP2;j++){const ph=2*Math.PI*j/NP2;
-      const x=st*Math.cos(ph),y=st*Math.sin(ph),z=ct,a=A(x,y,z),r=R0*Math.abs(a);
+      const x=st*Math.cos(ph),y=st*Math.sin(ph),z=ct,a=shp(A(x,y,z),key),r=R0*Math.abs(a);
       pos.push(x*r,y*r,z*r);const c=(!fixed&&SP.ph&&a<0)?cn:cp;col.push(c.r,c.g,c.b);}}
   const row=NP2+1;
   for(let i=0;i<NT;i++)for(let j=0;j<NP2;j++){const a0=i*row+j,b0=a0+1,c0=a0+row,d0=c0+1;
@@ -690,7 +692,7 @@ function ovLobe(key,solo,clip,op){const o=ORB[key],A=ANG[o.a],R0=ovR(key)*ovScal
   const NT=60,NPh=84,pos=[],col=[],idx=[];const[c1,c2]=ovColorsFor(key).map(c=>new THREE.Color(c));
   for(let i=0;i<=NT;i++){const th=Math.PI*i/NT,st=Math.sin(th),ct=Math.cos(th);
     for(let j=0;j<=NPh;j++){const ph=2*Math.PI*j/NPh;
-      const x=st*Math.cos(ph),y=st*Math.sin(ph),z=ct,a=A(x,y,z),r=R0*Math.abs(a);
+      const x=st*Math.cos(ph),y=st*Math.sin(ph),z=ct,a=shp(A(x,y,z),key),r=R0*Math.abs(a);
       pos.push(x*r,y*r,z*r);const c=a<0?c2:c1;col.push(c.r,c.g,c.b);}}
   const row=NPh+1;
   for(let i=0;i<NT;i++)for(let j=0;j<NPh;j++){const a0=i*row+j,b0=a0+1,c0=a0+row,d0=c0+1;idx.push(a0,c0,b0,b0,c0,d0);}
@@ -778,7 +780,7 @@ function drawO2(){const cv=$('cvO2');if(!cv.parentElement.clientWidth)return;
     for(const k of ord){const A=ANG[ORB[k].a],R0=ovR(k)*ovScale(k),[c1,c2]=ovColorsFor(k);
       for(const sg of(OV.col==='ph'?[1,-1]:[0])){g.beginPath();let any=false;
         for(let i=0;i<=240;i++){const th=i*Math.PI/120,c=Math.cos(th),s=Math.sin(th);
-          let a=A(c*pl.u[0]+s*pl.v[0],c*pl.u[1]+s*pl.v[1],c*pl.u[2]+s*pl.v[2]);
+          let a=shp(A(c*pl.u[0]+s*pl.v[0],c*pl.u[1]+s*pl.v[1],c*pl.u[2]+s*pl.v[2]),k);
           a=sg?Math.max(0,a*sg):Math.abs(a);if(a>1e-6)any=true;const r=R0*a;
           const xx=X(c*r,s*r),yy=Y(c*r,s*r);i?g.lineTo(xx,yy):g.moveTo(xx,yy);}
         if(!any)continue;g.closePath();const col=sg<0?c2:c1;
