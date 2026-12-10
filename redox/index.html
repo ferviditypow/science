@@ -58,39 +58,38 @@
 
   <!-- ============ 1 電子的轉移 ============ -->
   <section class="bench" id="b-e">
-    <section class="panel">
+    <section class="panel" id="ePanel">
       <div class="toolbar">
         <span class="tlabel">金屬片</span>
         <span class="seg" id="eM"><button data-v="Mg" aria-pressed="true">鎂 Mg</button><button data-v="Zn">鋅 Zn</button><button data-v="Fe">鐵 Fe</button><button data-v="Cu">銅 Cu</button><button data-v="Ag">銀 Ag</button></span>
-      </div>
-      <div class="toolbar">
         <span class="tlabel">溶液</span>
         <span class="seg" id="eS"><button data-v="Zn">硫酸鋅 Zn²⁺</button><button data-v="Fe" aria-pressed="true">硫酸亞鐵 Fe²⁺</button><button data-v="H">鹽酸 H⁺</button><button data-v="Cu">硫酸銅 Cu²⁺</button><button data-v="Ag">硝酸銀 Ag⁺</button></span>
       </div>
       <div class="toolbar">
+        <span class="tlabel">畫面</span><span class="seg" id="eView"><button data-v="b" aria-pressed="true">🧪 燒杯</button><button data-v="z" aria-pressed="false">🔍 放大到原子</button></span>
+        <span class="tlabel">速度</span><span class="seg" id="eSp"><button data-v="1" aria-pressed="true">正常</button><button data-v="0.5">慢</button><button data-v="0.25">很慢</button><button data-v="0.1">超慢</button></span>
+      </div>
+      <div class="toolbar" id="eTbB">
         <button class="btn primary" id="eDip">⬇ 放進溶液</button>
         <button class="btn" id="eRun">⏸ 暫停</button>
         <button class="btn" id="eReset">⟲ 換一杯新溶液</button>
-        <span class="tlabel">速度</span><span class="seg" id="eSp"><button data-v="1" aria-pressed="true">正常</button><button data-v="0.5">慢</button><button data-v="0.25">很慢</button><button data-v="0.1">超慢</button></span>
+        <span class="mini" style="margin:0">用手指拖曳金屬片放進溶液或拿出來；右邊是金屬活性序列</span>
       </div>
+        <div class="toolbar" id="eTbZ" hidden><button class="btn" id="zPrev">◀ 上一步</button><button class="btn primary" id="zPlay">⏸ 暫停</button><button class="btn" id="zNext">下一步 ▶</button><button class="btn" id="zRe">⟲ 從頭看</button></div>
+      <div class="cbox" id="eBoxB"><canvas class="cv" id="cvE" aria-label="燒杯與金屬活性序列"></canvas></div>
+      <div class="cbox" id="eBoxZ" hidden><canvas class="cv" id="cvZ" aria-label="原子尺度的電子轉移"></canvas></div>
     </section>
-    <section class="panel"><p class="ptitle">燒杯 <small>用手指拖曳金屬片，放進溶液或拿出來；右邊是金屬活性序列</small></p>
-      <div class="cbox"><canvas class="cv" id="cvE" aria-label="燒杯與金屬活性序列"></canvas></div></section>
     <div class="verdict" id="eSay"></div>
-    <div class="grid2 wide">
-      <section class="panel"><p class="ptitle">放大到原子：金屬表面發生什麼事 <small>一步一步看電子怎麼轉移</small></p>
-        <div class="toolbar"><button class="btn" id="zPrev">◀ 上一步</button><button class="btn primary" id="zPlay">⏸ 暫停</button><button class="btn" id="zNext">下一步 ▶</button><button class="btn" id="zRe">⟲ 從頭看</button></div>
-        <div class="cbox"><canvas class="cv" id="cvZ" aria-label="原子尺度的電子轉移"></canvas></div></section>
-      <section class="panel box"><h3 id="eTitle">—</h3>
-        <div id="eHalf"></div>
-        <dl class="fk" style="margin-top:8px">
+    <section class="panel box"><h3 id="eTitle">—</h3>
+      <div class="grid2 even" style="gap:6px 24px">
+        <div><div id="eHalf"></div><div class="role" style="margin-top:10px" id="eRole"></div></div>
+        <dl class="fk" style="margin-top:8px;align-self:start">
           <dt>已經轉移的電子</dt><dd class="big2" id="eCnt"></dd>
           <dt id="eL1">—</dt><dd id="eC1"></dd>
           <dt id="eL2">—</dt><dd id="eC2"></dd>
         </dl>
-        <div class="role" style="margin-top:10px" id="eRole"></div>
-      </section>
-    </div>
+      </div>
+    </section>
     <div class="grid2 even">
       <section class="panel box"><h3>氧化和還原的定義</h3>
         <ul>
@@ -342,7 +341,9 @@ function drawBeaker(g,G){const S=eStrip(),m=MT[Ee.m],s=MT[Ee.s],iw=G.in1-G.in0,l
   text(g,s.sol+'溶液（'+s.ion+'）',(G.bx0+G.bx1)/2,G.by1-10,{size:clamp(G.W*.014,12,16),bold:true,align:'center',col:C.ink,bg:C.panel});
   if(!imm){const ax=S.cx+sw/2+20;arrow(g,ax,S.bot-10,ax,G.ly-6,C.accent,3);text(g,'拖曳金屬片放進溶液',ax+8,(S.bot+G.ly)/2,{size:clamp(G.W*.016,13,18),bold:true,col:C.accent});}
   else if(!eReact()&&Ee.m!==Ee.s)text(g,'沒有反應',S.cx,G.ly-14,{size:18,bold:true,col:C.red,align:'center',bg:C.panel});}
-DRAW.e=()=>{const {g,W,H}=fit($('cvE'),.5,340,600);if(!eG||eG.W!==W||eG.H!==H){eG=eGeo(W,H);}drawBeaker(g,eG);drawSeries(g,eG);drawZoom();};
+let eView='b';
+segOn($('eView'),v=>{eView=v;segSet($('eView'),v);$('eBoxB').hidden=v!=='b';$('eBoxZ').hidden=v!=='z';$('eTbB').hidden=v!=='b';$('eTbZ').hidden=v!=='z';dispatchEvent(new Event('resize'));kick();});
+DRAW.e=()=>{if(eView==='b'){const {g,W,H}=fit($('cvE'),.5,340,600);if(!eG||eG.W!==W||eG.H!==H){eG=eGeo(W,H);}drawBeaker(g,eG);drawSeries(g,eG);}else drawZoom();};
 
 /* ---- 放大到原子 ---- */
 const Z={p:0,t:0,run:true,cyc:0};
@@ -366,8 +367,8 @@ function zCap(){const m=MT[Ee.m],s=MT[Ee.s],M=Ee.m,ok=eReact(),isH=Ee.s==='H',a=
     ['④ 電子在金屬裡移動到 '+ion+' 旁邊','金屬能導電：交出來的電子不必在原地，可以在金屬裡自由移動，跑到 '+ion+' 碰到的位置。'],
     ['⑤ '+ion+' 得到電子，'+(isH?'變成氫氣':'變成 '+Ee.s+' 原子附著在表面'),isH?'還原：2H⁺ ＋ 2e⁻ → H₂。每個 H⁺ 拿 1 個電子變成 H 原子，兩個 H 結合成 H₂ 分子，變成氣泡冒出來。':'還原：'+(a>1?a:'')+ion+' ＋ '+m.z+'e⁻ → '+(a>1?a:'')+Ee.s+'。'+(a>1?'一個 '+ion+' 只拿 1 個電子，所以要 '+a+' 個才能把 '+m.z+' 個電子拿完。':'')+'得到電子的 '+Ee.s+' 原子不溶於水，附著在'+m.n+'片表面。'],
     ['⑥ 結果',M+' 被氧化（是還原劑），'+ion+' 被還原（是氧化劑）。溶液中 '+ion+' 變少、'+m.ion+' 變多'+(Ee.s==='Fe'?'，淡綠色變淡':Ee.s==='Cu'?'，藍色變淡':'')+'；'+(isH?'金屬片表面冒出氫氣。':m.n+'片表面長出'+dep+'。')]];}
-function drawZoom(){const cv=$('cvZ');const {g,W,H}=fit(cv,.6,340,600);const m=MT[Ee.m],s=MT[Ee.s],ok=eReact(),same=Ee.m===Ee.s,isH=Ee.s==='H',nI=ok?(isH?m.z:m.z/s.z):1,ne=m.z;
-  const capH=H*.2,botH=H*.16,y0=capH+6,y1=H-botH-6,r=clamp(Math.min(W*.032,(y1-y0)/16),11,24),rows=Math.max(6,Math.floor((y1-y0)/(2*r))),sx=W*.34,yR=i=>y0+r+i*2*r+((y1-y0)-rows*2*r)/2;
+function drawZoom(){const cv=$('cvZ');const {g,W,H}=fit(cv,.5,340,600);const m=MT[Ee.m],s=MT[Ee.s],ok=eReact(),same=Ee.m===Ee.s,isH=Ee.s==='H',nI=ok?(isH?m.z:m.z/s.z):1,ne=m.z;
+  const capH=H*.2,botH=H*.16,y0=capH+6,y1=H-botH-6,r=clamp(Math.min(W*.032,(y1-y0)/16),11,34),rows=Math.max(6,Math.floor((y1-y0)/(2*r))),sx=W*.34,yR=i=>y0+r+i*2*r+((y1-y0)-rows*2*r)/2;
   /* 背景：金屬與水 */
   g.fillStyle=C.water;g.fillRect(sx,y0-4,W-sx,y1-y0+8);g.fillStyle=C.dark?'#2b2f33':'#f1f3f5';g.fillRect(0,y0-4,sx,y1-y0+8);
   text(g,m.n+'片（金屬）',10,y0+12,{size:14,bold:true,col:C.muted});text(g,s.sol+'溶液',W-10,y0+12,{size:14,bold:true,col:C.slow||C.blue,align:'right'});
@@ -431,7 +432,7 @@ function drawZoom(){const cv=$('cvZ');const {g,W,H}=fit(cv,.6,340,600);const m=M
   const by=H-botH+4,bw=(W-36)/2;const box=(x,lab,eq,on,col)=>{rrect(g,x,by,bw,botH-12,10,on?C.panel:C.bg,on?col:C.line,on?3:1.2);text(g,lab,x+12,by+20,{size:clamp(fs*.6,12,16),bold:true,col});text(g,eq,x+12,by+botH*.64,{size:clamp(fs*.78,13,21),bold:true,col:on?C.ink:C.muted,mono:true});};
   if(ok){const a=isH?2:m.z/s.z;box(12,'氧化：失去電子',`${Ee.m} → ${m.ion} ＋ ${m.z}e⁻`,P===1||P===2||P===5,C.oxc);box(24+bw,'還原：得到電子',isH?'2H⁺ ＋ 2e⁻ → H₂':`${a>1?a:''}${s.ion} ＋ ${m.z}e⁻ → ${a>1?a:''}${Ee.s}`,P===4||P===5,C.rdc);}
   else{rrect(g,12,by,W-24,botH-12,10,C.bg,C.line,1.2);text(g,same?'沒有淨反應':'沒有反應：'+m.n+'的活性比'+s.n+'小，電子不會從 '+Ee.m+' 跑到 '+s.ion,W/2,by+botH*.5,{size:clamp(fs*.7,13,19),bold:true,col:same?C.muted:C.red,align:'center'});}}
-TICK.e=dt=>{TICK_E(dt);tickZ(dt);return true;};
+TICK.e=dt=>{if(eView==='b')TICK_E(dt);else tickZ(dt);return true;};
 UI.e=()=>{if(!Ee.ions.length&&!Ee.eN)eInit();else eUI();};
 
 /* ============ 2 金屬活性 ============ */
