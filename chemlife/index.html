@@ -1,0 +1,479 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>化學與生活</title>
+<meta name="description" content="五個實驗台：醣類、蛋白質與油脂、肥皂與清潔劑、藥物、奈米材料與聚合物。">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="自然科模擬動畫">
+<meta property="og:title" content="化學與生活">
+<meta property="og:description" content="醣類、蛋白質、油脂、肥皂與清潔劑、藥物、奈米與聚合物。">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700;900&display=swap">
+<link rel="stylesheet" href="../shared/ui.css">
+<link rel="stylesheet" href="../shared/kit.css">
+<style>
+:root{--glu:#ffd43b;--fru:#ff922b;--gal:#94d82d;--water:#e7f5ff;--oil:#f2c94c;--head:#1c7ed6;--tail:#495057;--ca:#ae3ec9;--res:#e03131;--sen:#2f9e44}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--glu:#fab005;--fru:#fd7e14;--gal:#82c91e;--water:#16324a;--oil:#e0b43a;--head:#4dabf7;--tail:#ced4da;--ca:#cc5de8;--res:#ff6b6b;--sen:#51cf66}}
+:root[data-theme="dark"]{--glu:#fab005;--fru:#fd7e14;--gal:#82c91e;--water:#16324a;--oil:#e0b43a;--head:#4dabf7;--tail:#ced4da;--ca:#cc5de8;--res:#ff6b6b;--sen:#51cf66}
+.eqn{font:600 1.25rem/1.6 var(--f-mono);text-align:center;padding:6px 4px;overflow-x:auto;white-space:nowrap}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.cards .cd{border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--panel)}
+.cards .cd h3{margin:0 0 4px;font-size:1.05rem}.cards .cd p{margin:3px 0;font-size:.92rem}
+.cards .cd .t{display:inline-block;font-size:.78rem;border-radius:6px;padding:1px 6px;margin-right:4px;background:var(--accent-soft);color:var(--accent);font-weight:700}
+.cards .cd .w{color:var(--red);font-weight:700}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <div class="eyebrow"><a href="../">自然科模擬動畫</a> · 高1 化學 · 化學與生活 · <a href="../structure/">分子結構</a> · <a href="../acidbase/">酸鹼</a></div>
+      <h1>化學與生活</h1>
+    </div>
+    <p>五個實驗台：醣類怎麼接起來、怎麼檢驗；蛋白質與油脂；肥皂怎麼去污、為什麼怕硬水；制酸劑、止痛藥、抗生素；奈米材料與塑膠。</p>
+  </header>
+
+  <nav class="panel benchbar" aria-label="實驗台">
+    <span class="tlabel">實驗台</span>
+    <span class="seg" id="benchSeg" role="group">
+      <button data-v="sugar" aria-pressed="true"><span class="n">1</span>醣類</button>
+      <button data-v="pf" aria-pressed="false"><span class="n">2</span>蛋白質與油脂</button>
+      <button data-v="soap" aria-pressed="false"><span class="n">3</span>肥皂與清潔劑</button>
+      <button data-v="drug" aria-pressed="false"><span class="n">4</span>藥物</button>
+      <button data-v="nano" aria-pressed="false"><span class="n">5</span>奈米與聚合物</button>
+    </span>
+  </nav>
+
+  <!-- ============ 1 醣類 ============ -->
+  <section class="bench" id="b-sugar">
+    <section class="panel">
+      <div class="tl" id="sgList"></div>
+      <div class="toolbar" style="margin-top:8px">
+        <button class="btn primary" id="sgMake">▶ 脫水接起來</button>
+        <button class="btn" id="sgSplit">↺ 加水拆開（水解）</button>
+        <span class="tlabel">速度</span><span class="seg" id="sgSp"><button data-v="1" aria-pressed="true">正常</button><button data-v="0.4">慢</button></span>
+      </div>
+      <div class="cbox"><canvas class="cv" id="cvSg" aria-label="醣類的組成"></canvas></div>
+      <div class="legend"><span><b style="background:var(--glu)"></b>葡萄糖（六角環）</span><span><b style="background:var(--fru)"></b>果糖（五角環）</span><span><b style="background:var(--gal)"></b>半乳糖</span></div>
+    </section>
+    <div class="verdict" id="sgSay"></div>
+    <div class="grid2 even">
+      <section class="panel box"><h3 id="sgTitle">—</h3><dl class="fk" id="sgKV"></dl></section>
+      <section class="panel"><p class="ptitle">檢驗 <small>選試劑，一次看七種醣</small></p>
+        <div class="toolbar"><span class="seg" id="tsR"><button data-v="I" aria-pressed="true">碘液</button><button data-v="B">本氏液（要加熱）</button></span>
+          <button class="btn primary" id="tsGo">滴入試劑</button><label class="tog"><input type="checkbox" id="tsAcid"> 蔗糖先加酸水解</label></div>
+        <div class="cbox"><canvas class="cv" id="cvTs" aria-label="醣類檢驗試管"></canvas></div></section>
+    </div>
+    <section class="panel box"><h3>醣類整理</h3>
+      <table class="tb">
+        <tr><th>分類</th><th>例子</th><th>分子式</th><th>組成</th><th>還原醣（本氏液）</th></tr>
+        <tr><td>單醣</td><td>葡萄糖、果糖、半乳糖</td><td>C₆H₁₂O₆</td><td>—（三者互為同分異構物）</td><td>是</td></tr>
+        <tr><td>雙醣</td><td>麥芽糖</td><td>C₁₂H₂₂O₁₁</td><td>葡萄糖＋葡萄糖</td><td>是</td></tr>
+        <tr><td>雙醣</td><td>乳糖</td><td>C₁₂H₂₂O₁₁</td><td>葡萄糖＋半乳糖</td><td>是</td></tr>
+        <tr><td>雙醣</td><td>蔗糖</td><td>C₁₂H₂₂O₁₁</td><td>葡萄糖＋果糖</td><td><b>否</b>（水解後才是）</td></tr>
+        <tr><td>多醣</td><td>澱粉、纖維素、肝醣</td><td>(C₆H₁₀O₅)ₙ</td><td>都由葡萄糖組成，n 不同，<b>不是</b>同分異構物</td><td>否</td></tr>
+      </table>
+    </section>
+  </section>
+
+  <!-- ============ 2 蛋白質與油脂 ============ -->
+  <section class="bench" id="b-pf" hidden>
+    <section class="panel">
+      <div class="toolbar"><span class="tlabel">看</span><span class="seg" id="pfV"><button data-v="pro" aria-pressed="true">蛋白質</button><button data-v="fat">油脂</button></span></div>
+      <div class="toolbar" id="pfTP">
+        <button class="btn primary" id="prAdd">＋ 接一個胺基酸</button><button class="btn" id="prHyd">加水拆開（水解）</button><button class="btn" id="prDen">加熱：變性</button><button class="btn" id="prRe">⟲ 重來</button>
+      </div>
+      <div class="toolbar" id="pfTF" hidden>
+        <span class="tlabel">脂肪酸</span><span class="seg" id="ftT"><button data-v="sat" aria-pressed="true">飽和</button><button data-v="cis">不飽和（順式）</button><button data-v="trans">反式</button></span>
+        <button class="btn primary" id="ftEst">▶ 酯化</button><button class="btn" id="ftH2">加氫（氫化）</button><button class="btn" id="ftSap">加 NaOH（皂化）</button><button class="btn" id="ftRe">⟲ 重來</button>
+      </div>
+      <div class="cbox"><canvas class="cv" id="cvPf" aria-label="蛋白質與油脂"></canvas></div>
+    </section>
+    <div class="verdict" id="pfSay"></div>
+    <div class="grid2 even">
+      <section class="panel box"><h3>蛋白質</h3><ul>
+        <li>單體是<b>胺基酸</b>（有胺基 −NH₂ 和羧基 −COOH）。一個胺基酸的 −COOH 和另一個的 −NH₂ 脫去一分子水，形成<b>肽鍵</b> −CO−NH−。</li>
+        <li>n 個胺基酸連成一條鏈：有 n−1 個肽鍵，放出 n−1 個水，叫 n 肽（三個是三肽）。蛋白質是<b>聚合物</b>。</li>
+        <li><b>變性</b>：加熱、強酸強鹼、重金屬離子、酒精，使蛋白質的立體結構被破壞而失去功能（煮熟的蛋白回不去），但肽鍵沒有斷。</li>
+        <li><b>酵素</b>是蛋白質，所以溫度太高會失去作用。</li></ul></section>
+      <section class="panel box"><h3>油脂</h3><ul>
+        <li>1 個<b>甘油</b>＋3 個<b>脂肪酸</b>，脫去 3 個水形成酯，叫<b>三酸甘油酯</b>。油脂<b>不是</b>聚合物。</li>
+        <li>飽和脂肪酸的碳鏈是直的，排得緊密，常溫是<b>固體</b>（動物脂肪）；不飽和脂肪酸有 C＝C，順式會彎折，排不緊，常溫是<b>液體</b>（植物油）。</li>
+        <li><b>碘價</b>越高，C＝C 越多，不飽和度越高，越容易氧化變質。</li>
+        <li><b>氫化</b>：在 C＝C 加上 H₂ 變成飽和，液態油變成固態的人造奶油；部分氫化會產生<b>反式脂肪</b>，對心血管不好。</li>
+        <li>油脂加 NaOH 加熱水解（<b>皂化</b>）→ 甘油＋肥皂。</li></ul></section>
+    </div>
+  </section>
+
+  <!-- ============ 3 肥皂與清潔劑 ============ -->
+  <section class="bench" id="b-soap" hidden>
+    <section class="panel">
+      <div class="toolbar">
+        <span class="tlabel">清潔劑</span><span class="seg" id="spK"><button data-v="soap" aria-pressed="true">肥皂</button><button data-v="det">合成清潔劑</button></span>
+        <span class="tlabel">水</span><span class="seg" id="spW"><button data-v="soft" aria-pressed="true">軟水</button><button data-v="hard">硬水（Ca²⁺、Mg²⁺）</button></span>
+      </div>
+      <div class="toolbar">
+        <button class="btn" id="spAdd">＋ 加清潔劑</button>
+        <button class="btn primary" id="spRub">搓洗</button>
+        <button class="btn" id="spRe">⟲ 換一塊髒布</button>
+        <label class="tog"><input type="checkbox" id="spZoom" checked> 放大看分子</label>
+      </div>
+      <div class="cbox"><canvas class="cv" id="cvSp" aria-label="肥皂去污"></canvas></div>
+      <div class="legend"><span><b style="background:var(--head)"></b>親水端（−COO⁻ Na⁺）</span><span><b style="background:var(--tail)"></b>親油端（長碳鏈）</span><span><b style="background:var(--oil)"></b>油污</span><span><b style="background:var(--ca)"></b>Ca²⁺、Mg²⁺</span></div>
+    </section>
+    <div class="verdict" id="spSay"></div>
+    <div class="grid2 even">
+      <section class="panel box"><h3>肥皂怎麼來（皂化）</h3>
+        <div class="eqn">油脂 ＋ 3 NaOH → 甘油 ＋ 3 RCOONa（肥皂）</div>
+        <ul><li>肥皂分子一端是<b>親水</b>的 −COO⁻（帶電），另一端是<b>親油（疏水）</b>的長碳鏈。</li>
+          <li>親油端插進油污，親水端朝外，搓洗後油污被包成小團（<b>微胞</b>）分散在水中，被沖走。</li>
+          <li>肥皂溶在水中呈<b>弱鹼性</b>（弱酸強鹼鹽）。</li></ul></section>
+      <section class="panel box"><h3>肥皂與合成清潔劑比較</h3>
+        <table class="tb"><tr><th></th><th>肥皂</th><th>合成清潔劑</th></tr>
+          <tr><td>親水端</td><td>−COO⁻Na⁺</td><td>−SO₃⁻Na⁺（烷基苯磺酸鈉）</td></tr>
+          <tr><td>硬水中</td><td>和 Ca²⁺、Mg²⁺ 生成沉澱（皂垢），不易起泡、去污力差</td><td>不沉澱，仍能去污</td></tr>
+          <tr><td>酸性水中</td><td>變成脂肪酸析出，失效</td><td>仍可使用</td></tr>
+          <tr><td>環境</td><td>可被微生物分解</td><td>支鏈的「硬性」不易分解、造成泡沫汙染；改成直鏈的「軟性」可分解。添加的<b>磷酸鹽</b>使水中藻類大量繁殖（優養化）</td></tr>
+        </table></section>
+    </div>
+  </section>
+
+  <!-- ============ 4 藥物 ============ -->
+  <section class="bench" id="b-drug" hidden>
+    <div class="grid2 wide">
+      <section class="panel"><p class="ptitle">制酸劑：中和胃酸 <small>胃液 pH 約 1.5，吃一劑後 2 小時內的變化</small></p>
+        <div class="toolbar"><span class="seg" id="acK"><button data-v="NaHCO3" aria-pressed="true">碳酸氫鈉</button><button data-v="CaCO3">碳酸鈣</button><button data-v="MgOH">氫氧化鎂</button><button data-v="AlOH">氫氧化鋁</button></span>
+          <button class="btn primary" id="acGo">▶ 服用</button></div>
+        <div class="cbox"><canvas class="cv" id="cvAc" aria-label="制酸劑中和胃酸"></canvas></div></section>
+      <section class="panel box"><h3 id="acTitle">—</h3><div class="eqn" id="acEq" style="font-size:1rem"></div><dl class="fk" id="acKV"></dl></section>
+    </div>
+    <div class="verdict" id="acSay"></div>
+    <div class="grid2 wide">
+      <section class="panel"><p class="ptitle">抗生素：為什麼要把藥吃完 <small>細菌族群隨天數的變化（示意）</small></p>
+        <div class="toolbar"><span class="seg" id="abP"><button data-v="full" aria-pressed="true">照醫囑吃完 7 天</button><button data-v="stop">第 3 天覺得好了就停藥</button><button data-v="none">不吃藥</button></span>
+          <button class="btn primary" id="abGo">▶ 開始</button></div>
+        <div class="cbox"><canvas class="cv" id="cvAb" aria-label="細菌族群與抗藥性"></canvas></div>
+        <div class="legend"><span><b style="background:var(--sen)"></b>對藥物敏感的細菌</span><span><b style="background:var(--res)"></b>有抗藥性的細菌</span></div></section>
+      <section class="panel box"><h3>結果</h3><dl class="fk" id="abKV"></dl><p class="mini" id="abNote"></p></section>
+    </div>
+    <section class="panel box"><h3>常見藥物</h3>
+      <div class="cards">
+        <div class="cd"><h3>阿司匹靈</h3><p><span class="t">止痛</span><span class="t">退燒</span><span class="t">消炎</span><span class="t">抗凝血</span></p><p>成分乙醯水楊酸（由水楊酸製成）。低劑量可抑制血小板凝結，用來預防中風與心肌梗塞。</p><p class="w">傷胃；有出血傾向（血友病）、手術前、胃潰瘍者不可服用。</p></div>
+        <div class="cd"><h3>普拿疼（乙醯胺酚）</h3><p><span class="t">止痛</span><span class="t">退燒</span></p><p><b>沒有消炎作用</b>，也不是制酸劑；比較不傷胃。</p><p class="w">過量會傷肝，不可和酒一起服用。</p></div>
+        <div class="cd"><h3>青黴素（盤尼西林）</h3><p><span class="t">抗生素</span></p><p>弗萊明從青黴菌發現，第一種被廣泛使用的抗生素，破壞細菌的細胞壁。</p><p class="w">只對細菌有效，對病毒（感冒、流感）無效；可能過敏；要吃完療程，避免產生抗藥性。</p></div>
+        <div class="cd"><h3>磺胺類藥物</h3><p><span class="t">抗菌</span></p><p>第一類人工合成的抗菌藥，抑制細菌生長，可防止傷口感染潰爛。</p></div>
+        <div class="cd"><h3>制酸劑</h3><p><span class="t">中和胃酸</span></p><p>弱鹼性物質。碳酸氫鈉作用快但短效、產生 CO₂ 脹氣；氫氧化鋁難溶、作用慢而持久（長效），易便秘；氫氧化鎂易腹瀉。</p></div>
+        <div class="cd"><h3>發泡錠、沖泡式感冒藥</h3><p>含<b>檸檬酸</b>和<b>碳酸氫鈉</b>，溶在水中反應放出 CO₂ 而冒泡。</p></div>
+      </div>
+    </section>
+  </section>
+
+  <!-- ============ 5 奈米與聚合物 ============ -->
+  <section class="bench" id="b-nano" hidden>
+    <div class="grid2 wide">
+      <section class="panel"><p class="ptitle">一直切小：表面積變多少 <small>把 1 公分的立方體切成小立方體</small></p>
+        <div class="toolbar"><div class="slider" style="min-width:280px"><span class="tlabel">小立方體邊長</span><input type="range" id="naL" min="0" max="7" step="0.05" value="0"><output id="naLo"></output></div></div>
+        <div class="cbox"><canvas class="cv" id="cvNa" aria-label="切小後表面積"></canvas></div></section>
+      <section class="panel box"><h3>結果</h3><dl class="fk" id="naKV"></dl>
+        <p class="mini">奈米材料：<b>至少有一個方向</b>的尺寸在 1～100 nm 就算（奈米薄膜、奈米線、奈米顆粒），不必三個方向都是。1 nm＝10⁻⁹ m。</p></section>
+    </div>
+    <div class="grid2 even">
+      <section class="panel"><p class="ptitle">蓮花效應 <small>表面有奈米級的凸起</small></p>
+        <div class="toolbar"><button class="btn primary" id="lotGo">▶ 滴水並傾斜</button></div>
+        <div class="cbox"><canvas class="cv" id="cvLot" aria-label="蓮花效應"></canvas></div></section>
+      <section class="panel"><p class="ptitle">塑膠怎麼做：聚合反應</p>
+        <div class="toolbar"><span class="seg" id="poK"><button data-v="add" aria-pressed="true">加成聚合（聚乙烯）</button><button data-v="cond">縮合聚合（耐綸）</button></span><button class="btn primary" id="poGo">▶ 聚合</button></div>
+        <div class="toolbar"><span class="tlabel">加熱</span><span class="seg" id="poH"><button data-v="tp" aria-pressed="true">熱塑性（鏈狀）</button><button data-v="ts">熱固性（網狀）</button></span><button class="btn" id="poHeat">🔥 加熱</button></div>
+        <div class="cbox"><canvas class="cv" id="cvPo" aria-label="聚合反應"></canvas></div></section>
+    </div>
+    <div class="verdict" id="naSay"></div>
+    <section class="panel box"><h3>其他新材料</h3>
+      <div class="cards">
+        <div class="cd"><h3>奈米二氧化鈦（光觸媒）</h3><p>受到<b>紫外光</b>照射時產生具有強氧化力的物質，能分解有機汙染物、殺菌，用在自潔玻璃、空氣清淨。只有可見光時效果很差。</p></div>
+        <div class="cd"><h3>奈米金</h3><p>金塊是金黃色，但奈米金顆粒的溶液是<b>紅色到紫色</b>，顏色隨顆粒大小改變（顆粒越大越偏紫藍）。</p></div>
+        <div class="cd"><h3>石墨烯</h3><p>單層碳原子排成的蜂巢狀平面，強度高、導電導熱好，是很薄的奈米材料。</p></div>
+        <div class="cd"><h3>導電聚合物</h3><p>聚乙炔摻雜碘後能導電。白川英樹等人因此獲得 2000 年諾貝爾化學獎，打破「塑膠是絕緣體」的觀念。</p></div>
+        <div class="cd"><h3>熱塑性與熱固性</h3><p>熱塑性（聚乙烯、PVC、PET）是鏈狀，加熱會軟化，可回收重塑；熱固性（電木）是網狀，加熱不軟化、溫度太高會燒焦。</p></div>
+      </div>
+    </section>
+  </section>
+
+  <div class="notes">
+    <div><h2>脫水與水解</h2><p>醣類、蛋白質、油脂都是小分子「脫去水」接起來的；加水（在酸或酵素作用下）就能拆回原來的小分子，叫<b>水解</b>。澱粉水解：澱粉 → 糊精 → 麥芽糖 → 葡萄糖。</p></div>
+    <div><h2>哪些是聚合物</h2><p>澱粉、纖維素、肝醣、蛋白質、核酸、塑膠、橡膠是聚合物；<b>油脂、雙醣不是</b>。</p></div>
+    <div><h2>常見誤解</h2><p>澱粉與纖維素都由葡萄糖組成，但葡萄糖接法不同，人體只能消化澱粉；兩者 n 不同，<b>不是</b>同分異構物。碘液檢驗的是<b>澱粉</b>（變藍黑色），本氏液檢驗的是<b>還原醣</b>（磚紅色沉澱）。</p></div>
+  </div>
+</div>
+<script src="../shared/site.js"></script>
+<script src="../shared/kit.js"></script>
+<script>
+(()=>{
+const {$,clamp,TAU,C,fit,segSet,segOn,text,line,arrow,ball,rrect,nf,sci,rnd,pick}=KIT;
+const B=KIT.benches(['sugar','pf','soap','drug','nano'],['glu','fru','gal','water','oil','head','tail','ca','res','sen']);
+const {DRAW,TICK,UI,kick}=B,slider=KIT.slider,tog=KIT.tog;
+const ez=u=>u<=0?0:u>=1?1:u*u*(3-2*u);
+const lerp=(a,b,u)=>a+(b-a)*u;
+/* 單醣環：六角（吡喃糖）或五角（呋喃糖），環上一個頂點是 O */
+function ring(g,x,y,r,k,rot=0,alpha=1){const n=k==='fru'?5:6,col=C[k];g.save();g.globalAlpha*=alpha;g.beginPath();
+  for(let i=0;i<n;i++){const a=rot+(-90+i*360/n)*Math.PI/180;const px=x+r*Math.cos(a),py=y+r*Math.sin(a);i?g.lineTo(px,py):g.moveTo(px,py);}g.closePath();
+  g.fillStyle=col;g.fill();g.strokeStyle='rgba(0,0,0,.45)';g.lineWidth=1.6;g.stroke();
+  const a0=rot+(-90)*Math.PI/180;ball(g,x+r*Math.cos(a0),y+r*Math.sin(a0),r*.2,'#e03131','rgba(0,0,0,.4)',1);g.restore();}
+function water(g,x,y,s=1,alpha=1){g.save();g.globalAlpha*=alpha;ball(g,x,y,7*s,'#e03131','rgba(0,0,0,.4)',1);ball(g,x-7*s,y+5*s,4.5*s,'#fff','rgba(0,0,0,.4)',1);ball(g,x+7*s,y+5*s,4.5*s,'#fff','rgba(0,0,0,.4)',1);g.restore();}
+
+/* ================= 1 醣類 ================= */
+const SOPS=[
+  {k:'malt',t:'麥芽糖',d:'葡萄糖＋葡萄糖',u:['glu','glu'],kv:[['分類','雙醣'],['分子式','C₁₂H₂₂O₁₁'],['組成','葡萄糖＋葡萄糖'],['還原醣','是'],['來源','澱粉水解（麥芽、麥芽糖飴）']]},
+  {k:'sucr',t:'蔗糖',d:'葡萄糖＋果糖',u:['glu','fru'],kv:[['分類','雙醣'],['分子式','C₁₂H₂₂O₁₁'],['組成','葡萄糖＋果糖'],['還原醣','否（水解成葡萄糖和果糖後才是）'],['來源','甘蔗、甜菜（砂糖）']]},
+  {k:'lact',t:'乳糖',d:'葡萄糖＋半乳糖',u:['glu','gal'],kv:[['分類','雙醣'],['分子式','C₁₂H₂₂O₁₁'],['組成','葡萄糖＋半乳糖'],['還原醣','是'],['來源','哺乳動物的乳汁']]},
+  {k:'starch',t:'澱粉',d:'很多葡萄糖，捲成螺旋',u:'poly',kv:[['分類','多醣'],['分子式','(C₆H₁₀O₅)ₙ'],['組成','葡萄糖（α 型連接）'],['檢驗','碘液 → 藍黑色'],['功能','植物儲存養分；人可以消化']]},
+  {k:'cell',t:'纖維素',d:'很多葡萄糖，排成直鏈',u:'poly',kv:[['分類','多醣'],['分子式','(C₆H₁₀O₅)ₙ'],['組成','葡萄糖（β 型連接，每個翻轉）'],['檢驗','碘液不變色'],['功能','植物細胞壁；人不能消化，但能促進腸胃蠕動']]},
+  {k:'glyc',t:'肝醣',d:'很多葡萄糖，分支很多',u:'poly',kv:[['分類','多醣'],['分子式','(C₆H₁₀O₅)ₙ'],['組成','葡萄糖（分支比澱粉更多）'],['檢驗','碘液 → 紅褐色'],['功能','動物儲存在肝臟與肌肉']]}];
+const SG={k:'malt',t:1,dir:0,sp:1};
+$('sgList').innerHTML=SOPS.map(o=>`<button data-v="${o.k}"><b>${o.t}</b><span>${o.d}</span></button>`).join('');
+const sgOp=()=>SOPS.find(o=>o.k===SG.k);
+segOn($('sgList'),v=>{SG.k=v;SG.t=0;SG.dir=1;sgUI();kick();});
+segOn($('sgSp'),v=>{SG.sp=+v;segSet($('sgSp'),v);});
+$('sgMake').onclick=()=>{SG.t=0;SG.dir=1;kick();};$('sgSplit').onclick=()=>{SG.t=1;SG.dir=-1;sgUI();kick();};
+function sgUI(){const o=sgOp();$('sgList').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===SG.k)));
+  $('sgTitle').textContent=o.t;$('sgKV').innerHTML=o.kv.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('');
+  const poly=o.u==='poly',spl=SG.dir<0;
+  $('sgSay').innerHTML=poly?(spl?`${o.t}加水（酸或酵素）水解，最後全部變回葡萄糖。澱粉是先變糊精、再變麥芽糖，最後變葡萄糖。`:`很多個葡萄糖，每接一個就脫去一個水：n 個葡萄糖 → (C₆H₁₀O₅)ₙ ＋ (n−1)H₂O。`+(SG.k==='starch'?'澱粉（直鏈）捲成螺旋，碘分子可以鑽進螺旋裡，所以呈藍黑色。':SG.k==='cell'?'纖維素的葡萄糖一正一反接成直鏈，鏈和鏈之間以氫鍵並排，很堅韌，不溶於水。':'肝醣和澱粉很像，但分支更多更短。'))
+    :(spl?`${o.t}加一分子水，拆回 ${o.d.replace('＋','和')}。`:`兩個單醣各出一個 −OH 和 −H，脫去一分子水接起來：C₆H₁₂O₆ ＋ C₆H₁₂O₆ → C₁₂H₂₂O₁₁ ＋ H₂O。`);}
+DRAW.sugar=()=>{drawSg();drawTs();};
+function drawSg(){const {g,W,H}=fit($('cvSg'),.42,260,460);const o=sgOp(),t=SG.t,r=clamp(Math.min(W,H*2)*.06,22,46);
+  if(o.u!=='poly'){const cy=H*.55,gap=r*2.6;const sep=lerp(W*.22,gap/2,ez(clamp(t/.45,0,1)));const xL=W/2-sep,xR=W/2+sep;
+    ring(g,xL,cy,r,o.u[0],0);ring(g,xR,cy,r,o.u[1],o.u[1]==='fru'?0:Math.PI);
+    text(g,o.u[0]==='glu'?'葡萄糖':'',xL,cy+r+26,{size:15,bold:true,align:'center'});text(g,{glu:'葡萄糖',fru:'果糖',gal:'半乳糖'}[o.u[1]],xR,cy+r+26,{size:15,bold:true,align:'center'});
+    const joined=t>.55;
+    if(!joined){/* −OH 與 −H */const a=t>.3&&t<=.55?1:.7;text(g,'−OH',xL+r*1.02,cy+5,{size:15,bold:true,col:C.red,bg:a===1?C['accent-soft']:null});text(g,'H−',xR-r*1.02,cy+5,{size:15,bold:true,col:C.blue,align:'right',bg:a===1?C['accent-soft']:null});}
+    else{ball(g,W/2,cy,r*.2,'#e03131','rgba(0,0,0,.4)',1);line(g,xL+r*.87,cy,W/2-r*.2,cy,C.ink,3);line(g,W/2+r*.2,cy,xR-r*.87,cy,C.ink,3);text(g,'−O−',W/2,cy-r*.45,{size:13,bold:true,col:C.red,align:'center'});}
+    if(t>.45){const u=clamp((t-.45)/.55,0,1);water(g,W/2,cy-r*1.2-u*H*.25,1.4,SG.dir<0?u:1-u*.3);text(g,SG.dir<0?'＋H₂O':'－H₂O',W/2+22,cy-r*1.2-u*H*.25,{size:14,bold:true,col:C.blue});}
+    text(g,joined?o.t+'（C₁₂H₂₂O₁₁）':'兩個單醣（C₆H₁₂O₆）',W/2,30,{size:18,bold:true,align:'center'});}
+  else{const pos=polyPos(o.k,SG.k==='glyc'?21:SG.k==='cell'?27:16,W,H,r*.62),n=pos.length;const shown=Math.round(n*t);
+    if(SG.k==='cell'){for(let row=0;row<2;row++)for(let i=0;i<8;i++){const a=pos[row*9+i],b=pos[(row+1)*9+i];if(a&&b&&row*9+i<shown&&(row+1)*9+i<shown){g.save();g.setLineDash([3,4]);line(g,a[0],a[1]+r*.6,b[0],b[1]-r*.6,C.blue,1.6);g.restore();}}}
+    for(let i=1;i<shown;i++){const a=pos[i],p=pos[a[3]];if(p)line(g,p[0],p[1],a[0],a[1],C.ink,2.5);}
+    for(let i=0;i<shown;i++){const a=pos[i];ring(g,a[0],a[1],r*.62,'glu',a[2]);}
+    if(SG.dir>0&&t<1&&shown>0){const a=pos[shown-1];water(g,a[0]+r,a[1]-r*(1+(t*n%1)*2),.9,1-(t*n%1));}
+    text(g,`${o.t}：${shown} 個葡萄糖，脫去 ${Math.max(0,shown-1)} 個水`,W/2,30,{size:18,bold:true,align:'center'});
+    if(SG.k==='cell')text(g,'虛線：鏈和鏈之間的氫鍵',W-12,H-12,{size:13,col:C.blue,align:'right'});}}
+function polyPos(k,n,W,H,r){const P=[];
+  if(k==='starch'){for(let i=0;i<n;i++){const x=W*.12+i*(W*.76/(n-1)),y=H*.55+Math.sin(i*.9)*H*.16;P.push([x,y,i*.4,i-1]);}}
+  else if(k==='cell'){for(let row=0;row<3;row++)for(let i=0;i<9;i++){P.push([W*.16+i*W*.085,H*.32+row*H*.22,(i%2)*Math.PI,row*9+i-1]);}for(let row=0;row<3;row++)P[row*9][3]=-1;}
+  else{const dx=W*.075,dy=H*.115,add=(x,y,p)=>{P.push([x,y,P.length*.5,p]);return P.length-1;};
+    const chain=(from,len,vx,vy)=>{const ids=[];let p=from;for(let i=0;i<len;i++){const q=P[p];p=add(q[0]+vx,q[1]+vy,p);ids.push(p);}return ids;};
+    const r0=add(W*.08,H*.56,-1);const m=chain(r0,6,dx,0);const b1=chain(m[0],5,dx*.8,dy*.8);const b2=chain(m[3],4,dx*.8,-dy*.8);
+    const b3=chain(b1[1],3,dx,0);const b4=chain(b2[1],2,dx,0);}
+  return P.slice(0,n);}
+TICK.sugar=dt=>{const tsm=TS.go&&TS.t<1;TS.t=Math.min(1,TS.t+dt*.7);if(!SG.dir)return tsm;const was=SG.t;SG.t=clamp(SG.t+SG.dir*dt*.38*SG.sp*(sgOp().u==='poly'?.6:1),0,1);if((SG.dir>0&&SG.t>=1)||(SG.dir<0&&SG.t<=0)){SG.dir=0;sgUI();}return true;};
+/* 檢驗 */
+const TS={r:'I',t:1,go:false,acid:false};const SAMP=[['葡萄糖','glu'],['果糖','fru'],['麥芽糖','malt'],['乳糖','lact'],['蔗糖','sucr'],['澱粉','starch'],['纖維素','cell']];
+segOn($('tsR'),v=>{TS.r=v;segSet($('tsR'),v);TS.go=false;TS.t=1;kick();});$('tsGo').onclick=()=>{TS.go=true;TS.t=0;kick();};tog('tsAcid',v=>{TS.acid=v;});
+function tsRes(k){if(TS.r==='I')return k==='starch'?['#2b2366','藍黑色']:['#d9a441','不變（碘液的黃褐色）'];
+  const red=['glu','fru','malt','lact'].includes(k)||(k==='sucr'&&TS.acid);return red?['#c0502a','磚紅色沉澱']:['#3d8bfd','不變（藍色）'];}
+function drawTs(){const {g,W,H}=fit($('cvTs'),.5,220,340);const n=SAMP.length,gw=W/(n+.4),tw=Math.min(34,gw*.5),th=H*.55,y0=H*.14;
+  if(TS.r==='B'){g.fillStyle=C.water;g.fillRect(gw*.2-8,y0+th*.45,W-gw*.4+16,th*.6);text(g,'熱水浴',W-10,y0+th*1.02,{size:12,col:C.blue,align:'right'});}
+  SAMP.forEach(([nm,k],i)=>{const x=gw*(i+.7),u=TS.go?ez(TS.t):0;const base=k==='cell'?'#f1f3f5':'#f8f9fa';const r0=TS.r==='I'?'#d9a441':'#3d8bfd';const [rc,lab]=tsRes(k);
+    const hx=s=>[1,3,5].map(j=>parseInt(s.slice(j,j+2),16)),mx=(A,Bc,f)=>A.map((v,j)=>v+(Bc[j]-v)*f);
+    const cc=TS.go?mx(mx(hx(base),hx(r0),Math.min(1,u*3)),hx(rc),clamp((u-.35)/.65,0,1)):hx(base);const col=`rgb(${cc.map(Math.round).join(',')})`;
+    g.save();g.beginPath();g.moveTo(x-tw/2,y0);g.lineTo(x-tw/2,y0+th-tw/2);g.arc(x,y0+th-tw/2,tw/2,Math.PI,0,true);g.lineTo(x+tw/2,y0);g.closePath();g.clip();
+    g.fillStyle=col;g.fillRect(x-tw/2,y0+th*.35,tw,th);if(TS.go&&TS.r==='B'&&lab.startsWith('磚')&&u>.6){g.fillStyle='#8a2f14';g.fillRect(x-tw/2,y0+th-tw*.6,tw,tw);}g.restore();
+    g.strokeStyle=C.muted;g.lineWidth=2;g.beginPath();g.moveTo(x-tw/2,y0);g.lineTo(x-tw/2,y0+th-tw/2);g.arc(x,y0+th-tw/2,tw/2,Math.PI,0,true);g.lineTo(x+tw/2,y0);g.stroke();
+    text(g,nm,x,y0+th+20,{size:clamp(gw*.2,11,15),bold:true,align:'center'});if(TS.go&&u>.9)text(g,lab.replace('（碘液的黃褐色）','').replace('（藍色）',''),x,y0+th+40,{size:clamp(gw*.16,10,13),col:lab.startsWith('不')?C.muted:C.red,align:'center',bold:!lab.startsWith('不')});});
+  text(g,TS.go?(TS.r==='I'?'只有澱粉變藍黑色':'還原醣出現磚紅色沉澱'+(TS.acid?'；蔗糖水解後也是':'；蔗糖、澱粉、纖維素不變')):'按「滴入試劑」',W/2,16,{size:14,bold:true,align:'center',col:C.ink});}
+UI.sugar=()=>{sgUI();};
+
+/* ================= 2 蛋白質與油脂 ================= */
+const PF={v:'pro',n:3,den:0,hyd:0,add:0,fa:'sat',est:0,h2:0,sap:0,anim:0};
+const AA=[['Gly','#ffd43b'],['Ala','#74c0fc'],['Ser','#ff8787'],['Cys','#ffe066'],['Lys','#9775fa'],['Glu','#63e6be'],['Phe','#ffa94d'],['Val','#a9e34b'],['Leu','#4dabf7'],['Tyr','#f783ac']];
+segOn($('pfV'),v=>{PF.v=v;segSet($('pfV'),v);$('pfTP').hidden=v!=='pro';$('pfTF').hidden=v!=='fat';pfUI();kick();});
+$('prAdd').onclick=()=>{if(PF.hyd){PF.hyd=0;PF.n=1;}if(PF.n<14){PF.n++;PF.add=1;}pfUI();kick();};
+$('prHyd').onclick=()=>{PF.hyd=PF.hyd?0:1;PF.anim=0;pfUI();kick();};$('prDen').onclick=()=>{PF.den=PF.den?0:1;PF.anim=0;pfUI();kick();};
+$('prRe').onclick=()=>{Object.assign(PF,{n:3,den:0,hyd:0,add:0});pfUI();kick();};
+segOn($('ftT'),v=>{PF.fa=v;segSet($('ftT'),v);PF.h2=0;pfUI();kick();});
+$('ftEst').onclick=()=>{PF.est=0.001;PF.sap=0;pfUI();kick();};$('ftH2').onclick=()=>{if(PF.fa==='sat'){pfUI('已經是飽和脂肪酸，沒有 C＝C 可以加氫。');return;}PF.h2=0.001;pfUI();kick();};
+$('ftSap').onclick=()=>{PF.sap=0.001;pfUI();kick();};$('ftRe').onclick=()=>{Object.assign(PF,{est:0,h2:0,sap:0});pfUI();kick();};
+function pfUI(msg){if(msg){$('pfSay').textContent=msg;return;}
+  if(PF.v==='pro'){const n=PF.n;$('pfSay').innerHTML=PF.hyd?`水解：加入 ${n-1} 個水，${n-1} 個肽鍵斷開，變回 ${n} 個胺基酸。`:PF.den?'加熱使蛋白質變性：原本摺疊好的立體結構被打亂，失去功能；但肽鍵沒有斷，胺基酸的順序也沒變。':`${n} 個胺基酸 → ${n===2?'二肽':n===3?'三肽':n+' 肽（多肽）'}：有 <b>${n-1} 個肽鍵</b>，接起來時放出 ${n-1} 個水。肽鍵 −CO−NH− 是前一個的羧基和後一個的胺基脫水形成的。`;}
+  else{const h=PF.h2>=1,fa=h?'sat':PF.fa;$('pfSay').innerHTML=PF.sap>=1?'皂化：油脂和 NaOH 加熱，酯鍵水解成 1 個甘油和 3 個脂肪酸鈉（肥皂）。':PF.est>=1?
+    `1 個甘油 ＋ 3 個脂肪酸 → 三酸甘油酯 ＋ 3 H₂O。`+(fa==='sat'?'飽和脂肪酸的長鏈是直的，分子能緊密排列，常溫多為固體（豬油、奶油）。':fa==='cis'?'順式不飽和脂肪酸在 C＝C 處彎折，分子排不緊，常溫多為液體（植物油）。碘價高。':'反式脂肪酸雖然有 C＝C，但鏈比較直，像飽和脂肪一樣排得緊；部分氫化油會產生反式脂肪，對心血管不好。')+(h?' 這是氫化後的結果：液態油變成半固態（人造奶油）。':'')
+    :'按「酯化」：甘油的 3 個 −OH 和 3 個脂肪酸的 −COOH 各脫去一個水。';}}
+DRAW.pf=()=>{const {g,W,H}=fit($('cvPf'),.46,280,500);PF.v==='pro'?drawPro(g,W,H):drawFat(g,W,H);};
+function drawPro(g,W,H){const n=PF.n,r=clamp(W*.026,13,22),u=ez(PF.anim);const cx=W*.5,cy=H*.55;
+  const FP=[];{let th=0;const R0=r*2.2,bb=r*2.6/(2*Math.PI);for(let i=0;i<n;i++){const R=R0+bb*th;FP.push([cx+R*Math.cos(th),cy+R*Math.sin(th)*.85]);th+=r*2.7/R;}}const fold=i=>FP[i];
+  const flat=i=>[W*.08+i*(W*.84/Math.max(n-1,1)),cy+Math.sin(i*1.3)*H*.13];const apart=i=>[W*.08+i*(W*.84/Math.max(n-1,1)),cy+(i%2?-1:1)*H*.12];
+  const P=[];for(let i=0;i<n;i++){const a=fold(i),b=flat(i),c=apart(i);let p=PF.hyd?[lerp(fold(i)[0],c[0],PF.den?1:u),lerp(fold(i)[1],c[1],u)]:PF.den?[lerp(a[0],b[0],u),lerp(a[1],b[1],u)]:a;
+    if(PF.hyd&&PF.den)p=[lerp(b[0],c[0],u),lerp(b[1],c[1],u)];P.push(p);}
+  if(!PF.hyd||u<.4)for(let i=1;i<n;i++){g.save();g.globalAlpha=PF.hyd?1-u/.4:1;line(g,P[i-1][0],P[i-1][1],P[i][0],P[i][1],C.ink,3.5);g.restore();
+    if((PF.den&&n<=8)||i===1){const mx=(P[i-1][0]+P[i][0])/2,my=(P[i-1][1]+P[i][1])/2;text(g,'−CO−NH−',mx,my-10,{size:12,bold:true,col:C.accent,align:'center',bg:C.panel});}}
+  if(!PF.den&&!PF.hyd&&n>4){g.save();g.setLineDash([3,4]);for(let i=0;i+4<n;i+=2){line(g,P[i][0],P[i][1],P[i+4][0],P[i+4][1],C.blue,1.3);}g.restore();}
+  P.forEach((p,i)=>{const [nm,col]=AA[i%AA.length];let x=p[0],y=p[1];if(PF.add&&i===n-1){x=lerp(W*.95,x,ez(PF.add<1?PF.add:1));}ball(g,x,y,r,col,'rgba(0,0,0,.45)',1.4);text(g,nm,x,y+4,{size:clamp(r*.62,9,13),bold:true,align:'center',col:'#212529'});});
+  if(PF.add&&PF.add<1){water(g,P[n-1][0]-r,P[n-1][1]-r*1.5-PF.add*40,1.1,1-PF.add);}
+  if(PF.hyd&&u<1)for(let i=1;i<n;i++)water(g,(P[i-1][0]+P[i][0])/2,(P[i-1][1]+P[i][1])/2-30*(1-u),1,1-u);
+  text(g,PF.hyd?`${n} 個胺基酸`:PF.den?'變性：結構被打亂（肽鍵還在）':`${n===2?'二肽':n===3?'三肽':n+' 肽'}：${n-1} 個肽鍵`,W/2,28,{size:18,bold:true,align:'center'});
+  if(!PF.hyd&&!PF.den&&n>4)text(g,'虛線：鏈內的氫鍵，讓蛋白質摺疊成固定形狀',W-12,H-12,{size:13,col:C.blue,align:'right'});
+  /* 通式 */text(g,'胺基酸通式：H₂N−CH(R)−COOH',12,H-12,{size:14,col:C.muted,mono:true});}
+function zig(g,x,y,len,seg,dir,kind,col,lw){const pts=[[x,y]];let ang=0;for(let i=0;i<seg;i++){const ky=kind==='cis'&&i===Math.floor(seg/2)?1:0;if(ky)ang+=dir*.55;const s=len/seg;const px=pts[pts.length-1][0]+Math.cos(ang)*s,py=pts[pts.length-1][1]+Math.sin(ang)*s+(i%2?-1:1)*s*.42;pts.push([px,py]);}
+  g.strokeStyle=col;g.lineWidth=lw;g.lineJoin='round';g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.stroke();
+  if(kind!=='sat'){const m=Math.floor(seg/2);const a=pts[m],b=pts[m+1];const dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy);g.strokeStyle=C.red;g.lineWidth=lw;g.beginPath();g.moveTo(a[0]-dy/l*5,a[1]+dx/l*5);g.lineTo(b[0]-dy/l*5,b[1]+dx/l*5);g.stroke();}
+  return pts;}
+function drawFat(g,W,H){const h=PF.h2>=1?1:0,fa=h?'sat':PF.fa,e=ez(Math.min(1,PF.est)),sp=ez(Math.min(1,PF.sap));const L=W*.42,y0=H*.3,dy=H*.2,gx=W*.12;
+  /* 甘油 */for(let i=0;i<3;i++){const y=y0+i*dy;ball(g,gx,y,10,'#343a40');if(i)line(g,gx,y-dy+10,gx,y-10,C.ink,3);text(g,'C',gx,y+4,{size:11,bold:true,col:'#fff',align:'center'});}
+  text(g,'甘油',gx,y0+2*dy+38,{size:15,bold:true,align:'center'});
+  for(let i=0;i<3;i++){const y=y0+i*dy;const gap=lerp(W*.12,0,e)+sp*W*.12;const x0=gx+40+gap;
+    line(g,gx+10,y,x0,y,e>.98&&sp<.5?C.accent:C.muted,3);text(g,e>.98&&sp<.5?'−O−CO−':(i===0?'−OH  HO−CO−':'−OH  HO−CO−'),gx+16,y-10,{size:12,bold:true,col:e>.98&&sp<.5?C.accent:C.red});
+    const kind=fa==='cis'?'cis':fa==='trans'?'trans':'sat';zig(g,x0,y,L,14,-1,kind,PF.h2>0&&PF.h2<1?C.green:C.tail,3.2);
+    if(PF.est>0&&PF.est<1)water(g,gx+60,y-22-e*40,1,1-e);
+    if(sp>0){text(g,'Na⁺',x0-6,y+18,{size:13,bold:true,col:C.purple});}}
+  if(PF.h2>0&&PF.h2<1)for(let i=0;i<3;i++)text(g,'＋H₂',gx+40+W*.25,y0+i*dy-18+20*(1-PF.h2),{size:14,bold:true,col:C.green});
+  text(g,PF.sap>=1?'甘油 ＋ 3 個肥皂分子（RCOO⁻Na⁺）':PF.est>=1?'三酸甘油酯（油脂）':'1 個甘油 ＋ 3 個脂肪酸',W/2,26,{size:18,bold:true,align:'center'});
+  /* 排列示意 */const bx=W*.76,bw=W*.2,by=H*.62,bh=H*.32;rrect(g,bx,by,bw,bh,8,C.panel,C.line,1.2);
+  g.save();g.beginPath();g.rect(bx,by,bw,bh);g.clip();const rows=fa==='cis'?6:10;for(let i=0;i<rows;i++){const y=by+12+i*(bh-20)/(rows-.5),x=bx+8+(fa==='cis'?(i%2)*14:0);zig(g,x,y,bw*(fa==='cis'?.7:.86),8,fa==='cis'?(i%2?1:-1):1,fa==='cis'?'cis':'sat',C.tail,1.6);}g.restore();
+  text(g,fa==='cis'?'排列鬆散 → 液體':'排列緊密 → 固體',bx+bw/2,by+bh+18,{size:13,bold:true,align:'center',col:fa==='cis'?C.blue:C.accent});
+  text(g,'碘價：'+(fa==='sat'?'0（沒有 C＝C）':'高（C＝C 多）'),bx,by-10,{size:13,bold:true,col:C.muted});}
+TICK.pf=dt=>{let m=false;if(PF.anim<1){PF.anim=Math.min(1,PF.anim+dt*.8);m=true;}if(PF.add>0&&PF.add<1){PF.add=Math.min(1,PF.add+dt*1.2);m=true;}
+  for(const k of['est','h2','sap'])if(PF[k]>0&&PF[k]<1){PF[k]=Math.min(1,PF[k]+dt*.7);m=true;if(PF[k]>=1)pfUI();}return m;};
+UI.pf=()=>{pfUI();};
+
+/* ================= 3 肥皂 ================= */
+const SP={kind:'soap',hard:false,dose:0,rub:0,mol:[],ca:[],scum:0,clean:0,zoom:true,rubbing:false};
+segOn($('spK'),v=>{SP.kind=v;segSet($('spK'),v);spReset();});segOn($('spW'),v=>{SP.hard=v==='hard';segSet($('spW'),v);spReset();});
+$('spAdd').onclick=()=>{SP.dose++;for(let i=0;i<14;i++)SP.mol.push({x:rnd(.05,.95),y:rnd(.05,.4),a:rnd(0,TAU),st:'free',tx:0,ty:0});spCa();spUI();kick();};
+$('spRub').onclick=()=>{SP.rubbing=!SP.rubbing;$('spRub').textContent=SP.rubbing?'⏸ 停止搓洗':'搓洗';kick();};
+$('spRe').onclick=()=>spReset();tog('spZoom',v=>{SP.zoom=v;});
+function spReset(){Object.assign(SP,{dose:0,rub:0,mol:[],ca:[],scum:0,clean:0,rubbing:false});$('spRub').textContent='搓洗';if(SP.hard)for(let i=0;i<10;i++)SP.ca.push({x:rnd(.05,.95),y:rnd(.08,.7),used:0});spUI();kick();}
+function spCa(){if(!SP.hard||SP.kind!=='soap')return;/* 每個 Ca²⁺ 抓走 2 個肥皂分子 → 沉澱 */
+  for(const c of SP.ca){if(c.used)continue;const fr=SP.mol.filter(m=>m.st==='free');if(fr.length<2)break;fr[0].st='scum';fr[1].st='scum';c.used=1;SP.scum++;}}
+function spUI(){const free=SP.mol.filter(m=>m.st!=='scum').length;const need=40;SP.need=need;
+  $('spSay').innerHTML=SP.dose===0?'布上有一塊油污，只用水沖不掉（油不溶於水）。先加清潔劑再搓洗。'
+    :SP.hard&&SP.kind==='soap'&&SP.scum>0&&free<need?`硬水裡的 Ca²⁺、Mg²⁺ 和肥皂結合成不溶於水的<b>皂垢</b>（${SP.scum} 團沉澱），肥皂被消耗掉，泡沫少、去污力差；要多加很多肥皂才洗得乾淨。換成合成清潔劑就不會沉澱。`
+    :SP.clean>=1?'油污被肥皂分子包成一個個<b>微胞</b>：親油端朝內抓住油，親水端朝外和水接觸，油就分散在水裡被沖走了。'
+    :SP.rub>0?'搓洗時，清潔劑分子的親油端插進油污，親水端留在水中，把油一小團一小團拉下來。':'清潔劑分子在水中游動，親油端（灰色長尾巴）會往油污鑽。';}
+DRAW.soap=()=>{const {g,W,H}=fit($('cvSp'),.48,300,520);const wy=H*.08,cy=H*.78;g.fillStyle=C.water;g.fillRect(0,wy,W,cy-wy);
+  /* 布 */g.fillStyle='#ced4da';g.fillRect(0,cy,W,H-cy);g.strokeStyle='rgba(0,0,0,.12)';for(let x=0;x<W;x+=8){line(g,x,cy,x+6,H,'rgba(0,0,0,.08)',1);}
+  text(g,'布',10,H-10,{size:14,bold:true,col:'#495057'});
+  /* 油污 */const left=1-SP.clean,ow=W*.36*Math.max(.04,left),oh=H*.1*Math.max(.15,Math.sqrt(left));
+  if(left>.02){g.fillStyle=C.oil;g.beginPath();g.ellipse(W/2,cy,ow,oh,0,Math.PI,0);g.fill();g.strokeStyle='rgba(0,0,0,.25)';g.lineWidth=1;g.stroke();text(g,'油污',W/2,cy-oh*.4,{size:15,bold:true,align:'center',col:'#5c4400'});}
+  /* 微胞 */const nm=Math.round(SP.clean*7);for(let i=0;i<nm;i++){const x=W*(.12+i*.12)+Math.sin(SP.t*.6+i)*12,y=H*(.28+(i%3)*.12)+Math.cos(SP.t*.5+i*2)*10,r=clamp(W*.035,16,30);
+    ball(g,x,y,r*.55,C.oil);for(let k=0;k<10;k++){const a=k/10*TAU+SP.t*.2;line(g,x+Math.cos(a)*r*.55,y+Math.sin(a)*r*.55,x+Math.cos(a)*r,y+Math.sin(a)*r,C.tail,2);ball(g,x+Math.cos(a)*r*1.08,y+Math.sin(a)*r*1.08,r*.16,C.head);}}
+  /* 分子 */const sz=SP.zoom?clamp(W*.02,9,16):6;
+  for(const m of SP.mol){if(m.st==='mic')continue;const x=m.x*W,y=wy+m.y*(cy-wy);let a=m.a;
+    if(m.st==='scum'){ball(g,x,y,sz*.6,'#adb5bd','#868e96',1);continue;}
+    const tx=x+Math.cos(a)*sz*2.2,ty=y+Math.sin(a)*sz*2.2;g.strokeStyle=C.tail;g.lineWidth=2.4;g.beginPath();g.moveTo(x,y);for(let k=1;k<=5;k++){const u=k/5;g.lineTo(lerp(x,tx,u)+(k%2?-1:1)*Math.sin(a)*3,lerp(y,ty,u)-(k%2?-1:1)*Math.cos(a)*3);}g.stroke();
+    ball(g,x,y,sz*.5,C.head,'rgba(0,0,0,.35)',1);if(SP.zoom&&sz>11)text(g,SP.kind==='soap'?'−':'−',x,y+4,{size:11,bold:true,col:'#fff',align:'center'});}
+  for(const c of SP.ca){if(c.used)continue;const x=c.x*W,y=wy+c.y*(cy-wy);ball(g,x,y,sz*.55,C.ca,'rgba(0,0,0,.35)',1);text(g,'Ca²⁺',x,y-sz*.8,{size:10,bold:true,col:C.ca,align:'center'});}
+  /* 皂垢沉在布上 */for(let i=0;i<SP.scum;i++)ball(g,W*.06+i*W*.05,cy-6,7,'#adb5bd','#868e96',1);if(SP.scum)text(g,'皂垢（沉澱）',W*.06,cy-18,{size:13,bold:true,col:'#868e96'});
+  /* 泡沫 */const fr=SP.mol.filter(m=>m.st==='free'||m.st==='oil').length;for(let i=0;i<Math.min(30,fr*.6);i++){ball(g,(i*53%100)/100*W,wy+3+Math.sin(i*7)*3,4+(i%3)*2,'rgba(255,255,255,.8)','rgba(0,0,0,.15)',1);}
+  if(SP.rubbing){text(g,'搓洗中…',W-12,wy+22,{size:16,bold:true,col:C.accent,align:'right'});}
+  text(g,`油污剩下 ${nf(Math.max(0,(1-SP.clean))*100,0)}%`,12,wy+22,{size:15,bold:true});};
+TICK.soap=dt=>{SP.t=(SP.t||0)+dt;const cyF=.78;const oilTop=y=>y>.62;
+  for(const m of SP.mol){if(m.st==='scum'){m.y=Math.min(.97,m.y+dt*.15);continue;}if(m.st==='mic')continue;
+    if(m.st==='free'){m.x+=rnd(-.03,.03)*dt*3;m.y+=rnd(-.03,.03)*dt*3+dt*.07;m.x+=(.5-m.x)*dt*.05;m.a+=rnd(-.4,.4)*dt*3;m.x=clamp(m.x,.02,.98);m.y=clamp(m.y,.03,.9);
+      if(SP.clean<1&&Math.abs(m.x-.5)<.36*(1-SP.clean)+.03&&m.y>.8){m.st='oil';m.y=rnd(.82,.9);m.a=Math.PI/2+rnd(-.3,.3);}}
+    else if(m.st==='oil'){m.a=Math.PI/2+Math.sin(SP.t+m.x*9)*.2;}}
+  const onOil=SP.mol.filter(m=>m.st==='oil');
+  if(SP.rubbing&&onOil.length>=4&&SP.clean<1){SP.rub+=dt;if(SP.rub>.6){SP.rub=0;onOil.slice(0,4).forEach(m=>m.st='mic');SP.clean=Math.min(1,SP.clean+1/10);spUI();}}
+  if(SP.rubbing&&onOil.length<4&&SP.clean<1&&SP.dose){spUI();}
+  return true;};
+UI.soap=()=>{if(!SP.ca.length&&SP.hard)spReset();spUI();};
+
+/* ================= 4 藥物 ================= */
+const ACD={NaHCO3:{n:'碳酸氫鈉（小蘇打）',cap:12,k:3,max:7,gas:1,eq:'NaHCO₃ ＋ HCl → NaCl ＋ H₂O ＋ CO₂↑',side:'作用快、短效；產生 CO₂ 造成脹氣、打嗝；鈉含量高'},
+  CaCO3:{n:'碳酸鈣',cap:15,k:.4,max:6.5,gas:1,eq:'CaCO₃ ＋ 2HCl → CaCl₂ ＋ H₂O ＋ CO₂↑',side:'產生 CO₂；可能便秘；也可補鈣'},
+  MgOH:{n:'氫氧化鎂（氧化鎂）',cap:16,k:.15,max:6,gas:0,eq:'Mg(OH)₂ ＋ 2HCl → MgCl₂ ＋ 2H₂O',side:'容易腹瀉（輕瀉作用）'},
+  AlOH:{n:'氫氧化鋁',cap:25,k:.03,max:4.6,gas:0,eq:'Al(OH)₃ ＋ 3HCl → AlCl₃ ＋ 3H₂O',side:'難溶於水，中和慢但持久（長效型）；容易便秘'}};
+const AC={k:'NaHCO3',t:0,run:false,bub:[]};
+segOn($('acK'),v=>{AC.k=v;segSet($('acK'),v);AC.t=0;AC.run=false;acUI();kick();});$('acGo').onclick=()=>{AC.t=0;AC.run=true;AC.bub=[];kick();};
+const pHat=(k,t)=>{const d=ACD[k],V=.2,H0=.0063,sec=.00012;const h=H0+sec*t-d.cap/1000*(1-Math.exp(-d.k*t));if(h<=1e-7)return d.max;return Math.min(d.max,-Math.log10(h/V));};
+function acUI(){const d=ACD[AC.k];$('acTitle').textContent=d.n;$('acEq').textContent=d.eq;
+  const p30=pHat(AC.k,30),p120=pHat(AC.k,120);$('acKV').innerHTML=`<dt>30 分鐘後 pH</dt><dd>${nf(p30,1)}</dd><dt>120 分鐘後 pH</dt><dd>${nf(p120,1)}</dd><dt>副作用</dt><dd>${d.side}</dd>`;
+  $('acSay').innerHTML=AC.k==='NaHCO3'?'碳酸氫鈉一下子就把胃酸中和掉，但量不多、很快又被新分泌的胃酸蓋過去（短效），還會放出 CO₂ 讓人脹氣。':AC.k==='AlOH'?'氫氧化鋁難溶於水，慢慢溶解、慢慢中和，pH 不會一下子升太高，作用時間長：這是長效型制酸劑。':AC.k==='MgOH'?'氫氧化鎂中和速度中等，常和氫氧化鋁一起用：一個易便秘、一個易腹瀉，剛好抵消。':'碳酸鈣中和胃酸也會產生 CO₂。';}
+DRAW.drug=()=>{drawAc();drawAb();};
+function drawAc(){const {g,W,H}=fit($('cvAc'),.5,260,420);const sx=W*.04,sw=W*.3,sy=H*.15,sh=H*.7;
+  /* 胃 */g.fillStyle='#ffc9c9';g.beginPath();g.ellipse(sx+sw*.55,sy+sh*.55,sw*.48,sh*.42,-.3,0,TAU);g.fill();g.strokeStyle='#c92a2a';g.lineWidth=3;g.stroke();
+  const ph=pHat(AC.k,AC.t),cl=clamp((ph-1)/6,0,1);g.fillStyle=`rgba(${Math.round(255-cl*120)},${Math.round(120+cl*100)},${Math.round(80+cl*60)},.55)`;g.beginPath();g.ellipse(sx+sw*.55,sy+sh*.62,sw*.4,sh*.3,-.3,0,TAU);g.fill();
+  AC.bub.forEach(b=>ball(g,b.x,b.y,b.r,'rgba(255,255,255,.8)','rgba(0,0,0,.3)',1));
+  text(g,'pH '+nf(ph,1),sx+sw*.55,sy+sh*.62,{size:22,bold:true,align:'center',col:'#212529'});text(g,'胃',sx+sw*.2,sy+12,{size:15,bold:true,col:'#c92a2a'});
+  if(AC.run||AC.t>0)text(g,`服用後 ${nf(AC.t,0)} 分鐘`,sx+sw*.55,sy+sh+22,{size:14,bold:true,align:'center'});
+  /* 圖 */const gx=W*.42,gw=W*.55,gy=H*.08,gh=H*.78;line(g,gx,gy+gh,gx+gw,gy+gh,C.line,1.5);line(g,gx,gy,gx,gy+gh,C.line,1.5);
+  const X=t=>gx+gw*t/120,Y=p=>gy+gh-gh*(p-0)/8;for(let p=0;p<=8;p+=2){text(g,String(p),gx-6,Y(p)+4,{size:11,col:C.muted,align:'right'});line(g,gx,Y(p),gx+gw,Y(p),C.line,.5);}
+  for(let t=0;t<=120;t+=30)text(g,t+'',X(t),gy+gh+16,{size:11,col:C.muted,align:'center'});text(g,'分鐘',gx+gw,gy+gh+30,{size:11,col:C.muted,align:'right'});text(g,'pH',gx+4,gy+10,{size:12,bold:true,col:C.muted});
+  const cols={NaHCO3:'#1c7ed6',CaCO3:'#ae3ec9',MgOH:'#2f9e44',AlOH:'#f08c00'};
+  for(const k in ACD){const on=k===AC.k,tmax=on?AC.t:120;g.strokeStyle=cols[k];g.globalAlpha=on?1:.3;g.lineWidth=on?3.5:2;g.beginPath();for(let t=0;t<=tmax;t+=1){const p=t===0?1.5:pHat(k,t);t?g.lineTo(X(t),Y(p)):g.moveTo(X(0),Y(1.5));}g.stroke();g.globalAlpha=1;
+    const li=Object.keys(ACD).indexOf(k);text(g,'— '+ACD[k].n.replace(/（.*/,''),gx+gw-4,gy+16+li*17,{size:12,bold:on,col:cols[k],align:'right'});}}
+/* 抗藥性 */
+const AB={plan:'full',day:0,run:false,S:300,R:6,hist:[],dots:[]};
+segOn($('abP'),v=>{AB.plan=v;segSet($('abP'),v);abReset();});$('abGo').onclick=()=>{abReset();AB.run=true;kick();};
+function abReset(){Object.assign(AB,{day:0,run:false,S:300,R:15,hist:[[0,300,15]],acc:0});abUI();kick();}
+function abStep(){const d=AB.day,drug=AB.plan==='full'?d<7:AB.plan==='stop'?d<3:false;const K=900,tot=AB.S+AB.R,gr=1.9*(1-tot/K);
+  let S=AB.S*(1+Math.max(-.2,gr*.6)),R=AB.R*(1+Math.max(-.2,gr*.6));if(drug){S*=.08;R*=.4;}if(S+R<30&&d>=4){S*=.3;R*=.3;}if(S<1)S=0;if(R<1)R=0;AB.S=S;AB.R=R;AB.day++;AB.hist.push([AB.day,S,R]);}
+function abUI(){const tot=AB.S+AB.R,rp=tot>0?AB.R/tot*100:0;$('abKV').innerHTML=`<dt>第幾天</dt><dd>${AB.day}</dd><dt>細菌總數（相對）</dt><dd>${nf(tot,0)}</dd><dt>有抗藥性的比例</dt><dd class="big">${nf(rp,0)}%</dd>`;
+  $('abNote').innerHTML=AB.day<14?'':AB.plan==='full'?'吃完療程：敏感的細菌被殺光，少數有抗藥性的細菌數量很少，被身體的免疫系統清除。':AB.plan==='stop'?'<b style="color:var(--red)">提早停藥</b>：敏感的細菌死了一大半，留下來的多是有抗藥性的，它們沒有競爭對手、大量繁殖，病又復發，而且這次原來的藥沒效了。':'不吃藥：細菌大量繁殖，靠身體自己對抗。';}
+function drawAb(){const {g,W,H}=fit($('cvAb'),.42,240,380);const gx=46,gw=W-60,gy=16,gh=H-50;line(g,gx,gy+gh,gx+gw,gy+gh,C.line,1.5);line(g,gx,gy,gx,gy+gh,C.line,1.5);
+  const X=d=>gx+gw*d/14,Y=v=>gy+gh-gh*Math.min(1,v/900);
+  const drugDays=AB.plan==='full'?7:AB.plan==='stop'?3:0;if(drugDays){g.fillStyle=C['accent-soft'];g.fillRect(X(0),gy,X(drugDays)-X(0),gh);text(g,'服藥期間',X(drugDays/2),gy+16,{size:13,bold:true,col:C.accent,align:'center'});}
+  for(let d=0;d<=14;d+=2)text(g,String(d),X(d),gy+gh+16,{size:11,col:C.muted,align:'center'});text(g,'天',gx+gw,gy+gh+30,{size:11,col:C.muted,align:'right'});
+  const plot=(i,col)=>{g.strokeStyle=col;g.lineWidth=3;g.beginPath();AB.hist.forEach((h,k)=>{const x=X(h[0]),y=Y(h[i]);k?g.lineTo(x,y):g.moveTo(x,y);});g.stroke();};
+  /* 疊加面積 */g.fillStyle=C.sen;g.globalAlpha=.35;g.beginPath();g.moveTo(X(0),Y(0));AB.hist.forEach(h=>g.lineTo(X(h[0]),Y(h[1]+h[2])));g.lineTo(X(AB.hist[AB.hist.length-1][0]),Y(0));g.fill();
+  g.fillStyle=C.res;g.globalAlpha=.6;g.beginPath();g.moveTo(X(0),Y(0));AB.hist.forEach(h=>g.lineTo(X(h[0]),Y(h[2])));g.lineTo(X(AB.hist[AB.hist.length-1][0]),Y(0));g.fill();g.globalAlpha=1;
+  text(g,'細菌數',gx+4,gy+10,{size:12,bold:true,col:C.muted});}
+TICK.drug=dt=>{let m=false;if(AC.run){AC.t=Math.min(120,AC.t+dt*24);m=true;if(ACD[AC.k].gas&&AC.t<60&&Math.random()<dt*20*(1-AC.t/60)){const W=$('cvAc').clientWidth,H=$('cvAc').clientHeight;AC.bub.push({x:W*.04+W*.3*rnd(.3,.8),y:H*.7,r:rnd(3,7)});}if(AC.t>=120){AC.run=false;}acUI();}
+  AC.bub.forEach(b=>b.y-=dt*60);AC.bub=AC.bub.filter(b=>b.y>20);if(AC.bub.length)m=true;
+  if(AB.run){AB.acc+=dt;if(AB.acc>.45){AB.acc=0;abStep();abUI();if(AB.day>=14)AB.run=false;}m=true;}return m;};
+UI.drug=()=>{acUI();if(!AB.hist.length)abReset();};
+
+/* ================= 5 奈米與聚合物 ================= */
+const NA={e:0};
+slider('naL',v=>{NA.e=v;naUI();},v=>lenStr(Math.pow(10,-v)));
+function lenStr(cm){const m=cm/100;return m>=1e-3?nf(m*1000,m>=1e-2?0:1)+' mm':m>=1e-6?nf(m*1e6,m>=1e-5?0:1)+' μm':nf(m*1e9,m>=1e-8?0:1)+' nm';}
+function naUI(){const cm=Math.pow(10,-NA.e),k=1/cm,area=6*k,nano=cm<=1e-5&&cm>=1e-7;
+  $('naKV').innerHTML=`<dt>小立方體邊長</dt><dd>${lenStr(cm)}</dd><dt>小立方體個數</dt><dd>${sci(k**3,1).replace('1.0×','')}</dd><dt>總表面積</dt><dd class="big">${area<1e4?nf(area,0)+' cm²':sci(area/1e4,1)+' m²'}</dd><dt>是原來的幾倍</dt><dd>${sci(k,1).replace('1.0×','')} 倍</dd><dt>尺度</dt><dd>${nano?'<b style="color:var(--accent)">奈米尺度（1～100 nm）</b>':cm<1e-7?'比 1 nm 還小（接近原子大小）':'塊材'}</dd>`;
+  $('naSay').innerHTML=nano?'切到奈米尺度後，同樣的體積有超大的表面積，表面原子的比例很高，所以奈米材料的熔點、顏色、反應性（催化）都和塊材不同。':'體積不變，切得越小，總表面積越大：邊長變成原來的 1/k，表面積變成 k 倍。';kick();}
+DRAW.nano=()=>{drawNa();drawLot();drawPo();};
+function drawNa(){const {g,W,H}=fit($('cvNa'),.46,240,400);const cm=Math.pow(10,-NA.e),k=1/cm;const S=Math.min(W*.32,H*.55),cx=W*.28,cy=H*.55;
+  const d=Math.min(12,Math.max(1,Math.round(k)));const sk=S*.45;
+  const iso=(x,y,z)=>[cx+(x-z)*.87*S/1,cy+(x+z)*.5*S-y*S];
+  const face=(pts,col)=>{g.beginPath();pts.forEach((p,i)=>{const q=iso(...p);i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]);});g.closePath();g.fillStyle=col;g.fill();g.strokeStyle='rgba(0,0,0,.35)';g.lineWidth=1;g.stroke();};
+  const s=.5;face([[0,s,0],[s,s,0],[s,s,s],[0,s,s]],'#ffe066');face([[s,0,0],[s,s,0],[s,s,s],[s,0,s]],'#fab005');face([[0,0,s],[s,0,s],[s,s,s],[0,s,s]],'#f08c00');
+  g.strokeStyle='rgba(0,0,0,.45)';g.lineWidth=1;for(let i=1;i<d;i++){const u=s*i/d;[[[u,s,0],[u,s,s]],[[0,s,u],[s,s,u]],[[s,u,0],[s,u,s]],[[s,0,u],[s,s,u]],[[u,0,s],[u,s,s]],[[0,u,s],[s,u,s]]].forEach(([a,b])=>{const p=iso(...a),q=iso(...b);line(g,p[0],p[1],q[0],q[1],'rgba(0,0,0,.4)',1);});}
+  if(k>12)text(g,'（切得太細，畫不出來）',cx,cy+S*.75,{size:13,col:C.muted,align:'center'});
+  /* 尺度軸 */const ax=W*.56,aw=W*.4,ay=H*.3;const X=e=>ax+aw*e/7;line(g,ax,ay,ax+aw,ay,C.ink,2);
+  [['1 cm',0],['1 mm',1],['1 μm',4],['100 nm',5],['1 nm',7]].forEach(([l,e])=>{line(g,X(e),ay-6,X(e),ay+6,C.ink,2);text(g,l,X(e),ay+22,{size:12,align:'center',col:C.muted});});
+  g.fillStyle=C['accent-soft'];g.fillRect(X(5),ay-14,X(7)-X(5),28);text(g,'奈米尺度',X(6),ay-20,{size:13,bold:true,col:C.accent,align:'center'});
+  ball(g,X(NA.e),ay,8,C.accent,'#fff',2);
+  /* 奈米金顏色 */const nm=cm*1e7;const gold=nm>100||nm<1?'#d4a017':nm>60?'#5b4b9a':nm>30?'#8b2d6b':'#b3122b';
+  rrect(g,ax,H*.55,aw*.4,H*.3,10,gold,C.line,1.2);text(g,nm>100?'金塊：金黃色':`奈米金溶液（${nf(nm,0)} nm）`,ax+aw*.2,H*.55+H*.3+18,{size:12,bold:true,align:'center'});
+  text(g,'金的顏色',ax,H*.52,{size:13,bold:true,col:C.muted});}
+const LT={t:0,run:false};$('lotGo').onclick=()=>{LT.t=0;LT.run=true;kick();};
+function drawLot(){const {g,W,H}=fit($('cvLot'),.75,300,460);const ang=ez(clamp(LT.t,0,1))*.12;
+  [[0,'一般表面','水滴攤開，沾著灰塵流不走'],[1,'蓮葉表面（奈米級凸起）','水滴幾乎是圓球，一斜就滾走，順便帶走灰塵']].forEach(([i,t1,t2])=>{const y0=i?H*.72:H*.32,x0=W*.06,L=W*.82;
+    text(g,t1,x0,y0-H*.17,{size:14,bold:true});text(g,t2,x0,y0-H*.17+18,{size:12,col:C.muted});
+    g.save();g.translate(x0,y0);g.rotate(ang);g.fillStyle=i?'#8ce99a':'#ced4da';g.fillRect(0,0,L,10);if(i)for(let x=4;x<L;x+=8)ball(g,x,0,2.6,'#51cf66');
+    const dirt=[L*.55,L*.6,L*.65];
+    if(i){const roll=ez(clamp((LT.t-1)/1.6,0,1))*L*.78,dx=L*.15+roll,r=18;const picked=dx+r>dirt[0];
+      dirt.forEach((d,k)=>{if(!picked||dx+r<d)ball(g,d,-3,3,'#5c4033');});ball(g,dx,-r-2,r,'rgba(116,192,252,.8)','#1c7ed6',1.5);if(picked)for(let k=0;k<3;k++)ball(g,dx-6+k*6,-r*.4,2.6,'#5c4033');}
+    else{const dx=L*.15+ez(clamp((LT.t-1)/2,0,1))*L*.05;dirt.forEach(d=>ball(g,d,-3,3,'#5c4033'));g.fillStyle='rgba(116,192,252,.8)';g.beginPath();g.ellipse(dx,0,42,11,0,Math.PI,0);g.fill();g.strokeStyle='#1c7ed6';g.lineWidth=1.5;g.stroke();}
+    g.restore();});}
+const PO={k:'add',t:1,run:false,h:'tp',heat:0};
+segOn($('poK'),v=>{PO.k=v;segSet($('poK'),v);PO.t=0;PO.run=true;kick();});$('poGo').onclick=()=>{PO.t=0;PO.run=true;kick();};
+segOn($('poH'),v=>{PO.h=v;segSet($('poH'),v);PO.heat=0;kick();});$('poHeat').onclick=()=>{PO.heat=.001;kick();};
+function drawPo(){const {g,W,H}=fit($('cvPo'),.55,220,360);const t=ez(PO.t),n=6,y=H*.3,sp=W*.14;
+  for(let i=0;i<n;i++){const x0=W*.1+i*sp+(1-t)*(i-n/2)*18,x=x0;
+    if(PO.k==='add'){ball(g,x-sp*.18,y,9,'#343a40');ball(g,x+sp*.18,y,9,'#343a40');const dbl=t<.5;line(g,x-sp*.18+9,y-(dbl?3:0),x+sp*.18-9,y-(dbl?3:0),C.ink,2.5);if(dbl)line(g,x-sp*.18+9,y+3,x+sp*.18-9,y+3,C.red,2.5);
+      if(i&&t>.5)line(g,x-sp*.18-9,y,x-sp+sp*.18+9,y,C.accent,2.5);}
+    else{const col=i%2?'#74c0fc':'#ffa94d';rrect(g,x-sp*.3,y-11,sp*.6,22,6,col,'rgba(0,0,0,.35)',1);text(g,i%2?'二胺':'二酸',x,y+5,{size:11,bold:true,col:'#212529',align:'center'});
+      if(i&&t>.5){line(g,x-sp*.3,y,x-sp+sp*.3,y,C.accent,3);if(t<1)water(g,x-sp/2,y-20-(t-.5)*60,.8,1-(t-.5)*2);}}}
+  text(g,PO.k==='add'?(t<.5?'乙烯 CH₂＝CH₂（雙鍵打開）':'聚乙烯 −(CH₂−CH₂)ₙ−：沒有放出小分子'):(t<.5?'己二酸＋己二胺':'耐綸：每接一次放出一個 H₂O'),W/2,y-34,{size:14,bold:true,align:'center'});
+  /* 熱塑熱固 */const by=H*.62,bh=H*.3,bx=W*.08,bw=W*.84;rrect(g,bx,by,bw,bh,8,C.panel,C.line,1.2);const hu=ez(Math.min(1,PO.heat));
+  for(let c=0;c<5;c++){g.strokeStyle=['#1c7ed6','#2f9e44','#e8590c','#ae3ec9','#495057'][c];g.lineWidth=2.2;g.beginPath();for(let i=0;i<=20;i++){const x=bx+10+i*(bw-20)/20,yy=by+14+c*(bh-28)/4+Math.sin(i*.9+c)*5+(PO.h==='tp'?Math.sin(i*.5+c*2)*hu*bh*.18:0)+(PO.h==='tp'?hu*(c-2)*4:0);i?g.lineTo(x,yy):g.moveTo(x,yy);}g.stroke();}
+  if(PO.h==='ts')for(let i=0;i<9;i++){const x=bx+20+i*(bw-40)/8;line(g,x,by+14,x,by+bh-14,C.red,1.6);}
+  text(g,PO.h==='tp'?(hu>.5?'鏈和鏈之間可以滑動 → 軟化、可重新塑形':'鏈狀：鏈之間沒有共價鍵相連'):(hu>.5?'網狀被共價鍵固定，加熱不會軟化（太熱會燒焦）':'網狀：鏈之間有共價鍵（紅線）交聯'),bx+bw/2,by+bh+18,{size:13,bold:true,align:'center',col:PO.h==='tp'?C.blue:C.red});
+  if(PO.h==='ts'&&hu>.7){g.fillStyle='rgba(60,40,20,'+(hu-.7)+')';g.fillRect(bx,by,bw,bh);}}
+TICK.nano=dt=>{let m=false;if(LT.run){LT.t+=dt*.7;if(LT.t>3)LT.run=false;m=true;}if(PO.run){PO.t=Math.min(1,PO.t+dt*.4);if(PO.t>=1)PO.run=false;m=true;}if(PO.heat>0&&PO.heat<1){PO.heat=Math.min(1,PO.heat+dt*.5);m=true;}return m;};
+UI.nano=()=>{naUI();};
+
+B.start();
+})();
+</script>
+</body>
+</html>
