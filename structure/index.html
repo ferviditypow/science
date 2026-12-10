@@ -322,7 +322,10 @@ function fitCam(v,R,dir=V(0,0,1),Rh=R){const t=Math.tan(deg(v.cam.fov/2));const 
   const m=new THREE.Matrix4().lookAt(dir.clone().normalize(),new THREE.Vector3(),new THREE.Vector3(0,1,0));v.root.quaternion.setFromRotationMatrix(m).invert();}
 /* 預設方向：把立體座標轉到最接近右邊路易斯結構式的方向（Horn 四元數法，H 權重較低） */
 /* 在對齊路易斯式的方向附近找一個原子、孤對電子最不重疊、鍵最不被縮短的角度 */
-function bestView(M){const base=alignQ(M);if(M.at.length<=1)return base;const pts=[],R=[],kind=[];
+function bestView(M){const base=alignQ(M);if(M.at.length<=1)return base;
+  /* 無機分子（VSEPR 形狀）完全照路易斯式的方向，只做固定的小角度傾斜，不自動找角度 */
+  {const q=stdQ(M);if(q)return q;}
+  if(M.def.mf){const q=dirView(M);if(q)return q;}const pts=[],R=[],kind=[];
   const own=[];M.at.forEach((a,k)=>{pts.push(M.P[k]);R.push(a.el==='H'?.27:.42);kind.push(0);own.push(k);});
   M.LP.forEach((L,k)=>L.forEach(d=>{pts.push(M.P[k].clone().addScaledVector(d,.48));R.push(.2);kind.push(1);own.push(k);}));
   const bond=new Set(M.bd.map(([x,y])=>x<y?x+','+y:y+','+x));const n=pts.length,na=M.at.length;
@@ -333,6 +336,31 @@ function bestView(M){const base=alignQ(M);if(M.at.length<=1)return base;const pt
       if(isB){const L=pts[i].distanceTo(pts[j]);if(d<.7*L)pen+=2*(.7*L-d)**2;continue;}
       if(own[i]===own[j])continue;const m=R[i]+R[j]+.12;if(d<m)pen+=(m-d)**2*(kind[i]||kind[j]?.6:1);}
     if(pen<bp){bp=pen;best=q.clone();}}
+  return best;}
+/* 雙三角錐、翹翹板、八面體、P₄：用課本固定的標準視角；路易斯式直接由這個視角投影，兩邊保證一致 */
+const stericC=M=>{const c=centerAtom(M);return M.nb[c].length+M.at[c].lp;};
+function stdQ(M){if(M._sq!==undefined)return M._sq;let q=null;
+  if(M.def.spec&&M.def.spec!=='ring'){const n=V(1,.6,.3).normalize(),u=perp(n),w=n.clone().cross(u);q=new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(u,w,n).transpose());}
+  else if(M.def.mf&&stericC(M)>=5){const c=centerAtom(M),O=M.P[c],bv=M.nb[c].map(n=>M.P[n.j].clone().sub(O).normalize()),lp=M.LP[c]||[];
+    let ax=null;for(let i=0;i<bv.length&&!ax;i++)for(let j=i+1;j<bv.length;j++)if(bv[i].dot(bv[j])<-.95){ax=bv[i].y>=bv[j].y?bv[i]:bv[j];break;}
+    if(ax){const oct=stericC(M)===6;const eq=[...lp,...bv].filter(v=>Math.abs(v.dot(ax))<.3);const ref=eq[0];
+      if(ref){const ey=ax.clone(),ex=(oct?ref.clone():ref.clone().negate()).addScaledVector(ey,-(oct?ref:ref.clone().negate()).dot(ey)).normalize(),ez=ex.clone().cross(ey);
+        const R=new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(ex,ey,ez).transpose());
+        const T=new THREE.Quaternion().setFromEuler(new THREE.Euler(20*Math.PI/180,oct?-25*Math.PI/180:0,0,'XYZ'));q=T.multiply(R);}}}
+  return M._sq=q;}
+/* 無機分子：讓每一根鍵在畫面上的方向盡量和路易斯式的方向一樣（垂直的還是垂直、斜的還是斜） */
+function dirView(M){const L=M._lw||(M._lw=lewisLayout(M));const c=centerAtom(M);const B=[];
+  M.bd.forEach(([x,y])=>{if(!L.pos[x]||!L.pos[y])return;const lx=L.pos[y][0]-L.pos[x][0],ly=-(L.pos[y][1]-L.pos[x][1]),ll=Math.hypot(lx,ly);if(ll<1e-6)return;
+    B.push({b:M.P[y].clone().sub(M.P[x]).normalize(),l:[lx/ll,ly/ll],w:(x===c||y===c)?1:.5});});
+  if(B.length<2)return null;const cb=B.filter(o=>o.w===1);const bases=[];
+  for(let i=0;i<cb.length;i++)for(let j=0;j<cb.length;j++){if(i===j)continue;const A=cb[i],Bj=cb[j];if(Math.abs(A.l[0]*Bj.l[0]+A.l[1]*Bj.l[1])>.9)continue;
+    const e1=A.b.clone(),e2=Bj.b.clone().addScaledVector(e1,-Bj.b.dot(e1));if(e2.length()<1e-3)continue;e2.normalize();const e3=e1.clone().cross(e2);
+    const f1=V(A.l[0],A.l[1],0),d=A.l[0]*Bj.l[0]+A.l[1]*Bj.l[1],f2=V(Bj.l[0]-d*A.l[0],Bj.l[1]-d*A.l[1],0).normalize(),f3=f1.clone().cross(f2);
+    const mE=new THREE.Matrix4().makeBasis(e1,e2,e3),mF=new THREE.Matrix4().makeBasis(f1,f2,f3);bases.push(new THREE.Quaternion().setFromRotationMatrix(mF.multiply(mE.transpose())));}
+  if(!bases.length)return null;let best=null,bc=1e9;const qt=new THREE.Quaternion(),e=new THREE.Euler(),t=new THREE.Vector3();
+  for(const q0 of bases)for(let al=-40;al<=40;al+=5)for(let be=-40;be<=40;be+=5){e.set(be*Math.PI/180,al*Math.PI/180,0,'YXZ');qt.setFromEuler(e).multiply(q0);
+    let cost=.00003*(al*al+be*be);for(const o of B){t.copy(o.b).applyQuaternion(qt);const len=Math.hypot(t.x,t.y);if(len<.45)cost+=(.45-len)*3*o.w;if(len>1e-6)cost+=(1-(t.x*o.l[0]+t.y*o.l[1])/len)*o.w;}
+    if(cost<bc){bc=cost;best=qt.clone();}}
   return best;}
 function alignQ(M){const L=M._lw||(M._lw=lewisLayout(M));const P=[],Q=[],W=[];M.at.forEach((a,k)=>{if(!L.pos[k])return;P.push(M.P[k]);Q.push([L.pos[k][0],-L.pos[k][1],0]);W.push(a.el==='H'?.25:1);});
   if(P.length<2)return new THREE.Quaternion();const sw=W.reduce((a,b)=>a+b,0);const pc=[0,0,0],qc=[0,0,0];P.forEach((p,i)=>{pc[0]+=p.x*W[i]/sw;pc[1]+=p.y*W[i]/sw;pc[2]+=p.z*W[i]/sw;for(let j=0;j<3;j++)qc[j]+=Q[i][j]*W[i]/sw;});
@@ -412,6 +440,8 @@ function orgLayout(M){const at=M.at,nb=M.nb,N=at.length;const heavy=k=>at[k].el!
   at.forEach((a,k)=>{let n=a.lp;for(const d of [U,D,Lf,R]){if(n<=0)break;if(used[k].some(u=>same(u,d)))continue;lpd[k].push(d);used[k].push(d);n--;}});
   if(pos.some(p=>!p))return null;return{pos,lpd};}
 function lewisLayout(M){if(!M.def.mf&&!M.def.spec){const r=orgLayout(M);if(r)return r;}const N=M.at.length,pos=new Array(N).fill(null),lpd=M.at.map(()=>[]);
+  {const q=stdQ(M);if(q&&M.def.spec!=='ring'){const c=centerAtom(M);const Q=M.P.map(p=>p.clone().applyQuaternion(q));const bl=M.nb[c].length?M.nb[c].reduce((a,n)=>a+M.P[n.j].distanceTo(M.P[c]),0)/M.nb[c].length:1;const sc=(M.def.spec?1.2:1.5)/(M.def.spec?1:bl);
+    Q.forEach((p,k)=>pos[k]=[p.x*sc,-p.y*sc]);M.LP.forEach((L,k)=>L.forEach(d=>{const t=d.clone().applyQuaternion(q);const l=Math.hypot(t.x,t.y)||1;lpd[k].push([t.x/l,-t.y/l]);}));return{pos,lpd};}}
   if(M.def.spec){// 由立體投影
     const n=M.def.spec==='ring'?V(0,1,0):V(1,.6,.3).normalize();const u=perp(n),w=n.clone().cross(u);const sc=M.def.spec==='ring'?1.05:1.2;M.P.forEach((p,k)=>pos[k]=[p.dot(u)*sc,-p.dot(w)*sc]);
     M.LP.forEach((L,k)=>L.forEach(d=>{const x=d.dot(u),y=-d.dot(w);const l=Math.hypot(x,y)||1;lpd[k].push([x/l,y/l]);}));return{pos,lpd};}
