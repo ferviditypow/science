@@ -59,6 +59,8 @@
   .ovquick{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.ovquick::-webkit-scrollbar{display:none}.ovquick .chip{flex:none}
   .ovcell .ptitle small{display:none}}
 .kv dt{color:var(--muted)}.kv dd{margin:0;font-family:var(--f-mono);font-weight:600}
+.qgrid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:10px;align-items:start}@media (max-width:860px){.qgrid{grid-template-columns:minmax(0,1fr)}}
+.q3cap{position:absolute;left:10px;top:8px;right:54px;font-size:.92rem;line-height:1.45;pointer-events:none}.q3cap b{font-size:1.05rem}
 </style>
 </head>
 <body>
@@ -236,7 +238,15 @@
         <span class="tlabel">磁量子數 m<sub>ℓ</sub></span><span class="seg" id="qnM"></span>
         <span class="tlabel">自旋 m<sub>s</sub></span><span class="seg" id="qnS"><button data-v="1" aria-pressed="true">＋½</button><button data-v="-1">－½</button></span>
       </div>
-      <div class="cbox"><canvas class="cv" id="cvQn" aria-label="量子數與軌域"></canvas></div>
+      <div class="toolbar">
+        <label class="tog"><input type="checkbox" id="qnFill"> 點格子填電子（空 → ↑ → ↑↓ → 空）</label>
+        <button class="btn" id="qnClr">清空電子</button>
+        <span id="qnFillSay" style="font-size:.92rem"></span>
+      </div>
+      <div class="qgrid">
+        <div class="cbox"><canvas class="cv" id="cvQn" aria-label="量子數與軌域"></canvas></div>
+        <div class="cbox three3d" style="position:relative"><canvas id="cvQ3" aria-label="選到的軌域 立體圖"></canvas><div class="q3cap" id="qnCap"></div></div>
+      </div>
       <p class="hint">（n, ℓ, m<sub>ℓ</sub>）決定<b>一個軌域</b>；再加上 m<sub>s</sub>，（n, ℓ, m<sub>ℓ</sub>, m<sub>s</sub>）決定<b>一個電子</b>。同一個原子裡不可能有兩個電子的四個量子數完全相同（包立不相容原理）。</p>
     </div>
     <div class="verdict" id="qnSay"></div>
@@ -882,31 +892,81 @@ function buildQnSegs(){const n=QN.n;
   const l=QN.l,ms=Array.from({length:2*l+1},(_,i)=>i-l);
   $('qnM').innerHTML=ms.map(v=>`<button data-v="${v}">${msgn(v)}</button>`).join('');
   if(Math.abs(QN.m)>l)QN.m=0;segSet($('qnM'),QN.m);segSet($('qnS'),QN.s);}
-function drawQn(){const n=QN.n,{g,w,h}=fit($('cvQn'),.055*n+.10,170+42*n,120+78*n);
-  g.fillStyle=C.panel;g.fillRect(0,0,w,h);
-  const x0=Math.min(74,w*.11),x1=Math.min(x0+104,w*.3),x2=x1+58;
-  const ty=34,rowH=clamp((h-ty-34)/n,34,86),ncy=ty+rowH*n/2,nr=Math.min(32,rowH*.6);
+/* m 與課本實數軌域的對應（實數球諧函數的慣例）：m＝0 是一對一；其他是 ±m 兩兩組合出來的 */
+const MK={1:{'-1':'py','0':'pz','1':'px'},2:{'-2':'dxy','-1':'dyz','0':'dz2','1':'dxz','2':'dx2'}};
+const realKey=(l,m)=>l===0?'s':(MK[l]?MK[l][String(m)]:null);
+const RNAME={s:['s',''],px:['p','x'],py:['p','y'],pz:['p','z'],dz2:['d','z²'],dxy:['d','xy'],dxz:['d','xz'],dyz:['d','yz'],dx2:['d','x²−y²']};
+const ELEC={};const ekey=(n,l,m)=>n+','+l+','+m;
+const ICON={};
+function orbIcon(a,px){const k=a+'_'+px+(C.dark?'d':'l');if(ICON[k])return ICON[k];const c=document.createElement('canvas');c.width=c.height=px*2;const g=c.getContext('2d');g.scale(2,2);
+  const v=[.9,.5,.75],vl=Math.hypot(...v),z=v.map(x=>x/vl),up=[0,0,1],xc=[up[1]*z[2]-up[2]*z[1],up[2]*z[0]-up[0]*z[2],up[0]*z[1]-up[1]*z[0]],xl=Math.hypot(...xc),X=xc.map(q=>q/xl),Y=[z[1]*X[2]-z[2]*X[1],z[2]*X[0]-z[0]*X[2],z[0]*X[1]-z[1]*X[0]];
+  const A=ANG[a],l=a==='s'?0:a[0]==='p'?1:2,P=[];
+  for(let i=0;i<=36;i++){const th=Math.PI*i/36;for(let j=0;j<72;j++){const ph=2*Math.PI*j/72,d=[Math.sin(th)*Math.cos(ph),Math.sin(th)*Math.sin(ph),Math.cos(th)];const am=A(...d);
+    const r=l===0?1:l===1?Math.pow(Math.abs(am),2.5):Math.abs(am);if(r<.04)continue;const p=d.map(q=>q*r);P.push([p[0]*X[0]+p[1]*X[1]+p[2]*X[2],p[0]*Y[0]+p[1]*Y[1]+p[2]*Y[2],p[0]*z[0]+p[1]*z[1]+p[2]*z[2],am]);}}
+  P.sort((a,b)=>a[2]-b[2]);const sc=px*.4,cx=px/2,cy=px/2,cp=C.pos,cn=C.neg;
+  g.strokeStyle=C.line;g.lineWidth=.8;
+  for(const q of P){g.globalAlpha=.55+.45*(q[2]*.5+.5);g.fillStyle=q[3]<0&&l>0?cn:cp;g.beginPath();g.arc(cx+q[0]*sc,cy-q[1]*sc,px*.05,0,7);g.fill();}
+  g.globalAlpha=1;return ICON[k]=c;}
+let QHIT=[];window.__qhit=()=>QHIT;
+function drawQn(){const n=QN.n,{g,w,h}=fit($('cvQn'),.07*n+.14,150+70*n,150+104*n);
+  g.fillStyle=C.panel;g.fillRect(0,0,w,h);QHIT=[];
+  const x0=Math.min(64,w*.1),x1=Math.min(x0+92,w*.25),x2=x1+40;
+  const ty=30,rowH=clamp((h-ty-30)/n,56,104),ncy=ty+rowH*n/2,nr=Math.min(30,rowH*.45);
   g.fillStyle=C.accent;g.beginPath();g.arc(x0,ncy,nr,0,7);g.fill();
-  text(g,'n＝'+n,x0,ncy-9,'#fff',15,'center',700);
+  text(g,'n＝'+n,x0,ncy-8,'#fff',15,'center',700);
   text(g,SHELL[n]+' 殼層',x0,ncy+10,'#fff',12,'center',600);
-  text(g,'主殼層',x0,16,C.muted,12,'center',700);
-  text(g,'副殼層 (ℓ)',x1+10,16,C.muted,12,'center',700);
-  text(g,'軌域 (m'+'ℓ'+')',Math.min(w-10,x2+140),16,C.muted,12,'left',700);
+  text(g,'主殼層',x0,14,C.muted,12,'center',700);
+  text(g,'副殼層 (ℓ)',x1+4,14,C.muted,12,'center',700);
+  text(g,'軌域：點一格看形狀'+(QN.fill?'、填電子':''),x2+8,14,C.muted,12,'left',700);
   for(let l=0;l<n;l++){const y=ty+rowH*(l+.5);
     const col=C[SUBC[l]],on=l===QN.l;
-    line(g,x0+nr,ncy,x1-26,y,C.line,on?2:1.2);
-    rrect(g,x1-26,y-14,52,28,8,on?col:'transparent',col,on?2:1.4);
+    line(g,x0+nr,ncy,x1-24,y,C.line,on?2:1.2);
+    rrect(g,x1-24,y-14,48,28,8,on?col:'transparent',col,on?2:1.4);
     text(g,n+SUB[l],x1,y,on?'#fff':col,14,'center',700,true);
-    const cnt=2*l+1,bw=Math.min(34,(w-x2-18)/Math.max(5,cnt)-4);
-    const tot=cnt*(bw+4)-4,bx=x2+6;
-    for(let i=0;i<cnt;i++){const mv=i-l,px=bx+i*(bw+4),sel=on&&mv===QN.m;
-      rrect(g,px,y-14,bw,28,5,sel?C.accent:C.panel,sel?C.accent:C.boxl,sel?2:1.4);
-      text(g,sel?msgn(mv)+(QN.s>0?' ↑':' ↓'):msgn(mv),px+bw/2,y,sel?'#fff':C.muted,sel?12:11,'center',sel?700:600,true);}
-    const tx=bx+tot+10;
-    if(w-tx>170)text(g,`ℓ＝${l}　${cnt} 個軌域　可容納 ${2*cnt} 個電子`,tx,y,on?C.ink:C.muted,12,'left',on?700:500);
-    else if(w-tx>58)text(g,`${cnt} 個軌域`,tx,y,on?C.ink:C.muted,11,'left',on?700:500);}
+    const cnt=2*l+1,bh=Math.min(rowH-10,96),bw=clamp((w-x2-16)/cnt-5,30,bh*.86);
+    const bx=x2+6;let ne=0;
+    for(let i=0;i<cnt;i++){const mv=i-l,px=bx+i*(bw+5),sel=on&&mv===QN.m,e=ELEC[ekey(n,l,mv)]||0;ne+=e;
+      rrect(g,px,y-bh/2,bw,bh,7,sel?C['accent-soft']:C.panel,sel?C.accent:C.boxl,sel?2.6:1.3);
+      const rk=realKey(l,mv),isz=Math.min(bw-4,bh-24);
+      if(rk){const ic=orbIcon(rk,Math.round(isz));g.drawImage(ic,px+(bw-isz)/2,y-bh/2+2,isz,isz);const nm=RNAME[rk];
+        if(l>0&&bw>=40){text(g,nm[0],px+4,y-bh/2+10,C.ink,11,'left',700,true);text(g,nm[1],px+11,y-bh/2+13,C.ink,9,'left',700,true);}}
+      else text(g,'f',px+bw/2,y-6,col,20,'center',700,true);
+      text(g,msgn(mv),px+bw/2,y+bh/2-9,sel?C.accent:C.muted,11,'center',700,true);
+      if(e){const ar=e===2?'↑↓':(QN.s>0||QN.fill?'↑':'↓');text(g,ar,px+bw-4,y+bh/2-22,C.red,e===2?15:17,'right',800);}
+      else if(sel&&!QN.fill)text(g,QN.s>0?'↑':'↓',px+bw-4,y+bh/2-22,C.accent,17,'right',800);
+      QHIT.push({x:px,y:y-bh/2,w:bw,h:bh,l,m:mv});}
+    const tx=bx+cnt*(bw+5)+4;
+    if(w-tx>150)text(g,`ℓ＝${l}　${cnt} 個軌域${QN.fill?`　${ne}/${2*cnt}`:'　可容納 '+2*cnt+' 個電子'}`,tx,y,on?C.ink:C.muted,12,'left',on?700:500);
+    else if(w-tx>40)text(g,QN.fill?`${ne}/${2*cnt}`:`${cnt} 個`,tx,y,on?C.ink:C.muted,11,'left',on?700:500);}
   text(g,w<560?`${n} 種副殼層・${n*n} 軌域・最多 ${2*n*n} 電子`:`這個 n：${n} 種副殼層、${n*n} 個軌域、最多 ${2*n*n} 個電子`,
-    w-10,ty+rowH*n+16,C.ink,w<560?12:13,'right',700);}
+    w-10,h-10,C.ink,w<560?12:13,'right',700);}
+/* 點格子 */
+$('cvQn').addEventListener('click',e=>{const r=$('cvQn').getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;const hit=QHIT.find(q=>x>=q.x&&x<=q.x+q.w&&y>=q.y&&y<=q.y+q.h);if(!hit)return;
+  QN.l=hit.l;QN.m=hit.m;if(QN.fill){const k=ekey(QN.n,hit.l,hit.m);ELEC[k]=((ELEC[k]||0)+1)%3;}
+  buildQnSegs();qnTab();qnSay();q3Build();fillSay();kick();});
+$('qnFill').addEventListener('change',e=>{QN.fill=e.target.checked;q3Build();fillSay();kick();});
+$('qnClr').addEventListener('click',()=>{Object.keys(ELEC).forEach(k=>delete ELEC[k]);q3Build();fillSay();kick();});
+function fillSay(){const n=QN.n;if(!QN.fill){$('qnFillSay').textContent='';return;}let tot=0,un=0;const warn=[];
+  for(let l=0;l<n;l++){const es=[];for(let m=-l;m<=l;m++)es.push(ELEC[ekey(n,l,m)]||0);tot+=es.reduce((a,b)=>a+b,0);un+=es.filter(e=>e===1).length;
+    if(es.includes(2)&&es.includes(0))warn.push(`${n}${SUB[l]} 還有空的軌域就先成對了，違反<b>洪德定則</b>（同一副殼層要先一格一個、自旋同向，填滿一輪才成對）`);}
+  $('qnFillSay').innerHTML=`n＝${n} 這層：${tot} 個電子、未成對 ${un} 個。`+(warn.length?'<span style="color:var(--red)">'+warn.join('；')+'</span>':'　每一格最多 2 個電子，且自旋相反（包立不相容原理）。');}
+/* 右邊的立體圖 */
+let V4=null;const Q3COL=['#e8590c','#1c7ed6','#2f9e44','#ae3ec9','#f08c00'];
+function orbKey(n,l,a){return Object.keys(ORB).find(k=>ORB[k].n===n&&ORB[k].l===l&&ORB[k].a===a)||Object.keys(ORB).filter(k=>ORB[k].l===l&&ORB[k].a===a).sort((x,y)=>ORB[y].n-ORB[x].n)[0];}
+function q3Build(){if(!V4)return;const g=V4.root;clearG(g);V4.labels=[];const n=QN.n,lw=C.dark?'#dee2e6':'#343a40';let R=6,cap='';
+  const list=[];if(QN.fill){for(let l=0;l<n;l++)for(let m=-l;m<=l;m++)if(ELEC[ekey(n,l,m)])list.push([l,m]);}
+  if(QN.fill&&list.length){list.forEach(([l,m],i)=>{const a=realKey(l,m);if(!a)return;const k=orbKey(n,l,a);if(!k)return;R=Math.max(R,ORB[k].R);const ms=lobeMesh(k,Q3COL[i%5]);if(l===0){ms.material.opacity=.18;ms.material.depthWrite=false;ms.renderOrder=-1;}g.add(ms);});
+    cap=`<b>有電子的軌域</b>（n＝${n}）：`+list.map(([l,m])=>{const a=realKey(l,m);return a?n+RNAME[a][0]+'<sub>'+RNAME[a][1]+'</sub>':n+'f';}).join('、');}
+  else{const a=realKey(QN.l,QN.m);const k=a&&orbKey(n,QN.l,a);
+    if(k){R=ORB[k].R;g.add(lobeMesh(k,null));const nm=RNAME[a];
+      cap=`<b>n＝${n}, ℓ＝${QN.l}, m<sub>ℓ</sub>＝${msgn(QN.m)}</b> → ${n}${SUB[QN.l]}`+(QN.l?`，畫成 ${n}${nm[0]}<sub>${nm[1]}</sub>`:'')+
+        (ORB[k].n!==n?`<br><span style="color:var(--muted)">（形狀和 ${ORB[k].n}${SUB[QN.l]} 相同，只是比較大）</span>`:'')+
+        (QN.l>0?`<br><span style="color:var(--muted)">${QN.m===0?'m＝0 和 '+nm[0]+'<sub>'+nm[1]+'</sub> 一一對應':'m＝±'+Math.abs(QN.m)+' 兩個組合成 '+(QN.l===1?'p<sub>x</sub>、p<sub>y</sub>':Math.abs(QN.m)===1?'d<sub>xz</sub>、d<sub>yz</sub>':'d<sub>xy</sub>、d<sub>x²−y²</sub>')+'，不是一對一'}</span>`:'');}
+    else cap=`<b>${n}f</b>：f 軌域形狀比較複雜，高中不考，這裡不畫。`;}
+  $('qnCap').innerHTML=cap;
+  const L=R*1.08;[[new THREE.Vector3(L,0,0),'x'],[new THREE.Vector3(0,L,0),'y'],[new THREE.Vector3(0,0,L),'z']].forEach(([v,nm])=>{const ge=new THREE.BufferGeometry().setFromPoints([v.clone().negate(),v]);
+    g.add(new THREE.Line(ge,new THREE.LineBasicMaterial({color:lw,transparent:true,opacity:.45})));const sp=mkLabel(nm,lw,R*.1);sp.position.copy(v).multiplyScalar(1.12);g.add(sp);V4.labels.push({sp,dir:v.clone().normalize(),len:L});});
+  const t=Math.tan(V4.cam.fov*Math.PI/360),d=Math.max(R*1.2/t,R*1.2/(t*Math.max(.5,V4.cam.aspect)))*1.05;V4.ctl.setView([.9,.5,.75],[0,0,1],d);kick();}
 const MORD=[];
 (()=>{for(let s=1;s<=9;s++)for(let l=0;l<=3;l++){const n=s-l;if(n>=1&&n>l&&n<=7)MORD.push([n,l]);}
   MORD.sort((a,b)=>(a[0]+a[1])-(b[0]+b[1])||a[0]-b[0]);})();
@@ -945,7 +1005,7 @@ function qnTab(){const rows=[];
       +`<td>${l===0?n*n:''}</td><td>${l===0?2*n*n:''}</td></tr>`);}
   $('qnTab').innerHTML='<thead><tr><th>n</th><th>主殼層</th><th>ℓ</th><th>副殼層</th><th>m<sub>ℓ</sub></th>'
     +'<th>軌域數</th><th>電子數</th><th>n² 軌域</th><th>2n² 電子</th></tr></thead><tbody>'+rows.join('')+'</tbody>';}
-function qnSay(){const{n,l,m,s}=QN,[ok,why]=qnCheck(n,l,m,s===1?.5:-.5);
+function qnSay(){if(V4)setTimeout(()=>{q3Build();fillSay();},0);const{n,l,m,s}=QN,[ok,why]=qnCheck(n,l,m,s===1?.5:-.5);
   $('qnSay').innerHTML=ok?`（${n}, ${l}, ${msgn(m)}, ${half(s)}）<b style="color:var(--green)">可以存在</b>：`
       +`這是 <b>${n}${SUB[l]}</b> 其中一個軌域（共 ${2*l+1} 個方向）裡、自旋 ${half(s)} 的那一個電子。`
       +`（${n}, ${l}, ${msgn(m)}）決定軌域，加上 m<sub>s</sub> 才決定電子。`
@@ -1147,7 +1207,8 @@ function loop(t){const dt=Math.min(.05,(t-last)/1000||0);last=t;
         VO.ctl.update();if(need){VO.root.updateMatrixWorld();placeLabels(VO);VO.ren.setClearColor(C.panel);VO.ren.render(VO.scene,VO.cam);}}
       need=false;
       if(OV.lay!=='3d'){const pw=$('cvO2').parentElement.clientWidth;if(pw&&pw!==OV.w2)OV.d2=true;if(pw&&OV.d2)drawO2();}}}
-  else if(BENCH==='qn'){if(need){drawQn();drawEn();need=false;}}
+  else if(BENCH==='qn'){if(V4){const w0=V4.w,h0=V4.h;sizeView(V4,.95,300,560);if(V4.w!==w0||V4.h!==h0){need=true;q3Build();}V4.ctl.update();}
+    if(need){drawQn();drawEn();if(V4){V4.root.updateMatrixWorld();placeLabels(V4);V4.ren.setClearColor(C.panel);V4.ren.render(V4.scene,V4.cam);}need=false;}}
   requestAnimationFrame(loop);}
 function showBench(v){BENCH=v;
   ['cloud','shape','mix','qn','cfg'].forEach(k=>$('b-'+k).hidden=(k!==v));
@@ -1156,7 +1217,7 @@ function showBench(v){BENCH=v;
   if(v==='shape'){sizeView(V3,.52,320,660);fitCam();}
   if(v==='mix'){ovInit();ovBuild();ovSay();}
   if(v==='cfg')drawCfg();
-  if(v==='qn'){buildQnSegs();qnTab();qnSay();}
+  if(v==='qn'){buildQnSegs();qnTab();qnSay();if(!V4){V4=makeView($('cvQ3'));V4.ren.setClearColor(C.panel);sizeView(V4,.95,300,560);}q3Build();fillSay();}
   need=true;}
 segOn($('benchSeg'),showBench);
 
@@ -1202,9 +1263,9 @@ $('ovAx').onchange=e=>{OV.ax=e.target.checked;ovBuild();};
 $('ovReset').onclick=()=>{ovReset2();ovFit();};
 
 /* --- 4 --- */
-$('qnN').oninput=e=>{QN.n=+e.target.value;$('qnNo').textContent=QN.n;buildQnSegs();qnTab();qnSay();kick();};
-segOn($('qnL'),v=>{QN.l=+v;if(Math.abs(QN.m)>QN.l)QN.m=0;buildQnSegs();qnTab();qnSay();kick();});
-segOn($('qnM'),v=>{QN.m=+v;segSet($('qnM'),v);qnSay();kick();});
+$('qnN').oninput=e=>{QN.n=+e.target.value;$('qnNo').textContent=QN.n;buildQnSegs();qnTab();qnSay();q3Build();fillSay();kick();};
+segOn($('qnL'),v=>{QN.l=+v;if(Math.abs(QN.m)>QN.l)QN.m=0;buildQnSegs();qnTab();qnSay();q3Build();kick();});
+segOn($('qnM'),v=>{QN.m=+v;segSet($('qnM'),v);qnSay();q3Build();kick();});
 segOn($('qnS'),v=>{QN.s=+v;segSet($('qnS'),v);qnSay();kick();});
 segOn($('qnE'),v=>{QN.mode=v;segSet($('qnE'),v);kick();});
 $('qnNo').textContent=QN.n;
