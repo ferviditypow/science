@@ -1,0 +1,537 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>核能：核反應、核分裂與核融合</title>
+<meta name="description" content="四個實驗台：核反應式與衰變、核分裂連鎖反應與控制棒、核能電廠與停機後的冷卻、質能互換 E＝mc²。">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="自然科模擬動畫">
+<meta property="og:title" content="核能：核反應、核分裂與核融合">
+<meta property="og:description" content="核反應式、連鎖反應、核能電廠、質能互換。">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700;900&display=swap">
+<link rel="stylesheet" href="../shared/ui.css">
+<link rel="stylesheet" href="../shared/kit.css">
+<style>
+:root{--pr:#e03131;--nt:#adb5bd;--fast:#f59f00;--slow:#1c7ed6;--rod:#495057;--water:#d0ebff;--steam:#e9ecef;--hot:#ff922b;--fuel:#f08c00}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--pr:#ff6b6b;--nt:#868e96;--fast:#ffd43b;--slow:#74c0fc;--rod:#ced4da;--water:#16324a;--steam:#343a40;--hot:#ffa94d;--fuel:#ffa94d}}
+:root[data-theme="dark"]{--pr:#ff6b6b;--nt:#868e96;--fast:#ffd43b;--slow:#74c0fc;--rod:#ced4da;--water:#16324a;--steam:#343a40;--hot:#ffa94d;--fuel:#ffa94d}
+.eqn{font:600 1.55rem/1.5 var(--f-mono);text-align:center;padding:8px 4px;overflow-x:auto;white-space:nowrap}
+.nu{display:inline-flex;align-items:center;margin:0 .12em}
+.nu .az{display:inline-flex;flex-direction:column;align-items:flex-end;font-size:.55em;line-height:1.05;margin-right:.08em}
+.nu .az span:first-child{color:var(--accent)}.nu .az span:last-child{color:var(--blue)}
+.nu.q{border:2px dashed var(--accent);border-radius:8px;padding:0 .3em;color:var(--accent)}
+.sum{display:grid;grid-template-columns:auto 1fr 1fr;gap:4px 12px;font-family:var(--f-mono);font-size:1rem;align-items:baseline;margin-top:6px}
+.sum b{font-family:var(--f-body);font-size:.9rem}
+.res{font:600 2rem/1.3 var(--f-mono);text-align:center;margin:4px 0}
+.chain{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:.95rem}
+.chain span{border:1.5px solid var(--line);border-radius:8px;padding:5px 9px;background:var(--panel)}
+.chain span.on{border-color:var(--accent);background:var(--accent-soft);font-weight:700}
+.chain i{font-style:normal;color:var(--muted)}
+.warn{color:var(--red);font-weight:700}
+@media (max-width:560px){.eqn{font-size:1.05rem}.res{font-size:1.5rem}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <div class="eyebrow"><a href="../">自然科模擬動畫</a> · 高1 物理 · 能量 · <a href="../energy/">功與能</a> · <a href="../quantum/">量子現象</a></div>
+      <h1>核能：核反應、核分裂與核融合</h1>
+    </div>
+    <p>四個實驗台：寫核反應式、算衰變次數；用中子引發鈾-235 分裂，看控制棒和緩速劑怎麼控制連鎖反應；核能電廠怎麼發電、停機後為什麼還要冷卻；用 E＝mc² 算質量損失放出的能量。</p>
+  </header>
+
+  <nav class="panel benchbar" aria-label="實驗台">
+    <span class="tlabel">實驗台</span>
+    <span class="seg" id="benchSeg" role="group">
+      <button data-v="eq" aria-pressed="true"><span class="n">1</span>核反應式與衰變</button>
+      <button data-v="chain" aria-pressed="false"><span class="n">2</span>核分裂連鎖反應</button>
+      <button data-v="plant" aria-pressed="false"><span class="n">3</span>核能電廠</button>
+      <button data-v="emc" aria-pressed="false"><span class="n">4</span>質能互換 E＝mc²</button>
+    </span>
+  </nav>
+
+  <!-- ============ 1 核反應式 ============ -->
+  <section class="bench" id="b-eq">
+    <section class="panel">
+      <div class="tl" id="eqList"></div>
+      <div class="toolbar" style="margin-top:8px">
+        <button class="btn primary" id="eqPlay">▶ 播放反應</button>
+        <label class="tog"><input type="checkbox" id="eqQuiz"> 出題：藏一個</label>
+        <button class="btn" id="eqNew" hidden>換一題</button>
+        <button class="btn" id="eqShow" hidden>看答案</button>
+      </div>
+    </section>
+    <div class="grid2">
+      <section class="panel"><div class="cbox"><canvas class="cv" id="cvEq" aria-label="核反應動畫"></canvas></div>
+        <div class="legend"><span><b style="background:var(--pr)"></b>質子</span><span><b style="background:var(--nt)"></b>中子</span><span><b style="background:var(--slow)"></b>電子（β 射線）</span></div></section>
+      <section class="panel box"><h3 id="eqTitle">—</h3>
+        <div class="eqn" id="eqEq"></div>
+        <div class="sum" id="eqSum"></div>
+        <p class="mini" id="eqNote"></p>
+      </section>
+    </div>
+    <div class="verdict" id="eqSay"></div>
+    <div class="grid2 even">
+      <section class="panel box"><h3>衰變次數計算</h3>
+        <div class="toolbar"><span class="tlabel">從</span><span class="seg" id="dcFrom"><button data-v="U238" aria-pressed="true">鈾-238</button><button data-v="U235">鈾-235</button><button data-v="Th232">釷-232</button></span></div>
+        <div class="toolbar"><div class="slider"><span class="tlabel">α 衰變</span><input type="range" id="dcA" min="0" max="10" value="0"><output id="dcAo"></output></div></div>
+        <div class="toolbar"><div class="slider"><span class="tlabel">β 衰變</span><input type="range" id="dcB" min="0" max="10" value="0"><output id="dcBo"></output></div></div>
+        <div class="res" id="dcRes"></div>
+        <p id="dcF" style="font-family:var(--f-mono);font-size:.95rem"></p>
+        <div class="toolbar"><button class="btn" id="dcGo">直接算到最後的鉛</button></div>
+      </section>
+      <section class="panel box"><h3>三種衰變</h3>
+        <table class="tb">
+          <tr><th></th><th>放出</th><th>質量數</th><th>原子序</th></tr>
+          <tr><td>α 衰變</td><td>⁴₂He（氦原子核）</td><td>−4</td><td>−2</td></tr>
+          <tr><td>β 衰變</td><td>⁰₋₁e（電子）</td><td>不變</td><td>＋1</td></tr>
+          <tr><td>γ 衰變</td><td>γ 射線（電磁波）</td><td>不變</td><td>不變</td></tr>
+        </table>
+        <ul style="margin-top:10px">
+          <li>核反應前後<b>質量數總和</b>相等、<b>原子序（電荷）總和</b>相等。</li>
+          <li>β 衰變放出的電子不是原本繞核的電子，而是原子核裡一個<b>中子變成質子</b>時放出來的。</li>
+          <li>穿透力：α 最弱（一張紙擋得住）、β 中等（幾毫米鋁板）、γ 最強（要厚鉛板或混凝土）。</li>
+        </ul>
+      </section>
+    </div>
+  </section>
+
+  <!-- ============ 2 核分裂連鎖反應 ============ -->
+  <section class="bench" id="b-chain" hidden>
+    <section class="panel">
+      <div class="tl" id="chList"></div>
+      <div class="toolbar" style="margin-top:8px">
+        <button class="btn primary" id="chRun">⏸ 暫停</button>
+        <button class="btn" id="chFire">射入一個中子</button>
+        <button class="btn" id="chReset">⟲ 重放燃料</button>
+        <label class="tog"><input type="checkbox" id="chSlow"> 放慢</label>
+      </div>
+      <div class="toolbar">
+        <span class="tlabel">鈾-235 比例</span><span class="seg" id="chEn"><button data-v="lo">低</button><button data-v="mid" aria-pressed="true">中（核電燃料）</button><button data-v="hi">高（原子彈）</button></span>
+        <label class="tog"><input type="checkbox" id="chMod" checked> 緩速劑（水）</label>
+        <label class="tog"><input type="checkbox" id="chAuto" checked> 自動調整控制棒</label>
+        <label class="tog"><input type="checkbox" id="chFill" checked> 持續補充燃料</label>
+      </div>
+      <div class="toolbar"><div class="slider"><span class="tlabel">控制棒插入</span><input type="range" id="chRod" min="0" max="100" value="60"><output id="chRodo"></output></div></div>
+    </section>
+    <div class="grid2 wide">
+      <section class="panel"><div class="cbox"><canvas class="cv" id="cvCh" aria-label="核分裂連鎖反應"></canvas></div>
+        <div class="legend"><span><b style="background:var(--fuel)"></b>鈾-235</span><span><b style="background:var(--nt)"></b>鈾-238</span><span><b style="background:var(--fast)"></b>快中子</span><span><b style="background:var(--slow)"></b>慢中子</span><span><b style="background:var(--rod)"></b>控制棒</span></div>
+        <p class="hint">畫面上鈾-235 的比例有放大。真實的核電燃料只含 3～5% 鈾-235，原子彈要 90% 以上。</p></section>
+      <section class="panel box"><h3>反應狀態</h3>
+        <dl class="fk">
+          <dt>累計核分裂</dt><dd id="chN">0</dd>
+          <dt>每秒核分裂</dt><dd class="big" id="chR">0</dd>
+          <dt>飛行中的中子</dt><dd id="chNs">0</dd>
+          <dt>每次分裂留下幾個「有用」的中子</dt><dd id="chK">—</dd>
+          <dt>狀態</dt><dd id="chSt">—</dd>
+        </dl>
+        <canvas class="cv" id="cvChG" style="margin-top:10px" aria-label="每秒核分裂次數對時間"></canvas>
+        <p class="mini">每秒核分裂次數（過去 20 秒）</p>
+      </section>
+    </div>
+    <div class="verdict" id="chSay"></div>
+    <div class="grid2">
+      <section class="panel"><p class="ptitle">緩速劑：中子撞誰減速最多 <small>一維彈性碰撞</small></p>
+        <div class="toolbar"><span class="tlabel">撞上</span><span class="seg" id="mdT"><button data-v="1" aria-pressed="true">氫（水）</button><button data-v="2">氘（重水）</button><button data-v="12">碳（石墨）</button><button data-v="207">鉛</button></span></div>
+        <div class="cbox"><canvas class="cv" id="cvMd" aria-label="中子與原子核的彈性碰撞"></canvas></div></section>
+      <section class="panel box"><h3>連鎖反應怎麼控制</h3>
+        <ul>
+          <li><b>慢中子</b>比較容易被鈾-235 吸收而引發分裂；分裂產生的卻是<b>快中子</b>，所以要用<b>緩速劑</b>（水、重水、石墨）讓它慢下來。</li>
+          <li>中子和質量差不多的原子核碰撞，速度交換得最多，減速最快：氫最好，鉛幾乎沒效果（只會彈回來）。</li>
+          <li><b>控制棒</b>（硼、鎘）會吸收中子。插得越深，留下來引發下一次分裂的中子越少。</li>
+          <li>每次分裂平均放出 2～3 個中子。右邊的數字就是平均有幾個再引發下一次分裂：剛好 1 個 → <b>臨界</b>（穩定發電）；多於 1 個 → <b>超臨界</b>（急速增加）；少於 1 個 → 反應逐漸停止。</li>
+        </ul>
+      </section>
+    </div>
+  </section>
+
+  <!-- ============ 3 核能電廠 ============ -->
+  <section class="bench" id="b-plant" hidden>
+    <section class="panel">
+      <div class="toolbar">
+        <div class="slider"><span class="tlabel">控制棒插入</span><input type="range" id="plRod" min="0" max="100" value="40"><output id="plRodo"></output></div>
+        <button class="btn primary" id="plScram">緊急停機（控制棒全插入）</button>
+        <label class="tog"><input type="checkbox" id="plPump" checked> 冷卻水泵運轉</label>
+        <button class="btn" id="plReset">⟲ 恢復正常運轉</button>
+      </div>
+    </section>
+    <div class="grid2 wide">
+      <section class="panel"><div class="cbox"><canvas class="cv" id="cvPl" aria-label="核能電廠示意圖"></canvas></div>
+        <div class="chain" id="plChain" style="margin-top:8px"></div></section>
+      <section class="panel box"><h3>電廠數據</h3>
+        <dl class="fk">
+          <dt>核分裂產生的熱</dt><dd id="plF"></dd>
+          <dt>衰變熱（分裂產物）</dt><dd id="plD"></dd>
+          <dt>發電功率</dt><dd class="big" id="plE"></dd>
+          <dt>爐心溫度</dt><dd id="plT"></dd>
+          <dt>爐內水位</dt><dd id="plW"></dd>
+          <dt id="plClkL">運轉中</dt><dd id="plClk"></dd>
+        </dl>
+        <p class="mini">熱功率滿載約 3000 MW；約三分之一轉成電能，其餘的熱由海水帶走。</p>
+      </section>
+    </div>
+    <div class="verdict" id="plSay"></div>
+    <div class="grid2 even">
+      <section class="panel box"><h3>為什麼停機後還要一直冷卻</h3>
+        <ul>
+          <li>控制棒全部插入後，核分裂幾乎立刻停止；但燃料裡的<b>分裂產物</b>還在進行放射性衰變，持續放熱（衰變熱）。</li>
+          <li>衰變熱剛停機時約是原本的 6～7%，一天後仍有約 0.5%，要好幾個月才降得夠低。</li>
+          <li>水泵一停，爐心的水會被燒乾，燃料護套（鋯合金）在高溫下和水蒸氣反應產生<b>氫氣</b>，氫氣累積可能爆炸，造成放射性物質外洩。</li>
+          <li>2011 年福島核災：地震後反應爐已經自動停機，但<b>海嘯淹沒備用發電機</b>，冷卻水泵失去電力，才釀成爐心熔毀和氫爆。核電廠<b>不會像原子彈一樣核爆</b>。</li>
+        </ul>
+      </section>
+      <section class="panel box"><h3>和火力發電比較</h3>
+        <table class="tb">
+          <tr><th></th><th>核能電廠</th><th>火力電廠</th></tr>
+          <tr><td>熱的來源</td><td>鈾-235 核分裂</td><td>煤、天然氣燃燒</td></tr>
+          <tr><td>後面的流程</td><td colspan="2">水 → 水蒸氣 → 推動渦輪機 → 發電機（電磁感應）</td></tr>
+          <tr><td>二氧化碳</td><td>發電時幾乎沒有</td><td>大量排放</td></tr>
+          <tr><td>主要問題</td><td>放射性廢料、核災風險</td><td>溫室氣體、空氣汙染</td></tr>
+        </table>
+      </section>
+    </div>
+  </section>
+
+  <!-- ============ 4 質能互換 ============ -->
+  <section class="bench" id="b-emc" hidden>
+    <section class="panel">
+      <div class="toolbar"><span class="tlabel">反應</span><span class="seg" id="emR"><button data-v="fis" aria-pressed="true">鈾-235 核分裂</button><button data-v="fus">氘氚核融合</button></span></div>
+    </section>
+    <div class="grid2">
+      <section class="panel"><div class="cbox"><canvas class="cv" id="cvEm" aria-label="反應前後的質量比較"></canvas></div></section>
+      <section class="panel box"><h3 id="emTitle">—</h3>
+        <div class="eqn" id="emEq" style="font-size:1.15rem"></div>
+        <table class="tb" id="emTb"></table>
+        <p id="emF" style="font-family:var(--f-mono);font-size:.95rem;margin-top:8px"></p>
+      </section>
+    </div>
+    <div class="grid2 even">
+      <section class="panel box"><h3>質量損失換算成能量</h3>
+        <div class="toolbar"><span class="seg" id="emPre"><button data-v="0.001">1 毫克</button><button data-v="1" aria-pressed="true">1 公克</button><button data-v="2.5">2.5 公克</button></span></div>
+        <div class="toolbar"><div class="slider"><span class="tlabel">質量損失</span><input type="range" id="emM" min="-3" max="1" step="0.01" value="0"><output id="emMo"></output></div></div>
+        <p id="emCalc" style="font-family:var(--f-mono);font-size:1rem"></p>
+        <dl class="fk" id="emEqv"></dl>
+      </section>
+      <section class="panel box"><h3>每公斤燃料放出的能量</h3>
+        <canvas class="cv" id="cvEb" aria-label="各種燃料每公斤放出的能量"></canvas>
+        <p class="mini">橫軸是對數刻度：每一格差 10 倍。核反應比燃燒多出大約一百萬倍以上。</p>
+      </section>
+    </div>
+    <div class="verdict" id="emSay"></div>
+    <section class="panel box"><h3>核分裂和核融合比較</h3>
+      <table class="tb">
+        <tr><th></th><th>核分裂</th><th>核融合</th></tr>
+        <tr><td>反應</td><td>重的原子核（鈾-235）被中子撞擊，分裂成兩個較輕的原子核</td><td>輕的原子核（氫的同位素氘、氚）結合成較重的原子核（氦）</td></tr>
+        <tr><td>條件</td><td>慢中子撞擊，可以在常溫進行</td><td>上億度高溫，原子核才能克服正電互斥而靠近</td></tr>
+        <tr><td>例子</td><td>核能電廠、原子彈</td><td>太陽與恆星、氫彈</td></tr>
+        <tr><td>每公斤燃料的能量</td><td>大</td><td>更大（約 4 倍以上）</td></tr>
+        <tr><td>放射性廢料</td><td>多，半衰期很長</td><td>很少</td></tr>
+        <tr><td>發電現況</td><td>已經商業運轉</td><td>還在研究，尚未能穩定發電</td></tr>
+        <tr><td>共同點</td><td colspan="2">反應後總質量變少，減少的質量依 E＝Δm c² 變成能量；質量數與原子序守恆</td></tr>
+      </table>
+    </section>
+  </section>
+
+  <div class="notes">
+    <div><h2>守恆的是什麼</h2><p>核反應前後<b>質量數</b>和<b>原子序（電荷）</b>守恆，但<b>總質量不守恆</b>：產物的質量總和比反應物少一點，少掉的質量變成能量。化學反應只是電子重新排列，原子核不變，所以元素種類不會改變；核反應會把一種元素變成另一種元素。</p></div>
+    <div><h2>E＝mc² 的單位</h2><p>質量要用<b>公斤</b>、光速 3×10⁸ m/s，算出來是焦耳。1 公克＝10⁻³ 公斤，1 毫克＝10⁻⁶ 公斤。原子層級常用 1 u 的質量對應 931 MeV 的能量，1 eV＝1.6×10⁻¹⁹ J。</p></div>
+    <div><h2>輻射劑量</h2><p>人體吸收輻射的影響用<b>西弗（Sv）</b>表示。臺灣每人每年接受的天然背景輻射約 1.6 毫西弗；法規規定一般民眾每年接受的人工輻射不得超過 1 毫西弗。毫西弗是西弗的千分之一。</p></div>
+    <div><h2>常見誤解</h2><p>核電廠燃料的鈾-235 比例太低，<b>不可能像原子彈一樣爆炸</b>；核災是冷卻失敗造成的過熱、氫爆與輻射外洩。鈾-238 不容易分裂，核電廠用的是鈾-235。中子<b>越慢</b>越容易引發分裂，不是越快越好。</p></div>
+  </div>
+</div>
+<script src="../shared/site.js"></script>
+<script src="../shared/kit.js"></script>
+<script>
+(()=>{
+const {$,clamp,TAU,C,fit,segSet,segOn,text,line,arrow,ball,rrect,nf,sci,rnd,pick}=KIT;
+const B=KIT.benches(['eq','chain','plant','emc'],['pr','nt','fast','slow','rod','water','steam','hot','fuel']);
+const {DRAW,TICK,UI,kick}=B,slider=KIT.slider,tog=KIT.tog;
+
+/* ================= 共用：原子核 ================= */
+const EL={0:['n','中子'],1:['H','氫'],2:['He','氦'],6:['C','碳'],7:['N','氮'],8:['O','氧'],4:['Be','鈹'],36:['Kr','氪'],56:['Ba','鋇'],
+  76:['Os','鋨'],77:['Ir','銥'],78:['Pt','鉑'],79:['Au','金'],80:['Hg','汞'],81:['Tl','鉈'],82:['Pb','鉛'],83:['Bi','鉍'],84:['Po','釙'],85:['At','砈'],86:['Rn','氡'],87:['Fr','鍅'],88:['Ra','鐳'],
+  89:['Ac','錒'],90:['Th','釷'],91:['Pa','鏷'],92:['U','鈾'],93:['Np','錼'],94:['Pu','鈽'],95:['Am','鋂'],96:['Cm','鋦'],97:['Bk','鉳'],98:['Cf','鉲'],99:['Es','鑀'],100:['Fm','鐨'],101:['Md','鍆'],102:['No','鍩']};
+const N=(A,Z,o={})=>Object.assign({A,Z},o);
+const SPC={n:N(1,0,{s:'n',nm:'中子'}),p:N(1,1,{s:'H',nm:'質子'}),a:N(4,2,{s:'He',nm:'α 粒子'}),e:N(0,-1,{s:'e',nm:'電子（β）'})};
+const nuc=(A,Z)=>N(A,Z,{s:EL[Z][0],nm:EL[Z][1]+'-'+A});
+const symHTML=(t,q)=>`<span class="nu${q?' q':''}"><span class="az"><span>${q?'?':t.A}</span><span>${q?'?':t.Z}</span></span>${q?'?':t.s}</span>`;
+/* 核子排列：向日葵螺旋；哪些是質子用固定亂數決定（每次畫都一樣） */
+const PMC={};function pMask(n,Z){const k=n+'/'+Z;if(PMC[k])return PMC[k];let sd=n*7919+Z*104729+13;const rn=()=>(sd=(sd*16807)%2147483647)/2147483647;
+  const idx=[...Array(n).keys()].sort((a,b)=>rn()-.5);const m=new Array(n).fill(false);
+  /* 先打散再挑：讓質子平均分布 */const ord=[...Array(n).keys()].map(i=>[i,rn()]).sort((a,b)=>a[1]-b[1]).map(x=>x[0]);for(let j=0;j<Z;j++)m[ord[j]]=true;return PMC[k]=m;}
+function drawNuc(g,x,y,t,s,alpha=1){g.save();g.globalAlpha*=alpha;
+  if(t.A===0){ball(g,x,y,s*1.1,C.slow,C.panel,2);text(g,'e⁻',x,y+1,{size:Math.max(10,s*1.2),bold:true,col:'#fff',align:'center',base:'middle'});g.restore();return;}
+  const n=t.A,Z=Math.max(0,t.Z),PM=pMask(n,Z);for(let i=n-1;i>=0;i--){const r=s*Math.sqrt(i+.5)*.98,a=i*2.39996;const isP=PM[i];
+    ball(g,x+r*Math.cos(a),y+r*Math.sin(a),s*.92,isP?C.pr:C.nt,'rgba(0,0,0,.25)',1);}
+  g.restore();}
+const nucR=(t,s)=>t.A===0?s*1.2:s*Math.sqrt(t.A)+s;
+function nucLabel(g,x,y,t,size,col=C.ink){const sm=Math.round(size*.62);g.font=`700 ${size}px ${KIT.FONT}`;const w=g.measureText(t.s).width;g.font=`700 ${sm}px ${KIT.FONT}`;
+  const wa=Math.max(g.measureText(String(t.A)).width,g.measureText(String(t.Z)).width);const x0=x-(w+wa+2)/2;
+  text(g,String(t.A),x0+wa,y-size*.55,{size:sm,bold:true,col:C.accent,align:'right'});text(g,String(t.Z),x0+wa,y+sm*.35,{size:sm,bold:true,col:C.blue,align:'right'});
+  text(g,t.s,x0+wa+2,y,{size,bold:true,col});}
+
+/* ================= 1 核反應式 ================= */
+const RX=[
+  {k:'alpha',t:'α 衰變',d:'鈾-238 放出 α 粒子',L:[nuc(238,92)],R:[nuc(234,90),SPC.a],say:'放出一個 α 粒子（氦原子核，2 個質子 2 個中子），質量數少 4、原子序少 2，鈾變成釷。'},
+  {k:'beta',t:'β 衰變',d:'碳-14 放出電子',L:[nuc(14,6)],R:[nuc(14,7),SPC.e],say:'原子核裡一個中子變成質子，同時放出一個電子：質量數不變、原子序加 1，碳變成氮。碳-14 定年就是利用這個衰變。'},
+  {k:'ruth',t:'拉塞福 1919',d:'第一次人工核反應',L:[SPC.a,nuc(14,7)],R:[nuc(17,8),SPC.p],say:'用 α 粒子撞擊氮原子核，得到氧-17 和一個質子：第一次用人工方法把一種元素變成另一種元素。'},
+  {k:'chad',t:'查兌克 1932',d:'發現中子',L:[SPC.a,nuc(9,4)],R:[nuc(12,6),SPC.n],say:'α 粒子撞擊鈹，放出一種不帶電、穿透力很強的粒子，就是中子。'},
+  {k:'fis',t:'核分裂',d:'中子撞擊鈾-235',L:[SPC.n,nuc(235,92)],R:[nuc(141,56),nuc(92,36),SPC.n,SPC.n,SPC.n],say:'鈾-235 吸收一個慢中子後分裂成兩個中等大小的原子核，再放出 3 個中子，這些中子可以繼續撞擊其他鈾-235，形成連鎖反應。'},
+  {k:'fus',t:'核融合',d:'氘＋氚 → 氦',L:[nuc(2,1),nuc(3,1)],R:[nuc(4,2),SPC.n],say:'兩個氫的同位素（氘、氚）在上億度的高溫下融合成氦，放出一個中子。太陽的能量就是來自氫融合成氦。'}];
+const EQ={k:'alpha',t:1,play:false,quiz:false,hide:null,show:false};
+const eqR=()=>RX.find(r=>r.k===EQ.k);
+$('eqList').innerHTML=RX.map(r=>`<button data-v="${r.k}"><b>${r.t}</b><span>${r.d}</span></button>`).join('');
+segOn($('eqList'),v=>{EQ.k=v;EQ.t=0;EQ.play=true;newQ();eqUI();kick();});
+$('eqPlay').addEventListener('click',()=>{EQ.t=0;EQ.play=true;eqUI();kick();});
+tog('eqQuiz',v=>{EQ.quiz=v;newQ();eqUI();});
+$('eqNew').addEventListener('click',()=>{const o=RX.filter(r=>r.k!==EQ.k);EQ.k=pick(o).k;EQ.t=1;newQ();eqUI();kick();});
+$('eqShow').addEventListener('click',()=>{EQ.show=true;eqUI();kick();});
+function newQ(){const r=eqR();EQ.show=false;if(!EQ.quiz){EQ.hide=null;return;}const all=[...r.L.map((t,i)=>['L',i]),...r.R.map((t,i)=>['R',i])].filter(([s,i])=>(s==='L'?r.L:r.R)[i].A>0||true);
+  /* 核分裂的 3 個中子只藏第一個 */
+  const opts=all.filter(([s,i])=>!(r.k==='fis'&&s==='R'&&i>2));EQ.hide=pick(opts);}
+const isHid=(s,i)=>EQ.quiz&&!EQ.show&&EQ.hide&&EQ.hide[0]===s&&EQ.hide[1]===i;
+function eqUI(){const r=eqR();$('eqList').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===EQ.k)));
+  $('eqNew').hidden=$('eqShow').hidden=!EQ.quiz;$('eqTitle').textContent=r.t+'：'+r.d;
+  const side=(arr,s)=>{/* 合併相同粒子 */const out=[];arr.forEach((t,i)=>{const last=out[out.length-1];if(last&&last.t===t&&!isHid(s,i)&&!isHid(s,last.i)){last.c++;}else out.push({t,i,c:1});});
+    return out.map(o=>(o.c>1?`<span style="margin-right:.1em">${o.c}</span>`:'')+symHTML(o.t,isHid(s,o.i))).join(' ＋ ');};
+  $('eqEq').innerHTML=side(r.L,'L')+' → '+side(r.R,'R');
+  const sm=(arr,s,key)=>arr.map((t,i)=>isHid(s,i)?'?':String(t[key])).join(' ＋ ')+(arr.some((t,i)=>isHid(s,i))?'':' ＝ '+arr.reduce((a,t)=>a+t[key],0));
+  $('eqSum').innerHTML=`<b></b><b>反應前</b><b>反應後</b><b style="color:var(--accent)">質量數</b><span>${sm(r.L,'L','A')}</span><span>${sm(r.R,'R','A')}</span><b style="color:var(--blue)">原子序</b><span>${sm(r.L,'L','Z')}</span><span>${sm(r.R,'R','Z')}</span>`;
+  $('eqNote').textContent=EQ.quiz&&!EQ.show?'用「質量數總和相等、原子序總和相等」算出 ? 是什麼，再按「看答案」。':'上面數字＝質量數（質子＋中子），下面＝原子序（質子數）。';
+  $('eqSay').textContent=EQ.quiz&&!EQ.show?'質量數：左邊總和＝右邊總和；原子序：左邊總和＝右邊總和。':r.say;
+  $('eqPlay').textContent=EQ.play?'⏸ 播放中':'▶ 播放反應';}
+let WE=600,HE=300;
+DRAW.eq=()=>{const {g,W,H}=fit($('cvEq'),.5,280,440);WE=W;HE=H;const r=eqR();const mA=Math.max(...r.L.map(t=>t.A),...r.R.map(t=>t.A));const s=Math.min(9,(H*.21)/Math.sqrt(mA),(W*.11)/Math.sqrt(mA));
+  const cy=H*.46,t=EQ.t,cx=W/2;
+  const lx=r.L.length===1?[W*.2]:[W*.1,W*.3],rn=r.R.length,rx=r.R.map((_,i)=>rn===2?W*(.66+i*.22):W*(.6+[0,.19,.33,.33,.33][i]));
+  const ry=r.R.map((_,i)=>rn===2?cy:i<2?cy:cy+[0,0,-H*.2,0,H*.2][i]);
+  const ease=u=>u<0?0:u>1?1:u*u*(3-2*u);
+  /* 反應物 */
+  const m1=ease(t/.42);r.L.forEach((tt,i)=>{const x0=lx[i],x=x0+(cx-(r.L.length===2?(i?-1:1)*nucR(tt,s)*.6:0)-x0)*m1;const sh=r.L.length===1&&t>.2&&t<.45?Math.sin(t*120)*3:0;
+    if(t<.5){drawNuc(g,x+sh,cy,tt,s);if(t<.02||!EQ.play)nucLabel(g,x0,cy+nucR(tt,s)+30,isHid('L',i)?{A:'?',Z:'?',s:'?'}:tt,22);}});
+  if(t>.4&&t<.62){const u=(t-.4)/.22;g.save();g.globalAlpha=1-u;const gr=g.createRadialGradient(cx,cy,0,cx,cy,90*u+20);gr.addColorStop(0,'rgba(255,240,150,1)');gr.addColorStop(1,'rgba(255,180,60,0)');g.fillStyle=gr;g.beginPath();g.arc(cx,cy,90*u+20,0,TAU);g.fill();g.restore();}
+  const m2=ease((t-.5)/.45);if(t>=.5)r.R.forEach((tt,i)=>{const x=cx+(rx[i]-cx)*m2,y=cy+(ry[i]-cy)*m2;drawNuc(g,x,y,tt,s,isHid('R',i)?.25:1);
+    if(t>=.98){nucLabel(g,rx[i],ry[i]+nucR(tt,s)+(rn>2&&i>=2?20:30),isHid('R',i)?{A:'?',Z:'?',s:'?'}:tt,rn>2&&i>=2?17:22);}});
+  if(t<.5||t>=.98){if(t>=.98){r.L.forEach((tt,i)=>{drawNuc(g,lx[i],cy,tt,s,isHid('L',i)?.25:1);nucLabel(g,lx[i],cy+nucR(tt,s)+30,isHid('L',i)?{A:'?',Z:'?',s:'?'}:tt,22);});}
+    arrow(g,W*.43,cy-H*.32,W*.55,cy-H*.32,C.muted,3);}
+  if(r.k==='fis'&&t>=.98)text(g,'＋能量（約 200 MeV）',cx,H-14,{size:15,bold:true,col:C.accent,align:'center'});
+  if(r.k==='fus'&&t>=.98)text(g,'＋能量（17.6 MeV）',cx,H-14,{size:15,bold:true,col:C.accent,align:'center'});};
+TICK.eq=dt=>{if(!EQ.play)return false;EQ.t+=dt*.42;if(EQ.t>=1){EQ.t=1;EQ.play=false;eqUI();return true;}return true;};
+UI.eq=()=>{eqUI();dcUI();};
+/* 衰變次數 */
+const DC={from:'U238',a:0,b:0};const DCF={U238:nuc(238,92),U235:nuc(235,92),Th232:nuc(232,90)},DCT={U238:206,U235:207,Th232:208};
+const setA=slider('dcA',v=>{DC.a=v;dcUI();},v=>v+' 次'),setB=slider('dcB',v=>{DC.b=v;dcUI();},v=>v+' 次');
+segOn($('dcFrom'),v=>{DC.from=v;DC.a=0;DC.b=0;setA(0);setB(0);dcUI();});
+$('dcGo').addEventListener('click',()=>{const f=DCF[DC.from],tA=DCT[DC.from];DC.a=(f.A-tA)/4;DC.b=2*DC.a-(f.Z-82);setA(DC.a);setB(DC.b);dcUI();
+  $('dcF').innerHTML+=`<br>反推：α 次數＝(${f.A}−${tA})÷4＝${DC.a}；β 次數＝2×${DC.a}−(${f.Z}−82)＝${DC.b}`;});
+function dcUI(){segSet($('dcFrom'),DC.from);const f=DCF[DC.from],A=f.A-4*DC.a,Z=f.Z-2*DC.a+DC.b;const e=EL[Z];
+  $('dcRes').innerHTML=symHTML(f)+' → '+(e?symHTML({A,Z,s:e[0]}):`(A=${A}, Z=${Z})`)+(e?` <span style="font-size:.55em;color:var(--muted)">${e[1]}-${A}</span>`:'');
+  $('dcF').innerHTML=`質量數：${f.A} − 4×${DC.a} ＝ ${A}<br>原子序：${f.Z} − 2×${DC.a} ＋ 1×${DC.b} ＝ ${Z}`+(Z===82&&A===DCT[DC.from]?'<br><span class="ok">變成穩定的鉛，衰變到此結束。</span>':'');}
+
+/* ================= 2 核分裂連鎖反應 ================= */
+const CH={dn:[],en:'mid',rod:.6,mod:true,auto:true,fill:true,run:true,slow:false,nu:[],ns:[],fr:[],fx:[],N:0,ev:[],hist:[],t:0,geo:null,src:0};
+const ENF={lo:.12,mid:.45,hi:.95};
+const setRod=slider('chRod',v=>{CH.rod=v/100;CH.auto=false;$('chAuto').checked=false;},v=>v+'%');
+segOn($('chEn'),v=>{CH.en=v;CH.geo=null;kick();chUI();});
+tog('chMod',v=>{CH.mod=v;chUI();});tog('chAuto',v=>{CH.auto=v;chUI();});tog('chFill',v=>{CH.fill=v;chUI();});tog('chSlow',v=>{CH.slow=v;});
+$('chRun').addEventListener('click',()=>{CH.run=!CH.run;chUI();kick();});
+$('chFire').addEventListener('click',()=>{fire();CH.run=true;chUI();kick();});
+$('chReset').addEventListener('click',()=>{chReset();kick();});
+const CPRE=[{k:'norm',t:'正常運轉',d:'自動調整控制棒維持穩定',set:{en:'mid',mod:true,auto:true,fill:true,rod:.6}},
+  {k:'out',t:'拔出控制棒',d:'中子越來越多',set:{en:'mid',mod:true,auto:false,fill:true,rod:0}},
+  {k:'in',t:'控制棒全插入',d:'反應停止',set:{en:'mid',mod:true,auto:false,fill:true,rod:1}},
+  {k:'nomod',t:'沒有緩速劑',d:'快中子很難引發分裂',set:{en:'mid',mod:false,auto:false,fill:true,rod:0}},
+  {k:'bomb',t:'原子彈',d:'高濃度、沒有控制',set:{en:'hi',mod:false,auto:false,fill:false,rod:0}}];
+let chPre='norm';
+$('chList').innerHTML=CPRE.map(p=>`<button data-v="${p.k}"><b>${p.t}</b><span>${p.d}</span></button>`).join('');
+segOn($('chList'),v=>{chPre=v;const p=CPRE.find(x=>x.k===v).set;const re=p.en!==CH.en;Object.assign(CH,p);$('chMod').checked=CH.mod;$('chAuto').checked=CH.auto;$('chFill').checked=CH.fill;setRod(Math.round(CH.rod*100));if(re)CH.geo=null;else chReset();CH.run=true;chUI();kick();});
+function chGeo(W,H){const x0=W*.04,x1=W*.96,y0=H*.06,y1=H*.94,sp=CH.en==='hi'?27:36,cols=Math.max(12,Math.round((x1-x0)/sp)),rows=Math.max(8,Math.round((y1-y0)/sp));
+  const rods=[];const nr=6;for(let i=0;i<nr;i++){const x=x0+(x1-x0)*(i+.5)/nr;rods.push(x);}return {x0,x1,y0,y1,cols,rows,rods,rw:Math.max(14,W*.024)};}
+function chReset(){const G=CH.geo;if(!G)return;CH.nu=[];CH.ns=[];CH.fr=[];CH.fx=[];CH.N=0;CH.ev=[];CH.dn=[];CH.hist=[];CH.t=0;let id=0;
+  for(let r=0;r<G.rows;r++)for(let c=0;c<G.cols;c++){const x=G.x0+(G.x1-G.x0)*(c+.5)/G.cols+rnd(-6,6),y=G.y0+(G.y1-G.y0)*(r+.5)/G.rows+rnd(-6,6);
+    if(G.rods.some(rx=>Math.abs(rx-x)<G.rw/2+9))continue;CH.nu.push({id:id++,x,y,u5:Math.random()<ENF[CH.en],dead:0});}
+  for(let i=0;i<(CH.en==='hi'?10:3);i++)fire();chUI();}
+function fire(){const G=CH.geo;if(!G)return;CH.ns.push({x:G.x0+2,y:rnd(G.y0+20,G.y1-20),vx:1,vy:rnd(-.3,.3),fast:false,d:0,last:-1,a:1});}
+function spawnN(x,y,last){const n=2+(Math.random()<.5?1:0);for(let i=0;i<n;i++){const a=rnd(0,TAU);CH.ns.push({x,y,vx:Math.cos(a),vy:Math.sin(a),fast:true,d:0,last,a:1});}}
+const VF=250,VS=130;
+TICK.chain=dt=>{if(!CH.run||!CH.geo)return CH.fx.length>0;const G=CH.geo;dt*=CH.slow?.35:1;CH.t+=dt;
+  const depth=CH.rod*(G.y1-G.y0);
+  for(const n of CH.ns){if(n.dead)continue;const v=n.fast?VF:VS;n.x+=n.vx*v*dt;n.y+=n.vy*v*dt;n.d+=v*dt;
+    if(n.fast&&CH.mod&&n.d>50){n.fast=false;}
+    if(n.x<G.x0-4||n.x>G.x1+4||n.y<G.y0-4||n.y>G.y1+4){n.dead=1;CH.dn.push([CH.t,0]);continue;}
+    if(G.rods.some(rx=>Math.abs(rx-n.x)<G.rw/2&&n.y<G.y0+depth)){n.dead=1;CH.dn.push([CH.t,0]);CH.fx.push({x:n.x,y:n.y,t:0,k:'abs'});continue;}
+    for(const u of CH.nu){if(u.dead||u.id===n.last)continue;if(Math.abs(u.x-n.x)<12&&Math.abs(u.y-n.y)<12){n.last=u.id;
+      if(u.u5&&Math.random()<(n.fast?.15:.9)){u.dead=CH.t;n.dead=1;CH.dn.push([CH.t,1]);CH.N++;CH.ev.push(CH.t);const a=rnd(0,TAU);
+        CH.fr.push({x:u.x,y:u.y,vx:Math.cos(a)*60,vy:Math.sin(a)*60,t:0},{x:u.x,y:u.y,vx:-Math.cos(a)*60,vy:-Math.sin(a)*60,t:0});CH.fx.push({x:u.x,y:u.y,t:0,k:'fis'});
+        if(CH.ns.length<500)spawnN(u.x,u.y,u.id);}break;}}}
+  CH.ns=CH.ns.filter(n=>!n.dead);CH.fr.forEach(f=>{f.x+=f.vx*dt;f.y+=f.vy*dt;f.t+=dt;});CH.fr=CH.fr.filter(f=>f.t<.9);CH.fx.forEach(f=>f.t+=dt);CH.fx=CH.fx.filter(f=>f.t<.6);
+  if(CH.fill)CH.nu.forEach(u=>{if(u.dead&&CH.t-u.dead>.3){u.dead=0;}});
+  CH.ev=CH.ev.filter(t=>CH.t-t<2);CH.dn=CH.dn.filter(d=>CH.t-d[0]<3);const rate=CH.ev.length/2;
+  if(!CH.hist.length||CH.t-CH.hist[CH.hist.length-1].t>.2){CH.hist.push({t:CH.t,r:rate});CH.hist=CH.hist.filter(h=>CH.t-h.t<20);}
+  CH.sr=(CH.sr||0)+(rate-(CH.sr||0))*Math.min(1,dt*2);const dr=CH.sr-(CH.psr||0);CH.psr=CH.sr;
+  if(CH.auto){const tgt=25,kf=CH.dn.length>=8?2.5*CH.dn.filter(d=>d[1]).length/CH.dn.length:1;CH.rod=clamp(CH.rod+((kf-1)*.04+(CH.sr-tgt)*.0015)*dt,.5,.8);setRod(Math.round(CH.rod*100));}
+  if(CH.ns.length<3&&CH.auto&&CH.t-CH.src>.6){CH.src=CH.t;fire();}
+  chStat();return true;};
+let chLast='';
+function chStat(){const rate=CH.ev.length/2;const nd=CH.dn.length,kf=nd>=6?2.5*CH.dn.filter(d=>d[1]).length/nd:null;let st,say;
+  const used=CH.nu.length?CH.nu.filter(u=>u.dead).length/CH.nu.length:0;
+  if(CH.ns.length===0&&rate===0){st='停止';say=CH.rod>.95?'控制棒全部插入：中子一出現就被吸收，連鎖反應停止。核電廠就是這樣停機。':!CH.mod&&CH.en!=='hi'?'沒有緩速劑時，分裂產生的快中子大多直接穿過鈾-235，很難引發下一次分裂，反應很快就停了。':!CH.fill&&used>.3?'燃料在很短的時間內大量分裂，能量一下子全部放出來，這就是原子彈。':CH.en==='lo'?'鈾-235 太少：中子大多碰不到鈾-235 就飛走了，無法維持連鎖反應。':'沒有中子了，反應停止。按「射入一個中子」重新開始。';}
+  else if(CH.ns.length>=400||(kf!==null&&kf>1.15)){st='超臨界（急速增加）';say=CH.en==='hi'&&!CH.mod?'鈾-235 濃度很高又沒有任何控制：每次分裂放出的中子平均有超過 1 個又引發分裂，數量一代一代倍增，瞬間放出巨大能量，這就是原子彈。':'控制棒拔出太多：每次分裂留下來、能引發下一次分裂的中子平均超過 1 個，分裂次數越來越多。要把控制棒插回去。';}
+  else if(kf!==null&&kf<.85){st='次臨界（逐漸減少）';say=CH.en==='lo'?'鈾-235 太少：中子大多碰不到鈾-235 就飛走了，無法維持連鎖反應。':!CH.mod?'沒有緩速劑：快中子大多直接穿過鈾-235，引發的分裂越來越少。':'被控制棒吸收或飛出去的中子太多，分裂一次比一次少，反應會慢慢停止。';}
+  else {st='臨界（大致穩定）';say=CH.auto?'自動調整控制棒的深度，讓每次分裂平均只留下 1 個中子去引發下一次分裂，分裂次數保持穩定：這就是核電廠穩定發電的狀態。':'每次分裂平均約留下 1 個中子引發下一次分裂，分裂次數大致持平。';}
+  $('chN').textContent=CH.N;$('chR').textContent=nf(rate,0);$('chNs').textContent=CH.ns.length;$('chK').textContent=kf===null?'—':nf(kf,2);$('chSt').textContent=st;if(say!==chLast){chLast=say;$('chSay').textContent=say;}}
+function chUI(){$('chRun').textContent=CH.run?'⏸ 暫停':'▶ 繼續';segSet($('chEn'),CH.en);$('chList').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===chPre)));}
+DRAW.chain=()=>{const {g,W,H}=fit($('cvCh'),.56,320,560);if(!CH.geo||CH.geo.W!==W||CH.geo.H!==H){CH.geo=Object.assign(chGeo(W,H),{W,H});chReset();}
+  const G=CH.geo;rrect(g,G.x0-4,G.y0-4,G.x1-G.x0+8,G.y1-G.y0+8,12,CH.mod?C.water:C.panel,C.line,1.5);
+  if(CH.mod)text(g,'水（緩速劑）',G.x1-8,G.y1-8,{size:13,col:C.slow,align:'right',bold:true});
+  for(const u of CH.nu){if(u.dead){g.save();g.globalAlpha=.25;ball(g,u.x,u.y,5,C.nt);g.restore();continue;}ball(g,u.x,u.y,7,u.u5?C.fuel:C.nt,'rgba(0,0,0,.3)',1);}
+  const depth=CH.rod*(G.y1-G.y0);G.rods.forEach(x=>{rrect(g,x-G.rw/2,G.y0-4,G.rw,depth+4,3,C.rod,null);});
+  if(CH.rod>0)text(g,'控制棒',G.rods[0]+G.rw/2+4,G.y0+14,{size:13,bold:true,col:C.muted,bg:C.panel});
+  CH.fr.forEach(f=>{g.save();g.globalAlpha=1-f.t/.9;ball(g,f.x,f.y,5,C.pr);g.restore();});
+  CH.fx.forEach(f=>{g.save();g.globalAlpha=1-f.t/.6;if(f.k==='fis'){g.strokeStyle=C.accent;g.lineWidth=3;g.beginPath();g.arc(f.x,f.y,8+f.t*50,0,TAU);g.stroke();}else{ball(g,f.x,f.y,4+f.t*8,null,C.muted,2);}g.restore();});
+  for(const n of CH.ns){const col=n.fast?C.fast:C.slow;if(n.fast){line(g,n.x-n.vx*14,n.y-n.vy*14,n.x,n.y,col,2.5);}ball(g,n.x,n.y,n.fast?3.5:4.2,col);}
+  /* 圖 */
+  const gc=fit($('cvChG'),.42,120,170),q=gc.g,w=gc.W,h=gc.H;line(q,30,h-18,w-6,h-18,C.line,1);line(q,30,6,30,h-18,C.line,1);
+  const mx=Math.max(20,...CH.hist.map(x=>x.r));text(q,String(mx),26,14,{size:11,col:C.muted,align:'right'});text(q,'0',26,h-18,{size:11,col:C.muted,align:'right'});
+  if(CH.hist.length>1){q.strokeStyle=C.accent;q.lineWidth=2.5;q.beginPath();CH.hist.forEach((p,i)=>{const x=30+(w-36)*(1-(CH.t-p.t)/20),y=h-18-(h-26)*p.r/mx;i?q.lineTo(x,y):q.moveTo(x,y);});q.stroke();}
+  text(q,'現在',w-6,h-4,{size:11,col:C.muted,align:'right'});text(q,'20 秒前',32,h-4,{size:11,col:C.muted});};
+UI.chain=()=>{chUI();mdUI();};
+/* 緩速劑碰撞 */
+const MD={M:1,t:0};segOn($('mdT'),v=>{MD.M=+v;MD.t=0;mdUI();kick();});
+function mdUI(){segSet($('mdT'),String(MD.M));}
+const TICK0=TICK.chain;TICK.chain=dt=>{MD.t=(MD.t+dt*.45)%1;const a=TICK0(dt);DRAW.md();return true;};
+DRAW.md=()=>{const {g,W,H}=fit($('cvMd'),.36,170,230);const M=MD.M,v1=(1-M)/(1+M),v2=2/(1+M);const y=H*.42,cx=W*.55,t=MD.t;
+  const rT=M===1?10:M===2?12:M===12?18:28;let xn,xt;if(t<.45){xn=W*.08+(cx-rT-9-W*.08)*(t/.45);xt=cx;}else{const u=(t-.45)/.55;xn=cx-rT-9+v1*(W*.5)*u;xt=cx+v2*(W*.5)*u;}
+  line(g,10,y+32,W-10,y+32,C.line,1);
+  ball(g,xt,y,rT,M===207?'#868e96':M===12?'#495057':C.pr,'rgba(0,0,0,.3)',1.2);text(g,M===1?'H':M===2?'D':M===12?'C':'Pb',xt,y+1,{size:13,bold:true,col:'#fff',align:'center',base:'middle'});
+  ball(g,xn,y,9,C.fast,'rgba(0,0,0,.3)',1);text(g,'n',xn,y+1,{size:12,bold:true,col:'#1f2328',align:'center',base:'middle'});
+  const bw=W*.3,bx=W*.62;text(g,'中子碰撞後的速度',bx-8,H-44,{size:13,col:C.muted,align:'right'});rrect(g,bx,H-56,bw,14,4,null,C.line,1);rrect(g,bx,H-56,bw*Math.abs(v1),14,4,C.fast,null);
+  text(g,nf(Math.abs(v1)*100,0)+'%'+(v1<-.01?'（反彈）':''),bx+bw+6,H-44,{size:13,bold:true});
+  text(g,M===1?'質量相同：中子幾乎停下來，速度全交給氫核':M===2?'氘的質量是中子 2 倍：減速也很有效':M===12?'碳較重：每撞一次只減速一些，要撞很多次':'鉛太重：中子幾乎原速彈回，不能當緩速劑',W/2,H-14,{size:14,bold:true,align:'center',col:C.ink});};
+
+/* ================= 3 核能電廠 ================= */
+const PL={rod:.4,pump:true,scram:false,ts:0,Pf:.6,Pd:.04,T:285,lv:1,h2:0,boom:0,flow:0,ang:0,t:0,bub:[]};
+const setPR=slider('plRod',v=>{if(!PL.scram)PL.rod=v/100;},v=>v+'%');
+$('plScram').addEventListener('click',()=>{PL.scram=true;PL.ts=0;PL.rod=1;setPR(100);plUI();kick();});
+tog('plPump',v=>{PL.pump=v;plUI();});
+$('plReset').addEventListener('click',()=>{Object.assign(PL,{rod:.4,pump:true,scram:false,ts:0,Pf:.6,Pd:.04,T:285,lv:1,h2:0,boom:0});setPR(40);$('plPump').checked=true;plUI();kick();});
+const tgtPf=()=>PL.scram?0:Math.pow(1-PL.rod,1.3);
+TICK.plant=dt=>{PL.t+=dt;PL.Pf+=(tgtPf()-PL.Pf)*Math.min(1,dt*(PL.scram?6:1.2));
+  if(PL.scram){PL.ts+=dt;PL.Pd=.066*Math.pow(1+PL.ts*3600,-.2);}else PL.Pd+=(.065*PL.Pf-PL.Pd)*Math.min(1,dt*.5);
+  const heat=PL.Pf+PL.Pd;/* 有冷卻：溫度維持；沒冷卻：水被燒乾、溫度上升 */
+  if(PL.pump){PL.T+=(285+heat*20-PL.T)*Math.min(1,dt*1.5);PL.lv=Math.min(1,PL.lv+dt*.15);}
+  else{if(PL.lv>0){PL.lv=Math.max(0,PL.lv-Math.max(heat,.004)*dt*5);if(PL.lv>.55)PL.T+=(300-PL.T)*Math.min(1,dt);}
+    if(PL.lv<.55)PL.T=Math.min(2800,PL.T+(heat*1000+25)*dt*(PL.lv<.2?6:2));}
+  if(PL.T>900&&PL.lv<.5)PL.h2=Math.min(1,PL.h2+dt*.12);if(PL.h2>=1&&!PL.boom)PL.boom=PL.t;
+  PL.flow=PL.scram?Math.max(0,PL.flow-dt*.6):PL.Pf;PL.ang+=PL.flow*dt*12;
+  if(Math.random()<heat*dt*30&&PL.lv>.15)PL.bub.push({x:Math.random(),y:1,v:rnd(.3,.6)});PL.bub.forEach(b=>b.y-=b.v*dt);PL.bub=PL.bub.filter(b=>b.y>1-PL.lv);
+  plUI(true);return true;};
+let plLast='';
+function plUI(fast){const heatF=PL.Pf*3000,heatD=PL.Pd*3000,E=PL.scram?0:PL.Pf*1000;
+  $('plF').textContent=nf(heatF,0)+' MW';$('plD').textContent=nf(heatD,0)+' MW';$('plE').textContent=nf(E,0)+' MW';
+  $('plT').innerHTML=PL.T>1200?`<span class="warn">${nf(PL.T,0)} ℃${PL.T>=2800?'（熔毀）':''}</span>`:nf(PL.T,0)+' ℃';$('plW').innerHTML=PL.lv<.5?`<span class="warn">${nf(PL.lv*100,0)}%</span>`:nf(PL.lv*100,0)+'%';
+  $('plClkL').textContent=PL.scram?'停機後經過':'運轉中';$('plClk').textContent=PL.scram?nf(PL.ts,1)+' 小時':'—';
+  const st=PL.boom?2:PL.scram?(PL.pump?1:3):PL.pump?0:4;
+  const say=['控制棒拔出越多，核分裂越多、產生的熱越多，水蒸氣推動渦輪機轉得越快，發電功率越大。（模擬時間：畫面 1 秒＝實際 1 小時）',
+    '已停機：核分裂停止，發電機也停了；但衰變熱還在，水泵必須繼續把熱帶走。',
+    '氫氣累積後爆炸，反應爐廠房受損，放射性物質外洩。這就是福島核災的過程：不是核爆，而是冷卻失敗。',
+    '停機了，但冷卻水泵停止：衰變熱持續把爐內的水燒乾，水位下降後燃料露出、溫度快速上升。',
+    '沒有停機就失去冷卻，非常危險：應該立刻緊急停機。'][st];
+  if(PL.h2>0&&!PL.boom&&st!==2){$('plSay').innerHTML='<span class="warn">燃料溫度太高，護套的鋯和水蒸氣反應產生氫氣（'+nf(PL.h2*100,0)+'%）！</span> '+say;}
+  else if(say!==plLast||!fast)$('plSay').textContent=say;plLast=say;
+  const on=PL.scram?(PL.Pd>0?0:-1):PL.Pf>.02?4:0;
+  const steps=['核能','熱能','水蒸氣','渦輪機轉動（動能）','發電機（電磁感應）','電能'];
+  $('plChain').innerHTML=steps.map((s,i)=>`<span class="${(!PL.scram&&PL.Pf>.02)||(PL.scram&&i<2)?'on':''}">${s}</span>`).join('<i>→</i>');}
+DRAW.plant=()=>{const {g,W,H}=fit($('cvPl'),.58,330,560);const k=Math.min(W/900,H/520);
+  const rx=W*.05,ry=H*.14,rw=W*.24,rh=H*.66;const lvY=ry+rh-(rh-20)*PL.lv;
+  /* 圍阻體 */
+  g.save();g.setLineDash([6,5]);rrect(g,rx-W*.025,ry-H*.09,rw+W*.05,rh+H*.15,24,null,C.muted,1.5);g.restore();text(g,'圍阻體',rx-W*.02,ry-H*.1,{size:13,col:C.muted});
+  rrect(g,rx,ry,rw,rh,18,C.steam,C.ink,2.5);
+  g.save();g.beginPath();g.roundRect(rx+2,ry+2,rw-4,rh-4,16);g.clip();g.fillStyle=C.water;g.fillRect(rx,lvY,rw,ry+rh-lvY);
+  PL.bub.forEach(b=>ball(g,rx+10+(rw-20)*b.x,ry+rh-(rh-20)*(1-b.y),3,null,C.slow,1.2));g.restore();
+  const hot=clamp((PL.T-285)/900,0,1);const nf_=5;for(let i=0;i<nf_;i++){const x=rx+rw*(i+1)/(nf_+1)-6;rrect(g,x,ry+rh*.3,12,rh*.62,3,hot>.05?`rgb(${240},${Math.round(140-hot*100)},${Math.round(0)})`:C.fuel,'rgba(0,0,0,.3)',1);}
+  for(let i=0;i<nf_+1;i++){const x=rx+rw*(i+.5)/(nf_+1)-3;rrect(g,x,ry+6,6,(rh*.9)*PL.rod,2,C.rod,null);}
+  text(g,'反應爐',rx+rw/2,ry+rh+22,{size:15,bold:true,align:'center'});text(g,'燃料棒',rx+rw+6,ry+rh*.62,{size:12,col:C.fuel,bold:true});
+  if(PL.rod>.05)text(g,'控制棒',rx+rw+6,ry+16,{size:12,col:C.muted,bold:true});
+  if(PL.lv<.98)text(g,'水位 '+nf(PL.lv*100,0)+'%',rx+8,lvY-6,{size:12,bold:true,col:PL.lv<.5?C.red:C.slow,bg:C.panel});
+  /* 管路 */
+  const tx=W*.5,ty=ry+rh*.18,tw=W*.12,th=rh*.42;const gx=W*.7,cx=W*.47,cy=ry+rh*.78,cw=W*.2,ch=rh*.22;
+  const pipe=(pts,col,w=10)=>{g.strokeStyle=col;g.lineWidth=w*k+2;g.lineJoin='round';g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.stroke();};
+  const P1=[[rx+rw/2,ry],[rx+rw/2,ry-H*.05],[tx+tw*.1,ry-H*.05],[tx+tw*.1,ty+th*.2]],P2=[[tx+tw*.5,ty+th],[tx+tw*.5,cy]],P3=[[cx,cy+ch*.5],[rx+rw+W*.04,cy+ch*.5],[rx+rw+W*.04,ry+rh*.85],[rx+rw,ry+rh*.85]];
+  pipe(P1,'#adb5bd');pipe(P2,'#adb5bd');pipe(P3,C.slow);
+  const dots=(pts,col,sp)=>{let L=0;const seg=[];for(let i=1;i<pts.length;i++){const d=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);seg.push(d);L+=d;}
+    for(let j=0;j<Math.floor(L/26);j++){let s=((j*26+PL.t*sp*60)%L+L)%L;for(let i=0;i<seg.length;i++){if(s<=seg[i]){const u=s/seg[i];ball(g,pts[i][0]+(pts[i+1][0]-pts[i][0])*u,pts[i][1]+(pts[i+1][1]-pts[i][1])*u,3*k+1,col);break;}s-=seg[i];}}};
+  if(PL.flow>.02){dots(P1,'#fff',PL.flow*2);dots(P2,'#fff',PL.flow*2);}if(PL.pump)dots(P3,'#fff',1);
+  text(g,'水蒸氣',tx-W*.1,ry-H*.065,{size:13,bold:true,col:C.muted});
+  /* 渦輪機 */
+  g.beginPath();g.moveTo(tx,ty+th*.15);g.lineTo(tx+tw,ty);g.lineTo(tx+tw,ty+th);g.lineTo(tx,ty+th*.85);g.closePath();g.fillStyle=C.panel;g.fill();g.strokeStyle=C.ink;g.lineWidth=2.5;g.stroke();
+  for(let i=0;i<5;i++){const x=tx+tw*(i+.6)/5.5,hh=th*(.3+i*.1),a=PL.ang+i;line(g,x,ty+th/2-hh*Math.cos(a)/2,x,ty+th/2+hh*Math.cos(a)/2,C.muted,3);line(g,x-4,ty+th/2-hh*Math.sin(a)/2,x+4,ty+th/2+hh*Math.sin(a)/2,C.muted,2);}
+  text(g,'渦輪機',tx+tw/2,ty-8,{size:15,bold:true,align:'center'});
+  line(g,tx+tw,ty+th/2,gx,ty+th/2,C.ink,5);
+  rrect(g,gx,ty+th*.15,W*.11,th*.7,10,C.panel,C.ink,2.5);for(let i=0;i<6;i++){const a=PL.ang*1+i*TAU/6;line(g,gx+W*.055,ty+th/2,gx+W*.055+Math.cos(a)*th*.22,ty+th/2+Math.sin(a)*th*.22,C.blue,3);}
+  text(g,'發電機',gx+W*.055,ty-8,{size:15,bold:true,align:'center'});
+  /* 電塔與燈 */
+  const lx=W*.9,ly=ty+th*.35,E=PL.scram?0:PL.Pf;line(g,gx+W*.11,ty+th*.4,lx-14,ly,C.ink,2);
+  g.save();g.globalAlpha=.25+.75*E;ball(g,lx,ly,14+10*E,`rgba(255,212,59,${.3+.6*E})`);g.restore();ball(g,lx,ly,12,E>.02?'#ffd43b':C.nt,C.ink,2);text(g,'電網',lx,ly+34,{size:14,bold:true,align:'center'});
+  /* 冷凝器與海水 */
+  rrect(g,cx,cy,cw,ch,10,C.panel,C.ink,2.5);for(let i=0;i<3;i++)line(g,cx+8,cy+ch*(i+1)/4,cx+cw-8,cy+ch*(i+1)/4,C.slow,3);
+  text(g,'冷凝器',cx+cw/2,cy+ch+18,{size:14,bold:true,align:'center'});
+  const sx=W*.8,sy=H*.86;g.fillStyle=C.water;g.fillRect(W*.74,sy,W*.24,H*.12);text(g,'海水',W*.86,sy+H*.075,{size:14,bold:true,col:C.slow,align:'center'});
+  pipe([[cx+cw,cy+ch*.3],[sx,cy+ch*.3],[sx,sy]],C.slow,6);pipe([[cx+cw,cy+ch*.75],[sx-W*.04,cy+ch*.75],[sx-W*.04,sy]],C.slow,6);
+  /* 水泵 */
+  const px=rx+rw+W*.04,py=ry+rh*.85;ball(g,px,(py+cy+ch*.5)/2,12*k+6,PL.pump?C.green:C.red,C.ink,2);text(g,PL.pump?'泵':'停',px,(py+cy+ch*.5)/2+1,{size:12,bold:true,col:'#fff',align:'center',base:'middle'});
+  /* 氫氣與爆炸 */
+  if(PL.h2>0){g.save();g.globalAlpha=.5*PL.h2;ball(g,rx+rw/2,ry-H*.02,rw*.35*PL.h2+6,'#e5dbff');g.restore();text(g,'H₂',rx+rw/2,ry-H*.02+4,{size:14,bold:true,col:C.purple,align:'center'});}
+  if(PL.boom){const u=Math.min(1,(PL.t-PL.boom)/1.2);g.save();g.globalAlpha=1-u*.7;const r=40+u*160;const gr=g.createRadialGradient(rx+rw/2,ry,0,rx+rw/2,ry,r);gr.addColorStop(0,'rgba(255,230,120,1)');gr.addColorStop(.6,'rgba(255,120,40,.7)');gr.addColorStop(1,'rgba(120,120,120,0)');g.fillStyle=gr;g.beginPath();g.arc(rx+rw/2,ry,r,0,TAU);g.fill();g.restore();
+    text(g,'氫爆！輻射外洩',rx+rw/2,ry+rh*.45,{size:22,bold:true,col:C.red,align:'center',bg:C.panel});}};
+UI.plant=()=>{plUI();};
+
+/* ================= 4 質能互換 ================= */
+const MU={n:1.008665,U235:235.043930,Ba141:140.914411,Kr92:91.926156,H2:2.014102,H3:3.016049,He4:4.002603};
+const EMR={fis:{t:'鈾-235 核分裂',L:[['中子','n',1],['鈾-235','U235',1]],R:[['鋇-141','Ba141',1],['氪-92','Kr92',1],['中子','n',3]],eq:RX[4],A:236},
+  fus:{t:'氘氚核融合',L:[['氘','H2',1],['氚','H3',1]],R:[['氦-4','He4',1],['中子','n',1]],eq:RX[5],A:5}};
+const EM={r:'fis',m:1};
+segOn($('emR'),v=>{EM.r=v;emUI();kick();});
+const setM=slider('emM',v=>{EM.m=Math.pow(10,v);emUI();},v=>gStr(Math.pow(10,v)));
+segOn($('emPre'),v=>{EM.m=+v;setM(Math.log10(EM.m));emUI();});
+function gStr(m){return m<.01?nf(m*1000,m<.0095?2:1)+' 毫克':m<1?nf(m,3)+' 公克':nf(m,m<10?2:1)+' 公克';}
+const tot=a=>a.reduce((s,[,k,c])=>s+MU[k]*c,0);
+function emUI(){const r=EMR[EM.r];segSet($('emR'),EM.r);$('emTitle').textContent=r.t;const L=tot(r.L),R=tot(r.R),dm=L-R,MeV=dm*931;
+  const side=a=>a.map(([n,k,c])=>(c>1?c:'')+symHTML(k==='n'?SPC.n:k==='U235'?nuc(235,92):k==='Ba141'?nuc(141,56):k==='Kr92'?nuc(92,36):k==='H2'?nuc(2,1):k==='H3'?nuc(3,1):nuc(4,2))).join(' ＋ ');
+  $('emEq').innerHTML=side(r.L)+' → '+side(r.R);
+  $('emTb').innerHTML='<tr><th>粒子</th><th>質量（u）</th></tr>'+r.L.map(([n,k,c])=>`<tr><td>${n}${c>1?' ×'+c:''}</td><td>${nf(MU[k]*c,6)}</td></tr>`).join('')+`<tr class="on"><td>反應前合計</td><td>${nf(L,6)}</td></tr>`+
+    r.R.map(([n,k,c])=>`<tr><td>${n}${c>1?' ×'+c:''}</td><td>${nf(MU[k]*c,6)}</td></tr>`).join('')+`<tr class="on"><td>反應後合計</td><td>${nf(R,6)}</td></tr>`;
+  $('emF').innerHTML=`質量損失 Δm ＝ ${nf(L,6)} − ${nf(R,6)} ＝ <b>${nf(dm,6)} u</b><br>放出能量 ＝ ${nf(dm,6)} × 931 MeV ＝ <b>${nf(MeV,1)} MeV</b><br>＝ ${nf(MeV,1)}×10⁶ × 1.6×10⁻¹⁹ J ＝ ${sci(MeV*1e6*1.6e-19,2)} J<br>質量只少了 ${nf(dm/L*100,3)}%`;
+  const m=EM.m,E=m*1e-3*9e16;$('emCalc').innerHTML=`E ＝ Δm c² ＝ (${sci(m*1e-3,1)} kg) × (3×10⁸ m/s)² ＝ <b>${sci(E,2)} J</b>`;
+  const kwh=E/3.6e6;
+  $('emEqv').innerHTML=`<dt>換成電能（度）</dt><dd>${sci(kwh,2)} 度</dd><dt>一般家庭用電（一年約 3600 度）</dt><dd>${sci(kwh/3600,2)} 戶·年</dd><dt>把 20℃ 的水加熱到 100℃</dt><dd>${sci(E/(4186*80),2)} 公斤</dd><dt>要燒掉的煤（每公斤約 2.9×10⁷ J）</dt><dd>${sci(E/2.9e7/1000,2)} 公噸</dd>`;
+  $('emSay').textContent=EM.r==='fis'?`一個鈾-235 分裂少了約 ${nf(dm,3)} u 的質量，換成約 ${nf(MeV,0)} MeV 的能量。反應前後質量數都是 236、原子序都是 92，守恆的是質量數和原子序，不是質量。`:
+    `一次氘氚融合少了約 ${nf(dm,4)} u，放出約 ${nf(MeV,1)} MeV。雖然比一次核分裂少，但燃料很輕：以每公斤燃料來算，核融合放出的能量約是核分裂的 4～5 倍。`;}
+DRAW.emc=()=>{const {g,W,H}=fit($('cvEm'),.52,280,440);const r=EMR[EM.r],L=tot(r.L),R=tot(r.R),dm=L-R;
+  const bx=W*.12,bw=W*.76,y1=H*.24,y2=H*.52,bh=H*.13;const sc=bw/L;
+  const bar=(arr,y,lab)=>{let x=bx;text(g,lab,bx,y-10,{size:15,bold:true});arr.forEach(([n,k,c],i)=>{for(let j=0;j<c;j++){const w=MU[k]*sc;rrect(g,x,y,Math.max(2,w-1),bh,4,['#ffa94d','#74c0fc','#b197fc','#63e6be','#adb5bd'][(i+j)%5],'rgba(0,0,0,.3)',1);if(w>50)text(g,n,x+w/2,y+bh/2+5,{size:14,bold:true,col:'#1f2328',align:'center'});x+=w;}});return x;};
+  bar(r.L,y1,'反應前');const xe=bar(r.R,y2,'反應後');
+  g.save();g.setLineDash([5,4]);line(g,bx+bw,y1,bx+bw,y2+bh+30,C.red,2);g.restore();
+  const zx=W*.58,zy=H*.74,zw=W*.36,zh=H*.16;rrect(g,zx,zy,zw,zh,8,C.panel,C.line,1.5);
+  /* 放大最後一段 */
+  const span=dm*4,x0=L-span;const X=m=>zx+8+(zw-16)*(m-x0)/span;
+  rrect(g,zx+8,zy+zh*.22,X(L)-zx-8,zh*.22,3,'#ffa94d',null);rrect(g,zx+8,zy+zh*.56,X(R)-zx-8,zh*.22,3,'#adb5bd',null);
+  rrect(g,X(R),zy+zh*.56,X(L)-X(R),zh*.22,3,null,C.red,2);text(g,'Δm',(X(R)+X(L))/2,zy+zh*.56+zh*.18,{size:14,bold:true,col:C.red,align:'center'});
+  line(g,bx+bw-30,y2+bh+4,zx+zw*.6,zy,C.muted,1);text(g,'放大看最後一小段',zx,zy-6,{size:12,col:C.muted});
+  text(g,'少掉的質量 → 能量',W*.06,H*.86,{size:17,bold:true,col:C.red});text(g,'E ＝ Δm c²',W*.06,H*.94,{size:17,bold:true,col:C.accent,mono:true});
+  /* 燃料比較圖 */
+  const e=fit($('cvEb'),.5,170,240),q=e.g,w=e.W,h=e.H;const items=[['木材',1.6e7,'#a9e34b'],['燃煤',2.9e7,'#868e96'],['汽油',4.6e7,'#ffa94d'],['鈾-235 分裂',7.0e13,'#f08c00'],['氘氚融合',3.4e14,'#e03131']];
+  const lx=88,rx=w-10,lo=6,hi=15;const XX=v=>lx+(rx-lx)*(Math.log10(v)-lo)/(hi-lo);
+  for(let p=lo;p<=hi;p+=1){line(q,XX(10**p),6,XX(10**p),h-22,C.line,1);if(p%3===0)text(q,sci(10**p,0).replace('1×',''),XX(10**p),h-6,{size:11,col:C.muted,align:'center'});}
+  const bhh=(h-34)/items.length;items.forEach(([n,v,col],i)=>{const y=8+i*bhh;rrect(q,lx,y+3,XX(v)-lx,bhh-8,4,col,null);text(q,n,lx-6,y+bhh/2+4,{size:12,bold:true,align:'right'});});
+  text(q,'單位：J/kg',rx,h-26,{size:11,col:C.muted,align:'right',bg:C.panel});};
+UI.emc=()=>{emUI();};
+
+B.start();
+})();
+</script>
+</body>
+</html>
