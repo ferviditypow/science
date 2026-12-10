@@ -321,6 +321,19 @@ function sizeView(v,ratio,minH,maxH){const w=v.cv.parentElement.clientWidth;cons
 function fitCam(v,R,dir=V(0,0,1),Rh=R){const t=Math.tan(deg(v.cam.fov/2));const d=Math.max(R/t,Rh/(t*v.cam.aspect))+R*.35;v.cam.position.set(0,0,d);v.cam.up.set(0,1,0);v.cam.lookAt(0,0,0);
   const m=new THREE.Matrix4().lookAt(dir.clone().normalize(),new THREE.Vector3(),new THREE.Vector3(0,1,0));v.root.quaternion.setFromRotationMatrix(m).invert();}
 /* 預設方向：把立體座標轉到最接近右邊路易斯結構式的方向（Horn 四元數法，H 權重較低） */
+/* 在對齊路易斯式的方向附近找一個原子、孤對電子最不重疊、鍵最不被縮短的角度 */
+function bestView(M){const base=alignQ(M);if(M.at.length<=1)return base;const pts=[],R=[],kind=[];
+  const own=[];M.at.forEach((a,k)=>{pts.push(M.P[k]);R.push(a.el==='H'?.27:.42);kind.push(0);own.push(k);});
+  M.LP.forEach((L,k)=>L.forEach(d=>{pts.push(M.P[k].clone().addScaledVector(d,.48));R.push(.2);kind.push(1);own.push(k);}));
+  const bond=new Set(M.bd.map(([x,y])=>x<y?x+','+y:y+','+x));const n=pts.length,na=M.at.length;
+  const qx=new THREE.Quaternion(),qy=new THREE.Quaternion(),q=new THREE.Quaternion(),t=new THREE.Vector3();let best=null,bp=1e9;
+  const cx=-14,cy=20;for(let ay=cy-40;ay<=cy+40;ay+=10)for(let ax=cx-40;ax<=cx+40;ax+=10){qx.setFromAxisAngle(AX[0],ax*Math.PI/180);qy.setFromAxisAngle(AX[1],ay*Math.PI/180);q.copy(qy).multiply(qx).multiply(base);
+    const P2=pts.map(p=>{t.copy(p).applyQuaternion(q);return [t.x,t.y];});let pen=.000025*((ax-cx)**2+(ay-cy)**2);
+    for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){const isB=i<na&&j<na&&bond.has(i+','+j);const d=Math.hypot(P2[i][0]-P2[j][0],P2[i][1]-P2[j][1]);
+      if(isB){const L=pts[i].distanceTo(pts[j]);if(d<.7*L)pen+=2*(.7*L-d)**2;continue;}
+      if(own[i]===own[j])continue;const m=R[i]+R[j]+.12;if(d<m)pen+=(m-d)**2*(kind[i]||kind[j]?.6:1);}
+    if(pen<bp){bp=pen;best=q.clone();}}
+  return best;}
 function alignQ(M){const L=M._lw||(M._lw=lewisLayout(M));const P=[],Q=[],W=[];M.at.forEach((a,k)=>{if(!L.pos[k])return;P.push(M.P[k]);Q.push([L.pos[k][0],-L.pos[k][1],0]);W.push(a.el==='H'?.25:1);});
   if(P.length<2)return new THREE.Quaternion();const sw=W.reduce((a,b)=>a+b,0);const pc=[0,0,0],qc=[0,0,0];P.forEach((p,i)=>{pc[0]+=p.x*W[i]/sw;pc[1]+=p.y*W[i]/sw;pc[2]+=p.z*W[i]/sw;for(let j=0;j<3;j++)qc[j]+=Q[i][j]*W[i]/sw;});
   const S=[[0,0,0],[0,0,0],[0,0,0]];P.forEach((p,i)=>{const a=[p.x-pc[0],p.y-pc[1],p.z-pc[2]],b=Q[i].map((x,j)=>x-qc[j]);for(let r=0;r<3;r++)for(let c=0;c<3;c++)S[r][c]+=W[i]*a[r]*b[c];});
@@ -346,21 +359,22 @@ function libUI(){const groups=[...new Set(MOLS.map(m=>m.g))];$('mLib').innerHTML
   const cls=MS.sel[0]===m.id?'a':(MS.mode==='cmp'&&MS.sel[1]===m.id?'b':'');return`<button class="mchip ${cls}" data-id="${m.id}">${m.n}<small>${fmt(M.mf)}</small></button>`;}).join('')}</div>`).join('');}
 $('mLib').addEventListener('click',e=>{const b=e.target.closest('.mchip');if(!b)return;hideStory();const i=MS.mode==='cmp'?+MS.slot:0;MS.sel[i]=b.dataset.id;MS.focus[i]=null;if(MS.mode==='cmp')MS.slot=i?0:1;molAll(true);});
 function molDraw3D(fit){if(!VM)return;clear(VM.root);const ids=MS.mode==='cmp'?MS.sel:[MS.sel[0]];const Ms=ids.map(getM);MS.M=Ms;
-  const R=Ms.map(M=>Math.max(...M.P.map(p=>p.length()))+.9);const off=Ms.length===2?[-(R[1]+.4),R[0]+.4]:[0];const tot=Ms.length===2?2*R[0]+2*R[1]+.6:R[0];
+  const R=Ms.map(M=>Math.max(...M.P.map(p=>p.length()))+.9+(MS.fg&&M.G.length?.5:0));const off=Ms.length===2?[-(R[1]+.4),R[0]+.4]:[0];const tot=Ms.length===2?2*R[0]+2*R[1]+.6:R[0];
   MS.picks=[];
-  Ms.forEach((M,mi)=>{const G=new THREE.Group();G.position.x=Ms.length===2?(mi?tot/2-R[1]:-tot/2+R[0]):0;if(M.def.spec!=='ring')G.quaternion.copy(alignQ(M));
+  Ms.forEach((M,mi)=>{const G=new THREE.Group();G.position.x=Ms.length===2?(mi?tot/2-R[1]:-tot/2+R[0]):0;const qG=M.def.spec==='ring'?null:bestView(M);if(qG)G.quaternion.copy(qG);const vLoc=qG?V(0,0,1).applyQuaternion(qG.clone().invert()):null;
     VM.root.add(G);const sty=MS.style;const fgAtoms=new Map();if(MS.fg)M.G.forEach(g=>g.a.forEach(k=>fgAtoms.set(k,g)));
     M.at.forEach((a,k)=>{const r=sty==='sf'?EL[a.el].r*.95:sty==='st'?.14:(a.el==='H'?.22:Math.min(.42,EL[a.el].r*.24));const m=sphere(M.P[k],r,elCol(a.el));m.userData={mi,k};G.add(m);MS.picks.push(m);
       if(MS.lab&&sty!=='sf'){const s=label(a.el,a.el==='H'||(a.el==='C'&&!C.dark)?'#ffffff':'#111',.32);s.position.copy(M.P[k]);if(a.el==='H'){s.material.color=new THREE.Color('#333');}G.add(s);}});
     if(sty!=='sf')M.bd.forEach(([x,y,o])=>{const A=M.P[x],B=M.P[y];const ax=B.clone().sub(A).normalize();let w;const ref=M.nb[x].find(n=>n.j!==y)||M.nb[y].find(n=>n.j!==x);
-      if(ref){const rp=M.P[ref.j].clone().sub(A);w=rp.sub(ax.clone().multiplyScalar(rp.dot(ax)));if(w.length()<1e-4)w=perp(ax);w.normalize();}else w=perp(ax);
+      const scr=()=>{if(vLoc){const c=ax.clone().cross(vLoc);if(c.length()>1e-3)return c.normalize();}return perp(ax);};if(ref){const rp=M.P[ref.j].clone().sub(A);w=rp.sub(ax.clone().multiplyScalar(rp.dot(ax)));if(w.length()<1e-4)w=scr();w.normalize();}else w=scr();
       const rr=sty==='st'?.1:.085,col=C.dark?'#9aa3ad':'#9aa0a6';const half=A.clone().lerp(B,.5);
       const offs=o===1?[0]:o===2?[-.11,.11]:[-.15,0,.15];offs.forEach(d=>{const a2=A.clone().addScaledVector(w,d),b2=B.clone().addScaledVector(w,d),h2=half.clone().addScaledVector(w,d);
         G.add(cyl(a2,h2,o===1?(sty==='st'?.14:rr):.06,sty==='st'?elCol(M.at[x].el):col));G.add(cyl(h2,b2,o===1?(sty==='st'?.14:rr):.06,sty==='st'?elCol(M.at[y].el):col));});});
     if(MS.lp&&sty!=='sf')M.LP.forEach((L,k)=>L.forEach(d=>{const base=M.P[k].clone().addScaledVector(d,.38);const lobe=new THREE.Mesh(GEO.sph,mat(C.dark?'#ffd166':'#f2b705',.45));lobe.position.copy(base);lobe.scale.set(.2,.2,.2);
       const q=new THREE.Quaternion().setFromUnitVectors(V(0,1,0),d);lobe.quaternion.copy(q);lobe.scale.set(.15,.3,.15);G.add(lobe);const w=perp(d);[-1,1].forEach(s=>G.add(sphere(M.P[k].clone().addScaledVector(d,.5).addScaledVector(w,.07*s),.045,'#222')));}));
     if(MS.fg&&sty!=='sf'){const seenG=new Set();M.G.forEach(g=>{g.a.forEach(k=>G.add(sphere(M.P[k],(M.at[k].el==='H'?.42:.62),g.c,.22)));const c=g.a.reduce((s,k)=>s.add(M.P[k]),V()).multiplyScalar(1/g.a.length);
-      if(seenG.has(g.n))return;seenG.add(g.n);const out=c.clone().normalize();const s=label(g.n,'#fff',.36,g.c);s.position.copy(c.clone().addScaledVector(out.lengthSq()>0?out:V(0,1,0),1.1));G.add(s);});}
+      if(seenG.has(g.n))return;seenG.add(g.n);const gr=Math.max(...g.a.map(k=>M.P[k].distanceTo(c)))+.75;let out;if(qG){const cs=c.clone().applyQuaternion(qG);out=V(cs.x,cs.y,0);if(out.length()<.2)out=V(0,-1,0);out.normalize();if(Math.abs(out.y)<.55){out.y=-.8;out.normalize();}out.applyQuaternion(qG.clone().invert());}else{out=c.clone().normalize();if(out.lengthSq()===0)out=V(0,1,0);}
+      const s=label(g.n,'#fff',.36,g.c);s.position.copy(c.clone().addScaledVector(out,gr+.35));G.add(s);});}
     // 鍵角
     const f=MS.focus[mi]!==null?MS.focus[mi]:centerAtom(M);
     if(MS.ang&&M.nb[f].length>=2){const ns=M.nb[f].map(y=>y.j);const seen=[];for(let i=0;i<ns.length;i++)for(let j=i+1;j<ns.length;j++){const a=M.P[ns[i]].clone().sub(M.P[f]).normalize(),b=M.P[ns[j]].clone().sub(M.P[f]).normalize();
@@ -369,7 +383,7 @@ function molDraw3D(fit){if(!VM)return;clear(VM.root);const ids=MS.mode==='cmp'?M
       let mid=a.clone().add(b);if(mid.length()<1e-3)mid=perp(a);const s=label(nfa(an)+'°','#e8590c',.3,C.dark?'#1b2228':'#ffffff');s.position.copy(M.P[f].clone().addScaledVector(mid.normalize(),.95));G.add(s);}}
     if(MS.focus[mi]!==null){G.add(sphere(M.P[f],(MS.style==='sf'?EL[M.at[f].el].r*.95:.5)+.08,'#ff8c1a',.3));}
     if(Ms.length===2){const s=label(MBY[ids[mi]].n,mi?'#2f6fd6':(C.dark?'#e6e6e6':'#222'),.42);s.position.set(0,-R[mi]+.2,0);G.add(s);}});
-  if(fit)fitCam(VM,Math.max(...R),Ms.length===1&&Ms[0].def.spec==='ring'?V(.25,1,.9):V(.16,.26,1),tot/2);kick();}
+  if(fit)fitCam(VM,Math.max(...R),Ms.length===1&&Ms[0].def.spec==='ring'?V(.25,1,.9):V(0,0,1),tot/2);kick();}
 const nfa=x=>Math.abs(x-Math.round(x))<.05?String(Math.round(x)):x.toFixed(1);
 // 路易斯
 // 有機分子：主鏈水平、官能基放右邊
@@ -407,11 +421,12 @@ function lewisLayout(M){if(!M.def.mf&&!M.def.spec){const r=orgLayout(M);if(r)ret
     const par=M.nb[x].find(y=>pos[y.j]&&q.indexOf(y.j)<0&&y.j!==x&&pos[y.j]&&!(M.nb[x].length===0));
     const placed=M.nb[x].filter(y=>pos[y.j]);placed.forEach(y=>{const v=[pos[y.j][0]-pos[x][0],pos[y.j][1]-pos[x][1]];let bi=0,bd=-9;DS.forEach((d,i)=>{const s=d[0]*v[0]+d[1]*v[1];if(s>bd){bd=s;bi=i;}});used.push(bi);});
     const kids=M.nb[x].filter(y=>!pos[y.j]).map(y=>y.j).sort((a,b)=>(M.at[b].el!=='H')-(M.at[a].el!=='H'));
-    kids.forEach((j,ci)=>{let pref=DS.map((d,i)=>i);if(used.length===1&&ci===0&&M.at[j].el!=='H'){const op=DS.findIndex(d=>Math.abs(d[0]+DS[used[0]][0])<.01&&Math.abs(d[1]+DS[used[0]][1])<.01);if(op>=0)pref=[op,...pref.filter(i=>i!==op)];}
+    kids.forEach((j,ci)=>{let pref=DS.map((d,i)=>i);if(used.length===1&&((ci===0&&M.at[j].el!=='H')||dom===2)){const op=DS.findIndex(d=>Math.abs(d[0]+DS[used[0]][0])<.01&&Math.abs(d[1]+DS[used[0]][1])<.01);if(op>=0)pref=[op,...pref.filter(i=>i!==op)];}
       const L=M.at[j].el==='H'||M.at[x].el==='H'?1:1.45;let ok=false;
       out:for(const sc of [1,1.7])for(const i of pref){if(used.includes(i))continue;const p=[pos[x][0]+DS[i][0]*L*sc,pos[x][1]+DS[i][1]*L*sc];if(free(p)){pos[j]=p;used.push(i);ok=true;break out;}}
       if(!ok){const i=pref.find(i=>!used.includes(i))??0;pos[j]=[pos[x][0]+DS[i][0]*L*2.2,pos[x][1]+DS[i][1]*L*2.2];used.push(i);}q.push(j);});
-    let need=M.at[x].lp;for(let i=0;i<DS.length&&need>0;i++){if(used.includes(i))continue;lpd[x].push(DS[i]);used.push(i);need--;}}
+    let need=M.at[x].lp;const cand=DS.map((d,i)=>i).filter(i=>!used.includes(i)).map(i=>[i,used.length?Math.max(...used.map(u=>DS[u][0]*DS[i][0]+DS[u][1]*DS[i][1])):0]).sort((a,b)=>a[1]-b[1]+(a[0]-b[0])*1e-3);
+    for(const [i] of cand){if(need<=0)break;lpd[x].push(DS[i]);used.push(i);need--;}}
   return{pos,lpd};}
 function drawLewis(){const cv=$('cvL'),w=cv.parentElement.clientWidth-24;const M=MS.M[MS.mode==='cmp'?(MS.lwI||0):0];if(!M)return;const L=M._lw||(M._lw=lewisLayout(M));
   let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;L.pos.forEach(p=>{x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1]);});
