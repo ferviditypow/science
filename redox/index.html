@@ -61,18 +61,26 @@
     <section class="panel">
       <div class="toolbar">
         <span class="tlabel">金屬片</span>
-        <span class="seg" id="eM"><button data-v="Mg">鎂 Mg</button><button data-v="Zn" aria-pressed="true">鋅 Zn</button><button data-v="Fe">鐵 Fe</button><button data-v="Cu">銅 Cu</button><button data-v="Ag">銀 Ag</button></span>
+        <span class="seg" id="eM"><button data-v="Mg" aria-pressed="true">鎂 Mg</button><button data-v="Zn">鋅 Zn</button><button data-v="Fe">鐵 Fe</button><button data-v="Cu">銅 Cu</button><button data-v="Ag">銀 Ag</button></span>
       </div>
       <div class="toolbar">
-        <span class="tlabel">放進</span>
-        <span class="seg" id="eS"><button data-v="Zn">硫酸鋅 Zn²⁺</button><button data-v="Fe">硫酸亞鐵 Fe²⁺</button><button data-v="H">鹽酸 H⁺</button><button data-v="Cu" aria-pressed="true">硫酸銅 Cu²⁺</button><button data-v="Ag">硝酸銀 Ag⁺</button></span>
-        <button class="btn primary" id="eRun">⏸ 暫停</button><button class="btn" id="eReset">⟲ 重新放一片</button>
-        <label class="tog"><input type="checkbox" id="eSlow"> 放慢</label>
+        <span class="tlabel">溶液</span>
+        <span class="seg" id="eS"><button data-v="Zn">硫酸鋅 Zn²⁺</button><button data-v="Fe" aria-pressed="true">硫酸亞鐵 Fe²⁺</button><button data-v="H">鹽酸 H⁺</button><button data-v="Cu">硫酸銅 Cu²⁺</button><button data-v="Ag">硝酸銀 Ag⁺</button></span>
+      </div>
+      <div class="toolbar">
+        <button class="btn primary" id="eDip">⬇ 放進溶液</button>
+        <button class="btn" id="eRun">⏸ 暫停</button>
+        <button class="btn" id="eReset">⟲ 換一杯新溶液</button>
+        <span class="tlabel">速度</span><span class="seg" id="eSp"><button data-v="1" aria-pressed="true">正常</button><button data-v="0.5">慢</button><button data-v="0.25">很慢</button><button data-v="0.1">超慢</button></span>
       </div>
     </section>
-    <div class="grid2">
-      <section class="panel"><div class="cbox"><canvas class="cv" id="cvE" aria-label="金屬片放進溶液"></canvas></div>
-        <p class="hint">圓圈是溶液裡的金屬離子（不參與反應的陰離子沒有畫）。離子碰到金屬片時，如果搶得走電子就會變成原子附著上去；被搶走電子的金屬原子則變成離子游進溶液。黃色小點是電子。</p></section>
+    <section class="panel"><p class="ptitle">燒杯 <small>用手指拖曳金屬片，放進溶液或拿出來；右邊是金屬活性序列</small></p>
+      <div class="cbox"><canvas class="cv" id="cvE" aria-label="燒杯與金屬活性序列"></canvas></div></section>
+    <div class="verdict" id="eSay"></div>
+    <div class="grid2 wide">
+      <section class="panel"><p class="ptitle">放大到原子：金屬表面發生什麼事 <small>一步一步看電子怎麼轉移</small></p>
+        <div class="toolbar"><button class="btn" id="zPrev">◀ 上一步</button><button class="btn primary" id="zPlay">⏸ 暫停</button><button class="btn" id="zNext">下一步 ▶</button><button class="btn" id="zRe">⟲ 從頭看</button></div>
+        <div class="cbox"><canvas class="cv" id="cvZ" aria-label="原子尺度的電子轉移"></canvas></div></section>
       <section class="panel box"><h3 id="eTitle">—</h3>
         <div id="eHalf"></div>
         <dl class="fk" style="margin-top:8px">
@@ -83,7 +91,6 @@
         <div class="role" style="margin-top:10px" id="eRole"></div>
       </section>
     </div>
-    <div class="verdict" id="eSay"></div>
     <div class="grid2 even">
       <section class="panel box"><h3>氧化和還原的定義</h3>
         <ul>
@@ -226,64 +233,205 @@
 <script src="../shared/kit.js"></script>
 <script>
 (()=>{
-const {$,clamp,TAU,C,fit,segSet,segOn,text,line,arrow,ball,rrect,nf,rnd,pick}=KIT;
-const B=KIT.benches(['e','act','on','agent'],['oxc','rdc','ec','water']);
+const {$,clamp,TAU,C,fit,segSet,segOn,text,line,arrow,ball,rrect,nf,rnd,pick,dragger}=KIT;
+const B=KIT.benches(['e','act','on','agent'],['oxc','rdc','ec','water','z1','z2','z3','z4','z5']);
 const {DRAW,TICK,UI,kick}=B,slider=KIT.slider,tog=KIT.tog;
 const sgn=v=>v>0?'＋'+v:v<0?'－'+(-v):'0';
 
 /* ============ 1 電子的轉移 ============ */
-/* act：活性（越大越容易失去電子）；z：離子的價數 */
-const MT={Mg:{n:'鎂',z:2,act:6,col:'#ced4da',ic:'#dee2e6',ion:'Mg²⁺'},Zn:{n:'鋅',z:2,act:5,col:'#aab2bd',ic:'#ced4da',ion:'Zn²⁺',sol:'硫酸鋅'},Fe:{n:'鐵',z:2,act:4,col:'#7a828a',ic:'#8ce99a',ion:'Fe²⁺',sol:'硫酸亞鐵'},
-  H:{n:'氫',z:1,act:3,col:'#ffffff',ic:'#ffa8a8',ion:'H⁺',sol:'鹽酸'},Cu:{n:'銅',z:2,act:2,col:'#c9793a',ic:'#4dabf7',ion:'Cu²⁺',sol:'硫酸銅'},Ag:{n:'銀',z:1,act:1,col:'#e9ecef',ic:'#f1f3f5',ion:'Ag⁺',sol:'硝酸銀'}};
-const Ee={m:'Zn',s:'Cu',run:true,slow:false,ions:[],out:[],dep:[],lost:0,got:0,eN:0,debt:0,bub:[],fx:[],hN:0,geo:null};
+/* act：活性（越大越容易失去電子）；z：離子的價數；col/dk：金屬亮面/暗面；ic：離子顏色；dep：析出時的顏色 */
+const MT={Mg:{n:'鎂',z:2,act:6,col:'#dde2e7',dk:'#8f9aa5',ic:'#f1f3f5',ion:'Mg²⁺',sol:'硫酸鎂'},
+  Zn:{n:'鋅',z:2,act:5,col:'#c3ccd5',dk:'#76828e',ic:'#e9ecef',ion:'Zn²⁺',sol:'硫酸鋅',dep:'#8d98a3'},
+  Fe:{n:'鐵',z:2,act:4,col:'#8a949e',dk:'#4a525a',ic:'#b2f2bb',ion:'Fe²⁺',sol:'硫酸亞鐵',dep:'#3d4349'},
+  H:{n:'氫',z:1,act:3,col:'#ffffff',ic:'#ffc9c9',ion:'H⁺',sol:'鹽酸'},
+  Cu:{n:'銅',z:2,act:2,col:'#e0915a',dk:'#9a4f22',ic:'#74c0fc',ion:'Cu²⁺',sol:'硫酸銅',dep:'#a24a22'},
+  Ag:{n:'銀',z:1,act:1,col:'#f1f3f5',dk:'#9aa1a8',ic:'#f8f9fa',ion:'Ag⁺',sol:'硝酸銀',dep:'#aeb5bc'}};
+const Ee={m:'Mg',s:'Fe',run:true,sp:1,sx:.5,sy:.04,ions:[],out:[],lost:0,got:0,eN:0,debt:0,bub:[],fx:[],hN:0,cov:[[],[]],n0:26};
 const eReact=()=>Ee.m!==Ee.s&&MT[Ee.m].act>MT[Ee.s].act;
-function eInit(){Ee.ions=Array.from({length:24},()=>({x:rnd(.05,.95),y:rnd(.08,.95),vx:rnd(-.12,.12),vy:rnd(-.12,.12)})).filter(i=>Math.abs(i.x-.5)>.1);
-  Ee.out=[];Ee.dep=[];Ee.lost=0;Ee.got=0;Ee.eN=0;Ee.debt=0;Ee.bub=[];Ee.fx=[];Ee.hN=0;eUI();kick();}
-segOn($('eM'),v=>{Ee.m=v;segSet($('eM'),v);eInit();});segOn($('eS'),v=>{Ee.s=v;segSet($('eS'),v);eInit();});
-$('eRun').onclick=()=>{Ee.run=!Ee.run;$('eRun').textContent=Ee.run?'⏸ 暫停':'▶ 繼續';$('eRun').classList.toggle('primary',Ee.run);kick();};
-$('eReset').onclick=eInit;tog('eSlow',v=>{Ee.slow=v;});
-function eUI(){const m=MT[Ee.m],s=MT[Ee.s],ok=eReact(),a=s.z===m.z?1:m.z/s.z,isH=Ee.s==='H';   // a：每個金屬原子對上幾個離子
+function eInit(){Ee.ions=Array.from({length:Ee.n0},()=>({x:rnd(.04,.96),y:rnd(.06,.96),vx:rnd(-.1,.1),vy:rnd(-.1,.1)}));
+  Ee.out=[];Ee.lost=0;Ee.got=0;Ee.eN=0;Ee.debt=0;Ee.bub=[];Ee.fx=[];Ee.hN=0;Ee.cov=[Array(14).fill(0),Array(14).fill(0)];eUI();kick();}
+segOn($('eM'),v=>{Ee.m=v;segSet($('eM'),v);eInit();zReset();});segOn($('eS'),v=>{Ee.s=v;segSet($('eS'),v);eInit();zReset();});
+segOn($('eSp'),v=>{Ee.sp=+v;segSet($('eSp'),v);});
+$('eRun').onclick=()=>{Ee.run=!Ee.run;Z.run=Ee.run;$('eRun').textContent=Ee.run?'⏸ 暫停':'▶ 繼續';$('zPlay').textContent=Z.run?'⏸ 暫停':'▶ 播放';kick();};
+$('eReset').onclick=()=>{eInit();};
+$('eDip').onclick=()=>{const G=eG;if(!G)return;const inl=eImm()>0;Ee.sy=inl?.04:(G.by1-G.sl-10)/G.H;eUI();kick();};
+/* 幾何 */
+let eG=null;
+function eGeo(W,H){const SW=W>=560?clamp(W*.25,170,300):Math.max(118,W*.33),LW=W-SW;const bx0=LW*.1,bx1=LW*.9,by0=H*.4,by1=H*.95,ly=by0+(by1-by0)*.1;
+  return {W,H,SW,LW,bx0,bx1,by0,by1,ly,sw:clamp(LW*.075,26,58),sl:H*.34,in0:bx0+5,in1:bx1-5};}
+function eStrip(){const G=eG,cx=G.in0+(G.in1-G.in0)*Ee.sx,top=Ee.sy*G.H,bot=top+G.sl;return {cx,top,bot};}
+function eImm(){if(!eG)return 0;const S=eStrip();return clamp((S.bot-eG.ly)/eG.sl,0,1);}
+function eUI(){const m=MT[Ee.m],s=MT[Ee.s],ok=eReact(),a=s.z===m.z?1:m.z/s.z,isH=Ee.s==='H',imm=eImm()>0;
   $('eTitle').textContent=`${m.n}片 ＋ ${s.sol}（${s.ion}）`;
-  const prod=isH?'H₂':Ee.s;
-  $('eHalf').innerHTML=ok?`<p><b style="color:var(--oxc)">氧化</b>（失去電子）：${Ee.m} → ${m.ion} ＋ ${m.z}e⁻</p><p><b style="color:var(--rdc)">還原</b>（得到電子）：${isH?'2H⁺ ＋ 2e⁻ → H₂':`${s.ion} ＋ ${s.z>1?s.z:''}e⁻ → ${Ee.s}`}</p>`
+  $('eHalf').innerHTML=ok?`<p><b style="color:var(--oxc)">氧化</b>（失去電子）：${Ee.m} → ${m.ion} ＋ ${m.z}e⁻</p><p><b style="color:var(--rdc)">還原</b>（得到電子）：${isH?'2H⁺ ＋ 2e⁻ → H₂':`${a>1?a:''}${s.ion} ＋ ${m.z}e⁻ → ${a>1?a:''}${Ee.s}`}</p>`
     +`<p style="font-family:var(--f-mono);font-weight:600;font-size:1.08rem">全反應：${Ee.m} ＋ ${a>1?a:''}${s.ion} → ${m.ion} ＋ ${isH?'H₂':(a>1?a:'')+Ee.s}</p>`
     :`<p style="font-weight:700;color:var(--muted)">沒有反應</p>`;
   $('eCnt').textContent=Ee.eN+' 個';$('eL1').textContent=`溶解掉的 ${Ee.m} 原子`;$('eC1').textContent=Ee.lost+' 個';
   $('eL2').textContent=isH?'冒出的 H₂ 分子':`析出的 ${Ee.s} 原子`;$('eC2').textContent=(isH?Math.floor(Ee.got/2):Ee.got)+' 個';
   $('eRole').innerHTML=ok?`<div class="ox"><b style="color:var(--oxc)">被氧化的是（還原劑）</b><span>${Ee.m}</span><b>氧化數 0 → ＋${m.z}</b></div><div class="rd"><b style="color:var(--rdc)">被還原的是（氧化劑）</b><span>${s.ion}</span><b>氧化數 ＋${s.z} → 0</b></div>`:'';
-  $('eSay').innerHTML=Ee.m===Ee.s?`${m.n}片放進自己的離子溶液裡，沒有淨反應。`
-    :ok?`${m.n}比${s.n}活潑，比較容易失去電子。每個 ${Ee.m} 原子交出 ${m.z} 個電子變成 ${m.ion} 溶進水裡；${isH?'H⁺ 拿到電子，兩個結合成 H₂ 冒出來':`${s.ion} 拿到電子變成 ${Ee.s} 原子，附著在${m.n}片上`}。`
+  $('eDip').textContent=imm?'⬆ 拿出來':'⬇ 放進溶液';
+  $('eSay').innerHTML=!imm?`把${m.n}片拖進${s.sol}溶液裡（或按「放進溶液」），看看會不會反應。右邊的活性序列可以先預測。`
+    :Ee.m===Ee.s?`${m.n}片放進自己的離子溶液裡，沒有淨反應。`
+    :ok?`${m.n}在活性序列中排在${s.n}<b>上面</b>，比較容易失去電子。每個 ${Ee.m} 原子交出 ${m.z} 個電子變成 ${m.ion} 溶進水裡；${isH?'H⁺ 拿到電子，兩個 H 結合成 H₂ 冒出來':`${s.ion} 拿到電子變成 ${Ee.s} 原子，附著在${m.n}片表面`}。`
       +(a>1?`　一個 ${Ee.m} 交出的 ${m.z} 個電子，要 ${a} 個 ${s.ion} 才拿得完，所以係數是 1：${a}。`:'')
-      +(Ee.s==='Cu'?'　溶液的藍色來自 Cu²⁺，Cu²⁺ 越來越少，顏色就越來越淡。':Ee.m==='Cu'?'　Cu²⁺ 進到溶液裡，溶液會慢慢變藍。':'')
-    :`${m.n}的活性比${s.n}<b>小</b>，${s.ion} 搶不走 ${Ee.m} 的電子，所以<b>沒有反應</b>。離子碰到金屬片只會彈開。`
-      +(Ee.s==='H'?`（所以${m.n}不溶於鹽酸。）`:'');}
-TICK.e=dt=>{if(!Ee.run)return false;const k=Ee.slow?.3:1,ok=eReact(),m=MT[Ee.m],s=MT[Ee.s];dt*=k;
-  const mv=i=>{i.vx+=rnd(-.5,.5)*dt;i.vy+=rnd(-.5,.5)*dt;const v=Math.hypot(i.vx,i.vy);if(v>.2){i.vx*=.2/v;i.vy*=.2/v;}i.x+=i.vx*dt;i.y+=i.vy*dt;
-    if(i.x<.03||i.x>.97){i.vx*=-1;i.x=clamp(i.x,.03,.97);}if(i.y<.06||i.y>.97){i.vy*=-1;i.y=clamp(i.y,.06,.97);}};
+      +(Ee.s==='Cu'?'　溶液的藍色來自 Cu²⁺，Cu²⁺ 越來越少，顏色越來越淡；金屬片表面長出紅棕色的銅。':Ee.s==='Fe'?'　淡綠色來自 Fe²⁺，Fe²⁺ 越來越少，顏色變淡；金屬片表面長出黑灰色的鐵。':Ee.s==='Ag'?'　金屬片表面長出灰白色、像樹枝的銀。':'')
+      +(Ee.m==='Cu'?'　Cu²⁺ 進到溶液裡，溶液會慢慢變藍。':'')
+    :`${m.n}在活性序列中排在${s.n}<b>下面</b>，${s.ion} 搶不走 ${Ee.m} 的電子，所以<b>沒有反應</b>。離子碰到金屬片只會彈開。`+(Ee.s==='H'?`（所以${m.n}不溶於鹽酸。）`:'');}
+/* 拖曳金屬片 */
+dragger($('cvE'),()=>{if(!eG)return[];const S=eStrip(),G=eG;return [{x:S.cx,y:(S.top+S.bot)/2,hit:(x,y)=>Math.abs(x-S.cx)<G.sw/2+16&&y>S.top-30&&y<S.bot+10?0:99,r:1,
+  move:(x,y)=>{const was=eImm()>0;Ee.sx=clamp((x-G.in0)/(G.in1-G.in0),(G.sw/2+4)/(G.in1-G.in0),1-(G.sw/2+4)/(G.in1-G.in0));Ee.sy=clamp((y-G.sl/2)/G.H,.02,(G.by1-G.sl-8)/G.H);if(was!==(eImm()>0))eUI();}}];},()=>kick());
+$('cvE').style.touchAction='none';
+const TICK_E=dt=>{if(!Ee.run||!eG)return;const G=eG,ok=eReact(),m=MT[Ee.m],s=MT[Ee.s];dt*=Ee.sp;const S=eStrip(),iw=G.in1-G.in0,lh=G.by1-4-G.ly;
+  const su=(S.cx-G.in0)/iw,hu=(G.sw/2)/iw+.012,vt=(S.top-G.ly)/lh,vb=(S.bot-G.ly)/lh,hit=i=>Math.abs(i.x-su)<hu&&i.y<vb&&i.y>vt;
+  const mv=i=>{i.vx+=rnd(-.5,.5)*dt;i.vy+=rnd(-.5,.5)*dt;const v=Math.hypot(i.vx,i.vy);if(v>.18){i.vx*=.18/v;i.vy*=.18/v;}i.x+=i.vx*dt;i.y+=i.vy*dt;
+    if(i.x<.02||i.x>.98){i.vx*=-1;i.x=clamp(i.x,.02,.98);}if(i.y<.03||i.y>.98){i.vy*=-1;i.y=clamp(i.y,.03,.98);}};
   Ee.ions.forEach(mv);Ee.out.forEach(mv);
-  Ee.ions=Ee.ions.filter(i=>{if(Math.abs(i.x-.5)<.065&&i.y<.8){if(!ok){i.vx=(i.x<.5?-1:1)*Math.abs(i.vx||.1);i.x=i.x<.5?.434:.566;return true;}
-      const side=i.x<.5?-1:1;Ee.got++;Ee.eN+=s.z;Ee.debt+=s.z;Ee.fx.push({x:.5+side*.02,y:i.y,tx:.5+side*.06,t:0});
-      if(Ee.s==='H'){Ee.hN++;if(Ee.hN%2===0)Ee.bub.push({x:.5+side*.075,y:i.y});}else Ee.dep.push({side,y:i.y,j:rnd(0,1)});
-      while(Ee.debt>=m.z){Ee.debt-=m.z;Ee.lost++;Ee.out.push({x:.5+side*.09,y:clamp(i.y+rnd(-.08,.08),.1,.78),vx:side*.14,vy:rnd(-.08,.08)});}
-      eUI();return false;}return true;});
-  Ee.out.forEach(i=>{if(Math.abs(i.x-.5)<.07&&i.y<.8){i.vx=(i.x<.5?-1:1)*Math.abs(i.vx||.1);i.x=i.x<.5?.43:.57;}});
-  Ee.bub.forEach(b=>b.y-=dt*.35);Ee.bub=Ee.bub.filter(b=>b.y>-.02);Ee.fx.forEach(f=>f.t+=dt*3.2);Ee.fx=Ee.fx.filter(f=>f.t<1);return true;};
-DRAW.e=()=>{const {g,W,H}=fit($('cvE'),.7,300,560),m=MT[Ee.m],s=MT[Ee.s],bx0=W*.14,bx1=W*.86,by0=H*.2,by1=H*.92,lw=bx1-bx0,lh=by1-by0-4,X=u=>bx0+lw*u,Y=v=>by0+lh*v;
-  const frac=Ee.ions.length/22,cuOut=Ee.m==='Cu'?Math.min(1,Ee.out.length/12):0;
-  g.fillStyle=C.water;g.fillRect(bx0+2,by0,lw-4,lh);
-  const tint=Ee.s==='Cu'?['77,171,247',.5*frac]:Ee.s==='Fe'?['140,233,154',.4*frac]:cuOut?['77,171,247',.4*cuOut]:null;if(tint){g.fillStyle=`rgba(${tint[0]},${tint[1]})`;g.fillRect(bx0+2,by0,lw-4,lh);}
-  if(Ee.m==='Cu'&&Ee.s!=='Cu'&&cuOut&&tint&&Ee.s==='Fe'){g.fillStyle=`rgba(77,171,247,${.3*cuOut})`;g.fillRect(bx0+2,by0,lw-4,lh);}
-  g.strokeStyle=C.ink;g.lineWidth=2.5;g.beginPath();g.moveTo(bx0,by0-26);g.lineTo(bx0,by1);g.lineTo(bx1,by1);g.lineTo(bx1,by0-26);g.stroke();
-  /* 金屬片 */
-  const sx=X(.5),sw=lw*.09,st=H*.05,sb=Y(.8);rrect(g,sx-sw/2,st,sw,sb-st,3,m.col,C.ink,1.8);text(g,Ee.m,sx,st+20,{size:15,bold:true,align:'center',col:'#212529'});
-  Ee.dep.forEach(d=>ball(g,sx+d.side*(sw/2+2+d.j*3),Y(d.y),4.2,MT[Ee.s].col,'rgba(0,0,0,.35)',.8));
-  const ion=(i,k)=>{const q=MT[k],r=Math.max(9,W*.021);ball(g,X(i.x),Y(i.y),r,q.ic,'rgba(0,0,0,.4)',1);text(g,q.ion,X(i.x),Y(i.y)+3.5,{size:Math.max(8.5,r*.78),bold:true,align:'center',col:'#212529'});};
+  const bounce=i=>{i.vx=(i.x<su?-1:1)*Math.max(.05,Math.abs(i.vx));i.x=su+(i.x<su?-1:1)*(hu+.004);};
+  Ee.ions=Ee.ions.filter(i=>{if(!hit(i))return true;if(!ok){bounce(i);return true;}
+    const side=i.x<su?0:1,py=G.ly+i.y*lh,bin=clamp(Math.floor((py-S.top)/G.sl*14),0,13);Ee.got++;Ee.eN+=s.z;Ee.debt+=s.z;Ee.fx.push({x:su+(side?1:-1)*hu,y:i.y,t:0,n:s.z,side});
+    if(Ee.s==='H'){Ee.hN++;if(Ee.hN%2===0)Ee.bub.push({x:su+(side?1:-1)*(hu+.01),y:i.y,r:rnd(3,6)});}else Ee.cov[side][bin]++;
+    while(Ee.debt>=m.z){Ee.debt-=m.z;Ee.lost++;Ee.out.push({x:su+(side?1:-1)*(hu+.03),y:clamp(i.y+rnd(-.06,.06),.05,.95),vx:(side?1:-1)*.12,vy:rnd(-.06,.06)});}
+    eUI();return false;});
+  Ee.out.forEach(i=>{if(hit(i))bounce(i);});
+  Ee.bub.forEach(b=>{b.y-=dt*.32;b.x+=Math.sin(b.y*30)*.0015;});Ee.bub=Ee.bub.filter(b=>b.y>0);Ee.fx.forEach(f=>f.t+=dt*2.4);Ee.fx=Ee.fx.filter(f=>f.t<1);};
+const SERV=[['K','鉀',1],['Ca','鈣',1],['Na','鈉',1],['Mg','鎂',2],['Al','鋁',2],['Zn','鋅',2],['Fe','鐵',2],['Ni','鎳',3],['Sn','錫',3],['Pb','鉛',3],['H','氫',0],['Cu','銅',4],['Hg','汞',4],['Ag','銀',4],['Pt','鉑',5],['Au','金',5]];
+function glossy(g,x,y,r,col,ring='rgba(0,0,0,.35)'){const gr=g.createRadialGradient(x-r*.35,y-r*.4,r*.1,x,y,r);gr.addColorStop(0,'#fff');gr.addColorStop(.35,col);gr.addColorStop(1,col);g.fillStyle=gr;g.beginPath();g.arc(x,y,r,0,TAU);g.fill();g.strokeStyle=ring;g.lineWidth=1;g.stroke();}
+function drawSeries(g,G){const x0=G.LW+6,w=G.SW-12,y0=40,y1=G.H-30,rh=(y1-y0)/SERV.length,fs=clamp(rh*.48,11,19);
+  text(g,'金屬活性序列',x0+w/2,24,{size:clamp(G.W*.017,13,19),bold:true,align:'center'});
+  const iM=SERV.findIndex(r=>r[0]===Ee.m),iS=SERV.findIndex(r=>r[0]===Ee.s);const bw=w*.5;
+  SERV.forEach((r,i)=>{const y=y0+i*rh,bx=x0+w*.28,on=i===iM||i===iS;
+    rrect(g,bx,y+2,bw,rh-4,7,r[2]?C['z'+r[2]]:C.panel,i===iM?C.oxc:i===iS?C.rdc:(r[2]?null:C.line),i===iM||i===iS?3.5:1);
+    text(g,r[0]+(r[0]==='H'?'₂':''),bx+bw*.3,y+rh/2+fs*.36,{size:fs,bold:true,align:'center',col:C.ink});text(g,r[1],bx+bw*.72,y+rh/2+fs*.34,{size:fs*.8,align:'center',col:C.muted});
+    if(i===iM)text(g,'金屬片',bx+bw+4,y+rh/2+5,{size:clamp(fs*.72,10,14),bold:true,col:C.oxc});
+    if(i===iS)text(g,Ee.s==='H'?'H⁺':MT[Ee.s].ion,bx+bw+4,y+rh/2+5,{size:clamp(fs*.72,10,14),bold:true,col:C.rdc});});
+  text(g,'活性大',x0+2,y0+10,{size:12,col:C.muted});text(g,'活性小',x0+2,y1-4,{size:12,col:C.muted});
+  arrow(g,x0+14,y0+18,x0+14,y1-18,C.muted,2);
+  if(iM!==iS){const ya=y0+(iM+.5)*rh,yb=y0+(iS+.5)*rh,ok=iM<iS,cx=x0+w*.28-6;g.strokeStyle=ok?C.ec:C.red;g.lineWidth=3;g.setLineDash(ok?[]:[6,5]);g.beginPath();g.moveTo(cx,ya);g.bezierCurveTo(cx-w*.14,ya,cx-w*.14,yb,cx,yb);g.stroke();g.setLineDash([]);
+    if(ok){KIT.head(g,cx,yb,0,C.ec,11);text(g,'e⁻',cx-w*.13,(ya+yb)/2+5,{size:14,bold:true,col:C.ec,align:'center',bg:C.panel});}
+    else text(g,'✗',cx-w*.11,(ya+yb)/2+6,{size:18,bold:true,col:C.red,align:'center',bg:C.panel});
+    text(g,ok?'上面的金屬把電子交給下面的離子：會反應':'金屬在離子下面：不反應',x0+w/2,G.H-10,{size:clamp(fs*.7,10,13),bold:true,col:ok?C.green:C.red,align:'center'});}}
+function drawBeaker(g,G){const S=eStrip(),m=MT[Ee.m],s=MT[Ee.s],iw=G.in1-G.in0,lh=G.by1-4-G.ly,X=u=>G.in0+iw*u,Y=v=>G.ly+lh*v,imm=eImm();
+  /* 桌面 */
+  g.fillStyle=C.dark?'#2b2f33':'#ece4d8';g.fillRect(0,G.by1+2,G.LW,G.H-G.by1);line(g,0,G.by1+2,G.LW,G.by1+2,C.line,2);
+  g.save();g.fillStyle='rgba(0,0,0,.12)';g.beginPath();g.ellipse((G.bx0+G.bx1)/2,G.by1+6,(G.bx1-G.bx0)*.52,7,0,0,TAU);g.fill();g.restore();
+  /* 溶液 */
+  const left=Ee.ions.length/Ee.n0,outC=Ee.out.length/Ee.n0;g.fillStyle=C.water;g.fillRect(G.bx0+3,G.ly,G.bx1-G.bx0-6,G.by1-G.ly-3);
+  const tint=(rgb,a)=>{if(a<=0)return;g.fillStyle=`rgba(${rgb},${a})`;g.fillRect(G.bx0+3,G.ly,G.bx1-G.bx0-6,G.by1-G.ly-3);};
+  if(Ee.s==='Cu')tint('51,154,240',.45*left);if(Ee.s==='Fe')tint('105,219,124',.4*left);if(Ee.m==='Cu')tint('51,154,240',.45*Math.min(1,outC*2));if(Ee.m==='Fe')tint('105,219,124',.4*Math.min(1,outC*2));
+  g.fillStyle='rgba(255,255,255,.35)';g.fillRect(G.bx0+3,G.ly,G.bx1-G.bx0-6,3);
+  /* 離子 */
+  const r=clamp(G.W*.015,9,15);const ion=(i,k)=>{const q=MT[k];glossy(g,X(i.x),Y(i.y),r,q.ic);text(g,q.ion,X(i.x),Y(i.y)+r*.32,{size:Math.max(8.5,r*.78),bold:true,align:'center',col:'#212529'});};
   Ee.ions.forEach(i=>ion(i,Ee.s));Ee.out.forEach(i=>ion(i,Ee.m));
-  Ee.bub.forEach(b=>{ball(g,X(b.x),Y(b.y),7,'rgba(255,255,255,.6)',C.ink,1.2);text(g,'H₂',X(b.x),Y(b.y)+3,{size:8,align:'center',col:'#212529'});});
-  Ee.fx.forEach(f=>{for(let k=0;k<MT[Ee.s].z;k++)ball(g,X(f.x+(f.tx-f.x)*f.t),Y(f.y)+(k-.5)*7,3.2,C.ec,'#000',.6);});
-  text(g,s.sol+'溶液',bx0+8,by0-8,{size:12.5,col:C.muted});
-  if(!eReact()&&Ee.m!==Ee.s)text(g,'沒有反應',W/2,by1+0-10,{size:15,bold:true,col:C.red,align:'center',bg:C.panel});
-};
+  /* 金屬片 */
+  const sw=G.sw,thin=1-.25*Math.min(1,Ee.lost/40),wI=sw*thin,yS=Math.max(S.top,G.ly);
+  line(g,S.cx,0,S.cx,S.top-8,C.muted,2);rrect(g,S.cx-sw*.35,S.top-14,sw*.7,16,4,'#495057',null);
+  const mg=(x0,w,y0,h)=>{const gr=g.createLinearGradient(x0,0,x0+w,0);gr.addColorStop(0,m.dk);gr.addColorStop(.3,m.col);gr.addColorStop(.48,'#ffffff');gr.addColorStop(.62,m.col);gr.addColorStop(1,m.dk);rrect(g,x0,y0,w,h,3,gr,'rgba(0,0,0,.5)',1.2);};
+  if(yS>S.top)mg(S.cx-sw/2,sw,S.top,yS-S.top);if(S.bot>yS)mg(S.cx-wI/2,wI,yS,S.bot-yS);
+  text(g,Ee.m,S.cx,S.top+22,{size:clamp(sw*.42,13,22),bold:true,align:'center',col:'#212529'});
+  /* 析出物 */
+  const dep=MT[Ee.s].dep;if(dep)for(let sd=0;sd<2;sd++)for(let b=0;b<14;b++){const c=Ee.cov[sd][b];if(!c)continue;const y=S.top+G.sl*b/14,h=G.sl/14+1,xe=S.cx+(sd?1:-1)*wI/2;
+    if(Ee.s==='Ag'){g.strokeStyle=dep;g.lineWidth=2;for(let k=0;k<Math.min(c,6);k++){const yy=y+h*((k*37%10)/10),L=4+c*2.2;g.beginPath();g.moveTo(xe,yy);g.lineTo(xe+(sd?1:-1)*L,yy-L*.3);g.moveTo(xe+(sd?1:-1)*L*.5,yy-L*.15);g.lineTo(xe+(sd?1:-1)*L*.7,yy+L*.25);g.stroke();}}
+    else{g.save();g.globalAlpha=Math.min(1,.25+c*.25);g.fillStyle=dep;const th=Math.min(7,2+c*1.2);g.fillRect(sd?xe:xe-th,y,th,h);for(let k=0;k<Math.min(c,4);k++)ball(g,xe+(sd?1:-1)*(th+1),y+h*(k+.5)/4,1.8+Math.min(2,c*.4),dep);g.restore();}}
+  Ee.bub.forEach(b=>{ball(g,X(b.x),Y(b.y),b.r,'rgba(255,255,255,.55)','rgba(0,0,0,.4)',1);});
+  Ee.fx.forEach(f=>{for(let k=0;k<f.n;k++){const x=X(f.x)+(f.side?-1:1)*(1-f.t)*8,y=Y(f.y)+(k-(f.n-1)/2)*8;g.save();g.globalAlpha=1-f.t;ball(g,x,y,4,C.ec,'rgba(0,0,0,.4)',.8);g.restore();}});
+  /* 玻璃燒杯 */
+  g.save();g.fillStyle=C.dark?'rgba(255,255,255,.05)':'rgba(255,255,255,.25)';g.fillRect(G.bx0,G.by0,G.bx1-G.bx0,G.ly-G.by0);g.restore();
+  g.strokeStyle=C.dark?'#ced4da':'#495057';g.lineWidth=3;g.lineJoin='round';g.beginPath();g.moveTo(G.bx0-8,G.by0-4);g.quadraticCurveTo(G.bx0,G.by0-2,G.bx0,G.by0+8);g.lineTo(G.bx0,G.by1-10);g.quadraticCurveTo(G.bx0,G.by1,G.bx0+10,G.by1);g.lineTo(G.bx1-10,G.by1);g.quadraticCurveTo(G.bx1,G.by1,G.bx1,G.by1-10);g.lineTo(G.bx1,G.by0+8);g.quadraticCurveTo(G.bx1,G.by0-2,G.bx1+6,G.by0-4);g.stroke();
+  g.save();g.globalAlpha=.45;line(g,G.bx0+10,G.by0+14,G.bx0+10,G.by1-16,'#fff',5);line(g,G.bx1-14,G.by0+24,G.bx1-14,G.by0+60,'#fff',3);g.restore();
+  for(let k=1;k<=4;k++){const y=G.by1-(G.by1-G.by0)*k*.2;line(g,G.bx0,y,G.bx0+(k%2?10:16),y,C.muted,1.5);}
+  text(g,s.sol+'溶液（'+s.ion+'）',(G.bx0+G.bx1)/2,G.by1-10,{size:clamp(G.W*.014,12,16),bold:true,align:'center',col:C.ink,bg:C.panel});
+  if(!imm){const ax=S.cx+sw/2+20;arrow(g,ax,S.bot-10,ax,G.ly-6,C.accent,3);text(g,'拖曳金屬片放進溶液',ax+8,(S.bot+G.ly)/2,{size:clamp(G.W*.016,13,18),bold:true,col:C.accent});}
+  else if(!eReact()&&Ee.m!==Ee.s)text(g,'沒有反應',S.cx,G.ly-14,{size:18,bold:true,col:C.red,align:'center',bg:C.panel});}
+DRAW.e=()=>{const {g,W,H}=fit($('cvE'),.5,340,600);if(!eG||eG.W!==W||eG.H!==H){eG=eGeo(W,H);}drawBeaker(g,eG);drawSeries(g,eG);drawZoom();};
+
+/* ---- 放大到原子 ---- */
+const Z={p:0,t:0,run:true,cyc:0};
+const ZD_OK=[2.2,2.8,2.2,2.4,2.8,3.4],ZD_NO=[2.2,3.4,2.2,3.2];
+const zD=()=>eReact()?ZD_OK:ZD_NO;
+function zReset(){Z.p=0;Z.t=0;Z.cyc=0;kick();}
+function zStep(d){const D=zD();if(d>0){Z.p++;Z.t=0;if(Z.p>=D.length){Z.p=0;Z.cyc++;}}else{if(Z.t>.25)Z.t=0;else if(Z.p>0)Z.p--;else if(Z.cyc>0){Z.cyc--;Z.p=D.length-1;}Z.t=0;}kick();}
+$('zPrev').onclick=()=>zStep(-1);$('zNext').onclick=()=>zStep(1);$('zRe').onclick=zReset;
+$('zPlay').onclick=()=>{Z.run=!Z.run;$('zPlay').textContent=Z.run?'⏸ 暫停':'▶ 播放';kick();};
+function tickZ(dt){if(!Z.run)return;const D=zD();Z.t+=dt*Ee.sp/D[Z.p];if(Z.t>=1){Z.t=0;Z.p++;if(Z.p>=D.length){Z.p=0;Z.cyc++;}}}
+const ez=u=>u<0?0:u>1?1:u*u*(3-2*u);
+function zCap(){const m=MT[Ee.m],s=MT[Ee.s],M=Ee.m,ok=eReact(),isH=Ee.s==='H',a=isH?m.z:m.z/s.z,ion=s.ion;
+  if(Ee.m===Ee.s)return [['① '+ion+' 游到'+m.n+'片表面','溶液裡的離子不停地隨機運動，有些會碰到金屬表面。'],['② '+ion+' 碰到 '+M+' 原子',''+M+' 原子交出電子變成 '+ion+'，'+ion+' 拿到電子變成 '+M+'：交換前後一模一樣。'],['③ 離開','結果還是 '+M+' 和 '+ion+'。'],['④ 沒有淨反應','金屬放進自己的離子溶液裡，看不到任何變化。']];
+  if(!ok)return [['① '+ion+' 游到'+m.n+'片表面','溶液裡的 '+ion+' 不停地隨機運動，碰到了金屬表面的 '+M+' 原子。'],
+    ['② '+ion+' 想從 '+M+' 原子搶電子……',m.n+'在活性序列中排在'+s.n+'下面：'+M+' 抓電子抓得比 '+(isH?'H⁺':ion)+' 更緊，電子搶不走。'],
+    ['③ '+ion+' 彈開','沒有電子轉移，'+ion+' 只是碰一下就離開。'+M+' 原子留在原位。'],['④ 結論：沒有反應',m.n+'片放進'+s.sol+'溶液，表面不會有東西析出，'+(isH?'也不會冒氫氣。':'溶液顏色也不變。')]];
+  const dep=isH?'':s.n;
+  return [['① '+(a>1?a+' 個 ':'')+ion+' 游到'+m.n+'片表面','溶液裡的 '+ion+' 不停地隨機運動，碰到了金屬表面。（硫酸根等陰離子不參加反應，沒有畫出來）'],
+    ['② 表面的一個 '+M+' 原子失去 '+m.z+' 個電子','氧化：'+M+' → '+m.ion+' ＋ '+m.z+'e⁻。'+m.n+'比'+s.n+'活潑，容易把最外層的電子交出去。'],
+    ['③ '+m.ion+' 離開金屬片，溶進水裡','失去電子後變成帶正電的 '+m.ion+'，不再被金屬抓住，游進溶液：'+m.n+'片慢慢變薄。'],
+    ['④ 電子在金屬裡移動到 '+ion+' 旁邊','金屬能導電：交出來的電子不必在原地，可以在金屬裡自由移動，跑到 '+ion+' 碰到的位置。'],
+    ['⑤ '+ion+' 得到電子，'+(isH?'變成氫氣':'變成 '+Ee.s+' 原子附著在表面'),isH?'還原：2H⁺ ＋ 2e⁻ → H₂。每個 H⁺ 拿 1 個電子變成 H 原子，兩個 H 結合成 H₂ 分子，變成氣泡冒出來。':'還原：'+(a>1?a:'')+ion+' ＋ '+m.z+'e⁻ → '+(a>1?a:'')+Ee.s+'。'+(a>1?'一個 '+ion+' 只拿 1 個電子，所以要 '+a+' 個才能把 '+m.z+' 個電子拿完。':'')+'得到電子的 '+Ee.s+' 原子不溶於水，附著在'+m.n+'片表面。'],
+    ['⑥ 結果',M+' 被氧化（是還原劑），'+ion+' 被還原（是氧化劑）。溶液中 '+ion+' 變少、'+m.ion+' 變多'+(Ee.s==='Fe'?'，淡綠色變淡':Ee.s==='Cu'?'，藍色變淡':'')+'；'+(isH?'金屬片表面冒出氫氣。':m.n+'片表面長出'+dep+'。')]];}
+function drawZoom(){const cv=$('cvZ');const {g,W,H}=fit(cv,.6,340,600);const m=MT[Ee.m],s=MT[Ee.s],ok=eReact(),same=Ee.m===Ee.s,isH=Ee.s==='H',nI=ok?(isH?m.z:m.z/s.z):1,ne=m.z;
+  const capH=H*.2,botH=H*.16,y0=capH+6,y1=H-botH-6,r=clamp(Math.min(W*.032,(y1-y0)/16),11,24),rows=Math.max(6,Math.floor((y1-y0)/(2*r))),sx=W*.34,yR=i=>y0+r+i*2*r+((y1-y0)-rows*2*r)/2;
+  /* 背景：金屬與水 */
+  g.fillStyle=C.water;g.fillRect(sx,y0-4,W-sx,y1-y0+8);g.fillStyle=C.dark?'#2b2f33':'#f1f3f5';g.fillRect(0,y0-4,sx,y1-y0+8);
+  text(g,m.n+'片（金屬）',10,y0+12,{size:14,bold:true,col:C.muted});text(g,s.sol+'溶液',W-10,y0+12,{size:14,bold:true,col:C.slow||C.blue,align:'right'});
+  const grp=Z.cyc%3,A=[2,1,3][grp]%rows,Bs=[...Array(nI)].map((_,k)=>Math.min(rows-1,A+3+k)),D=zD(),P=Z.p,t=Z.t,done=k=>P>k;
+  /* 之前幾輪留下的坑與析出物 */
+  const hist=[];for(let c=Z.cyc-grp;c<Z.cyc;c++){const gg=c%3,a=[2,1,3][gg]%rows;hist.push({a,bs:[...Array(nI)].map((_,k)=>Math.min(rows-1,a+3+k))});}
+  /* 晶格 */
+  const pit=new Set(hist.map(h=>h.a));if(ok&&!same&&(P>=2||(P===1&&t>.99)))pit.add(A);
+  for(let i=0;i<rows;i++)for(let c=0;c<4;c++){const x=sx-r-c*2*r,y=yR(i);if(c===0&&pit.has(i)&&!(i===A&&P<2&&ok)){g.save();g.setLineDash([3,3]);ball(g,x,y,r*.92,null,C.muted,1.2);g.restore();continue;}
+    if(c===0&&i===A&&(P<=1||!ok||same))continue;glossy(g,x,y,r*.95,m.col);text(g,Ee.m,x,y+r*.3,{size:r*.72,bold:true,align:'center',col:'#343a40'});}
+  /* 自由電子海 */
+  const T=performance.now()/1000*Ee.sp;g.save();g.globalAlpha=.35;for(let k=0;k<16;k++){const x=sx-r*(1+((k*53)%7))+Math.sin(T*1.3+k)*r*.8,y=y0+((k*97)%100)/100*(y1-y0)+Math.cos(T+k*2)*r;ball(g,x,y,r*.16,C.ec);}g.restore();
+  hist.forEach(h=>{if(isH)return;h.bs.forEach(b=>{glossy(g,sx+r*.95,yR(b),r*.95,MT[Ee.s].dep);text(g,Ee.s,sx+r*.95,yR(b)+r*.3,{size:r*.72,bold:true,align:'center',col:'#fff'});});});
+  const eDot=(x,y,a=1)=>{g.save();g.globalAlpha=a;const gl=g.createRadialGradient(x,y,0,x,y,r*.7);gl.addColorStop(0,'rgba(255,200,40,.7)');gl.addColorStop(1,'rgba(255,200,40,0)');g.fillStyle=gl;g.beginPath();g.arc(x,y,r*.7,0,TAU);g.fill();ball(g,x,y,r*.3,C.ec,'#000',.8);text(g,'−',x,y+r*.17,{size:r*.5,bold:true,align:'center',col:'#1f2328'});g.restore();};
+  const ionBall=(x,y,k,lab,rr=r*.9)=>{glossy(g,x,y,rr,MT[k].ic);text(g,lab,x,y+rr*.3,{size:rr*.66,bold:true,align:'center',col:'#212529'});};
+  const yA=yR(A),xA=sx-r,lerp=(a,b,u)=>a+(b-a)*u;
+  if(same||!ok){/* 沒反應的情況 */
+    const xs=W*.78,yS=yA+r*2.2,xT=sx+r*1.05;let ix,iy;
+    if(P===0){ix=lerp(xs,xT,ez(t));iy=lerp(yS,yA,ez(t));}else if(P===1){ix=xT;iy=yA;}else if(P===2){ix=lerp(xT,xs*.98,ez(t));iy=lerp(yA,yA-r*3,ez(t));}else{ix=xs*.98;iy=yA-r*3;}
+    glossy(g,xA,yA,r*.95,m.col);text(g,Ee.m,xA,yA+r*.3,{size:r*.72,bold:true,align:'center',col:'#343a40'});
+    if(P===1){for(let k=0;k<ne;k++){const w=Math.sin(Z.t*Math.PI*6+k)*r*.35*(1-Math.abs(t-.5)*2)+r*.25;eDot(xA+w,yA+(k-(ne-1)/2)*r*.6);}
+      if(t>.5){text(g,same?'⇄':'✗',(xA+ix)/2+r*.4,yA-r*1.4,{size:r*1.4,bold:true,align:'center',col:same?C.muted:C.red});}}
+    ionBall(ix,iy,Ee.s,s.ion);
+  }else{
+    /* 反應：離子起點與靠近位置 */
+    const st=Bs.map((b,k)=>[W*.74+k*r*2.4,yR(b)+r*(k?-.6:.8)]),ap=Bs.map(b=>[sx+r*1.05+(isH?r*.1:0),yR(b)]);
+    /* A 原子 → 離子 */
+    let ax=xA,ay=yA,acol=m.col,alab=Ee.m,arad=r*.95;
+    if(P===1){if(t>.55){acol=m.ic;alab=m.ion;arad=r*.8;}}
+    if(P>=2){acol=m.ic;alab=m.ion;arad=r*.8;const u=P===2?ez(t):1;ax=lerp(xA,W*.62,u);ay=lerp(yA,y0+r*1.2,u);}
+    if(P===0||(P===1&&t<.02)){g.save();g.setLineDash([4,4]);ball(g,xA,yA,r*1.25,null,C.oxc,2.5);g.restore();text(g,'這個 '+Ee.m+' 原子',xA+r*1.5,yA-r*.9,{size:14,bold:true,col:C.oxc,bg:C.panel});}
+    if(!(P>=5&&false)){if(acol===m.col){glossy(g,ax,ay,arad,acol);text(g,alab,ax,ay+arad*.3,{size:arad*.72,bold:true,align:'center',col:'#343a40'});}else ionBall(ax,ay,Ee.m,alab,arad);}
+    if(P===1&&t>.55){g.save();g.globalAlpha=1;text(g,'＋'+m.z,ax+arad*.9,ay-arad*.9,{size:14,bold:true,col:C.oxc,bg:C.panel});g.restore();}
+    /* 電子位置 */
+    const eHome=k=>[xA-r*.4,yA+(k-(ne-1)/2)*r*.75];const eDest=k=>{const b=nI>1?k:0;return [sx-r*.45,yR(Bs[b])+(nI>1?0:(k-(ne-1)/2)*r*.7)];};
+    const eIon=k=>{const b=nI>1?k:0;return [ap[b][0],ap[b][1]+(nI>1?0:(k-(ne-1)/2)*r*.5)];};
+    for(let k=0;k<ne;k++){let p;if(P===1){const a0=[xA,yA],h=eHome(k);const u=ez(t);p=[lerp(a0[0],h[0]-r*.6,u),lerp(a0[1],h[1],u)];}
+      else if(P===2)p=[eHome(k)[0]-r*.6,eHome(k)[1]];
+      else if(P===3){const h=eHome(k),d=eDest(k),u=ez(t);p=[lerp(h[0]-r*.6,d[0],u),lerp(h[1],d[1],u)];
+        g.save();g.globalAlpha=.25;line(g,h[0]-r*.6,h[1],d[0],d[1],C.ec,r*.25);g.restore();}
+      else if(P===4){const d=eDest(k),e=eIon(k),u=ez(Math.min(1,t*1.8));p=u<1?[lerp(d[0],e[0],u),lerp(d[1],e[1],u)]:null;}
+      if(p&&P>=1&&P<=4)eDot(p[0],p[1]);}
+    /* 溶液中的離子 */
+    Bs.forEach((b,k)=>{let x,y;if(P===0){x=lerp(st[k][0],ap[k][0],ez(t));y=lerp(st[k][1],ap[k][1],ez(t));}else{x=ap[k][0];y=ap[k][1];}
+      const got=P>4||(P===4&&t>.56);
+      if(!got){ionBall(x,y,Ee.s,s.ion);return;}
+      if(isH){const u=P===4?ez((t-.56)/.44):1,my=(ap[0][1]+ap[ap.length-1][1])/2,bx=sx+r*1.6,by=lerp(my,y0+r*1.5,P===5?ez(t):0);
+        const hx=lerp(x,bx,u),hy=lerp(y,my,u)+(by-my);ball(g,hx,hy,r*.55,'#fff','rgba(0,0,0,.4)',1);text(g,'H',hx,hy+r*.2,{size:r*.55,bold:true,align:'center',col:'#212529'});
+        if(k===0&&u>.95){ball(g,bx,by,r*1.5,null,C.muted,1.5);text(g,'H₂',bx+r*1.9,by+5,{size:14,bold:true,col:C.muted});}}
+      else{glossy(g,x,y,r*.95,MT[Ee.s].dep);text(g,Ee.s,x,y+r*.3,{size:r*.72,bold:true,align:'center',col:'#fff'});
+        if(P===4){g.save();g.globalAlpha=1-ez((t-.56)/.44)*.6;g.strokeStyle=C.rdc;g.lineWidth=3;g.beginPath();g.arc(x,y,r*1.3,0,TAU);g.stroke();g.restore();}}});
+    if(P===4&&t<.6)Bs.forEach((b,k)=>{text(g,'＋'+(nI>1?1:m.z)+'e⁻',ap[k][0]+r*1.2,ap[k][1]-r*.9,{size:13,bold:true,col:C.rdc});});}
+  /* 文字 */
+  const cap=zCap()[Math.min(P,zCap().length-1)],fs=clamp(W*.026,15,26);
+  g.fillStyle=C.panel;g.fillRect(0,0,W,capH);text(g,cap[0],14,fs+10,{size:fs,bold:true,col:C.ink});
+  /* 自動換行的說明 */
+  g.font=`500 ${Math.round(fs*.66)}px ${KIT.FONT}`;const words=[...cap[1]];let ln='',yy=fs+10+fs*1.1,lines=0;for(const ch of words){if(g.measureText(ln+ch).width>W-28){text(g,ln,14,yy,{size:Math.round(fs*.66),col:C.muted});ln=ch;yy+=fs*.9;lines++;if(lines>2)break;}else ln+=ch;}if(lines<=2)text(g,ln,14,yy,{size:Math.round(fs*.66),col:C.muted});
+  /* 步驟點 */
+  if(W>=600)D.forEach((_,i)=>{const cx=W-60-(D.length-1-i)*26,cy=16;ball(g,cx,cy,9,i===P?C.accent:i<P?C.muted:C.panel,C.line,1.5);text(g,String(i+1),cx,cy+4,{size:11,bold:true,align:'center',col:i===P?'#fff':C.ink});});
+  /* 下方的半反應 */
+  const by=H-botH+4,bw=(W-36)/2;const box=(x,lab,eq,on,col)=>{rrect(g,x,by,bw,botH-12,10,on?C.panel:C.bg,on?col:C.line,on?3:1.2);text(g,lab,x+12,by+20,{size:clamp(fs*.6,12,16),bold:true,col});text(g,eq,x+12,by+botH*.64,{size:clamp(fs*.78,13,21),bold:true,col:on?C.ink:C.muted,mono:true});};
+  if(ok){const a=isH?2:m.z/s.z;box(12,'氧化：失去電子',`${Ee.m} → ${m.ion} ＋ ${m.z}e⁻`,P===1||P===2||P===5,C.oxc);box(24+bw,'還原：得到電子',isH?'2H⁺ ＋ 2e⁻ → H₂':`${a>1?a:''}${s.ion} ＋ ${m.z}e⁻ → ${a>1?a:''}${Ee.s}`,P===4||P===5,C.rdc);}
+  else{rrect(g,12,by,W-24,botH-12,10,C.bg,C.line,1.2);text(g,same?'沒有淨反應':'沒有反應：'+m.n+'的活性比'+s.n+'小，電子不會從 '+Ee.m+' 跑到 '+s.ion,W/2,by+botH*.5,{size:clamp(fs*.7,13,19),bold:true,col:same?C.muted:C.red,align:'center'});}}
+TICK.e=dt=>{TICK_E(dt);tickZ(dt);return true;};
 UI.e=()=>{if(!Ee.ions.length&&!Ee.eN)eInit();else eUI();};
 
 /* ============ 2 金屬活性 ============ */
