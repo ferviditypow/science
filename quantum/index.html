@@ -105,6 +105,7 @@ table.cmp td:first-child{white-space:nowrap}
           <div class="slider" style="min-width:270px"><span class="tlabel">光的波長</span><input type="range" id="eWl" min="150" max="800" step="5" value="400"><output id="eWlo"></output></div>
           <div class="slider" style="min-width:230px"><span class="tlabel">光的強度</span><input type="range" id="eI" min="0" max="100" step="5" value="50"><output id="eIo"></output></div>
           <button class="btn primary" id="eLamp">💡 關燈</button>
+          <button class="btn pePause">⏸ 暫停</button>
         </div>
         <div class="toolbar">
           <button class="btn primary" id="eRecBtn">📌 記錄這一筆</button>
@@ -178,6 +179,7 @@ table.cmp td:first-child{white-space:nowrap}
             <button class="chip" data-p="2" aria-pressed="false">同一道光、不同金屬</button>
             <button class="chip" data-p="3" aria-pressed="false">紅光很強 vs 紫光很弱</button>
           </span>
+          <button class="btn pePause">⏸ 暫停</button>
         </div>
         <p class="fx" style="margin:0 0 8px">公式：一顆光子的能量 E＝hf＝<span class="frac"><span>hc</span><span>λ</span></span>＝<span class="frac"><span>1240</span><span>λ（nm）</span></span> eV　　光電子最大動能 K<sub>max</sub>＝hf－W</p>
         <div class="grid2 even">
@@ -208,6 +210,7 @@ table.cmp td:first-child{white-space:nowrap}
           <div class="slider" style="min-width:300px"><span class="tlabel">光的波長</span><input type="range" id="sWl" min="150" max="800" step="5" value="400"><output id="sWlo"></output></div>
           <div class="slider" style="min-width:230px"><span class="tlabel">光的強度</span><input type="range" id="sI" min="0" max="100" step="5" value="60"><output id="sIo"></output></div>
           <button class="btn" id="sSweep">▶ 波長從 800 慢慢掃到 150 nm</button>
+          <button class="btn pePause">⏸ 暫停</button>
         </div>
       </section>
       <section class="panel"><div class="cbox"><canvas class="cv" id="cvS" aria-label="同一道光照六種金屬"></canvas></div>
@@ -744,7 +747,9 @@ function sDraw(){const cv=$('cvS'),w0=cv.clientWidth||600,cols=w0>=880?6:w0>=480
 dragger($('cvS'),()=>{const L=SX.lad;if(!L)return[];const y=L.Y(eOf(SX.wl));return[{x:L.x1+16,y,hit:(px,py)=>py>L.y0-10&&px>L.x0?Math.abs(py-y):99,r:26,free:true,
   move:(px,py)=>{const e=clamp((L.y1-py)/(L.y1-L.y0)*L.EM,HC/800,HC/150),wl=clamp(Math.round(HC/e/5)*5,150,800);SX.wl=wl;SX.sweep=false;sBtn();setSWl(wl);sUI();}}];},kick);
 
-TICK.pe=dt=>{switch(E.mode){case'one':rigTick(E,dt);return true;case'two':rigTick(TW[0],dt);rigTick(TW[1],dt);return true;case'six':return sTick(dt);case'wave':return wvTick(dt);}return false;};
+let PEP=false;const peBtns=()=>document.querySelectorAll('.pePause').forEach(b=>{b.textContent=PEP?'▶ 繼續':'⏸ 暫停';b.classList.toggle('primary',PEP);});
+document.querySelectorAll('.pePause').forEach(b=>b.onclick=()=>{PEP=!PEP;peBtns();kick();});
+TICK.pe=dt=>{if(PEP&&E.mode!=='wave')return false;switch(E.mode){case'one':rigTick(E,dt);return true;case'two':rigTick(TW[0],dt);rigTick(TW[1],dt);return true;case'six':return sTick(dt);case'wave':return wvTick(dt);}return false;};
 DRAW.pe=()=>{switch(E.mode){case'one':{const cv=$('cvE'),{g,W,H:Hh}=fit(cv,.6,300,560);rigDraw(g,0,0,W,Hh,E,{wireNote:true});drawEB();DRAW.peG();break;}
   case'two':tDraw();break;case'six':sDraw();break;case'wave':wvDraw();break;}};
 wvReset();
