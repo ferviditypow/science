@@ -258,7 +258,8 @@ table.cmp td:first-child{white-space:nowrap}
       <section class="panel">
         <div class="toolbar">
           <span class="tlabel">光源</span>
-          <span class="seg" id="zSrc"><button data-v="all" aria-pressed="true">燈泡（紅外線＋可見光＋紫外線）</button><button data-v="vis" aria-pressed="false">只有可見光</button><button data-v="ir" aria-pressed="false">只有紅外線</button></span>
+          <span class="seg" id="zSrc"><button data-v="all" aria-pressed="true">燈泡（紅外線＋可見光＋紫外線）</button><button data-v="vis" aria-pressed="false">只有可見光</button><button data-v="ir" aria-pressed="false">只有紅外線</button><button data-v="mono" aria-pressed="false">單色光（自己調波長）</button></span>
+          <div class="slider" style="min-width:280px"><span class="tlabel">波長</span><input type="range" id="zWlS" min="150" max="800" step="5" value="250"><output id="zWlSo"></output></div>
         </div>
         <div class="toolbar">
           <span class="tlabel">驗電器一開始</span>
@@ -765,6 +766,7 @@ const QMAX=6;
 const Z={src:'all',q0:0,I:1,on:false,glass:false,q:0,ph:[],el:[],wire:[],geo:null,spd:1,nw:0};
 slider('zSpd',v=>{Z.spd=v;},v=>'×'+v.toFixed(1));
 segOn($('zSrc'),v=>{Z.src=v;segSet($('zSrc'),v);zUI();kick();});
+const ZWF=4.31;Z.wl=250;slider('zWlS',v=>{Z.wl=v;if(Z.src!=='mono'){Z.src='mono';segSet($('zSrc'),'mono');}zUI();},v=>v+' nm（'+band(v)+'，'+nf(eOf(v),2)+' eV）');
 segOn($('zQ0'),v=>{Z.q0=+v;segSet($('zQ0'),v);zReset();kick();});
 segOn($('zI'),v=>{Z.I=+v;segSet($('zI'),v);zUI();kick();});
 $('zLamp').onclick=()=>{Z.on=!Z.on;zBtn();zUI();kick();};
@@ -772,13 +774,13 @@ const zG=tog('zGlass',v=>{Z.glass=v;zUI();});
 $('zReset').onclick=()=>{zReset();kick();};
 function zBtn(){$('zLamp').textContent=Z.on?'💡 關燈':'💡 開燈';$('zLamp').classList.toggle('primary',!Z.on);}
 function zReset(){Z.q=Z.q0*10;Z.ph=[];Z.el=[];Z.wire=[];Z.on=false;zBtn();zUI();}
-const zKinds=()=>Z.src==='all'?['ir','vis','vis','uv']:Z.src==='vis'?['vis']:['ir'];
+const zKinds=()=>Z.src==='all'?['ir','vis','vis','uv']:Z.src==='vis'?['vis']:Z.src==='mono'?['mono']:['ir'];
 const zWl={ir:1000,vis:550,uv:254};
 function zTick(dt){const G=Z.geo;if(!G)return true;dt*=Z.spd;
-  if(Z.on){Z.acc=(Z.acc||0)+dt*9*Z.I;while(Z.acc>=1){Z.acc-=1;const k=pick(zKinds()),wl=k==='vis'?pick([530,560,590,620,660]):zWl[k];Z.ph.push({t:0,k,wl,v:rnd(.1,.9)});}}
+  if(Z.on){Z.acc=(Z.acc||0)+dt*9*Z.I;while(Z.acc>=1){Z.acc-=1;const k=pick(zKinds()),wl=k==='vis'?pick([530,560,590,620,660]):k==='mono'?Z.wl:zWl[k];Z.ph.push({t:0,k,wl,v:rnd(.1,.9)});}}
   Z.ph.forEach(p=>p.t+=dt*1.6);
-  Z.ph=Z.ph.filter(p=>{if(Z.glass&&p.k==='uv'&&p.t>=G.tg){p.dead=1;return false;}if(p.t<1)return true;
-    if(p.k==='uv'){const y=G.zy0+(G.zy1-G.zy0)*p.v;
+  Z.ph=Z.ph.filter(p=>{if(Z.glass&&p.wl<320&&p.t>=G.tg){p.dead=1;return false;}if(p.t<1)return true;
+    if(eOf(p.wl)>ZWF){const y=G.zy0+(G.zy1-G.zy0)*p.v;
       if(Z.q<QMAX){Z.q+=1;Z.el.push({x:G.zx-6,y,vx:-rnd(70,130),vy:-rnd(10,60),back:false,t:0});Z.wire.push({t:0,sg:(Z.nw++%2)?1:-1});}
       else Z.el.push({x:G.zx-6,y,vx:-rnd(60,90),vy:-rnd(10,40),back:true,t:0});}
     return false;});
@@ -792,10 +794,10 @@ function zDraw(){const cv=$('cvZ'),{g,W,H:Hh}=fit(cv,(cv.clientWidth||600)>=600?
   Z.geo={zx,zy0,zy1,tg,gx};
   /* 光束 */
   if(Z.on){g.beginPath();g.moveTo(lx+20*s,ly-10*s);g.lineTo(lx+20*s,ly+10*s);g.lineTo(zx,zy1);g.lineTo(zx,zy0);g.closePath();
-    g.fillStyle=Z.src==='ir'?'rgba(201,42,42,.10)':'rgba(255,230,140,'+(.12*Z.I+.06)+')';g.fill();}
+    g.fillStyle=Z.src==='mono'?wlCSS(Z.wl,.08+.06*Z.I):Z.src==='ir'?'rgba(201,42,42,.10)':'rgba(255,230,140,'+(.12*Z.I+.06)+')';g.fill();}
   /* 燈 */
-  ball(g,lx,ly,22*s,Z.on?(Z.src==='ir'?'#c92a2a':'#ffe066'):C.line,C.ink,1.5);
-  text(g,{all:'燈泡',vis:'可見光',ir:'紅外線'}[Z.src],lx,ly+40*s,{size:12.5,bold:true,align:'center'});
+  ball(g,lx,ly,22*s,Z.on?(Z.src==='mono'?wlCSS(Z.wl):Z.src==='ir'?'#c92a2a':'#ffe066'):C.line,C.ink,1.5);
+  text(g,{all:'燈泡',vis:'可見光',ir:'紅外線',mono:Z.wl+' nm'}[Z.src],lx,ly+40*s,{size:12.5,bold:true,align:'center'});
   if(Z.src==='all')text(g,'含紫外線',lx,ly+56*s,{size:11.5,col:'#7048e8',align:'center'});
   /* 玻璃片 */
   const gy0=Hh*.08,gy1=Hh*.62;
@@ -834,9 +836,11 @@ function zDraw(){const cv=$('cvZ'),{g,W,H:Hh}=fit(cv,(cv.clientWidth||600)>=600?
   text(g,'鋅板與驗電器的淨電荷：'+(q===0?'0':(q>0?'+':'−')+n+' 單位'),W-10,20,{size:12.5,bold:true,align:'right',col:q?col:C.muted});
 }
 dragger($('cvZ'),()=>{const G=Z.geo;if(!G)return[];return[{x:G.gx,y:0,hit:(x,y)=>Math.abs(x-G.gx)<26?0:99,r:20,free:true,start:()=>{Z.glass=!Z.glass;zG.checked=Z.glass;zUI();},move:()=>{}}];},kick);
-function zUI(){const uv=Z.src==='all',q=Math.round(Z.q);let s;
+function zUI(){const mono=Z.src==='mono',ok=mono&&eOf(Z.wl)>ZWF,uv=Z.src==='all'||ok,q=Math.round(Z.q);let s;
   if(!Z.on)s='按「開燈」照鋅板。先猜：箔片會張開、合起來，還是不動？';
+  else if(mono&&!ok)s=`${Z.wl} nm（${band(Z.wl)}）的一顆光子只有 ${nf(eOf(Z.wl),2)} eV，小於鋅的功函數 4.31 eV，<b>打不出電子</b>，箔片不動。波長要短於 <b>${nf(HC/ZWF,0)} nm</b>（紫外線）才行；把光調強也沒用。`;
   else if(!uv)s=(Z.src==='vis'?'可見光的光子最多只有約 3.1 eV（400 nm），':'紅外線的光子能量更小（不到 1.6 eV），')+`都小於鋅的功函數 4.31 eV，<b>打不出電子</b>，箔片不動。${Z.I>1?'光調到很強也一樣——只是光子變多，每一顆還是不夠。':'把光調到「很強」試試看，結果還是一樣。'}`;
+  else if(Z.glass&&mono)s=`${Z.wl} nm 的紫外線被玻璃片<b>擋住</b>了（一般玻璃會擋掉約 320 nm 以下的紫外線），光子到不了鋅板，箔片不動。把玻璃片拿掉就會張開。`;
   else if(Z.glass)s='玻璃片把<b>紫外線擋掉</b>了，穿過去的只剩可見光和紅外線，光子能量都不到 4.31 eV，箔片不動。把玻璃片拿掉，箔片才會有變化——可見讓鋅板放出電子的是紫外線，而紫外線不能穿透玻璃。';
   else if(Z.q0===1)s='原本帶正電：紫外線把電子打出來，但正電又把電子<b>吸回</b>鋅板，淨電荷幾乎不變，箔片張角不變。';
   else if(Z.q0===-1&&q<0)s='原本帶負電：紫外線把多餘的電子一顆一顆打出去，負電越來越少，箔片<b>慢慢合起來</b>。繼續照下去會怎樣？';
