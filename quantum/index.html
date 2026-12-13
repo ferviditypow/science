@@ -13,6 +13,7 @@
 <link rel="stylesheet" href="../shared/ui.css">
 <link rel="stylesheet" href="../shared/kit.css">
 <style>
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 .2em;line-height:1.25;font-size:.95em}.frac>span:first-child{border-bottom:1.5px solid currentColor;padding:0 .25em}.frac>span:last-child{padding:0 .25em}
 .fx{margin:2px 0 6px;padding:8px 12px;border-left:4px solid var(--accent);background:var(--accent-soft);border-radius:6px;font-family:var(--f-mono);font-size:.95rem;line-height:1.7}
 :root{--ec:#1c7ed6;--metal:#adb5bd;--glass:#dbe4ee;--scr:#0f1620;--hit:#8ce99a}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--ec:#74c0fc;--metal:#868e96;--glass:#2c3947;--scr:#05080c;--hit:#8ce99a}}
@@ -62,7 +63,7 @@ table.cmp td:first-child{white-space:nowrap}
     <div class="grid2 even">
       <section class="panel box"><h3>兩道光的比較</h3>
         <table class="tb" id="pTab"></table>
-        <p class="mini">E＝hf＝hc／λ。用電子伏特算最快：<b>E（eV）≈ 12400 ÷ λ（Å）＝ 1240 ÷ λ（nm）</b>。1 eV＝1.6×10⁻¹⁹ J。</p>
+        <p class="mini">E＝hf＝<span class="frac"><span>hc</span><span>λ</span></span>。用電子伏特算最快：<b>E（eV）≈ <span class="frac"><span>12400</span><span>λ（Å）</span></span>＝<span class="frac"><span>1240</span><span>λ（nm）</span></span></b>。1 eV＝1.6×10⁻¹⁹ J。</p>
       </section>
       <section class="panel box"><h3>光的能量是一份一份的</h3>
         <ul>
@@ -119,7 +120,7 @@ table.cmp td:first-child{white-space:nowrap}
           <dl class="fk" style="margin-top:8px">
             <dt>光子能量 hf</dt><dd id="eE"></dd>
             <dt>功函數 W（過路費）</dt><dd id="eW"></dd>
-            <dt>底限頻率 f₀＝W／h</dt><dd id="eF0"></dd>
+            <dt>底限頻率 f₀＝<span class="frac"><span>W</span><span>h</span></span></dt><dd id="eF0"></dd>
             <dt>對應的波長上限</dt><dd id="eL0"></dd>
             <dt>打得出電子嗎</dt><dd id="eOK"></dd>
             <dt>光電子最大動能</dt><dd class="big" id="eK"></dd>
@@ -178,7 +179,7 @@ table.cmp td:first-child{white-space:nowrap}
             <button class="chip" data-p="3" aria-pressed="false">紅光很強 vs 紫光很弱</button>
           </span>
         </div>
-        <p class="fx" style="margin:0 0 8px">公式：一顆光子的能量 E＝hf＝hc／λ＝1240／λ(nm)　eV　　光電子最大動能 K<sub>max</sub>＝hf－W</p>
+        <p class="fx" style="margin:0 0 8px">公式：一顆光子的能量 E＝hf＝<span class="frac"><span>hc</span><span>λ</span></span>＝<span class="frac"><span>1240</span><span>λ（nm）</span></span> eV　　光電子最大動能 K<sub>max</sub>＝hf－W</p>
         <div class="grid2 even">
           <div>
             <div class="toolbar"><span class="tlabel"><b>甲</b> 金屬</span><select class="pick" id="tM0"></select></div>
@@ -387,14 +388,14 @@ table.cmp td:first-child{white-space:nowrap}
     </section>
     <div class="verdict" id="wSay"></div>
     <div class="grid2 even">
-      <section class="panel box"><h3>物質波的波長 λ＝h／p＝h／(mv)</h3>
+      <section class="panel box"><h3>物質波的波長 λ＝<span class="frac"><span>h</span><span>p</span></span>＝<span class="frac"><span>h</span><span>mv</span></span></h3>
         <div class="toolbar" style="padding:0 0 8px"><span class="tlabel">算算看</span><select class="pick" id="wObj"></select></div>
         <dl class="fk" id="wKV"></dl>
         <p class="mini" id="wNote"></p>
       </section>
       <section class="panel box"><h3>物質也有波動性</h3>
         <ul>
-          <li>1924 年<b>德布羅意</b>提出：既然光同時有波和粒子的性質，運動中的粒子也應該有波的性質，波長 λ＝h／p。</li>
+          <li>1924 年<b>德布羅意</b>提出：既然光同時有波和粒子的性質，運動中的粒子也應該有波的性質，波長 λ＝<span class="frac"><span>h</span><span>p</span></span>。</li>
           <li>1927 年<b>戴維森和革末</b>用電子束打鎳晶體，看到繞射圖樣，證實電子有波動性。</li>
           <li>物質波是<b>機率波</b>：波的強度大的地方，粒子出現的機率高。它不是橫波也不是縱波，也不需要介質。</li>
           <li>單獨一顆電子打在哪裡無法預測；但顆數夠多之後，分布一定符合機率——亮紋就是機率大的地方。</li>
@@ -408,7 +409,7 @@ table.cmp td:first-child{white-space:nowrap}
     <div><h2>強度大不等於能量大</h2><p>光變強只是<b>光子變多</b>，每顆光子的能量還是 hf。所以頻率不夠的紅光再強也打不出電子，而頻率夠的微弱紫外線卻馬上打得出來。</p></div>
     <div><h2>動能看頻率，顆數看強度</h2><p>光電子的最大動能＝hf－W，只和頻率、金屬種類有關；每秒打出幾顆電子（光電流）則由每秒打到金屬的光子數決定。</p></div>
     <div><h2>亮紋不是電子在發光</h2><p>雙狹縫實驗裡的亮點是屏幕被電子打到的位置。一顆電子只留下一個點；條紋是很多顆累積出來的<b>統計分布</b>。</p></div>
-    <div><h2>為什麼棒球看不到波動</h2><p>λ＝h／(mv)，h 非常小。棒球的物質波波長大約 10⁻³⁴ 公尺，比原子核還小了十幾個數量級，沒有任何狹縫能讓它產生看得見的干涉。</p></div>
+    <div><h2>為什麼棒球看不到波動</h2><p>λ＝<span class="frac"><span>h</span><span>mv</span></span>，h 非常小。棒球的物質波波長大約 10⁻³⁴ 公尺，比原子核還小了十幾個數量級，沒有任何狹縫能讓它產生看得見的干涉。</p></div>
     <div><h2>波粒二象性</h2><p>光有波動性（干涉、繞射）也有粒子性（光電效應）；電子有粒子性也有波動性。用哪一種方式描述，要看做的是哪一種實驗。</p></div>
   </div>
 </div>
@@ -473,7 +474,7 @@ const TL=[['普朗克','1900　量子論','研究<b>黑體輻射</b>時假設：
   ['愛因斯坦','1905　光量子（光子）','提出光本身就是一顆一顆的<b>光子</b>，每顆能量 E＝hf，用來解釋<b>光電效應</b>，因此獲得諾貝爾獎。'],
   ['赫茲、雷納','1887～1902　光電效應的實驗','赫茲最早發現光照射金屬會放出帶電粒子；雷納進一步研究，整理出「要有底限頻率」「強度只影響數量」等實驗規律。'],
   ['密立坎','1916　實驗證實','用不同金屬當陰極、不同頻率的光做精密的光電效應實驗，量到的結果和愛因斯坦的光電方程式完全吻合。'],
-  ['德布羅意','1924　物質波','提出運動中的粒子也有波動性，波長 λ＝h／p。'],
+  ['德布羅意','1924　物質波','提出運動中的粒子也有波動性，波長 λ＝<span class="frac"><span>h</span><span>p</span></span>。'],
   ['戴維森、革末','1927　電子繞射','用電子束打鎳晶體，看到繞射圖樣，證實電子有波動性（同年 G. P. 湯姆森也用金屬薄膜做出電子繞射）。']];
 $('pTL').innerHTML=TL.map((t,i)=>`<button data-i="${i}" aria-pressed="${i===1}"><b>${t[0]}</b><span>${t[1]}</span></button>`).join('');
 const tlShow=i=>{$('pTL').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.i===i)));$('pTLt').innerHTML='<b>'+TL[i][0]+'</b>：'+TL[i][2];};
@@ -481,6 +482,8 @@ $('pTL').addEventListener('click',e=>{const b=e.target.closest('button');if(b)tl
 UI.photon=()=>{pUI();if(!P.dots[0].length)pFill();};
 
 /* ============ 2 光電效應 ============ */
+const FR=(a,b)=>`<span class="frac"><span>${a}</span><span>${b}</span></span>`;
+
 const METALS=[['Cs','銫',2.14],['Na','鈉',2.25],['Ca','鈣',2.87],['Mg','鎂',3.68],['Zn','鋅',4.31],['Cu','銅',4.70]];
 const MC=['#e8590c','#1c7ed6','#2f9e44','#ae3ec9','#c2255c','#866000'];
 const mW=i=>METALS[i][2],f14=nm=>fOf(nm)/1e14;
@@ -684,7 +687,7 @@ function tUI(){const [a,b]=TW,Ka=rK(a),Kb=rK(b),ca=rCur(a),cb=rCur(b);
   const cmp=(x,y,d=2)=>{const u=+nf(x,d),v=+nf(y,d);return u===v?'甲＝乙':u>v?'<b>甲＞乙</b>':'<b>甲＜乙</b>';};
   const row=(k,va,vb,c)=>`<tr><td>${k}</td><td>${va}</td><td>${vb}</td><td>${c||''}</td></tr>`;
   const nA=rN(a),nB=rN(b);
-  TW.forEach((r,k)=>{const E1=eOf(r.wl),Wm=mW(r.m),K=E1-Wm;$('tF'+k).innerHTML=`光子能量 hf＝<span class="fr">1240／λ</span>＝1240／${r.wl}＝<b>${nf(E1,2)} eV</b><br>`+(K>0?`K<sub>max</sub>＝hf－W＝${nf(E1,2)}－${Wm.toFixed(2)}＝<b>${nf(K,2)} eV</b>`:`hf ${nf(E1,2)} eV ＜ W ${Wm.toFixed(2)} eV，<b class="no">打不出電子</b>`);});
+  TW.forEach((r,k)=>{const E1=eOf(r.wl),Wm=mW(r.m),K=E1-Wm;$('tF'+k).innerHTML=`光子能量 hf＝${FR('1240','λ')}＝${FR('1240',r.wl)}＝<b>${nf(E1,2)} eV</b><br>`+(K>0?`K<sub>max</sub>＝hf－W＝${nf(E1,2)}－${Wm.toFixed(2)}＝<b>${nf(K,2)} eV</b>`:`hf ${nf(E1,2)} eV ＜ W ${Wm.toFixed(2)} eV，<b class="no">打不出電子</b>`);});
   $('tTab').innerHTML='<tr><th></th><th>甲</th><th>乙</th><th>比較</th></tr>'
     +row('金屬（功函數 W）',METALS[a.m][1]+' '+mW(a.m).toFixed(2)+' eV',METALS[b.m][1]+' '+mW(b.m).toFixed(2)+' eV',cmp(mW(a.m),mW(b.m)))
     +row('波長',a.wl+' nm',b.wl+' nm',cmp(a.wl,b.wl,0))
@@ -877,7 +880,7 @@ function prDraw(){const cv=$('cvPr'),{g,W,H:Hh}=fit(cv,.55,320,620);const lo=PR.
   [[PR.lam+' nm（'+band(PR.lam)+'）',1],['f＝'+nf(f14(PR.lam),2)+'×10¹⁴ Hz',0],['hf＝'+nf(eOf(PR.lam),2)+' eV',0],[K>0?'K＝'+nf(K,2)+' eV':'打不出電子',1]].forEach(([t,b],i)=>text(g,t,bx+8,by+18+i*18,{size:12,bold:!!b,mono:!b,col:i===3?(K>0?C.ec:C.red):C.ink}));}
 dragger($('cvPr'),()=>{const G=PR.geo;if(!G)return[];return[{x:G.sx+24,y:G.Y(PR.lam),r:30,move:(x,y)=>{PR.lam=Math.round(clamp(G.hi-(y-G.Y(G.hi))/(G.Y(G.lo)-G.Y(G.hi))*(G.hi-G.lo),G.lo,G.hi));}}];},kick);
 function prUI(){const l0=prL0(),W0=PR.f0*1e14*H/EV;PR.lam=clamp(PR.lam,PR.uv?300:400,PR.uv?950:700);
-  let s=`底限頻率 f₀＝${PR.f0.toFixed(1)}×10¹⁴ Hz，對應的波長 λ₀＝c／f₀＝<b>${nf(l0,0)} nm</b>（功函數 W＝hf₀＝${nf(W0,2)} eV）。`;
+  let s=`底限頻率 f₀＝${PR.f0.toFixed(1)}×10¹⁴ Hz，對應的波長 λ₀＝<span class="frac"><span>c</span><span>f₀</span></span>＝<b>${nf(l0,0)} nm</b>（功函數 W＝hf₀＝${nf(W0,2)} eV）。`;
   if(l0>=700)s+='整條可見光譜<b>都打得出電子</b>，越靠近 B（紫光）頻率越高，K<sub>max</sub> 越大。';
   else if(l0>400)s+=`波長比 ${nf(l0,0)} nm 短的那一段——<b>靠近 B（紫光）的部分</b>有電子逸出；靠近 A（紅光）的部分沒有。`;
   else s+='整條可見光譜<b>都打不出電子</b>。'+(PR.uv?'只有 B 外側的紫外線才行。':'打開「也畫出看不見的紫外線」，看看 B 外側。');
@@ -903,12 +906,12 @@ function cCalc(){const Ej=KH*KC/(CA.L*1e-9),N=CA.P/Ej;let n,I,eta;
 const S2=x=>sci(x,2),Amp=I=>I>=1?nf(I,2)+' A':nf(I*1000,I*1000>=10?1:I*1000>=1?2:3)+' mA';
 function cUI(){const r=cCalc(),L=[];
   if(CA.note)L.push(CA.note);
-  L.push(`一顆光子的能量：E＝hc／λ＝(6.63×10⁻³⁴)(3.0×10⁸)／(${CA.L}×10⁻⁹)＝<b>${S2(r.Ej)} J</b>（＝${nf(r.eV,2)} eV）`);
-  L.push(`每秒光子數：N＝P／E＝${String(+CA.P.toPrecision(3))} W ÷ ${S2(r.Ej)} J＝<b>${S2(r.N)} 顆／秒</b>`);
-  if(CA.dir==='fwd'){L.push(`每秒光電子數：n＝N × 比例＝${S2(r.N)} × ${r.eta>=.01?nf(r.eta*100,r.eta>=.1?0:1)+'%':'1／'+Math.round(1/r.eta)}＝<b>${S2(r.n)} 顆／秒</b>`);
+  L.push(`一顆光子的能量：E＝${FR('hc','λ')}＝${FR('(6.63×10⁻³⁴)(3.0×10⁸)',CA.L+'×10⁻⁹')}＝<b>${S2(r.Ej)} J</b>（＝${nf(r.eV,2)} eV）`);
+  L.push(`每秒光子數：N＝${FR('P','E')}＝${FR(String(+CA.P.toPrecision(3))+' W',S2(r.Ej)+' J')}＝<b>${S2(r.N)} 顆／秒</b>`);
+  if(CA.dir==='fwd'){L.push(`每秒光電子數：n＝N × 比例＝${S2(r.N)} × ${r.eta>=.01?nf(r.eta*100,r.eta>=.1?0:1)+'%':FR('1',Math.round(1/r.eta))}＝<b>${S2(r.n)} 顆／秒</b>`);
     L.push(`光電流：I＝n × e＝${S2(r.n)} × 1.6×10⁻¹⁹＝${S2(r.I)} C／s＝<b>${Amp(r.I)}</b>`);}
-  else{L.push(`每秒光電子數：n＝I／e＝${S2(r.I)} A ÷ 1.6×10⁻¹⁹ C＝<b>${S2(r.n)} 顆／秒</b>`);
-    L.push(`打出電子的比例：n／N＝${S2(r.n)} ÷ ${S2(r.N)}＝<b>${r.eta>1?'超過 100%（不可能，數字有誤）':nf(r.eta*100,r.eta>=.1?0:r.eta>=.01?1:3)+'%'}</b>`);}
+  else{L.push(`每秒光電子數：n＝${FR('I','e')}＝${FR(S2(r.I)+' A','1.6×10⁻¹⁹ C')}＝<b>${S2(r.n)} 顆／秒</b>`);
+    L.push(`打出電子的比例：${FR('n','N')}＝${FR(S2(r.n),S2(r.N))}＝<b>${r.eta>1?'超過 100%（不可能，數字有誤）':nf(r.eta*100,r.eta>=.1?0:r.eta>=.01?1:3)+'%'}</b>`);}
   $('cSteps').innerHTML=L.map(x=>`<li>${x}</li>`).join('');
   $('cMet').innerHTML='<tr><th>金屬</th><th>W</th><th>hf＝'+nf(r.eV,2)+' eV</th><th>K<sub>max</sub></th></tr>'+METALS.map(m=>{const K=r.eV-m[2];return`<tr><td>${m[1]} ${m[0]}</td><td>${m[2].toFixed(2)} eV</td><td>${K>0?'<span class="ok">打得出</span>':'<span class="no">打不出</span>'}</td><td>${K>0?nf(K,2)+' eV':'—'}</td></tr>`;}).join('');}
 const CF={dots:[],acc:0};
