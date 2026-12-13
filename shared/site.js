@@ -79,6 +79,9 @@ header .foldbtn{display:none}
   .wrap:fullscreen svg#scene{max-height:58vh}
   :fullscreen #rig{max-height:78vh}
   .panel:fullscreen,.cbox:fullscreen{background:var(--panel);border-radius:0;max-width:none;width:100vw;height:100vh;padding:8px 14px 14px}
+  .pm:fullscreen{background:var(--bg);max-width:none;width:100vw;height:100vh;padding:8px 14px 14px}
+  .pm:fullscreen .panel.box,.pm:fullscreen .hint,.pm:fullscreen .grid2.even>.panel.box{display:none!important}
+  .pm:fullscreen .panel{margin-bottom:8px}
   .stepbar{position:fixed;right:10px;bottom:58px;z-index:60;display:flex;gap:6px;align-items:center}
   .stepbar button{padding:8px 12px;min-height:40px;border:1px solid var(--line);border-radius:999px;
     background:var(--panel);color:var(--ink);font-size:.84rem;font-weight:500;box-shadow:0 2px 10px rgba(0,0,0,.14);cursor:pointer;opacity:.62}
@@ -221,7 +224,7 @@ header .foldbtn{display:none}
         const box = cv.closest('.cbox') || cv.parentElement;
         if (!box || box.querySelector(':scope > .fsbtn')) return;
         if (cv.clientWidth && cv.clientWidth < 180) return;
-        const panel = cv.closest('.panel') || box;
+        const panel = cv.closest('.pm') || cv.closest('.panel') || box;   // .pm＝控制列和畫布分在兩個面板的頁面，整組一起全螢幕，控制項才調得到
         box.classList.add('fsbox');
         const b = document.createElement('button');
         b.type = 'button'; b.className = 'fsbtn'; b.textContent = '⛶';
@@ -254,7 +257,7 @@ header .foldbtn{display:none}
       // 所以改成整頁進全螢幕（標題與說明收起來），不然全螢幕裡沒有東西可以調
       const pg = location.pathname.replace(/index\.html$/, '').split('/').filter(Boolean).pop();
       if (['lens', 'pinhole', 'wave', 'wavetype', 'ripple'].includes(pg) && !best.closest('.panel')) return document.querySelector('.wrap');
-      return best.closest('.panel') || best.closest('.cbox') || best; };
+      return best.closest('.pm') || best.closest('.panel') || best.closest('.cbox') || best; };
     fx.addEventListener('click', () => {
       if (document.fullscreenElement) { document.exitFullscreen(); return; }
       const el = biggest(); if (el && el.requestFullscreen) el.requestFullscreen(); });
