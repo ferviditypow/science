@@ -177,9 +177,9 @@
       <div class="ovpick" id="ovPick"></div>
       <div class="toolbar ovquick">
         <span class="tlabel">一次選</span>
-        <button class="chip" data-set="2p">2p 三個</button><button class="chip" data-set="3p">3p 三個</button><button class="chip" data-set="3d">3d 五個</button>
+        <button class="chip" data-set="2p">2p 三個</button><button class="chip" data-set="3p">3p 三個</button><button class="chip" data-set="3d">3d 五個</button><button class="chip" data-set="4f">4f 七個</button>
         <button class="chip" data-set="s">1s～4s</button><button class="chip" data-set="n2">n＝2 整層</button><button class="chip" data-set="n3">n＝3 整層</button>
-        <button class="chip" data-set="all">15 個全選</button><button class="chip" data-set="none">✕ 清空</button>
+        <button class="chip" data-set="all">22 個全選</button><button class="chip" data-set="none">✕ 清空</button>
       </div>
       <div class="ovopts">
       <div class="toolbar">
@@ -216,7 +216,7 @@
     <div class="obgrid">
       <section class="panel box"><h3>把軌域疊在一起，可以看出什麼</h3>
         <ul>
-          <li><b>同一個副殼層的軌域只差在方向</b>：2p 的三個啞鈴分別沿 x、y、z 軸，互相垂直；3d 有五個方向。它們的大小、能量都相同。</li>
+          <li><b>同一個副殼層的軌域只差在方向</b>：2p 的三個啞鈴分別沿 x、y、z 軸，互相垂直；3d 有五個方向，4f 有七個方向。它們的大小、能量都相同。</li>
           <li><b>整個副殼層疊起來是球形</b>：把 2p 三個（或 3d 五個）全選，顏色切到「加總成一團」＋「電子雲」，就會看到一顆球對稱的電子雲。所以全滿或半滿的副殼層，原子整體是球形的。</li>
           <li><b>n 越大，軌域越大</b>：1s 在最裡面，2s、3s、4s 一層包一層。打開「立體版切開一半」可以看到裡面。</li>
           <li><b>4s 有一小部分鑽到很靠近原子核的地方</b>：用電子雲畫 4s，會看到最外層之外，裡面還有三圈。這種「穿透」讓空的 4s 能量比 3d 低，所以先填 4s。</li>
@@ -686,13 +686,14 @@ function shSay(){const o=ORB[SP.orb],nd=nodes(o),rd=radial(o.n,o.l);
 const mlList=l=>Array.from({length:2*l+1},(_,i)=>l-i).map(v=>v>0?'＋'+v:v<0?'－'+(-v):'0').join('、');
 
 /* ===================== 實驗台 3：軌域疊加（平面＋立體） ===================== */
-const OVL=['1s','2s','2px','2py','2pz','3s','3px','3py','3pz','4s','3dxy','3dxz','3dyz','3dx2','3dz2'];
+const OVL=['1s','2s','2px','2py','2pz','3s','3px','3py','3pz','4s','3dxy','3dxz','3dyz','3dx2','3dz2','4fz3','4fxz2','4fyz2','4fxyz','4fzx2','4fx3','4fy3'];
 const OVC={'1s':'#868e96','2s':'#e8590c','2px':'#e03131','2py':'#2f9e44','2pz':'#1971c2','3s':'#f08c00',
   '3px':'#c2255c','3py':'#74b816','3pz':'#0c8599','4s':'#a0522d','3dxy':'#7048e8','3dxz':'#d6336c',
-  '3dyz':'#0ca678','3dx2':'#fab005','3dz2':'#4263eb'};
+  '3dyz':'#0ca678','3dx2':'#fab005','3dz2':'#4263eb',
+  '4fz3':'#5c940d','4fxz2':'#e64980','4fyz2':'#1098ad','4fxyz':'#9c36b5','4fzx2':'#d9480f','4fx3':'#364fc7','4fy3':'#2b8a3e'};
 const OVGRP=[['1s',['1s']],['2s',['2s']],['2p',['2px','2py','2pz']],['3s',['3s']],['3p',['3px','3py','3pz']],
-  ['4s',['4s']],['3d',['3dxy','3dxz','3dyz','3dx2','3dz2']]];
-const OVSET={'2p':['2px','2py','2pz'],'3p':['3px','3py','3pz'],'3d':['3dxy','3dxz','3dyz','3dx2','3dz2'],
+  ['4s',['4s']],['3d',['3dxy','3dxz','3dyz','3dx2','3dz2']],['4f',['4fz3','4fxz2','4fyz2','4fxyz','4fzx2','4fx3','4fy3']]];
+const OVSET={'4f':['4fz3','4fxz2','4fyz2','4fxyz','4fzx2','4fx3','4fy3'],'2p':['2px','2py','2pz'],'3p':['3px','3py','3pz'],'3d':['3dxy','3dxz','3dyz','3dx2','3dz2'],
   s:['1s','2s','3s','4s'],n2:['2s','2px','2py','2pz'],n3:['3s','3px','3py','3pz','3dxy','3dxz','3dyz','3dx2','3dz2'],
   all:OVL,none:[]};
 const PLN={xy:{u:[1,0,0],v:[0,1,0],un:'x',vn:'y',nn:'z',keep:[0,0,-1],cam:[.35,-.5,1]},
@@ -781,7 +782,7 @@ function ovDensity(W,H,S,cx,cy,G){const keys=ovKeys(),pl=PLN[OV.pl];
   const cs=Math.cos(O2.rot),sn=Math.sin(O2.rot),u0=pl.u,v0=pl.v;
   const pc=rgbOf(C.pos),nc=rgbOf(C.neg),sc0=rgbOf(ovSumCol());
   const inf=keys.map(k=>{const o=ORB[k],T=ovTab(k);return{A:ANG[o.a],t:T.t,inv:T.inv,N:T.N,dref:T.dref,sc:ovScale(k),c:rgbOf(OVC[k]),
-    w:(o.l===2&&o.a!=='dz2')?.75:1};});
+    w:(o.l===2&&o.a!=='dz2')?.75:o.l===3?.7:1};});
   const mode=OV.col,K=inf.length;
   for(let j=0;j<gh;j++){const py=(j+.5)*H/gh-cy;
     for(let i=0;i<gw;i++){const px=(i+.5)*W/gw-cx;
@@ -882,7 +883,7 @@ function ovSay(){const keys=ovKeys(),pl=PLN[OV.pl],n=keys.length;
   const big=keys.slice().sort((a,b)=>ovR(b)-ovR(a));
   const rows=[['已選軌域',n+' 個'],['最多可放電子',2*n+' 個']];
   if(n){rows.push(['最大的',tg(big[0])+'（'+ovR(big[0]).toFixed(1)+' a₀）']);
-    if(n>1)rows.push(['最小的',tg(big[n-1])+'（'+ovR(big[n-1]).toFixed(1)+' a₀）']);}
+    if(n>1&&ovR(big[n-1])<ovR(big[0])-.05)rows.push(['最小的',tg(big[n-1])+'（'+ovR(big[n-1]).toFixed(1)+' a₀）']);}
   rows.push(['平面版切在',pl.un+pl.vn+' 面']);
   $('ovKV').innerHTML=rows.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('');
   $('ovLg').innerHTML=OV.col==='ph'?`<span><b style="background:var(--pos)"></b>ψ ＞ 0</span><span><b style="background:var(--neg)"></b>ψ ＜ 0</span>`
