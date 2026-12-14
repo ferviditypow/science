@@ -133,6 +133,8 @@
           <button data-v="3px">3p<sub>x</sub></button><button data-v="3py">3p<sub>y</sub></button><button data-v="3pz">3p<sub>z</sub></button>
           <button data-v="3dz2">3d<sub>z²</sub></button><button data-v="3dxy">3d<sub>xy</sub></button><button data-v="3dxz">3d<sub>xz</sub></button>
           <button data-v="3dyz">3d<sub>yz</sub></button><button data-v="3dx2">3d<sub>x²－y²</sub></button>
+          <button data-v="4fz3">4f<sub>z³</sub></button><button data-v="4fxz2">4f<sub>xz²</sub></button><button data-v="4fyz2">4f<sub>yz²</sub></button>
+          <button data-v="4fxyz">4f<sub>xyz</sub></button><button data-v="4fzx2">4f<sub>z(x²－y²)</sub></button><button data-v="4fx3">4f<sub>x(x²－3y²)</sub></button><button data-v="4fy3">4f<sub>y(3x²－y²)</sub></button>
         </span>
       </div>
       <div class="toolbar">
@@ -158,6 +160,7 @@
           <li><b>s 軌域</b>（ℓ＝0）：球形對稱。同一個球面上各點機率相同，<b>和方向無關</b>。每一個主殼層都有 1 個。</li>
           <li><b>p 軌域</b>（ℓ＝1）：啞鈴形，沿 x、y、z 三個軸各一個，三者<b>互相垂直</b>、能量與形狀相同，n ≥ 2 才有，共 3 個。</li>
           <li><b>d 軌域</b>（ℓ＝2）：n ≥ 3 才有，共 5 個。其中 4 個是四葉草形（d<sub>xy</sub>、d<sub>xz</sub>、d<sub>yz</sub>、d<sub>x²－y²</sub>），d<sub>z²</sub> 長得不一樣（上下兩葉加一圈甜甜圈）。</li>
+          <li><b>f 軌域</b>（ℓ＝3）：n ≥ 4 才有，共 7 個，最多 14 個電子。這裡畫的是常見的一組：f<sub>z³</sub>、f<sub>xz²</sub>、f<sub>yz²</sub>（上下兩葉加兩圈）、f<sub>xyz</sub>、f<sub>z(x²－y²)</sub>（八葉）、f<sub>x(x²－3y²)</sub>、f<sub>y(3x²－y²)</sub>（平面上六葉）。高中只要知道有 7 個、填在哪裡，形狀不考。</li>
           <li><b>節面</b>＝電子出現機率為 0 的面。角節面有 ℓ 個（平面或錐面）、徑節面有 n－ℓ－1 個（球面），合起來一定是 n－1 個。</li>
         </ul>
       </section>
@@ -372,6 +375,7 @@ function Rnl(n,l,r){
     if(l===0)return 2*(27-18*r+2*r*r)*e/(81*S3);
     if(l===1)return 4*(6*r-r*r)*e/(81*S6);
     return 4*r*r*e/(81*S30);}
+  if(n===4&&l===3)return r*r*r*Math.exp(-r/4)/(768*Math.sqrt(35));
   if(n===4&&l===0)return .25*(1-.75*r+r*r/8-r*r*r/192)*Math.exp(-r/4);
   return 0;}
 /* 角部分：單位向量進來，最大絕對值都是 1 */
@@ -379,7 +383,13 @@ const ANG={
   s:()=>1,
   pz:(x,y,z)=>z, px:(x,y,z)=>x, py:(x,y,z)=>y,
   dz2:(x,y,z)=>(3*z*z-1)/2, dxy:(x,y,z)=>2*x*y, dxz:(x,y,z)=>2*x*z, dyz:(x,y,z)=>2*y*z,
-  dx2:(x,y,z)=>x*x-y*y};
+  dx2:(x,y,z)=>x*x-y*y,
+  fz3:(x,y,z)=>z*(5*z*z-3), fxz2:(x,y,z)=>x*(5*z*z-1), fyz2:(x,y,z)=>y*(5*z*z-1), fxyz:(x,y,z)=>x*y*z,
+  fzx2:(x,y,z)=>z*(x*x-y*y), fx3:(x,y,z)=>x*(x*x-3*y*y), fy3:(x,y,z)=>y*(3*x*x-y*y)};
+/* f 軌域：把角部分的最大絕對值調成 1（抽樣與邊界面都要用） */
+['fz3','fxz2','fyz2','fxyz','fzx2','fx3','fy3'].forEach(k=>{const f=ANG[k];let m=0;
+  for(let i=0;i<=180;i++){const th=Math.PI*i/180;for(let j=0;j<360;j++){const ph=Math.PI*j/180,v=Math.abs(f(Math.sin(th)*Math.cos(ph),Math.sin(th)*Math.sin(ph),Math.cos(th)));if(v>m)m=v;}}
+  ANG[k]=(x,y,z)=>f(x,y,z)/m;});
 /* 邊界面形狀：p 軌域用 |角部分|² 畫（介於「兩顆相切的球」和課本細長啞鈴之間） */
 const PK=2.5;const shp=(a,key)=>ORB[key]&&ORB[key].l===1?Math.sign(a)*Math.pow(Math.abs(a),PK):a;
 /* 軌域定義 */
@@ -398,7 +408,14 @@ const ORB={
   '3dxy':{n:3,l:2,a:'dxy',R:26,tag:'3d<sub>xy</sub>'},
   '3dxz':{n:3,l:2,a:'dxz',R:26,tag:'3d<sub>xz</sub>'},
   '3dyz':{n:3,l:2,a:'dyz',R:26,tag:'3d<sub>yz</sub>'},
-  '3dx2':{n:3,l:2,a:'dx2',R:26,tag:'3d<sub>x²－y²</sub>'}};
+  '3dx2':{n:3,l:2,a:'dx2',R:26,tag:'3d<sub>x²－y²</sub>'},
+  '4fz3':{n:4,l:3,a:'fz3',R:42,tag:'4f<sub>z³</sub>'},
+  '4fxz2':{n:4,l:3,a:'fxz2',R:42,tag:'4f<sub>xz²</sub>'},
+  '4fyz2':{n:4,l:3,a:'fyz2',R:42,tag:'4f<sub>yz²</sub>'},
+  '4fxyz':{n:4,l:3,a:'fxyz',R:42,tag:'4f<sub>xyz</sub>'},
+  '4fzx2':{n:4,l:3,a:'fzx2',R:42,tag:'4f<sub>z(x²－y²)</sub>'},
+  '4fx3':{n:4,l:3,a:'fx3',R:42,tag:'4f<sub>x(x²－3y²)</sub>'},
+  '4fy3':{n:4,l:3,a:'fy3',R:42,tag:'4f<sub>y(3x²－y²)</sub>'}};
 /* 徑向分布 P(r)=r²R² 的累積分布，用來抽樣與算 90% 半徑 */
 const RCACHE={};
 function radial(n,l){const k=n+'_'+l;if(RCACHE[k])return RCACHE[k];
@@ -587,13 +604,14 @@ function shellObj(key,n,size,fixed,alpha){/* 邊界面：只留 |ψ|² 接近門
 function planeN(nx,ny,nz,R,col){const m=new THREE.Mesh(new THREE.PlaneGeometry(R*1.75,R*1.75),
   new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.16,side:THREE.DoubleSide,depthWrite:false}));
   m.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),new THREE.Vector3(nx,ny,nz).normalize());return m;}
-function coneZ(sign,R,col){/* 頂點在原點、沿 ±z 張開、半頂角 54.74° 的節面圓錐 */
-  const H=R*.62,rad=H*S2;
+function coneZ(sign,R,col,tn){/* 頂點在原點、沿 ±z 張開的節面圓錐；tn＝tan(半頂角)，預設 √2（54.74°，d_z²） */
+  const H=R*.62*(tn?1.25/Math.sqrt(1+tn*tn):1),rad=H*(tn||S2);
   const m=new THREE.Mesh(new THREE.ConeGeometry(rad,H,44,1,true),
     new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.16,side:THREE.DoubleSide,depthWrite:false}));
   m.position.y=-H/2;
   const gp=new THREE.Group();gp.add(m);gp.rotation.x=sign>0?Math.PI/2:-Math.PI/2;return gp;}
-const SUBSET={1:['px','py','pz'],2:['dz2','dxy','dxz','dyz','dx2']};
+const SUBSET={1:['px','py','pz'],2:['dz2','dxy','dxz','dyz','dx2'],3:['fz3','fxz2','fyz2','fxyz','fzx2','fx3','fy3']};
+const SUBC7=()=>[C.red,C.green,C.blue,C.purple,C.accent,'#0ca678','#866000'];
 let SUBCOL=null;
 function lobeMesh(key,fixed){/* 課本畫法的邊界面：半徑正比於 |角部分|，顏色分相位 */
   const o=ORB[key],A=ANG[o.a],rd=radial(o.n,o.l),R0=rd.qOf(.92);
@@ -614,10 +632,10 @@ function lobeMesh(key,fixed){/* 課本畫法的邊界面：半徑正比於 |角�
     side:THREE.DoubleSide,transparent:!!fixed,opacity:fixed?.78:1}));}
 function build3D(){if(!V3)return;const g=V3.root;clearG(g);V3.labels=[];
   const key=SP.orb,o=ORB[key],R=o.R,lw=C.dark?'#dee2e6':'#343a40',sz=R/112;
-  const NP=o.l===0?26000:o.l===1?34000:46000,OP=C.dark?.52:.68;SUBCOL=null;
+  const NP=o.l===0?26000:o.l===1?34000:o.l===2?46000:60000,OP=C.dark?.52:.68;SUBCOL=null;
   if(SP.all&&o.l>0){const names=SUBSET[o.l].map(a=>Object.keys(ORB).find(k=>ORB[k].n===o.n&&ORB[k].a===a)).filter(Boolean);
-    SUBCOL=names.map((k,i)=>[ORB[k].tag,[C.red,C.green,C.blue,C.purple,C.accent][i%5]]);
-    names.forEach((k,i)=>g.add(lobeMesh(k,[C.red,C.green,C.blue,C.purple,C.accent][i%5])));}
+    SUBCOL=names.map((k,i)=>[ORB[k].tag,SUBC7()[i%7]]);
+    names.forEach((k,i)=>g.add(lobeMesh(k,SUBC7()[i%7])));}
   else if(SP.mode==='shell')g.add(lobeMesh(key,null));
   else if(SP.mode==='slice')g.add(cloudObj(key,Math.round(NP*1.6),OP*1.05,sz,(x,y,z)=>y<0));
   else g.add(cloudObj(key,NP,OP,sz,null));
@@ -637,7 +655,15 @@ function build3D(){if(!V3)return;const g=V3.root;clearG(g);V3.labels=[];
     if(a==='dxz'){g.add(planeN(1,0,0,R,nc));g.add(planeN(0,0,1,R,nc));}
     if(a==='dyz'){g.add(planeN(0,1,0,R,nc));g.add(planeN(0,0,1,R,nc));}
     if(a==='dx2'){g.add(planeN(1,1,0,R,nc));g.add(planeN(1,-1,0,R,nc));}
-    if(a==='dz2'){g.add(coneZ(1,R,nc));g.add(coneZ(-1,R,nc));}}
+    if(a==='dz2'){g.add(coneZ(1,R,nc));g.add(coneZ(-1,R,nc));}
+    const S3_=Math.sqrt(3),T1=Math.sqrt(2/3),T2=2;/* f：z³ 圓錐 cos²θ＝3/5、xz²／yz² 圓錐 cos²θ＝1/5 */
+    if(a==='fz3'){g.add(planeN(0,0,1,R,nc));g.add(coneZ(1,R,nc,T1));g.add(coneZ(-1,R,nc,T1));}
+    if(a==='fxz2'){g.add(planeN(1,0,0,R,nc));g.add(coneZ(1,R,nc,T2));g.add(coneZ(-1,R,nc,T2));}
+    if(a==='fyz2'){g.add(planeN(0,1,0,R,nc));g.add(coneZ(1,R,nc,T2));g.add(coneZ(-1,R,nc,T2));}
+    if(a==='fxyz'){g.add(planeN(1,0,0,R,nc));g.add(planeN(0,1,0,R,nc));g.add(planeN(0,0,1,R,nc));}
+    if(a==='fzx2'){g.add(planeN(0,0,1,R,nc));g.add(planeN(1,1,0,R,nc));g.add(planeN(1,-1,0,R,nc));}
+    if(a==='fx3'){g.add(planeN(1,0,0,R,nc));g.add(planeN(1,S3_,0,R,nc));g.add(planeN(1,-S3_,0,R,nc));}
+    if(a==='fy3'){g.add(planeN(0,1,0,R,nc));g.add(planeN(S3_,1,0,R,nc));g.add(planeN(S3_,-1,0,R,nc));}}
   fitCam();}
 function fitCam(){if(!V3)return;const R=ORB[SP.orb].R*1.15,t=Math.tan(V3.cam.fov*Math.PI/360);
   const d=Math.max(R/t,R/(t*Math.max(.5,V3.cam.aspect)))*1.05;
@@ -647,10 +673,10 @@ function shSay(){const o=ORB[SP.orb],nd=nodes(o),rd=radial(o.n,o.l);
   const sub=['s','p','d','f'][o.l],cnt=2*o.l+1;
   $('shSay').innerHTML=`<b>${o.tag}</b>：n＝${o.n}、ℓ＝${o.l}（${sub} 軌域）。`
     +`角節面 <b>${nd.ang}</b> 個、徑節面 <b>${nd.rad.length}</b> 個，合計 <b>${o.n-1}</b> 個＝n－1。`
-    +`同一個副殼層有 <b>${cnt}</b> 個方向（m<sub>ℓ</sub>＝${mlList(o.l)}），能量與形狀都相同。`;
+    +`同一個副殼層有 <b>${cnt}</b> 個方向（m<sub>ℓ</sub>＝${mlList(o.l)}），能量都相同`+(o.l>=2?`（形狀不一定一樣，例如 ${o.l===2?'d<sub>z²</sub>':'f<sub>z³</sub>'} 和其他幾個長得不同）`:'，形狀相同只是方向不同')+'。';
   $('shKV').innerHTML=[['軌域',o.tag],['n（主量子數）',o.n],['ℓ（角量子數）',o.l+'（'+sub+'）'],
     ['這個副殼層的軌域數',cnt+' 個'],['可容納電子',2*cnt+' 個'],
-    ['角節面',nd.ang+' 個'+(o.a==='dz2'?'（圓錐面）':o.l?'（平面）':'')],
+    ['角節面',nd.ang+' 個'+(o.a==='dz2'?'（圓錐面）':['fz3','fxz2','fyz2'].includes(o.a)?'（1 個平面＋1 組上下對稱的圓錐面）':o.l?'（平面）':'')],
     ['徑節面（球面）',nd.rad.length?nd.rad.map(r=>r.toFixed(2)+' a₀').join('、'):'無'],
     ['節面總數',(o.n-1)+' 個'],['最可能的 r',rd.rmax.toFixed(2)+' a₀']]
     .map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('');
@@ -893,14 +919,15 @@ function buildQnSegs(){const n=QN.n;
   $('qnM').innerHTML=ms.map(v=>`<button data-v="${v}">${msgn(v)}</button>`).join('');
   if(Math.abs(QN.m)>l)QN.m=0;segSet($('qnM'),QN.m);segSet($('qnS'),QN.s);}
 /* m 與課本實數軌域的對應（實數球諧函數的慣例）：m＝0 是一對一；其他是 ±m 兩兩組合出來的 */
-const MK={1:{'-1':'py','0':'pz','1':'px'},2:{'-2':'dxy','-1':'dyz','0':'dz2','1':'dxz','2':'dx2'}};
+const MK={1:{'-1':'py','0':'pz','1':'px'},2:{'-2':'dxy','-1':'dyz','0':'dz2','1':'dxz','2':'dx2'},3:{'-3':'fy3','-2':'fxyz','-1':'fyz2','0':'fz3','1':'fxz2','2':'fzx2','3':'fx3'}};
 const realKey=(l,m)=>l===0?'s':(MK[l]?MK[l][String(m)]:null);
-const RNAME={s:['s',''],px:['p','x'],py:['p','y'],pz:['p','z'],dz2:['d','z²'],dxy:['d','xy'],dxz:['d','xz'],dyz:['d','yz'],dx2:['d','x²−y²']};
+const RNAME={s:['s',''],px:['p','x'],py:['p','y'],pz:['p','z'],dz2:['d','z²'],dxy:['d','xy'],dxz:['d','xz'],dyz:['d','yz'],dx2:['d','x²−y²'],
+  fz3:['f','z³'],fxz2:['f','xz²'],fyz2:['f','yz²'],fxyz:['f','xyz'],fzx2:['f','z(x²−y²)'],fx3:['f','x(x²−3y²)'],fy3:['f','y(3x²−y²)']};
 const ELEC={};const ekey=(n,l,m)=>n+','+l+','+m;
 const ICON={};
 function orbIcon(a,px){const k=a+'_'+px+(C.dark?'d':'l');if(ICON[k])return ICON[k];const c=document.createElement('canvas');c.width=c.height=px*2;const g=c.getContext('2d');g.scale(2,2);
   const v=[.9,.5,.75],vl=Math.hypot(...v),z=v.map(x=>x/vl),up=[0,0,1],xc=[up[1]*z[2]-up[2]*z[1],up[2]*z[0]-up[0]*z[2],up[0]*z[1]-up[1]*z[0]],xl=Math.hypot(...xc),X=xc.map(q=>q/xl),Y=[z[1]*X[2]-z[2]*X[1],z[2]*X[0]-z[0]*X[2],z[0]*X[1]-z[1]*X[0]];
-  const A=ANG[a],l=a==='s'?0:a[0]==='p'?1:2,P=[];
+  const A=ANG[a],l=a==='s'?0:a[0]==='p'?1:a[0]==='d'?2:3,P=[];
   for(let i=0;i<=36;i++){const th=Math.PI*i/36;for(let j=0;j<72;j++){const ph=2*Math.PI*j/72,d=[Math.sin(th)*Math.cos(ph),Math.sin(th)*Math.sin(ph),Math.cos(th)];const am=A(...d);
     const r=l===0?1:l===1?Math.pow(Math.abs(am),2.5):Math.abs(am);if(r<.04)continue;const p=d.map(q=>q*r);P.push([p[0]*X[0]+p[1]*X[1]+p[2]*X[2],p[0]*Y[0]+p[1]*Y[1]+p[2]*Y[2],p[0]*z[0]+p[1]*z[1]+p[2]*z[2],am]);}}
   P.sort((a,b)=>a[2]-b[2]);const sc=px*.4,cx=px/2,cy=px/2,cp=C.pos,cn=C.neg;
@@ -951,18 +978,18 @@ function fillSay(){const n=QN.n;if(!QN.fill){$('qnFillSay').textContent='';retur
     if(es.includes(2)&&es.includes(0))warn.push(`${n}${SUB[l]} 還有空的軌域就先成對了，違反<b>洪德定則</b>（同一副殼層要先一格一個、自旋同向，填滿一輪才成對）`);}
   $('qnFillSay').innerHTML=`n＝${n} 這層：${tot} 個電子、未成對 ${un} 個。`+(warn.length?'<span style="color:var(--red)">'+warn.join('；')+'</span>':'　每一格最多 2 個電子，且自旋相反（包立不相容原理）。');}
 /* 右邊的立體圖 */
-let V4=null;const Q3COL=['#e8590c','#1c7ed6','#2f9e44','#ae3ec9','#f08c00'];
+let V4=null;const Q3COL=['#e8590c','#1c7ed6','#2f9e44','#ae3ec9','#f08c00','#0ca678','#c2255c'];
 function orbKey(n,l,a){return Object.keys(ORB).find(k=>ORB[k].n===n&&ORB[k].l===l&&ORB[k].a===a)||Object.keys(ORB).filter(k=>ORB[k].l===l&&ORB[k].a===a).sort((x,y)=>ORB[y].n-ORB[x].n)[0];}
 function q3Build(){if(!V4)return;const g=V4.root;clearG(g);V4.labels=[];const n=QN.n,lw=C.dark?'#dee2e6':'#343a40';let R=6,cap='';
   const list=[];if(QN.fill){for(let l=0;l<n;l++)for(let m=-l;m<=l;m++)if(ELEC[ekey(n,l,m)])list.push([l,m]);}
-  if(QN.fill&&list.length){list.forEach(([l,m],i)=>{const a=realKey(l,m);if(!a)return;const k=orbKey(n,l,a);if(!k)return;R=Math.max(R,ORB[k].R);const ms=lobeMesh(k,Q3COL[i%5]);if(l===0){ms.material.opacity=.18;ms.material.depthWrite=false;ms.renderOrder=-1;}g.add(ms);});
+  if(QN.fill&&list.length){list.forEach(([l,m],i)=>{const a=realKey(l,m);if(!a)return;const k=orbKey(n,l,a);if(!k)return;R=Math.max(R,ORB[k].R);const ms=lobeMesh(k,Q3COL[i%7]);if(l===0){ms.material.opacity=.18;ms.material.depthWrite=false;ms.renderOrder=-1;}g.add(ms);});
     cap=`<b>有電子的軌域</b>（n＝${n}）：`+list.map(([l,m])=>{const a=realKey(l,m);return a?n+RNAME[a][0]+'<sub>'+RNAME[a][1]+'</sub>':n+'f';}).join('、');}
   else{const a=realKey(QN.l,QN.m);const k=a&&orbKey(n,QN.l,a);
     if(k){R=ORB[k].R;g.add(lobeMesh(k,null));const nm=RNAME[a];
       cap=`<b>n＝${n}, ℓ＝${QN.l}, m<sub>ℓ</sub>＝${msgn(QN.m)}</b> → ${n}${SUB[QN.l]}`+(QN.l?`，畫成 ${n}${nm[0]}<sub>${nm[1]}</sub>`:'')+
         (ORB[k].n!==n?`<br><span style="color:var(--muted)">（形狀和 ${ORB[k].n}${SUB[QN.l]} 相同，只是比較大）</span>`:'')+
-        (QN.l>0?`<br><span style="color:var(--muted)">${QN.m===0?'m＝0 和 '+nm[0]+'<sub>'+nm[1]+'</sub> 一一對應':'m＝±'+Math.abs(QN.m)+' 兩個組合成 '+(QN.l===1?'p<sub>x</sub>、p<sub>y</sub>':Math.abs(QN.m)===1?'d<sub>xz</sub>、d<sub>yz</sub>':'d<sub>xy</sub>、d<sub>x²−y²</sub>')+'，不是一對一'}</span>`:'');}
-    else cap=`<b>${n}f</b>：f 軌域形狀比較複雜，高中不考，這裡不畫。`;}
+        (QN.l>0?`<br><span style="color:var(--muted)">${QN.m===0?'m＝0 和 '+nm[0]+'<sub>'+nm[1]+'</sub> 一一對應':'m＝±'+Math.abs(QN.m)+' 兩個組合成 '+(QN.l===1?'p<sub>x</sub>、p<sub>y</sub>':QN.l===2?(Math.abs(QN.m)===1?'d<sub>xz</sub>、d<sub>yz</sub>':'d<sub>xy</sub>、d<sub>x²−y²</sub>'):['','f<sub>xz²</sub>、f<sub>yz²</sub>','f<sub>xyz</sub>、f<sub>z(x²−y²)</sub>','f<sub>x(x²−3y²)</sub>、f<sub>y(3x²−y²)</sub>'][Math.abs(QN.m)])+'，不是一對一'}</span>`:'');}
+    else cap=`<b>${n}${SUB[QN.l]}</b>`;}
   $('qnCap').innerHTML=cap;
   const L=R*1.08;[[new THREE.Vector3(L,0,0),'x'],[new THREE.Vector3(0,L,0),'y'],[new THREE.Vector3(0,0,L),'z']].forEach(([v,nm])=>{const ge=new THREE.BufferGeometry().setFromPoints([v.clone().negate(),v]);
     g.add(new THREE.Line(ge,new THREE.LineBasicMaterial({color:lw,transparent:true,opacity:.45})));const sp=mkLabel(nm,lw,R*.1);sp.position.copy(v).multiplyScalar(1.12);g.add(sp);V4.labels.push({sp,dir:v.clone().normalize(),len:L});});
@@ -1011,7 +1038,7 @@ function qnSay(){if(V4)setTimeout(()=>{q3Build();fillSay();},0);const{n,l,m,s}=Q
       +`（${n}, ${l}, ${msgn(m)}）決定軌域，加上 m<sub>s</sub> 才決定電子。`
     :`<b style="color:var(--red)">不可能存在</b>：${why}`;
   $('qnKV').innerHTML=[['軌域名稱',ok?n+SUB[l]:'—'],['n',n+'（'+SHELL[n]+' 殼層）'],
-    ['ℓ',l+'（'+SUB[l]+'，'+(l===0?'球形':l===1?'啞鈴形':l===2?'四葉草／z² 形':'更複雜')+'）'],
+    ['ℓ',l+'（'+SUB[l]+'，'+(l===0?'球形':l===1?'啞鈴形':l===2?'四葉草／z² 形':'7 個方向，形狀更複雜')+'）'],
     ['m<sub>ℓ</sub>',msgn(m)+'（共 '+(2*l+1)+' 個方向）'],['m<sub>s</sub>',half(s)],
     ['這個副殼層',(2*l+1)+' 軌域／'+2*(2*l+1)+' 電子'],
     ['這個 n',n+' 種／'+n*n+' 軌域／'+2*n*n+' 電子'],
