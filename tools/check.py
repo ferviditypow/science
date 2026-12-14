@@ -42,12 +42,16 @@ BLANK = """()=>{const fe=document.fullscreenElement;if(!fe)return null;const w=f
 def main():
     pages = sys.argv[1:] or sorted(p.split(os.sep)[-2] for p in glob.glob(os.path.join(ROOT, '*', 'index.html'))
                                    if p.split(os.sep)[-2] not in SKIP)
+    import subprocess
+    pw = subprocess.run([sys.executable, os.path.join(ROOT, 'tools', 'pwa.py'), '--check'], capture_output=True, text=True)
+    if pw.returncode: print(pw.stdout.strip())
     port, rows, fails = serve(), {}, 0
+    fails += bool(pw.returncode)
     url = lambda n: f'http://127.0.0.1:{port}/{n}/'
     with sync_playwright() as p:
         b = p.chromium.launch(args=['--use-gl=swiftshader', '--enable-unsafe-swiftshader'])
         for tag, (w, h, mob) in {'pc': (1300, 900, False), 'm': (390, 844, True)}.items():
-            ctx = b.new_context(viewport={'width': w, 'height': h}, is_mobile=mob, has_touch=mob, device_scale_factor=2 if mob else 1)
+            ctx = b.new_context(service_workers='block', viewport={'width': w, 'height': h}, is_mobile=mob, has_touch=mob, device_scale_factor=2 if mob else 1)
             for n in pages:
                 pg = ctx.new_page(); errs = []
                 pg.on('pageerror', lambda e: errs.append(str(e)[:90]))
@@ -66,7 +70,7 @@ def main():
                     r['first'] = pg.evaluate(FIRST) / h
                 pg.close()
             ctx.close()
-        ctx = b.new_context(viewport={'width': 1920, 'height': 1080}, has_touch=True)
+        ctx = b.new_context(service_workers='block', viewport={'width': 1920, 'height': 1080}, has_touch=True)
         for n in pages:
             pg = ctx.new_page(); pg.goto(url(n), wait_until='load'); pg.wait_for_timeout(500); r = rows[n]
             try:

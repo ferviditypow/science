@@ -1,0 +1,18 @@
+{
+  "name": "自然科模擬動畫",
+  "short_name": "自然科動畫",
+  "description": "國中、高中自然科的互動教學模擬：物理、化學、地科、生物。安裝後沒有網路也能用。",
+  "lang": "zh-Hant",
+  "start_url": "./",
+  "scope": "./",
+  "id": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#eaeef2",
+  "theme_color": "#c2410c",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

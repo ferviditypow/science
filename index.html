@@ -65,7 +65,21 @@
   #byGrade .shead .ico{font-family:var(--f-display);font-weight:900;font-size:1.05rem}
   .nores{margin:0;padding:18px;border:2px dashed var(--line);border-radius:12px;color:var(--muted)}
   footer{color:var(--muted);font-size:.85rem;border-top:1px solid var(--line);padding-top:14px}
+.pwaBar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.pwaState{font-size:13px;color:var(--green)}
+.pwaTip{margin-top:10px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--panel);font-size:14px;line-height:1.7;max-width:760px}
+.pwaTip ul{margin:6px 0;padding-left:1.3em}
 </style>
+<!-- pwa -->
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#c2410c">
+<link rel="icon" type="image/png" href="icons/favicon-64.png">
+<link rel="apple-touch-icon" href="icons/apple-180.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="自然科動畫">
+<script src="shared/pwa.js" defer></script>
+<!-- /pwa -->
 </head>
 <body>
 <main>
@@ -73,6 +87,16 @@
     <div class="eyebrow">互動教學 · 手機、平板、觸控螢幕都能用</div>
     <h1>自然科模擬動畫</h1>
     <p>選一個單元開始操作：拖曳、調整、播放，親眼看看課本裡的現象怎麼發生。</p>
+    <div class="pwaBar"><button class="btn pwaInstall" hidden>📲 安裝成 App（可離線使用）</button><span class="pwaState" hidden></span></div>
+    <div class="pwaTip" hidden>
+      <b>怎麼安裝</b>
+      <ul>
+        <li><b>電腦（Chrome、Edge）</b>：網址列右邊的「安裝」小圖示；或右上角選單 →「投放、儲存與分享」→「將網頁安裝為應用程式」。</li>
+        <li><b>iPhone、iPad（Safari）</b>：下方或上方的「分享」按鈕 →「加入主畫面」。</li>
+        <li><b>Android（Chrome）</b>：右上角 ⋮ →「安裝應用程式」或「加到主畫面」。</li>
+      </ul>
+      安裝後會像一般 App 一樣有自己的圖示和視窗。打開過一次，全站就會下載到裝置上，之後沒有網路也能開；有網路時會自動更新成最新版。
+    </div>
     <nav aria-label="科目" id="subjNav">
       <a href="#phy" style="--c:var(--phy)"><span class="dot"></span>物理<span class="n" data-count="phy"></span></a>
       <a href="#chem" style="--c:var(--chem)"><span class="dot"></span>化學<span class="n" data-count="chem"></span></a>
