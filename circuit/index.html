@@ -932,7 +932,10 @@ function drawSp(g,W,H){g.fillStyle=C.panel;g.fillRect(0,0,W,H);const c=SP.c,z=SP
     if(SP.selN&&c.P[SP.selN]){const p=c.P[SP.selN];g.strokeStyle=C.accent;g.lineWidth=2;g.setLineDash([3,3]);g.beginPath();g.arc(p[0],p[1],10,0,TAU);g.stroke();g.setLineDash([]);}
     {const rb=rotBtn(selEl());if(rb){g.fillStyle=C.panel;g.strokeStyle=C.accent;g.lineWidth=2;g.beginPath();g.arc(rb[0],rb[1],11,0,TAU);g.fill();g.stroke();text(g,'↻',rb[0],rb[1]+1,{size:15,bold:true,col:C.accent,align:'center',base:'middle'});}}
     endHandles(selEl()).forEach(h=>{g.fillStyle=C.accent;g.beginPath();g.arc(h.x,h.y,5.5,0,TAU);g.fill();g.strokeStyle=C.panel;g.lineWidth=1.5;g.stroke();});
-    if(SP.vm){const H2=probeH(),p=probePos(H2[0]),q=probePos(H2[1]);const bx=W-122,by=H-50;g.fillStyle=C.panel;g.strokeStyle=C.ink;g.lineWidth=1.5;g.beginPath();g.roundRect(bx,by,112,40,8);g.fill();g.stroke();
+    if(SP.vm){const H2=probeH(),p=probePos(H2[0]),q=probePos(H2[1]);let bx=W-122,by=H-50;
+      /* 講義電路：伏特計放在電路正下方（下面放不下就放右邊），探棒線才不會拉得又長又斜 */
+      if(NT.inNote){const ps=Object.values(c.P);if(ps.length){const xs=ps.map(p=>p[0]),ys=ps.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),y1=Math.max(...ys),y0=Math.min(...ys);
+        if(y1+110<H){bx=(x0+x1)/2-56;by=y1+62;}else if(x1+150<W){bx=x1+34;by=(y0+y1)/2-20;}bx=clamp(bx,8,W-120);by=clamp(by,8,H-48);}}g.fillStyle=C.panel;g.strokeStyle=C.ink;g.lineWidth=1.5;g.beginPath();g.roundRect(bx,by,112,40,8);g.fill();g.stroke();
       const v=SP.vp&&SP.vn&&c.V?c.V[SP.vp]-c.V[SP.vn]:0;text(g,'V',bx+14,by+25,{size:16,bold:true});text(g,SP.hide?'？':(SP.vp===SP.vn||!SP.vp||!SP.vn?'—':fV(v)),bx+102,by+26,{size:15,bold:true,col:C.blue,align:'right'});
       [[p,CC.pos,bx+30],[q,CC.dark?'#9aa3ad':'#333',bx+80]].forEach(([pp,col,tx])=>{if(!pp)return;g.strokeStyle=col;g.lineWidth=1.6;g.beginPath();g.moveTo(tx,by);g.bezierCurveTo(tx,by-60,pp[0],pp[1]+60,pp[0],pp[1]);g.stroke();});
       H2.forEach(h=>{const pp=probePos(h);if(pp)drawHandle(g,pp,h.col,h.lab);});}
@@ -1266,8 +1269,8 @@ const vmWay=k=>k<2?{N:{_a:[0,0],_b:[1.5,0],_c:[3,0],_d:[0,1.5],_e:[1.5,1.5],_f:[
   :{N:{_a:[0,0],_b:[3,0],_d:[0,1.5],_e:[3,1.5]},E:[['bat','_d','_a',{E:3}],k===2?['vm','_a','_b',{lab:'V'}]:['vm','_b','_a',{lab:'V'}],['res','_b','_e',{lab:'R',R:5}],['wire','_e','_d']]};
 const NOTES=[
  {k:'v',n:'電壓、電流',c:[
-  {n:'電池兩端 A、B 的電壓',d:'伏特計探棒接電池兩端 A、B：讀數就是電池的電壓 1.5 V。把 B 當作 0 V，A 就是 1.5 V。',
-   t:{N:{A:[0,0],B:[3,0],_1:[3,1],_2:[2,1],_3:[1,1],_4:[0,1]},E:[['bat','B','A',{E:1.5}],['wire','B','_1'],['wire','_1','_2'],['bulb','_2','_3',{lab:'L'}],['wire','_3','_4'],['wire','_4','A']]},o:{vm:['A','B'],letters:true}},
+  {n:'電池兩端 A、B 的電壓',d:'伏特計（＋接 A、−接 B）接在電池兩端：讀數就是電池的電壓 1.5 V。把 B 當作 0 V，A 就是 1.5 V。',
+   t:{N:{A:[0,0],B:[2.5,0],_1:[0,1.2],_2:[2.5,1.2]},E:[['bat','B','A',{E:1.5}],['wire','A','_1'],['vm','_1','_2',{lab:'V'}],['wire','_2','B']]},o:{meter:true,letters:true}},
   {n:'伏特計接法（A）',d:'伏特計和電阻並聯，但「＋」接在電池負極那一側：指針反轉。',t:vmWay(0),o:{meter:true}},
   {n:'伏特計接法（B）',d:'伏特計和電阻並聯，「＋」接在電池正極那一側：正確的接法。',t:vmWay(1),o:{meter:true}},
   {n:'伏特計接法（C）',d:'伏特計串聯在電路上：伏特計電阻很大，幾乎沒有電流，讀數變成電池電壓。',t:vmWay(2),o:{meter:true}},
