@@ -340,12 +340,12 @@ function drawEl(g,c,e,o,lc){const s=c.s,P=c.P[e.a],Q=c.P[e.b],L=e.L,ux=(Q[0]-P[0
     if(e.broken){const k=s*.68;line(g,mx-k,my-k,mx-k*.2,my-k*.2,C.ink,1.8);line(g,mx+k*.25,my+k*.25,mx+k,my+k,C.ink,1.8);line(g,mx-k,my+k,mx-k*.2,my+k*.2,C.ink,1.8);line(g,mx+k*.25,my-k*.25,mx+k,my-k,C.ink,1.8);text(g,'燒壞',mx,my+s+14,{size:11,bold:true,align:'center',col:CC.pos,bg:C.panel});}
     else if(!e.off){const k=s*.68;line(g,mx-k,my-k,mx+k,my+k,C.ink,1.8);line(g,mx-k,my+k,mx+k,my-k,C.ink,1.8);}
     else{line(g,P[0],P[1],mx-ux*s,my-uy*s,ca,2.4);text(g,'已取下',mx,my+4,{size:10,align:'center',col:C.muted});}break;}
-  case'res':case'rheo':case'mat':{const r=s*1.35;lead(r);
+  case'res':case'rheo':case'mat':{const r=s*(e.t==='mat'?1.35:2.1);lead(r);
     if(e.t==='mat'){const M=MATS[e.mat]||{};g.save();g.translate(mx,my);g.rotate(Math.atan2(uy,ux));
       if(M.cls!=='air'){g.fillStyle=M.col||C.metal;g.strokeStyle=C.ink;g.lineWidth=1.2;g.beginPath();g.roundRect(-r,-s*.55,2*r,s*1.1,4);g.fill();g.stroke();}
       g.fillStyle=C.metal2;g.fillRect(-r-5,-s*.7,8,s*1.4);g.fillRect(r-3,-s*.7,8,s*1.4);g.restore();
       text(g,M.n||'',mx+nx*0+ (Math.abs(ux)>.5?0:s+8),my+(Math.abs(ux)>.5?s+18:4),{size:12,bold:true,align:Math.abs(ux)>.5?'center':'left',bg:C.panel});break;}
-    g.strokeStyle=C.ink;g.lineWidth=2;g.beginPath();g.moveTo(mx-ux*r,my-uy*r);const z=6;for(let i=1;i<z;i++){const t=-r+2*r*i/z,sg=i%2?1:-1;g.lineTo(mx+ux*t+nx*sg*s*.5,my+uy*t+ny*sg*s*.5);}g.lineTo(mx+ux*r,my+uy*r);g.stroke();
+    g.strokeStyle=C.ink;g.lineWidth=2;g.beginPath();g.moveTo(mx-ux*r,my-uy*r);const z=8;for(let i=1;i<z;i++){const t=-r+2*r*i/z,sg=i%2?1:-1;g.lineTo(mx+ux*t+nx*sg*s*.4,my+uy*t+ny*sg*s*.4);}g.lineTo(mx+ux*r,my+uy*r);g.stroke();
     if(e.t==='rheo'){arrow(g,mx-ux*r*.9+nx*s*1.1,my-uy*r*.9+ny*s*1.1,mx+ux*r*.9-nx*s*1.1,my+uy*r*.9-ny*s*1.1,C.accent,2);}break;}
   case'bat':{const n=Math.min(e.n||1,4),gap=7,w=(n*2-1)*gap;lead(w/2+1);
     for(let i=0;i<n;i++){const t0=-w/2+i*2*gap;// 由 a（負）到 b（正）：每個電池先短板（負）再長板（正）
