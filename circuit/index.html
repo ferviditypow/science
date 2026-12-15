@@ -368,7 +368,8 @@ function labelEl(g,c,e,o){const s=c.s,P=c.P[e.a],Q=c.P[e.b];const hz=Math.abs(Q[
   /* 名稱永遠只有一行、位置固定，不會因為打開讀數就被往上推 */
   /* 名稱、電阻值各自開關；兩者之間留寬一點的空白 */
   const GAP='\u2003',showRv=isR&&o.showR!==false&&o.sR!==false;
-  let nm=!isR?e.lab:[o.sN===false?'':e.lab,showRv?(e.t==='bulb'&&e.rate?nf(e.Vr,1)+' V '+nf(e.Pr,1)+' W':nf(e.R,1)+' Ω'):''].filter(Boolean).join(GAP);
+  /* 名稱固定在原位；電阻值另外畫在名稱外側，開關電阻值時名稱不會移動 */
+  const nmA=!isR||o.sN!==false?e.lab:'',nmB=showRv?(e.t==='bulb'&&e.rate?nf(e.Vr,1)+' V '+nf(e.Pr,1)+' W':nf(e.R,1)+' Ω'):'',nm=nmA||nmB;
   /* 讀數另外一塊，放在元件的另一側 */
   const rd=[];
   if(e.t==='amm'&&(!hm||e.burnt||e.broken))rd.push(e.burnt||e.broken?'燒毀！':hr?'？ A':fI(e.I)+(e.rng&&Math.abs(e.I)>e.rng*1.02?' 超過量程':''));
@@ -391,9 +392,12 @@ function labelEl(g,c,e,o){const s=c.s,P=c.P[e.a],Q=c.P[e.b];const hz=Math.abs(Q[
   const col=t=>e.t==='amm'||e.t==='vm'||e.t==='fuse'?(/超過|燒毀|熔斷/.test(t)?CC.pos:C.blue):C.muted;
   g.font=`700 ${F1}px ${FONT}`;
   const boxes=[];
-  if(nm){const w=g.measureText(nm).width+6,bx=al==='center'?nx-w/2:al==='right'?nx-w:nx;
-    boxes.push([bx,ny-LH,bx+w,ny+4]);
-    text(g,nm,nx,ny,{size:F1,bold:true,align:al,col:C.ink,bg:C.panel});}
+  if(nm){const gap=g.measureText(GAP).width;
+    const put=(t,x,a)=>{const w=g.measureText(t).width+6,bx=a==='center'?x-w/2:a==='right'?x-w:x;boxes.push([bx,ny-LH,bx+w,ny+4]);
+      text(g,t,x,ny,{size:F1,bold:true,align:a,col:C.ink,bg:C.panel});return w;};
+    if(nmA){const wA=g.measureText(nmA).width;put(nmA,nx,al);
+      if(nmB){if(al==='right')put(nmB,nx-wA-gap,'right');else put(nmB,(al==='center'?nx+wA/2:nx+wA)+gap,'left');}}
+    else put(nmB,nx,al);}
   if(rd.length){g.font=`600 ${F2}px ${FONT}`;
     const w=Math.max(...rd.map(t=>g.measureText(t).width))+6,bx=al==='center'?rx-w/2:al==='right'?rx-w:rx;
     boxes.push([bx,ry-LH,bx+w,ry+(rd.length-1)*LH+4]);

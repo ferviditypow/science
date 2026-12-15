@@ -208,6 +208,7 @@
         <label class="tog"><input type="checkbox" id="ovCut"> 立體版切開一半</label>
         <label class="tog"><input type="checkbox" id="ovAx" checked> 座標軸</label>
         <button class="btn" id="ovReset">⟲ 視角歸位</button>
+        <span class="tlabel">全螢幕</span><span class="seg" id="ovFS"><button data-v="3d" aria-pressed="false">⛶ 只看立體</button><button data-v="2d" aria-pressed="false">⛶ 只看平面</button><button data-v="both" aria-pressed="false">⛶ 兩個一起</button></span>
       </div>
       </div>
       <div class="ovgrid" id="ovGrid" data-lay="both">
@@ -1292,6 +1293,18 @@ document.querySelectorAll('#b-mix [data-set]').forEach(b=>b.onclick=()=>{const n
   else a.forEach(k=>OV.sel.add(k));
   ovSync();});
 segOn($('ovLay'),v=>{OV.lay=v;segSet($('ovLay'),v);$('ovGrid').dataset.lay=v;ovBuild();ovSay();});
+/* 全螢幕：左邊（立體）單獨、右邊（平面）單獨、或兩個一起。離開全螢幕後回到原本的排法 */
+const ovSetLay=v=>{if(v===OV.lay)return;OV.lay=v;segSet($('ovLay'),v);$('ovGrid').dataset.lay=v;ovBuild();ovSay();};
+let ovPrevLay=null;
+function ovFS(v){const P=$('ovGrid').closest('.panel');
+  if(document.fullscreenElement){if(document.fullscreenElement===P&&ovPrevLay!==null){ovSetLay(v);segSet($('ovFS'),v);return;}document.exitFullscreen();return;}
+  ovPrevLay=OV.lay;ovSetLay(v);segSet($('ovFS'),v);if(P.requestFullscreen)P.requestFullscreen().catch(()=>{ovSetLay(ovPrevLay);ovPrevLay=null;segSet($('ovFS'),'');});}
+segOn($('ovFS'),v=>ovFS(v));
+/* 每張畫布右上角的 ⛶：左邊那顆只放大立體版、右邊那顆只放大平面版 */
+$('ovGrid').addEventListener('click',e=>{const b=e.target.closest('.fsbtn');if(!b)return;e.preventDefault();e.stopPropagation();
+  if(document.fullscreenElement){document.exitFullscreen();return;}ovFS(b.closest('#ovC3')?'3d':'2d');},true);
+document.addEventListener('fullscreenchange',()=>{if(document.fullscreenElement)return;segSet($('ovFS'),'');
+  if(ovPrevLay!==null){const v=ovPrevLay;ovPrevLay=null;ovSetLay(v);}});
 segOn($('ovMode'),v=>{OV.mode=v;segSet($('ovMode'),v);ovBuild();ovSay();});
 segOn($('ovCol'),v=>{OV.col=v;segSet($('ovCol'),v);ovBuild();ovSay();});
 segOn($('ovSize'),v=>{OV.size=v;segSet($('ovSize'),v);OV.touched=false;ovReset2();ovBuild();ovSay();});
