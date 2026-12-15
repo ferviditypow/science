@@ -337,8 +337,15 @@ function drawEl(g,c,e,o,lc){const s=c.s,P=c.P[e.a],Q=c.P[e.b],L=e.L,ux=(Q[0]-P[0
   case'wire':line(g,P[0],P[1],Q[0],Q[1],ca,2.4);break;
   case'bulb':{lead(s);const b=o.hideB||e.broken?0:bright(e,e.Pref||c.Pref);if(b>.01){const gr=g.createRadialGradient(mx,my,s*.3,mx,my,s*(1.3+2.6*b));gr.addColorStop(0,`rgba(255,214,80,${.95*b})`);gr.addColorStop(1,'rgba(255,214,80,0)');g.fillStyle=gr;g.beginPath();g.arc(mx,my,s*(1.3+2.6*b),0,TAU);g.fill();}
     g.fillStyle=e.off?C.panel:b>.01?`rgba(255,236,150,${.35+.6*b})`:C.panel;g.strokeStyle=C.ink;g.lineWidth=2;g.setLineDash(e.off?[4,3]:[]);g.beginPath();g.arc(mx,my,s,0,TAU);g.fill();g.stroke();g.setLineDash([]);
-    if(e.broken){const k=s*.68;line(g,mx-k,my-k,mx-k*.2,my-k*.2,C.ink,1.8);line(g,mx+k*.25,my+k*.25,mx+k,my+k,C.ink,1.8);line(g,mx-k,my+k,mx-k*.2,my+k*.2,C.ink,1.8);line(g,mx+k*.25,my-k*.25,mx+k,my-k,C.ink,1.8);text(g,'燒壞',mx,my+s+14,{size:11,bold:true,align:'center',col:CC.pos,bg:C.panel});}
-    else if(!e.off){const k=s*.68;line(g,mx-k,my-k,mx+k,my+k,C.ink,1.8);line(g,mx-k,my+k,mx+k,my-k,C.ink,1.8);}
+    if(!e.off){/* 燈絲：兩根導線伸進玻璃泡，中間是捲成三圈的鎢絲；燒壞時中間斷開 */
+      g.save();g.translate(mx,my);g.rotate(Math.atan2(uy,ux));g.strokeStyle=C.ink;g.lineWidth=1.8;g.lineJoin=g.lineCap='round';
+      const L=s*.58,T=6*Math.PI,bw=s*.17,ch=s*.36,y0=s*.24;
+      g.beginPath();g.moveTo(-s,0);g.lineTo(-L,0);g.lineTo(-L,y0);g.moveTo(s,0);g.lineTo(L,0);g.lineTo(L,y0);g.stroke();
+      g.beginPath();let pen=false;
+      for(let i=0;i<=180;i++){const th=T*i/180;if(e.broken&&th>T*.42&&th<T*.58){pen=false;continue;}
+        const x=-L+2*L*th/T-bw*Math.sin(th),y=y0-ch*(1-Math.cos(th));pen?g.lineTo(x,y):g.moveTo(x,y);pen=true;}
+      g.stroke();g.restore();
+      if(e.broken)text(g,'燒壞',mx,my+s+14,{size:11,bold:true,align:'center',col:CC.pos,bg:C.panel});}
     else{line(g,P[0],P[1],mx-ux*s,my-uy*s,ca,2.4);text(g,'已取下',mx,my+4,{size:10,align:'center',col:C.muted});}break;}
   case'res':case'rheo':case'mat':{const r=s*(e.t==='mat'?1.35:2.1);lead(r);
     if(e.t==='mat'){const M=MATS[e.mat]||{};g.save();g.translate(mx,my);g.rotate(Math.atan2(uy,ux));
