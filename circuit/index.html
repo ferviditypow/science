@@ -85,6 +85,8 @@ kbd{font-family:var(--f-mono);font-size:.72rem;border:1px solid var(--line);bord
 .pnote{font-size:.82rem;color:var(--muted);margin:4px 0;padding-left:1.1em}
 .pal .btn{min-height:36px;padding:0 11px;cursor:grab}
 .reveal{font-family:var(--f-mono);font-weight:700;color:var(--accent)}
+#ntHost .toolbar:has(#spT){display:none}
+#ntC{flex-wrap:wrap}
 </style>
 <!-- pwa -->
 <link rel="manifest" href="../manifest.webmanifest">
@@ -114,6 +116,7 @@ kbd{font-family:var(--f-mono);font-size:.72rem;border:1px solid var(--line);bord
       <button data-v="sp" aria-pressed="false"><span class="n">2</span>電路編輯器（串並聯）</button>
       <button data-v="meter" aria-pressed="false"><span class="n">3</span>安培計與伏特計</button>
       <button data-v="ohm" aria-pressed="false"><span class="n">4</span>歐姆定律</button>
+      <button data-v="note" aria-pressed="false"><span class="n">5</span>講義電路</button>
     </span>
   </nav>
 
@@ -199,6 +202,16 @@ kbd{font-family:var(--f-mono);font-size:.72rem;border:1px solid var(--line);bord
     </div>
   </section>
 
+  <!-- ============ 5 講義電路 ============ -->
+  <section class="bench" id="b-note" hidden>
+    <div class="panel">
+      <div class="toolbar"><span class="tlabel">講義</span><span class="seg" id="ntL"></span><button class="btn" id="ntReset">⟲ 重新載入這張圖</button></div>
+      <div class="toolbar"><span class="chips" id="ntC"></span></div>
+    </div>
+    <div class="verdict" id="ntSay"></div>
+    <div id="ntHost"></div>
+  </section>
+
   <section class="panel" id="qpanel">
     <p class="ptitle">題目情境 <small>講義頁碼為翰林《超級翰將講義 自然(5)》；考古題標示學校、學年-學期-次別與題號</small></p>
     <div class="cbox" id="qbox"></div>
@@ -240,9 +253,9 @@ const f1=x=>(Math.round(x*10)/10).toFixed(1),f2=x=>(Math.round(x*100)/100).toFix
 const checks=(el,L)=>{el.innerHTML=L.map(([c,t])=>`<li class="${c}"><span>${t}</span></li>`).join('');};
 
 // ================= 實驗台切換與迴圈 =================
-let bench='flow';const BENCHES=['flow','sp','meter','ohm'];
+let bench='flow';const BENCHES=['flow','sp','meter','ohm','note'];
 const SIZE={},DRAW={},TICK={},UI={};
-function setBench(b,noHash){if(!BENCHES.includes(b))b='flow';bench=b;segSet($('benchSeg'),b);
+function setBench(b,noHash){if(!BENCHES.includes(b))b='flow';noteSwap(b);bench=b;segSet($('benchSeg'),b);
   BENCHES.forEach(k=>$('b-'+k).hidden=k!==b);if(!noHash)history.replaceState(null,'','#'+b);UI[b]&&UI[b]();SIZE[b]();kick();}
 segOn($('benchSeg'),v=>{hideStory();setBench(v);});
 let raf=0,lastT=0;
@@ -531,6 +544,7 @@ function newLab(){const used=new Set(Object.values(SP.N).map(n=>n.lab));for(let 
 function addNode(x,y,lab){const id='n'+(++SP.nid);SP.N[id]={x,y,lab:lab||newLab()};return id;}
 function autoName(t){const p=PRE[t];if(!p)return '';const used=new Set(SP.E.map(e=>e.lab));for(let i=1;;i++)if(!used.has(p+i))return p+i;}
 function addEl(t,a,b,p={}){const e=Object.assign({id:'e'+(++SP.eid),t,a,b,ph:rnd(SP.eid)*30},JSON.parse(JSON.stringify(DEF[t]||{})),p);SP.E.push(e);return e;}
+const nLab=id=>{const l=String(SP.N[id].lab);return l.startsWith('_')?'（沒有名稱的接點）':l;};
 const idOf=lab=>Object.keys(SP.N).find(k=>SP.N[k].lab===lab);
 const selEl=()=>SP.E.find(e=>e.id===SP.sel);
 /* ---- 多選（框選／套索圈到的一組元件） ---- */
@@ -914,7 +928,7 @@ function drawSp(g,W,H){g.fillStyle=C.panel;g.fillRect(0,0,W,H);const c=SP.c,z=SP
     drawCirc(g,c,o);
     // 端點：沒接上的端點畫空心圈
     for(const k in SP.N){const p=c.P[k],d=degN(k);if(d===1){g.strokeStyle=CC.pos;g.lineWidth=1.6;g.fillStyle=C.panel;g.beginPath();g.arc(p[0],p[1],4.2,0,TAU);g.fill();g.stroke();}else if(d===2){g.fillStyle=C.ink;g.beginPath();g.arc(p[0],p[1],2.2,0,TAU);g.fill();}}
-    if(SP.letters||SP.vm)for(const k in SP.N){const n=SP.N[k],p=c.P[k];let x=p[0]-7+(n.lo?n.lo[0]*z:0),y=p[1]-7+(n.lo?n.lo[1]*z:0);text(g,n.lab,x,y,{size:12.5,bold:true,col:C.purple,align:'right'});g.font=`700 12.5px ${FONT}`;const w=g.measureText(n.lab).width;n.lb=[x-w-3,y-13,x+3,y+3];}
+    if(SP.letters||SP.vm)for(const k in SP.N){const n=SP.N[k],p=c.P[k];if(String(n.lab).startsWith('_')){n.lb=null;continue;}let x=p[0]-7+(n.lo?n.lo[0]*z:0),y=p[1]-7+(n.lo?n.lo[1]*z:0);text(g,n.lab,x,y,{size:12.5,bold:true,col:C.purple,align:'right'});g.font=`700 12.5px ${FONT}`;const w=g.measureText(n.lab).width;n.lb=[x-w-3,y-13,x+3,y+3];}
     if(SP.selN&&c.P[SP.selN]){const p=c.P[SP.selN];g.strokeStyle=C.accent;g.lineWidth=2;g.setLineDash([3,3]);g.beginPath();g.arc(p[0],p[1],10,0,TAU);g.stroke();g.setLineDash([]);}
     {const rb=rotBtn(selEl());if(rb){g.fillStyle=C.panel;g.strokeStyle=C.accent;g.lineWidth=2;g.beginPath();g.arc(rb[0],rb[1],11,0,TAU);g.fill();g.stroke();text(g,'↻',rb[0],rb[1]+1,{size:15,bold:true,col:C.accent,align:'center',base:'middle'});}}
     endHandles(selEl()).forEach(h=>{g.fillStyle=C.accent;g.beginPath();g.arc(h.x,h.y,5.5,0,TAU);g.fill();g.strokeStyle=C.panel;g.lineWidth=1.5;g.stroke();});
@@ -949,7 +963,7 @@ function drawSp(g,W,H){g.fillStyle=C.panel;g.fillRect(0,0,W,H);const c=SP.c,z=SP
 function spState(){const bats=SP.E.filter(e=>e.t==='bat'&&!e.off);const c=SP.c;let Vt=null,I=0;
   if(SP.tpl==='cells'&&!SP.edited&&SP.tp&&c.V){Vt=c.V[SP.tp]-c.V[SP.tn];const a=SP.E.find(e=>e.lab==='A'&&e.t==='amm');I=a?a.I:0;}
   else if(bats.length===1&&c.V){const b=bats[0];Vt=b.E-b.I*elR(c,b);I=b.I;}
-  const Rext=Vt!==null&&Math.abs(I)>1e-7?Vt/I:Infinity;return{Vt,I,Rext,nb:bats.length,short:bats.some(b=>Math.abs(b.I)>30)||(Math.abs(I)>1e-4&&Rext<.05)};}
+  const Rext=Vt!==null&&Math.abs(I)>1e-7?Vt/I:Infinity;return{Vt,I,Rext,nb:bats.length,short:(!NT.inNote&&bats.some(b=>Math.abs(b.I)>30))||(Math.abs(I)>1e-4&&Rext<.05)};}
 function spResults(){const c=SP.c,S=spState();const loads=SP.E.filter(e=>['bulb','res','rheo'].includes(e.t));let big,f=[],ck=[];
   if(SP.hide){$('spBig').textContent='先猜猜看：哪些燈泡會亮？電表讀數是多少？';$('spF').innerHTML='想好之後按上方的「揭曉」。';checks($('spC'),[]);return;}
   const loose=Object.keys(SP.N).filter(k=>degN(k)===1).length;
@@ -958,7 +972,7 @@ function spResults(){const c=SP.c,S=spState();const loads=SP.E.filter(e=>['bulb'
   else big=`有 ${S.nb} 個電池：各電池電流 ${SP.E.filter(e=>e.t==='bat'&&!e.off).map(b=>(b.nm||b.lab)+' '+fI(b.I)).join('、')}`;
   loads.forEach(e=>f.push(`${e.lab||TNAME[e.t]}：${e.off?'已取下':e.broken?'燒壞（斷路）':`V ＝ ${fV(Math.abs(e.dV))}，I ＝ ${fI(Math.abs(e.I))}，R ＝ ${nf(e.R,2)} Ω`+(e.t==='bulb'?`，亮度 ${Math.round(100*bright(e,e.Pref||1.2))}%`:'')}`));
   const am=SP.E.filter(e=>e.t==='amm'||e.t==='vm');if(am.length)f.push(am.map(e=>(e.lab||TNAME[e.t])+' '+(e.broken?'燒毀':e.t==='amm'?fI(e.I):fV(e.dV))).join('，'));
-  if(SP.vm&&SP.vp&&SP.vn)f.push(`伏特計探棒：＋接 ${SP.N[SP.vp].lab}、−接 ${SP.N[SP.vn].lab}，讀數 ${fV(c.V[SP.vp]-c.V[SP.vn])}`);
+  if(SP.vm&&SP.vp&&SP.vn)f.push(`伏特計探棒：＋接 ${nLab(SP.vp)}、−接 ${nLab(SP.vn)}，讀數 ${fV(c.V[SP.vp]-c.V[SP.vn])}`);
   const T=TP[SP.tpl],kind=SP.edited?null:SP.tpl==='cells'?'cells':T&&T.kind;
   if(kind==='ser')ck.push(['info','串聯：各處電流相等；總電壓 ＝ 各元件電壓相加；R ＝ R1 ＋ R2 ＋ …']);
   if(kind==='par')ck.push(['info','並聯：各支路電壓都等於電池電壓；總電流 ＝ 各支路電流相加；1／R ＝ 1／R1 ＋ 1／R2 ＋ …']);
@@ -1219,6 +1233,176 @@ const QS=[{g:'翰林講義 4-2 電流',items:[
 let lastWW=0;new ResizeObserver(()=>{const w=document.querySelector('.wrap').clientWidth;if(w===lastWW)return;lastWW=w;SIZE[bench]();kick();}).observe(document.querySelector('.wrap'));
 /* 全螢幕時寬度不一定變，但高度倍率會變（site.js 的 FSK），所以也要聽 resize 重新量尺寸 */
 addEventListener('resize',()=>{if(SIZE[bench]){SIZE[bench]();kick();}});
+// =====================================================================
+// 5 講義電路：上課講義裡的電路圖，一張一張做成可以操作的電路（共用實驗台 2 的編輯器）
+// =====================================================================
+const NB={B:(lab,R)=>['bulb',{lab,R}],Lr:(lab,Vr,Pr)=>['bulb',{lab,rate:true,Vr,Pr}],Rz:(lab,R)=>['res',{lab,R}],
+  Am:lab=>['amm',{lab}],Vm:lab=>['vm',{lab}],Sw:(lab,on=true)=>['sw',{lab,on}],Fu:(lab,Ir)=>['fuse',{lab,Ir}]};
+/* 用「方塊」排出一個迴路：方塊是一個元件，或 {p:[[支路一],[支路二]…]} 一組並聯；'@X' 把目前這個接點命名為 X。
+   電池放在下方中間，正極朝左（電流從左邊往上、經上方往右流）。 */
+function noteNet(blocks,cells){
+  const N={},E=[];let k=0;const nn=(x,y)=>{const id='_'+(++k);N[id]=[x,y];return id;};
+  const ren=(old,lab)=>{N[lab]=N[old];delete N[old];E.forEach(e=>{if(e[1]===old)e[1]=lab;if(e[2]===old)e[2]=lab;});return lab;};
+  let start=nn(0,0),cur=nn(.5,0),x=.5,H=0;E.push(['wire',start,cur]);
+  for(const b of blocks){
+    if(typeof b==='string'){const was=cur;cur=ren(cur,b.slice(1));if(start===was)start=cur;continue;}
+    if(b.p){const br=b.p,len=r=>r.filter(t=>typeof t!=='string').length,m=Math.max(...br.map(len)),w=Math.max(2,m+1),R=nn(x+w,0);let pl=cur,pr=R;
+      br.forEach((row,i)=>{let l=cur,r=R;if(i>0){l=nn(x,i);r=nn(x+w,i);E.push(['wire',pl,l],['wire',pr,r]);pl=l;pr=r;}
+        const a0=x+(w-len(row))/2;let p=l,j=0;if(a0>x+1e-6){const q=nn(a0,i);E.push(['wire',p,q]);p=q;}
+        row.forEach(it=>{if(typeof it==='string'){p=ren(p,it.slice(1));return;}j++;const last=j===len(row)&&a0+j>=x+w-1e-6;const q=last?r:nn(a0+j,i);E.push([it[0],p,q,it[1]]);p=q;});
+        if(p!==r)E.push(['wire',p,r]);});
+      H=Math.max(H,br.length-1);x+=w;cur=R;}
+    else{const q=nn(x+1,0);E.push([b[0],cur,q,b[1]]);x+=1;cur=q;}}
+  const W=Math.max(x+.5,cells.length+2),Hb=H+1;const q0=nn(W,0);E.push(['wire',cur,q0]);
+  const BR=nn(W,Hb);E.push(['wire',q0,BR]);
+  let xs=(W+cells.length)/2,p=BR;if(xs<W-1e-6){const q=nn(xs,Hb);E.push(['wire',p,q]);p=q;}
+  cells.forEach(c=>{xs-=1;const q=nn(xs,Hb);E.push(['bat',p,q,c]);p=q;});
+  if(xs>1e-6){const q=nn(0,Hb);E.push(['wire',p,q]);p=q;}E.push(['wire',p,start]);
+  return{N,E};}
+const {B:nB,Lr:nLr,Rz:nR,Am:nA,Vm:nV,Sw:nS,Fu:nF}=NB,net=noteNet,c1=(E,nm)=>[{E,nm}];
+/* 伏特計接法四種（同一個電阻、同一個電池） */
+const vmWay=k=>k<2?{N:{_a:[0,0],_b:[1.5,0],_c:[3,0],_d:[0,1.5],_e:[1.5,1.5],_f:[3,1.5]},
+    E:[['bat','_d','_a',{E:3}],['wire','_a','_b'],['wire','_b','_c'],['res','_b','_e',{lab:'R',R:5}],['wire','_d','_e'],['wire','_e','_f'],k?['vm','_c','_f',{lab:'V'}]:['vm','_f','_c',{lab:'V'}]]}
+  :{N:{_a:[0,0],_b:[3,0],_d:[0,1.5],_e:[3,1.5]},E:[['bat','_d','_a',{E:3}],k===2?['vm','_a','_b',{lab:'V'}]:['vm','_b','_a',{lab:'V'}],['res','_b','_e',{lab:'R',R:5}],['wire','_e','_d']]};
+const NOTES=[
+ {k:'v',n:'電壓、電流',c:[
+  {n:'電池兩端 A、B 的電壓',d:'伏特計探棒接電池兩端 A、B：讀數就是電池的電壓 1.5 V。把 B 當作 0 V，A 就是 1.5 V。',
+   t:{N:{A:[0,0],B:[3,0],_1:[3,1],_2:[2,1],_3:[1,1],_4:[0,1]},E:[['bat','B','A',{E:1.5}],['wire','B','_1'],['wire','_1','_2'],['bulb','_2','_3',{lab:'L'}],['wire','_3','_4'],['wire','_4','A']]},o:{vm:['A','B'],letters:true}},
+  {n:'伏特計接法（A）',d:'伏特計和電阻並聯，但「＋」接在電池負極那一側：指針反轉。',t:vmWay(0),o:{meter:true}},
+  {n:'伏特計接法（B）',d:'伏特計和電阻並聯，「＋」接在電池正極那一側：正確的接法。',t:vmWay(1),o:{meter:true}},
+  {n:'伏特計接法（C）',d:'伏特計串聯在電路上：伏特計電阻很大，幾乎沒有電流，讀數變成電池電壓。',t:vmWay(2),o:{meter:true}},
+  {n:'伏特計接法（D）',d:'伏特計串聯而且正負接反。',t:vmWay(3),o:{meter:true}},
+  {n:'實驗 1　兩個電池串聯',d:'量 A～B 間的伏特數：兩個 1.5 V 串聯，電壓相加 ＝ 3 V。',
+   t:{N:{A:[0,0],_m:[1.5,0],B:[3,0],_r:[3,1.5],_q:[2,1.5],_p:[1,1.5],_l:[0,1.5]},E:[['bat','_m','A',{E:1.5,nm:'甲'}],['bat','B','_m',{E:1.5,nm:'乙'}],['wire','B','_r'],['wire','_r','_q'],['bulb','_q','_p',{lab:'L'}],['wire','_p','_l'],['wire','_l','A']]},o:{vm:['A','B'],letters:true,mode:'c'}},
+  {n:'實驗 1　兩個電池並聯',d:'量燈泡兩端 A～B：兩個相同電池並聯，電壓還是 1.5 V，但每個電池只出一半的電流。',
+   t:{N:{_t1:[0,0],_t2:[3,0],_u1:[0,1],_u2:[3,1],_l:[0,2],A:[1,2],B:[2,2],_r:[3,2]},E:[['bat','_t2','_t1',{E:1.5,nm:'甲'}],['bat','_u2','_u1',{E:1.5,nm:'乙'}],['wire','_t1','_u1'],['wire','_u1','_l'],['wire','_t2','_u2'],['wire','_u2','_r'],['wire','_l','A'],['bulb','A','B',{lab:'L'}],['wire','B','_r']]},o:{vm:['A','B'],letters:true,mode:'c',sI:true}},
+  {n:'實驗 2　燈泡串聯（A～E）',d:'拖曳探棒量 AB、BC、CD、BD、AE：導線兩端（AB）是 0 V，每個燈泡分到 1.5 V，BD ＝ AE ＝ 3 V。',
+   t:{N:{A:[0,0],E:[4,0],B:[0,2],C:[2,2],D:[4,2]},E:[['bat','E','A',{E:3}],['wire','A','B'],['bulb','B','C',{lab:'L1'}],['bulb','C','D',{lab:'L2'}],['wire','D','E']]},o:{vm:['B','C'],letters:true}},
+  {n:'實驗 2　燈泡並聯（A～F）',d:'拖曳探棒量 AB、AC、AF、BE、CD：並聯的每個燈泡兩端都是電池電壓 3 V，同一條導線上的兩點（AB、AC）是 0 V。',
+   t:{N:{A:[0,0],F:[3,0],B:[0,1],E:[3,1],C:[0,2],D:[3,2]},E:[['bat','F','A',{E:3}],['wire','A','B'],['wire','B','C'],['wire','F','E'],['wire','E','D'],['bulb','B','E',{lab:'L1'}],['bulb','C','D',{lab:'L2'}]]},o:{vm:['B','E'],letters:true}},
+  {n:'電流不會損耗：甲、乙、丙、丁',d:'甲的電流 5 A 在分岔點分成兩路：丙（和丁串聯）3 A，所以乙 2 A、丁 3 A；兩路匯合後又是 5 A。',
+   t:net([nR('甲',.8),{p:[[nR('乙',3)],[nR('丙',1),nR('丁',1)]]}],c1(10)),o:{sI:true,mode:'c'}},
+  {n:'並聯電路的電流（A1～A4）',d:'A1 ＝ 3 A、A2 ＝ 1 A：另一條支路 A3 ＝ 3 − 1 ＝ 2 A；匯合後 A4 ＝ 3 A。',
+   t:{N:{_tl:[0,0],_tr:[4,0],_ml:[0,1],_b1:[2.5,1],_mr:[4,1],_bl:[0,2],_b2:[2.5,2],_br:[4,2]},E:[['bat','_tr','_tl',{E:6}],['amm','_tl','_ml',{lab:'A1'}],['res','_ml','_b1',{lab:'R1',R:6}],['amm','_b1','_mr',{lab:'A2'}],['wire','_ml','_bl'],['res','_bl','_b2',{lab:'R2',R:3}],['amm','_b2','_br',{lab:'A3'}],['wire','_br','_mr'],['amm','_mr','_tr',{lab:'A4'}]]},o:{meter:true,mode:'c'}},
+  {n:'串聯電路的電流（A1～A3）',d:'串聯只有一條路：A1 ＝ A2 ＝ A3 ＝ 3 A。',
+   t:{N:{_tl:[0,0],_tr:[5,0],_bl:[0,2],_m1:[1.5,2],_m2:[2.5,2],_m3:[4,2],_br:[5,2]},E:[['bat','_tr','_tl',{E:6}],['amm','_tl','_bl',{lab:'A1'}],['res','_bl','_m1',{lab:'R1',R:1}],['amm','_m1','_m2',{lab:'A2'}],['res','_m2','_m3',{lab:'R2',R:1}],['amm','_m3','_br',{lab:'A3'}],['wire','_br','_tr']]},o:{meter:true,mode:'c'}},
+  {n:'四個電池，其中一個接反（A～E）',d:'每個電池 1.5 V。拖曳探棒量 BC、CA、AD、AE：順著同方向的電壓相加，接反的那一個要減掉。',
+   t:{N:{A:[0,0],B:[2,0],C:[4,0],D:[6,0],E:[8,0],_r:[8,1.5],_q:[4.5,1.5],_p:[3.5,1.5],_l:[0,1.5]},E:[['bat','B','A',{E:1.5}],['bat','C','B',{E:1.5}],['bat','C','D',{E:1.5}],['bat','E','D',{E:1.5}],['wire','E','_r'],['wire','_r','_q'],['bulb','_q','_p',{lab:'L'}],['wire','_p','_l'],['wire','_l','A']]},o:{vm:['B','C'],letters:true}}]},
+ {k:'ohm',n:'電阻、歐姆定律',c:[
+  {n:'電阻兩端 3 V、電流 2 A',d:'R ＝ V ÷ I ＝ 3 ÷ 2 ＝ 1.5 Ω。把電池改成 0.75 V，電流變 0.5 A，電阻還是 1.5 Ω。',
+   t:{N:{_l:[0,0],P:[1,0],Q:[3,0],_r:[4,0],_v1:[1,-1],_v2:[3,-1],_br:[4,1.5],_bl:[0,1.5]},E:[['wire','_l','P'],['res','P','Q',{lab:'R',R:1.5}],['wire','Q','_r'],['wire','P','_v1'],['vm','_v1','_v2',{lab:'V'}],['wire','_v2','Q'],['wire','_r','_br'],['bat','_br','_bl',{E:3}],['wire','_bl','_l']]},o:{meter:true,sI:true,sR:true,mode:'c'}},
+  {n:'燈泡 1 Ω 接 3 V',d:'電流 ＝ 3 ÷ 1 ＝ 3 A；燈泡兩端 3 V；電路總電阻 1 Ω（電線電阻忽略）。',t:net([nB('L',1)],c1(3)),o:{sR:true,sV:true,sI:true}},
+  {n:'兩個 1.5 V 串聯接 5 Ω',d:'3 V ÷ 5 Ω ＝ 0.6 A。再串一個 3 V 電池（點電池改電壓）：電阻還是 5 Ω，電流變 1.2 A。',t:net([nR('R',5)],[{E:1.5},{E:1.5}]),o:{sR:true,sI:true}},
+  {n:'10 Ω 接 100 V（a 點電流）',d:'a 點電流 ＝ 100 ÷ 10 ＝ 10 A。把電阻片拉成兩倍長：電阻 20 Ω，電流變 5 A（點電阻改數值）。',t:net(['@a',nR('R',10)],c1(100)),o:{sR:true,sI:true,letters:true}},
+  {n:'串聯：甲 2 Ω、乙 4 Ω、12 V',d:'總電阻 6 Ω，電流 2 A；甲分 4 V、乙分 8 V（電壓和電阻成正比）。',t:net([nB('甲',2),nB('乙',4)],c1(12)),o:{sR:true,sV:true,sI:true}},
+  {n:'哪一燈泡較亮：4 Ω、2 Ω 串聯 18 V',d:'串聯電流相同（3 A），電阻大的分到的電壓大、耗能大：4 Ω 那個較亮。',t:net([nB('L1',4),nB('L2',2)],c1(18)),o:{sR:true,sV:true,sI:true}},
+  {n:'串聯：甲 3 Ω、乙 2 Ω、3 V',d:'電流都是 0.6 A；甲 1.8 V 較亮、乙 1.2 V。',t:net([nB('甲',3),nB('乙',2)],c1(3)),o:{sR:true,sV:true,sI:true}},
+  {n:'3 Ω 單獨接 12 V',d:'電流 4 A。',t:net([nA('A'),nR('R1',3)],c1(12)),o:{sR:true,meter:true}},
+  {n:'4 Ω 單獨接 12 V',d:'電流 3 A。',t:net([nA('A'),nR('R2',4)],c1(12)),o:{sR:true,meter:true}},
+  {n:'3 Ω、4 Ω 並聯接 12 V',d:'每一支路都是 12 V：4 A ＋ 3 A ＝ 7 A；總電阻 12 ÷ 7 ≈ 1.7 Ω，比任何一個都小。',t:net([nA('A'),{p:[[nR('R1',3)],[nR('R2',4)]]}],c1(12)),o:{sR:true,sI:true,meter:true}},
+  {n:'並聯：2 Ω、2 Ω 接 6 V',d:'1／R ＝ 1／2 ＋ 1／2 → R ＝ 1 Ω；總電流 6 A。',t:net([nA('A'),{p:[[nR('R1',2)],[nR('R2',2)]]}],c1(6)),o:{sR:true,sI:true,meter:true}},
+  {n:'並聯：2 Ω、2 Ω、4 Ω 接 6 V',d:'3 ＋ 3 ＋ 1.5 ＝ 7.5 A，R ＝ 6 ÷ 7.5 ＝ 0.8 Ω。',t:net([nA('A'),{p:[[nR('R1',2)],[nR('R2',2)],[nR('R3',4)]]}],c1(6)),o:{sR:true,sI:true,meter:true}},
+  {n:'10 Ω 接 110 V（a、b 間電壓）',d:'a、b 兩端就是電池兩端：110 V。之後在 a、b 間再並聯一個燈泡，電壓也是 110 V。',t:net(['@a',nR('R',10),'@b'],c1(110)),o:{sR:true,vm:['a','b'],letters:true}},
+  {n:'並聯：甲 3 Ω、乙 2 Ω、3 V',d:'電壓都是 3 V；甲 1 A、乙 1.5 A，總電流 2.5 A；乙較亮。',t:net([{p:[[nB('甲',3)],[nB('乙',2)]]}],c1(3)),o:{sR:true,sV:true,sI:true}},
+  {n:'短路實驗：裸露導線碰觸',d:'按上方的開關代表兩條裸露導線碰在一起：電流全部走這條導線，兩個燈泡都熄滅，電池電流變得非常大。',
+   t:{N:{_lt:[0,0],_rt:[3,0],_l1:[0,1],_r1:[3,1],_l2:[0,2],_r2:[3,2],_bl:[0,3],_br:[3,3]},E:[['sw','_lt','_rt',{lab:'裸露導線',on:false}],['wire','_lt','_l1'],['wire','_rt','_r1'],['bulb','_l1','_r1',{lab:'L1'}],['wire','_l1','_l2'],['wire','_r1','_r2'],['bulb','_l2','_r2',{lab:'L2'}],['wire','_l2','_bl'],['wire','_r2','_br'],['bat','_br','_bl',{E:3}]]},o:{sI:true}},
+  {n:'甲、乙都是 1 Ω：串聯 3 V',d:'總電阻 2 Ω，電流 1.5 A。',t:net([nB('甲',1),nB('乙',1)],c1(3)),o:{sR:true,sI:true}},
+  {n:'甲、乙都是 1 Ω：並聯 3 V',d:'總電阻 0.5 Ω，電池電流 6 A，每個燈泡 3 A，比串聯亮。',t:net([{p:[[nB('甲',1)],[nB('乙',1)]]}],c1(3)),o:{sR:true,sI:true}},
+  {n:'P 燈 2 A、Q 燈 3 A（並聯）',d:'由電池正極流出 5 A、流回負極也是 5 A：電流不會損耗。',t:net([{p:[[nB('P',1.5)],[nB('Q',1)]]}],c1(3)),o:{sI:true,mode:'c'}}]},
+ {k:'misc',n:'電雜項：複合電路、電表',c:[
+  {n:'電表接法 ①',d:'安培計、伏特計都串聯：伏特計電阻很大，電路幾乎沒有電流。',t:net([nA('A'),nR('電器',5),nV('V')],c1(3,'電源')),o:{meter:true}},
+  {n:'電表接法 ②',d:'安培計串聯、伏特計和電器並聯：正確的接法。',t:net([nA('A'),{p:[[nR('電器',5)],[nV('V')]]}],c1(3,'電源')),o:{meter:true}},
+  {n:'電表接法 ③',d:'伏特計串聯、安培計和電器並聯：安培計把電器短路，電器沒有電流。',t:net([nV('V'),{p:[[nR('電器',5)],[nA('A')]]}],c1(3,'電源')),o:{meter:true}},
+  {n:'電表接法 ④',d:'安培計並聯在電源兩端：等於把電源短路，電流極大，安培計會燒壞。',t:net([{p:[[nA('A')],[nR('電器',5)],[nV('V')]]}],c1(3,'電源')),o:{meter:true}},
+  {n:'量電器乙兩端（c、d、e、f）',d:'伏特計要接在電器乙的兩端 d、e：拖曳探棒試試看接 c、f 或 d、f 會量到什麼。',t:net(['@c',nR('電器甲',5),'@d',nR('電器乙',5),'@e',nR('電器丙',5),'@f'],c1(3,'電源')),o:{vm:['c','d'],letters:true}},
+  {n:'P1、P2 兩個伏特計與開關',d:'開關打開時沒有電流：P1 量電池仍是 1.5 V，P2 量燈泡是 0 V。按下開關後 P1 ＝ P2 ＝ 1.5 V。可以刪掉 q 點的導線看斷路。',
+   t:{N:{_tl:[0,0],_tr:[3,0],_pl:[0,-1],_pr:[3,-1],q:[0,1],_bl:[0,2],_br:[3,2],_ql:[0,3],_qr:[3,3]},E:[['bulb','_tl','_tr',{lab:'L'}],['wire','_tl','_pl'],['vm','_pl','_pr',{lab:'P2'}],['wire','_pr','_tr'],['sw','_tr','_br',{lab:'開關',on:false}],['wire','_tl','q'],['wire','q','_bl'],['bat','_br','_bl',{E:1.5}],['wire','_bl','_ql'],['vm','_ql','_qr',{lab:'P1'}],['wire','_qr','_br']]},o:{meter:true,letters:true}},
+  {n:'伏特計接頭 S 從乙移到甲',d:'三個相同燈泡串聯在 1.5 V：探棒接 P 和乙（三個燈泡）是 1.5 V；把探棒移到甲（一個燈泡）變成 0.5 V。',
+   t:{N:{_tl:[0,0],_tr:[4.5,0],P:[0,1],甲:[1.5,1],_n2:[3,1],乙:[4.5,1]},E:[['bat','_tr','_tl',{E:1.5}],['wire','_tl','P'],['bulb','P','甲',{lab:'L1'}],['bulb','甲','_n2',{lab:'L2'}],['bulb','_n2','乙',{lab:'L3'}],['wire','乙','_tr']]},o:{vm:['P','乙'],letters:true}},
+  {n:'短路練習：兩個 2 Ω 與安培計',d:'中間那條導線把右邊的燈泡短路：只剩一個 2 Ω，安培計讀 3 ÷ 2 ＝ 1.5 A。',
+   t:{N:{_tl:[0,0],_m:[1.5,0],_tr:[3,0],_bl:[0,2],_bm:[1.5,2],_br:[3,2]},E:[['amm','_bl','_tl',{lab:'A'}],['bulb','_tl','_m',{lab:'L1',R:2}],['bulb','_m','_tr',{lab:'L2',R:2}],['wire','_tr','_br'],['wire','_m','_bm'],['bat','_bm','_bl',{E:3}],['wire','_br','_bm']]},o:{meter:true,sR:true,mode:'c'}},
+  {n:'甲、乙並聯：總電流 0.5 A、甲 0.2 A',d:'並聯總電流 ＝ 各支路相加：乙 ＝ 0.5 − 0.2 ＝ 0.3 A。',t:net([{p:[[nB('甲',15)],[nB('乙',10)]]},nS('S')],c1(3)),o:{sI:true,mode:'c'}},
+  {n:'X 2 Ω、Y 4 Ω 串聯',d:'電流相等（I_X ＝ I_Y），電壓和電阻成正比：V_X：V_Y ＝ 1：2。',t:net([nR('X',2),nR('Y',4)],c1(6)),o:{sR:true,sV:true,sI:true}},
+  {n:'甲、乙並聯，甲有開關（丙點）',d:'開關未接通：只有乙，0.3 A → 乙的電阻 3 ÷ 0.3 ＝ 10 Ω。接通後甲也是 0.3 A，總電流 0.6 A，丙點每秒通過 0.6 庫侖。',t:net([{p:[[nB('甲',10),nS('S',false)],[nB('乙',10)]]},'@丙'],[{E:1.5},{E:1.5}]),o:{sI:true,letters:true,mode:'c'}},
+  {n:'基本：A 2 Ω、B 4 Ω 串聯 12 V',d:'總電阻 6 Ω、總電流 2 A；A 4 V、B 8 V。',t:net([nB('A',2),nB('B',4)],c1(12)),o:{sR:true,sV:true,sI:true}},
+  {n:'基本：C 2 Ω 單獨接 12 V',d:'總電阻 2 Ω、總電流 6 A；C 12 V。',t:net([nB('C',2)],c1(12)),o:{sR:true,sV:true,sI:true}},
+  {n:'基本：D 4 Ω、E 2 Ω 並聯 12 V',d:'總電阻 4／3 Ω、總電流 9 A；D、E 都是 12 V。',t:net([{p:[[nB('D',4)],[nB('E',2)]]}],c1(12)),o:{sR:true,sV:true,sI:true}},
+  {n:'複合電路：（A∥B）串 C，6 V',d:'A、B 並聯 ＝ 1 Ω，再加 C 2 Ω ＝ 3 Ω；總電流 2 A；A、B 各 2 V、C 4 V。',t:net([{p:[[nB('A',2)],[nB('B',2)]]},nB('C',2)],c1(6)),o:{sR:true,sV:true,sI:true}},
+  {n:'複合電路：A 串（B∥C）串 D，24 V',d:'B∥C ＝ 2 Ω，總電阻 3 ＋ 2 ＋ 3 ＝ 8 Ω，總電流 3 A；A、D 各 9 V，B、C 各 6 V。',t:net([nB('A',3),{p:[[nB('B',6)],[nB('C',3)]]},nB('D',3)],c1(24)),o:{sR:true,sV:true,sI:true}},
+  {n:'甲、乙、丙相同的燈泡：（甲∥丙）串乙',d:'假設電池 6 V、各 2 Ω：乙 4 V 最亮，甲、丙各 2 V 一樣亮。',t:net([{p:[[nB('甲',2)],[nB('丙',2)]]},nB('乙',2)],c1(6)),o:{sR:true,sV:true,sI:true}},
+  {n:'總電流 6 A，4 Ω 支路 4 A，求電阻甲',d:'4 Ω 兩端 16 V，甲的電流 2 A → 甲 ＝ 8 Ω；電池 ＝ 16 ＋ 6 × 2 ＝ 28 V。',t:net([{p:[[nR('R1',4)],[nR('甲',8)]]},nR('R2',2)],c1(28)),o:{sR:true,sI:true}},
+  {n:'X、Y 串聯後再和 Z 並聯',d:'Z 兩端是電池電壓，X、Y 各分一半：Z 的電流和電壓都比 X、Y 大；X 燒斷，Z 仍會亮。',t:net([{p:[[nB('X',2),nB('Y',2)],[nB('Z',2)]]}],c1(3)),o:{sV:true,sI:true}}]},
+ {k:'pow',n:'電功率',c:[
+  {n:'3 V、燈泡 1 Ω',d:'電流 3 A；燈泡每秒消耗 V × I ＝ 9 焦耳（9 W）。',t:net([nB('L',1)],c1(3)),o:{sR:true,sI:true}},
+  {n:'串聯：甲 1 Ω、乙 2 Ω、6 V',d:'總電阻 3 Ω、電流 2 A；電池 12 W；甲 4 W、乙 8 W——串聯時電阻大的較亮。',t:net([nB('甲',1),nB('乙',2)],c1(6)),o:{sR:true,sV:true,sI:true}},
+  {n:'哪一泡最亮：1、2、3 Ω 串聯 12 V',d:'總電阻 6 Ω、電流 2 A；電池 24 W；1 Ω 4 W、2 Ω 8 W、3 Ω 12 W 最亮。',t:net([nB('L1',1),nB('L2',2),nB('L3',3)],c1(12)),o:{sR:true,sV:true,sI:true}},
+  {n:'一個燈泡（甲）接 4 V',d:'燈泡 1 Ω：4 A、16 W。電池 8000 J 可用 8000 ÷ 16 ＝ 500 秒。',t:net([nB('甲',1)],c1(4)),o:{sR:true,sI:true}},
+  {n:'兩個燈泡（乙、丙）串聯接 4 V',d:'總電阻 2 Ω：2 A；乙、丙各 4 W，電池 8 W，可用 1000 秒；甲的亮度是乙的 4 倍。',t:net([nB('乙',1),nB('丙',1)],c1(4)),o:{sR:true,sI:true}},
+  {n:'1 Ω 單獨接 12 V',d:'12 A、144 W。',t:net([nB('L',1)],c1(12)),o:{sR:true,sI:true}},
+  {n:'2 Ω 單獨接 12 V',d:'6 A、72 W。',t:net([nB('L',2)],c1(12)),o:{sR:true,sI:true}},
+  {n:'1 Ω、2 Ω 並聯接 12 V',d:'各自獨立：12 A ＋ 6 A ＝ 18 A；電池 216 W；1 Ω 那個 144 W 較亮——並聯時電阻小的較亮。',t:net([{p:[[nB('L1',1)],[nB('L2',2)]]}],c1(12)),o:{sR:true,sI:true}},
+  {n:'甲 1 Ω、乙 2 Ω 串聯 6 V',d:'電流相同 2 A：甲 4 W、乙 8 W。',t:net([nB('甲',1),nB('乙',2)],c1(6)),o:{sR:true,sI:true}},
+  {n:'甲 1 Ω、乙 2 Ω 並聯 6 V',d:'甲 6 A、36 W；乙 3 A、18 W。',t:net([{p:[[nB('甲',1)],[nB('乙',2)]]}],c1(6)),o:{sR:true,sI:true}},
+  {n:'（甲 1 Ω 串丙 2 Ω）並聯乙 2 Ω，6 V',d:'甲丙支路 2 A：甲 4 W、丙 8 W；乙 3 A、18 W 最亮。',t:net([{p:[[nB('甲',1),nB('丙',2)],[nB('乙',2)]]}],c1(6)),o:{sR:true,sI:true}},
+  {n:'相同電池與燈泡：A 單獨',d:'和 B、C 比較亮度、電流、電池功率與壽命。',t:net([nB('A',2)],c1(3)),o:{sI:true}},
+  {n:'相同電池與燈泡：B 和另一個串聯',d:'電流只有 A 的一半，B 比 A 暗；電池功率最小、最耐用。',t:net([nB('B',2),nB('L',2)],c1(3)),o:{sI:true}},
+  {n:'相同電池與燈泡：C 和另一個並聯',d:'C 和 A 一樣亮；電池電流是兩倍，最快用完。',t:net([{p:[[nB('C',2)],[nB('L',2)]]}],c1(3)),o:{sI:true}},
+  {n:'甲 3 Ω、乙 2 Ω 串聯 30 V',d:'電流 6 A；甲 108 W、乙 72 W、電池 180 W。',t:net([nB('甲',3),nB('乙',2)],c1(30)),o:{sR:true,sI:true}},
+  {n:'甲 3 Ω、乙 2 Ω 並聯 30 V',d:'甲 10 A、300 W；乙 15 A、450 W；電池 750 W。',t:net([{p:[[nB('甲',3)],[nB('乙',2)]]}],c1(30)),o:{sR:true,sI:true}},
+  {n:'甲比乙亮的兩個燈泡：串聯',d:'串聯時甲較亮 → 甲的電阻較大（這裡用 2 Ω、1 Ω）。切到並聯看看誰較亮。',t:net(['@a',nB('甲',2),nB('乙',1),'@b'],c1(6)),o:{sI:true,letters:true}},
+  {n:'甲比乙亮的兩個燈泡：並聯',d:'並聯時電壓相同，電阻小的乙電流大、較亮。',t:net(['@c',{p:[[nB('甲',2)],[nB('乙',1)]]},'@d'],c1(6)),o:{sI:true,letters:true}},
+  {n:'在 a 點再串聯 L3',d:'L1 直接接電池，亮度不變；L2 和 L3 串聯後電流變小，L2 變暗。刪掉 L3 可以比較。',t:net([{p:[[nB('L1',5)],[nB('L2',5),'@a',nB('L3',5)]]}],c1(3)),o:{sI:true,letters:true}},
+  {n:'短路：AB 兩端接上導線',d:'按下開關代表在 A、B 間接一條導線：燈泡被短路熄滅，電流全部走導線，電流極大，電池很快沒電。',
+   t:{N:{_tl:[0,0],_tr:[3,0],A:[0,1],B:[3,1],_bl:[0,2],_br:[3,2]},E:[['bat','_tr','_tl',{E:10}],['wire','_tl','A'],['wire','_tr','B'],['sw','A','B',{lab:'導線',on:false}],['wire','A','_bl'],['bulb','_bl','_br',{lab:'L',R:10}],['wire','_br','B']]},o:{sI:true,letters:true}},
+  {n:'甲 10 Ω、乙 5 Ω 串聯',d:'電流相同，消耗電能和電阻成正比：甲是乙的 2 倍。用導線跨接甲（選取→加入導線）看電池輸出會怎樣。',t:net([nR('甲',10),nR('乙',5)],c1(6)),o:{sR:true,sI:true}},
+  {n:'開關 K1～K4',d:'要 L1、L2 亮而 L3 不亮：按下 K1、K2、K4，K3 打開。',t:net([{p:[[nB('L1',5),nS('K1')],[nB('L2',5),nS('K2')],[nB('L3',5),nS('K3',false)]]},nS('K4')],c1(3)),o:{}}]},
+ {k:'heat',n:'電流熱效應',c:[
+  {n:'1.5 V 跨接 3 Ω',d:'電流 0.5 A，功率 1.5 × 0.5 ＝ 0.75 W；1 分鐘產生 45 J 的熱。',t:net(['@A',nR('R',3),'@B'],c1(1.5)),o:{sR:true,sI:true,letters:true}},
+  {n:'保險絲 X 0.5 Ω 與兩個 8 V、32 W 燈泡',d:'燈泡電阻 8² ÷ 32 ＝ 2 Ω；總電阻 4.5 Ω，18 V 時電流 4 A，總功率 72 W。',t:net([nR('X',.5),nLr('L1',8,32),nLr('L2',8,32)],[{E:9},{E:9}]),o:{sR:true,sI:true}},
+  {n:'20 Ω 接 120 V',d:'6 A、720 W。',t:net([nA('A'),nR('R',20)],c1(120)),o:{sR:true,meter:true}},
+  {n:'30 Ω 接 120 V',d:'4 A、480 W。',t:net([nA('A'),nR('R',30)],c1(120)),o:{sR:true,meter:true}},
+  {n:'20 Ω、30 Ω 並聯接 120 V',d:'6 ＋ 4 ＝ 10 A、1200 W——並聯耗能最多。',t:net([nA('A'),{p:[[nR('R1',20)],[nR('R2',30)]]}],c1(120)),o:{sR:true,meter:true,sI:true}},
+  {n:'20 Ω、30 Ω 串聯接 120 V',d:'總電阻 50 Ω、2.4 A、288 W——串聯耗能最少。',t:net([nA('A'),nR('R1',20),nR('R2',30)],c1(120)),o:{sR:true,meter:true}},
+  {n:'甲 2 Ω、乙 1 Ω 並聯 30 V',d:'甲 15 A、450 W；乙 30 A、900 W。三種公式 VI、I²R、V²／R 算出來一樣。',t:net([{p:[[nB('甲',2)],[nB('乙',1)]]}],c1(30)),o:{sR:true,sV:true,sI:true}},
+  {n:'甲 2 Ω、乙 1 Ω 串聯 30 V',d:'10 A：甲 200 W、乙 100 W。',t:net([nB('甲',2),nB('乙',1)],c1(30)),o:{sR:true,sV:true,sI:true}},
+  {n:'甲 2 Ω 串（乙 1 Ω∥丙 1 Ω），30 V',d:'總電阻 2.5 Ω、12 A：甲 288 W；乙、丙各 6 A、36 W。',t:net([nB('甲',2),{p:[[nB('乙',1)],[nB('丙',1)]]}],c1(30)),o:{sR:true,sV:true,sI:true}},
+  {n:'12 V：甲 4 Ω、乙 2 Ω 並聯',d:'電壓相同：甲 3 A、36 W；乙 6 A、72 W，乙較亮。',t:net([{p:[[nB('甲',4)],[nB('乙',2)]]}],c1(12)),o:{sR:true,sV:true,sI:true}},
+  {n:'12 V：甲 4 Ω、乙 2 Ω 串聯',d:'電流相同 2 A：甲 16 W、乙 8 W，甲較亮。',t:net([nB('甲',4),nB('乙',2)],c1(12)),o:{sR:true,sV:true,sI:true}},
+  {n:'甲 1 Ω 串（乙 2 Ω∥丙 2 Ω）',d:'乙∥丙 ＝ 1 Ω，甲和並聯部分電壓相同；甲的電流是乙的 2 倍，功率比 甲：乙 ＝ 4：1。',t:net([nB('甲',1),{p:[[nB('乙',2)],[nB('丙',2)]]}],c1(6)),o:{sR:true,sV:true,sI:true}},
+  {n:'熔蠟實驗：R1 10 Ω、R2 20 Ω 串聯 6 V',d:'串聯電流相同，R2 電阻大、每秒放熱多，蠟熔得快。',t:net([nR('R1',10),nR('R2',20)],c1(6)),o:{sR:true,sI:true}},
+  {n:'熔蠟實驗：R1 10 Ω、R2 20 Ω 並聯 6 V',d:'並聯電壓相同，R1 電阻小、電流大、每秒放熱多，蠟熔得快。',t:net([{p:[[nR('R1',10)],[nR('R2',20)]]}],c1(6)),o:{sR:true,sI:true}}]},
+ {k:'en',n:'電能、保險絲',c:[
+  {n:'110 V、400 W 電爐（a、b 點）',d:'電流 ＝ 400 ÷ 110 ≈ 3.6 A；a、b 兩點的電流一樣。',t:net(['@a',nR('電爐',110*110/400),'@b'],c1(110)),o:{sI:true,letters:true}},
+  {n:'多個電爐並聯與 50 A 保險絲',d:'每個電爐約 3.6 A，總電流 ＝ 各支路相加；最多 50 ÷ 3.6 ≈ 13 個。用「⧉ 複製」多加幾個電爐，看保險絲什麼時候熔斷。',t:net([nF('保險絲',50),{p:[[nR('電爐1',110*110/400)],[nR('電爐2',110*110/400)],[nR('電爐3',110*110/400)]]}],c1(110)),o:{sI:true}}]}];
+const NT={les:0,ci:0,inNote:false,keep:null,state:{}};
+const SPK=['vm','vp','vn','letters','kind','mode','showV','sN','sR','sV','sI','meter','hide','tpl','cells','tool'];
+const SPDEF=JSON.parse(JSON.stringify(Object.fromEntries(SPK.map(k=>[k,SP[k]]))));
+function spSave(){const o=JSON.parse(snapState());SPK.forEach(k=>o[k]=SP[k]);return o;}
+function spLoad(o){SP.N=o.N;SP.E=o.E.map((e,i)=>Object.assign(e,{ph:rnd(i)*30}));SP.nid=o.nid;SP.eid=o.eid;SP.tp=o.tp;SP.tn=o.tn;
+  SPK.forEach(k=>SP[k]=o[k]);SP.sel=null;SP.selN=null;SP.selSet=[];SP.hist=[];edFit();edSolve();edPanel();spUI();}
+function noteLoad(li,ci){NT.les=li;NT.ci=ci;const it=NOTES[li].c[ci],o=it.o||{};
+  TP['__note']=it.t;Object.assign(SP,{kind:'bulb',mode:o.mode||'e',showV:false,vm:false,letters:!!o.letters,hide:false,tool:'sel',
+    meter:!!o.meter,sN:true,sR:!!o.sR,sV:!!o.sV,sI:!!o.sI});
+  loadTpl('__note');SP.tpl='';
+  if(o.vm){SP.vm=true;SP.vp=idOf(o.vm[0]);SP.vn=idOf(o.vm[1]);}
+  edSolve();/* 電表量程跟著講義的數字放大，不要一打開就「超過量程」（真的短路燒壞的不動） */
+  let re=false;SP.E.forEach(e=>{const v=e.t==='amm'?Math.abs(e.I):e.t==='vm'?Math.abs(e.dV):0;if((e.t==='amm'||e.t==='vm')&&!e.broken&&v>e.rng*1.02){e.rng=[5,10,15,20,50,100,150,300].find(r=>r>=v*1.02)||300;re=true;}});
+  if(re)edSolve();edPanel();spUI();noteUI();kick();}
+function noteUI(){const L=NOTES[NT.les];segSet($('ntL'),String(NT.les));
+  $('ntC').innerHTML=L.c.map((c,i)=>`<button class="chip" data-i="${i}" aria-pressed="${i===NT.ci}">${c.n}</button>`).join('');
+  const it=L.c[NT.ci];$('ntSay').innerHTML=`<b>${it.n}</b>　${it.d}`;}
+$('ntL').innerHTML=NOTES.map((L,i)=>`<button data-v="${i}">${L.n}</button>`).join('');
+segOn($('ntL'),v=>{noteLoad(+v,0);});
+$('ntC').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b)noteLoad(NT.les,+b.dataset.i);});
+$('ntReset').addEventListener('click',()=>noteLoad(NT.les,NT.ci));
+/* 實驗台 2 的編輯器整組搬過來用；回到實驗台 2 時搬回去，兩邊各自保留自己的電路 */
+function noteSwap(to){const host=$('ntHost'),sp=$('b-sp');
+  if(to==='note'&&!NT.inNote){NT.keep=SP.E.length?spSave():null;while(sp.firstChild)host.appendChild(sp.firstChild);NT.inNote=true;
+    if(NT.saved)spLoad(NT.saved);else noteLoad(NT.les,NT.ci);}
+  else if(to!=='note'&&NT.inNote){NT.saved=spSave();while(host.firstChild)sp.appendChild(host.firstChild);NT.inNote=false;
+    if(NT.keep)spLoad(NT.keep);else{SPK.forEach(k=>SP[k]=SPDEF[k]);SP.N={};SP.E=[];SP.loaded=false;}}}
+SIZE.note=()=>SIZE.sp();DRAW.note=()=>DRAW.sp();TICK.note=dt=>TICK.sp(dt);UI.note=()=>{edPanel();spUI();noteUI();};
+
 setBench((location.hash||'#flow').slice(1),true);
 window.addEventListener('hashchange',()=>setBench(location.hash.slice(1),true));
 </script>
