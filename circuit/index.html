@@ -86,6 +86,10 @@ kbd{font-family:var(--f-mono);font-size:.72rem;border:1px solid var(--line);bord
 .pal .btn{min-height:36px;padding:0 11px;cursor:grab}
 .reveal{font-family:var(--f-mono);font-weight:700;color:var(--accent)}
 #ntHost .toolbar:has(#spT){display:none}
+/* 電路編輯器全螢幕：工具列預設收起來，畫布才夠大；按「工具列」再展開 */
+#spEd .tbTog{display:none}
+#spEd:fullscreen .tbTog{display:inline-flex;margin-bottom:6px}
+#spEd:fullscreen:not(.tbOpen) .toolbar,#spEd:fullscreen:not(.tbOpen) .edhelp{display:none!important}
 #ntC{flex-wrap:wrap}
 </style>
 <!-- pwa -->
@@ -739,7 +743,7 @@ function pasteClip(){const cl=SP.clip;if(!cl||!cl.E.length)return;pushHist();
   cleanup();edSolve();if(cl.E.length>1)edFit();edPanel();kick();}
 function edFit(){const ns=Object.values(SP.N);if(!ns.length){SP.z=54;SP.ox=WS/2;SP.oy=HS/2;return;}const c=Math.cos(SP.rot||0),sn=Math.sin(SP.rot||0);let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
   ns.forEach(n=>{const X=n.x*c-n.y*sn,Y=n.x*sn+n.y*c;x0=Math.min(x0,X);x1=Math.max(x1,X);y0=Math.min(y0,Y);y1=Math.max(y1,Y);});
-  SP.z=clamp(Math.min((WS-150)/Math.max(2,x1-x0),(HS-130)/Math.max(2,y1-y0)),22,66);SP.ox=WS/2-SP.z*(x0+x1)/2;SP.oy=HS/2-SP.z*(y0+y1)/2+6;}
+  SP.z=clamp(Math.min((WS-150)/Math.max(2,x1-x0),(HS-130)/Math.max(2,y1-y0)),22,document.fullscreenElement?120:66);SP.ox=WS/2-SP.z*(x0+x1)/2;SP.oy=HS/2-SP.z*(y0+y1)/2+6;}
 function zoomAt(f,x,y){const [wx,wy]=wxy(x,y);SP.z=clamp(SP.z*f,16,110);setAnchor(wx,wy,x,y);kick();}
 function rotView(d,x=WS/2,y=HS/2){const [wx,wy]=wxy(x,y);SP.rot=(SP.rot||0)+d;SP.rot=Math.atan2(Math.sin(SP.rot),Math.cos(SP.rot));setAnchor(wx,wy,x,y);kick();}
 // ---------- 指標操作 ----------
@@ -1406,6 +1410,9 @@ function noteSwap(to){const host=$('ntHost'),sp=$('b-sp');
     if(NT.keep)spLoad(NT.keep);else{SPK.forEach(k=>SP[k]=SPDEF[k]);SP.N={};SP.E=[];SP.loaded=false;}}}
 SIZE.note=()=>SIZE.sp();DRAW.note=()=>DRAW.sp();TICK.note=dt=>TICK.sp(dt);UI.note=()=>{edPanel();spUI();noteUI();};
 
+{const ed=$('cvSp').closest('.panel');ed.id='spEd';const tb=document.createElement('button');tb.className='btn tbTog';tb.textContent='🛠 顯示工具列';ed.prepend(tb);
+  const re=()=>{tb.textContent=ed.classList.contains('tbOpen')?'🛠 收起工具列':'🛠 顯示工具列';requestAnimationFrame(()=>{if(window.__fsSolve)window.__fsSolve();dispatchEvent(new Event('resize'));[60,250,500].forEach(t=>setTimeout(()=>{SIZE[bench]&&SIZE[bench]();if(bench==='sp'||bench==='note')edFit();kick();},t));});};
+  tb.addEventListener('click',()=>{ed.classList.toggle('tbOpen');re();});document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)ed.classList.remove('tbOpen');re();});}
 setBench((location.hash||'#flow').slice(1),true);
 window.addEventListener('hashchange',()=>setBench(location.hash.slice(1),true));
 </script>
