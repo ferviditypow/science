@@ -90,6 +90,12 @@ kbd{font-family:var(--f-mono);font-size:.72rem;border:1px solid var(--line);bord
 #spEd .tbTog{display:none}
 #spEd:fullscreen .tbTog{display:inline-flex;position:absolute;top:8px;right:64px;z-index:6;min-height:32px;padding:4px 10px;font-size:13px}
 #spEd:fullscreen{position:relative}
+/* 講義電路全螢幕：左上角可以直接換講義、換圖 */
+#spEd .ntFs{display:none}
+#spEd.inNote:fullscreen .ntFs{display:flex;gap:6px;align-items:center;position:absolute;top:8px;left:14px;z-index:6;max-width:calc(100% - 260px)}
+#spEd.inNote:fullscreen .ntFs select{min-height:32px;font-size:14px;max-width:40vw}
+#spEd.inNote:fullscreen .ntFs .btn{min-height:32px;padding:2px 10px}
+#spEd.inNote:fullscreen.tbOpen .ntFs{position:static;flex:0 0 auto!important;order:-1}
 /* 展開工具列時改成精簡排版：每一列不換行（太長就左右滑），按鈕變矮，工具列總高不超過畫面 20%，畫布至少 80% */
 #spEd:fullscreen.tbOpen .fszoom{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;padding-right:56px}
 #spEd:fullscreen.tbOpen .tbTog{position:static;flex:0 0 auto!important;order:-1}
@@ -1408,6 +1414,7 @@ function noteLoad(li,ci){NT.les=li;NT.ci=ci;const it=NOTES[li].c[ci],o=it.o||{};
   let re=false;SP.E.forEach(e=>{const v=e.t==='amm'?Math.abs(e.I):e.t==='vm'?Math.abs(e.dV):0;if((e.t==='amm'||e.t==='vm')&&!e.broken&&v>e.rng*1.02){e.rng=[5,10,15,20,50,100,150,300].find(r=>r>=v*1.02)||300;re=true;}});
   if(re)edSolve();edPanel();spUI();noteUI();kick();}
 function noteUI(){const L=NOTES[NT.les];segSet($('ntL'),String(NT.les));
+  if($('ntFsL')){$('ntFsL').value=String(NT.les);$('ntFsC').innerHTML=L.c.map((c,i)=>`<option value="${i}">${i+1}. ${c.n}</option>`).join('');$('ntFsC').value=String(NT.ci);}
   $('ntC').innerHTML=L.c.map((c,i)=>`<button class="chip" data-i="${i}" aria-pressed="${i===NT.ci}">${c.n}</button>`).join('');
   const it=L.c[NT.ci];$('ntSay').innerHTML=`<b>${it.n}</b>　${it.d}`;}
 $('ntL').innerHTML=NOTES.map((L,i)=>`<button data-v="${i}">${L.n}</button>`).join('');
@@ -1416,10 +1423,17 @@ $('ntC').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b)
 $('ntReset').addEventListener('click',()=>noteLoad(NT.les,NT.ci));
 /* 實驗台 2 的編輯器整組搬過來用；回到實驗台 2 時搬回去，兩邊各自保留自己的電路 */
 function noteSwap(to){const host=$('ntHost'),sp=$('b-sp');
-  if(to==='note'&&!NT.inNote){NT.keep=SP.E.length?spSave():null;while(sp.firstChild)host.appendChild(sp.firstChild);NT.inNote=true;
+  if(to==='note'&&!NT.inNote){$('cvSp').closest('.panel').classList.add('inNote');NT.keep=SP.E.length?spSave():null;while(sp.firstChild)host.appendChild(sp.firstChild);NT.inNote=true;
     if(NT.saved)spLoad(NT.saved);else noteLoad(NT.les,NT.ci);}
-  else if(to!=='note'&&NT.inNote){NT.saved=spSave();while(host.firstChild)sp.appendChild(host.firstChild);NT.inNote=false;
+  else if(to!=='note'&&NT.inNote){$('cvSp').closest('.panel').classList.remove('inNote');NT.saved=spSave();while(host.firstChild)sp.appendChild(host.firstChild);NT.inNote=false;
     if(NT.keep)spLoad(NT.keep);else{SPK.forEach(k=>SP[k]=SPDEF[k]);SP.N={};SP.E=[];SP.loaded=false;}}}
+{const ed=$('cvSp').closest('.panel'),fs=document.createElement('div');fs.className='ntFs';
+  fs.innerHTML='<select class="pick" id="ntFsL" aria-label="講義"></select><button class="btn" id="ntPrev" aria-label="上一張">◀</button><select class="pick" id="ntFsC" aria-label="哪一張圖"></select><button class="btn" id="ntNext" aria-label="下一張">▶</button>';
+  (ed.querySelector(':scope>.fszoom')||ed).prepend(fs);
+  $('ntFsL').innerHTML=NOTES.map((L,i)=>`<option value="${i}">${L.n}</option>`).join('');
+  $('ntFsL').onchange=()=>noteLoad(+$('ntFsL').value,0);$('ntFsC').onchange=()=>noteLoad(NT.les,+$('ntFsC').value);
+  const step=d=>{let l=NT.les,c=NT.ci+d;if(c<0){l=(l+NOTES.length-1)%NOTES.length;c=NOTES[l].c.length-1;}else if(c>=NOTES[l].c.length){l=(l+1)%NOTES.length;c=0;}noteLoad(l,c);};
+  $('ntPrev').onclick=()=>step(-1);$('ntNext').onclick=()=>step(1);}
 SIZE.note=()=>SIZE.sp();DRAW.note=()=>DRAW.sp();TICK.note=dt=>TICK.sp(dt);UI.note=()=>{edPanel();spUI();noteUI();};
 
 {const ed=$('cvSp').closest('.panel');ed.id='spEd';const tb=document.createElement('button');tb.className='btn tbTog';tb.textContent='🛠 顯示工具列';ed.prepend(tb);
