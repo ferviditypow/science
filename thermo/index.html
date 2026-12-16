@@ -52,13 +52,12 @@ dl.fk dd{margin:0;font-family:var(--f-mono);font-weight:600;text-align:right}
 .ctl .slider{min-width:0;flex:none}
 select.pick{min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);font:inherit}
 .grid2.one{grid-template-columns:1fr}
-.stFs{position:absolute;left:12px;bottom:12px;z-index:7;display:none;flex-direction:column;gap:8px;max-width:min(720px,calc(100% - 200px))}
+.stFs{display:none;flex-direction:column;gap:6px;margin:0 0 8px}
 :fullscreen .stFs:not([hidden]){display:flex}
-.stFsBar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:rgba(255,255,255,.92);border:1px solid var(--line);border-radius:12px;padding:8px;box-shadow:0 4px 16px rgba(0,0,0,.18)}
+.stFsBar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .stFsBar .btn,.stFsBar .seg button{min-height:48px;font-size:17px}
-.stFsN{font:600 18px var(--f-mono);color:#212529;padding:0 6px}
-.stFsTxt{background:rgba(16,24,32,.82);color:#fff;border-radius:12px;padding:12px 16px;font-size:19px;line-height:1.6}
-.stFsTxt b{color:#ffd43b}
+.stFsN{font:600 18px var(--f-mono);color:var(--ink);padding:0 6px}
+.stFsTxt{background:var(--accent-soft);color:var(--ink);border-radius:10px;padding:8px 14px;font-size:18px;line-height:1.55}
 </style>
 <!-- pwa -->
 <link rel="manifest" href="../manifest.webmanifest">
@@ -321,10 +320,7 @@ select.pick{min-height:44px;padding:0 12px;border:1px solid var(--line);border-r
 
     <section class="panel">
       <p class="ptitle" id="spTitle">海風與陸風</p>
-      <div class="grid2" id="spGrid">
-        <div class="cbox" style="padding:0;position:relative"><canvas class="cv" id="cvSp" aria-label="熱的傳播"></canvas>
-          <div class="stFs" id="stFs" hidden>
-            <div class="stFsTxt" id="stFsTxt" hidden></div>
+      <div class="stFs" id="stFs" hidden>
             <div class="stFsBar">
               <button class="btn" data-a="prev">⏮ 上一步</button>
               <button class="btn primary" data-a="auto" id="stFsAuto">▶ 自動</button>
@@ -333,7 +329,11 @@ select.pick{min-height:44px;padding:0 12px;border:1px solid var(--line);border-r
               <span class="seg" id="stFsDay"><button data-v="day" aria-pressed="true">☀ 白天</button><button data-v="night" aria-pressed="false">☾ 晚上</button></span>
               <button class="btn" data-a="txt" id="stFsTxtB">📖 說明</button>
             </div>
-          </div></div>
+            <div class="stFsTxt" id="stFsTxt" hidden></div>
+          </div>
+      <div class="grid2" id="spGrid">
+        <div class="cbox" style="padding:0;position:relative"><canvas class="cv" id="cvSp" aria-label="熱的傳播"></canvas>
+</div>
         <div class="cbox" style="padding:0"><canvas class="cv" id="cvSpG" aria-label="輔助圖"></canvas></div>
       </div>
       <p class="hint" id="spHint"></p>
@@ -1354,17 +1354,24 @@ function drawChimG(g,W,H){
 function drawVac(g,W,H){
   const hot=SP.fill==='hot',T=vacT(SP.hr);
   const bw=Math.min(W*.40,H*.46),bx=W*.46-bw/2,bh=H*.76,by=H*.14;
-  const gap=Math.max(9,bw*.09),wall=Math.max(5,bw*.05);
+  const gap=Math.max(16,bw*.15),wall=Math.max(9,bw*.075),sil=Math.max(5,bw*.03);
   g.fillStyle=C.bg;g.fillRect(0,0,W,H);
-  // 外殼
-  g.fillStyle=C.bench;g.strokeStyle=C.ink;g.lineWidth=2;
-  rr(g,bx,by,bw,bh,10);g.fill();g.stroke();
+  // 外殼（塑膠／金屬外殼）
+  g.fillStyle='#868e96';g.strokeStyle=C.ink;g.lineWidth=2;
+  rr(g,bx,by,bw,bh,14);g.fill();g.stroke();
   // 夾層
-  g.fillStyle=SP.vac?(C.panel):'#cfe3ef';
-  rr(g,bx+wall,by+wall,bw-2*wall,bh-2*wall,8);g.fill();g.stroke();
-  // 內壁
+  const gx=bx+wall,gy=by+wall,gw=bw-2*wall,gh=bh-2*wall;
+  g.fillStyle=SP.vac?'#f8f9fa':'#a5d8ff';rr(g,gx,gy,gw,gh,10);g.fill();g.lineWidth=1.5;g.stroke();
+  g.save();rr(g,gx,gy,gw,gh,10);g.clip();
+  if(!SP.vac){for(let i=0;i<70;i++){const side=i%4,f=((i*0.618)+SP.t*.03*(i%3+1))%1,o=((i*0.377)%1)*gap;
+      const xx=side===0?gx+o:side===1?gx+gw-o:gx+f*gw,yy=side<2?gy+f*gh:side===2?gy+o:gy+gh-o;
+      g.fillStyle='#1971c2';g.beginPath();g.arc(xx+Math.sin(SP.t*3+i)*1.5,yy+Math.cos(SP.t*2.6+i)*1.5,3,0,TAU);g.fill();}}
+  g.restore();
+  // 內壁（玻璃／不鏽鋼）＋鍍銀層
   const ix=bx+wall+gap,iy=by+wall+gap,iw=bw-2*(wall+gap),ih=bh-2*(wall+gap);
-  g.fillStyle=SP.sil?'#dfe6ec':C.panel;g.strokeStyle=SP.sil?'#9aa7b3':C.ink;g.lineWidth=SP.sil?4:2;
+  if(SP.sil){const sg=g.createLinearGradient(ix-sil,0,ix+iw+sil,0);['#e9ecef','#adb5bd','#f8f9fa','#868e96','#dee2e6','#f8f9fa','#adb5bd'].forEach((c,i,A)=>sg.addColorStop(i/(A.length-1),c));
+    g.fillStyle=sg;rr(g,ix-sil,iy-sil,iw+2*sil,ih+2*sil,9);g.fill();g.strokeStyle='#495057';g.lineWidth=1.2;g.stroke();}
+  g.fillStyle=C.panel;g.strokeStyle=C.ink;g.lineWidth=2;
   rr(g,ix,iy,iw,ih,7);g.fill();g.stroke();
   // 內容物
   const lv=iy+ih*.14;
@@ -1379,29 +1386,31 @@ function drawVac(g,W,H){
   let say=[];
   if(!SP.vac){ for(let i=0;i<3;i++){const y=mid-30+i*30;
       arrow(g,ax+(out>0?0:54),y,ax+(out>0?54:0),y,C.red,2.6);}
-    text(g,'傳導＋對流',ax+58,mid-40,{col:C.red,size:12.5,bold:true});
+    text(g,'傳導＋對流',ax+58,mid-40,{col:C.red,size:15,bold:true});
     say.push('夾層有空氣 → 熱可以用<b>傳導</b>和<b>對流</b>穿過去');}
   if(!SP.sil){ const y0=mid+58;
     g.strokeStyle=C.purple;g.lineWidth=2.4;g.beginPath();
     for(let i=0;i<3;i++){const y=y0+i*16;g.moveTo(out>0?ax:ax+54,y);
       for(let k=0;k<=54;k+=3){const xx=(out>0?ax+k:ax+54-k);g.lineTo(xx,y+Math.sin(k/4.2)*3.4);}}
     g.stroke();head(g,out>0?ax+56:ax-2,y0+16,out>0?0:Math.PI,C.purple,9);
-    text(g,'輻射',ax+58,y0+10,{col:C.purple,size:12.5,bold:true});
+    text(g,'輻射',ax+60,y0+20,{col:C.purple,size:15,bold:true});
     say.push('沒有鍍銀 → 擋不住<b>輻射</b>');}
   if(!SP.cap){ for(let i=0;i<3;i++){const x=bx+bw*.3+i*bw*.2;
       arrow(g,x,by+(out>0?6:-34),x,by+(out>0?-34:6),C.red,2.6);}
-    text(g,hot?'熱從瓶口跑掉':'熱從瓶口進來',bx+bw*.5,by-42,{col:C.red,size:12.5,bold:true,align:'center'});
+    text(g,hot?'熱從瓶口跑掉':'熱從瓶口進來',bx+bw*.5,by-42,{col:C.red,size:15,bold:true,align:'center'});
     say.push('瓶蓋不絕熱 → 熱直接從瓶口<b>傳導、對流</b>'+(hot?'出去':'進來'));}
   // 標示
-  const lab=[[by+wall*.5,by+bh*.12,'外殼',C.muted],
-             [by+wall+gap*.5,by+bh*.30,SP.vac?'真空夾層':'夾層有空氣',SP.vac?C.green:C.red],
-             [iy+2,by+bh*.48,SP.sil?'鍍銀內壁':'沒有鍍銀',SP.sil?C.green:C.red],
-             [by-Math.max(6,bh*.022),by-26,SP.cap?'絕熱瓶蓋':'瓶蓋不絕熱',SP.cap?C.green:C.red]];
-  lab.forEach(([ya,yb,s,col])=>{g.strokeStyle=C.muted;g.lineWidth=1;g.setLineDash([3,3]);
-    g.beginPath();g.moveTo(bx-8,yb);g.lineTo(bx-4,yb);g.lineTo(bx+wall+gap*.5,ya);g.stroke();g.setLineDash([]);
-    text(g,s,bx-11,yb,{col,size:12.5,bold:true,align:'right',base:'middle'});});
-  text(g,'室溫 '+VENV+' ℃',W-10,H-10,{col:C.muted,size:12,align:'right'});
-  text(g,'第 '+nf(SP.hr,1)+' 小時',W-10,H-28,{col:C.ink,size:14,bold:true,align:'right',mono:true});
+  const capY=by-Math.max(13,bh*.045)+(Math.max(15,bh*.05)+6)/2,fs=Math.max(15,Math.min(19,H/30));
+  const lab=[[bx+bw*.2,capY,by-8,SP.cap?'① 絕熱瓶蓋':'① 瓶蓋不絕熱',SP.cap?C.green:C.red],
+             [bx+wall/2,by+bh*.3,by+bh*.3,'② 外殼',C.muted],
+             [bx+wall+gap/2,by+bh*.5,by+bh*.5,SP.vac?'③ 真空夾層':'③ 夾層有空氣',SP.vac?C.green:C.red],
+             [ix-sil/2,by+bh*.7,by+bh*.7,SP.sil?'④ 鍍銀內壁':'④ 沒有鍍銀',SP.sil?C.green:C.red]];
+  const lx=bx-30;
+  lab.forEach(([xa,ya,yb,s,col])=>{g.strokeStyle=col;g.lineWidth=1.6;
+    g.beginPath();g.moveTo(lx+4,yb);g.lineTo(xa,ya);g.stroke();g.fillStyle=col;g.beginPath();g.arc(xa,ya,4,0,TAU);g.fill();
+    text(g,s,lx,yb,{col,size:fs,bold:true,align:'right',base:'middle'});});
+  text(g,'第 '+nf(SP.hr,1)+' 小時',W-56,30,{col:C.ink,size:16,bold:true,align:'right',mono:true});
+  text(g,'室溫 '+VENV+' ℃',W-56,50,{col:C.muted,size:13,align:'right'});
   SP._say=say;
 }
 function rr(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();}
