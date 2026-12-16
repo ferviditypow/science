@@ -88,7 +88,19 @@ kbd{font-family:var(--f-mono);font-size:.72rem;border:1px solid var(--line);bord
 #ntHost .toolbar:has(#spT){display:none}
 /* 電路編輯器全螢幕：工具列預設收起來，畫布才夠大；按「工具列」再展開 */
 #spEd .tbTog{display:none}
-#spEd:fullscreen .tbTog{display:inline-flex;margin-bottom:6px}
+#spEd:fullscreen .tbTog{display:inline-flex;position:absolute;top:8px;right:64px;z-index:6;min-height:32px;padding:4px 10px;font-size:13px}
+#spEd:fullscreen{position:relative}
+/* 展開工具列時改成精簡排版：每一列不換行（太長就左右滑），按鈕變矮，工具列總高不超過畫面 20%，畫布至少 80% */
+#spEd:fullscreen.tbOpen .fszoom{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;padding-right:56px}
+#spEd:fullscreen.tbOpen .tbTog{position:static;flex:0 0 auto!important;order:-1}
+#spEd:fullscreen.tbOpen .fszoom>*{flex:0 0 100%}
+#spEd:fullscreen.tbOpen .fszoom>.toolbar{display:contents}
+#spEd:fullscreen.tbOpen .fszoom>.toolbar>*{flex:0 0 auto}
+#spEd:fullscreen.tbOpen .fszoom>.cbox{margin-top:4px}
+#spEd:fullscreen.tbOpen .toolbar .btn,#spEd:fullscreen.tbOpen .toolbar .seg button,#spEd:fullscreen.tbOpen .toolbar .tog,#spEd:fullscreen.tbOpen .toolbar .chip{min-height:28px;padding:2px 8px;font-size:12.5px}
+#spEd:fullscreen.tbOpen .toolbar .tlabel{font-size:11.5px}
+@media (max-height:900px){#spEd:fullscreen.tbOpen .fszoom{gap:3px 4px}#spEd:fullscreen.tbOpen .toolbar .tlabel{display:none}#spEd:fullscreen.tbOpen .toolbar .btn,#spEd:fullscreen.tbOpen .toolbar .seg button,#spEd:fullscreen.tbOpen .toolbar .tog,#spEd:fullscreen.tbOpen .toolbar .chip,#spEd:fullscreen.tbOpen .tbTog{min-height:24px;padding:1px 6px;font-size:12px}}
+#spEd:fullscreen.tbOpen .edhelp{display:none!important}
 #spEd:fullscreen:not(.tbOpen) .toolbar,#spEd:fullscreen:not(.tbOpen) .edhelp{display:none!important}
 #ntC{flex-wrap:wrap}
 </style>
