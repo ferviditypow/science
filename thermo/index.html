@@ -53,8 +53,9 @@ dl.fk dd{margin:0;font-family:var(--f-mono);font-weight:600;text-align:right}
 select.pick{min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);font:inherit}
 .grid2.one{grid-template-columns:1fr}
 .stFs{display:none;flex-direction:column;gap:6px;margin:0 0 8px}
+#spFsHost .toolbar{padding:0;border:0;margin:0}
 :fullscreen .stFs:not([hidden]){display:flex}
-.stFsBar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.stFsBar{display:flex;font-weight:700;flex-wrap:wrap;gap:8px;align-items:center}
 .stFsBar .btn,.stFsBar .seg button{min-height:48px;font-size:17px}
 .stFsN{font:600 18px var(--f-mono);color:var(--ink);padding:0 6px}
 .stFsTxt{background:var(--accent-soft);color:var(--ink);border-radius:10px;padding:8px 14px;font-size:18px;line-height:1.55}
@@ -321,12 +322,12 @@ select.pick{min-height:44px;padding:0 12px;border:1px solid var(--line);border-r
     <section class="panel">
       <p class="ptitle" id="spTitle">海風與陸風</p>
       <div class="stFs" id="stFs" hidden>
+            <div id="spFsHost"></div>
             <div class="stFsBar">
               <button class="btn" data-a="prev">⏮ 上一步</button>
               <button class="btn primary" data-a="auto" id="stFsAuto">▶ 自動</button>
               <button class="btn" data-a="next">下一步 ⏭</button>
               <span class="stFsN" id="stFsN">1／8</span>
-              <span class="seg" id="stFsDay"><button data-v="day" aria-pressed="true">☀ 白天</button><button data-v="night" aria-pressed="false">☾ 晚上</button></span>
               <button class="btn" data-a="txt" id="stFsTxtB">📖 說明</button>
             </div>
             <div class="stFsTxt" id="stFsTxt" hidden></div>
@@ -970,7 +971,7 @@ UI.spread=()=>{
   $('spPlay').textContent=SP.run?'⏸ 暫停':'▶ 播放';
   segSet($('spScene'),SP.sc);segSet($('spDay'),SP.day);segSet($('spFill'),SP.fill);segSet($('spSpd'),String(SP.spd));
 };
-segOn($('spScene'),v=>{SP.sc=v;SP.run=true;if(v==='sea'||v==='jin'){ST.auto=false;stReset(0);}stUI();if(v==='rad')SP.rt=0;if(v==='touch')SP.tt=0;hideStory();UI.spread();kick();});
+segOn($('spScene'),v=>{SP.sc=v;SP.run=true;ST.auto=false;stReset(0);stApply();stUI();if(v==='rad')SP.rt=0;if(v==='touch')SP.tt=0;hideStory();UI.spread();kick();});
 segOn($('spRad'),v=>{SP.rmode=v;SP.rt=0;SP.run=true;hideStory();UI.spread();kick();});
 $('spRadRe').addEventListener('click',()=>{SP.rt=0;SP.run=true;UI.spread();kick();});
 ['spM0','spM1'].forEach((id,i)=>$(id).addEventListener('change',e=>{SP.tm[i]=e.target.value;kick();}));
@@ -986,8 +987,8 @@ $('spRe').addEventListener('click',()=>{SP.hr=0;SP.run=true;hideStory();UI.sprea
 sliderBind('spH',v=>SP.h=v,v=>nf(v,1)+' 公尺');
 
 TICK.spread=dt=>{if(!SP.run)return false;const st=Math.min(.1,dt);SP.t+=st;
-  if(SP.sc==='vac'){SP.hr=Math.min(VHR,SP.hr+st*SP.spd*VHR/40);if(SP.hr>=VHR){SP.run=false;UI.spread();return false;}}
-  if(SP.sc==='rad'){SP.rt=Math.min(RADM,SP.rt+st*RADM/22);if(SP.rt>=RADM){SP.run=false;UI.spread();return false;}}
+  if(SP.sc==='vac'){SP.hr=Math.min(VHR,SP.hr+st*SP.spd*VHR/40);if(SP.hr>=VHR){SP.hr=VHR;if(!ST.auto){SP.run=false;UI.spread();return false;}}}
+  if(SP.sc==='rad'){SP.rt=Math.min(RADM,SP.rt+st*RADM/22);if(SP.rt>=RADM){SP.rt=RADM;if(!ST.auto){SP.run=false;UI.spread();return false;}}}
   if(SP.sc==='touch'&&SP.tt>0)SP.tt=Math.min(9,SP.tt+st);
   if(stOn())stTick(st);
   return true;};
@@ -1082,26 +1083,28 @@ const STEPS={
     ['金紙燒起來，火更旺','新的金紙燒起來，爐內更熱，熱空氣上升更快，往內的風也更強 —— 燒得愈旺，吸得愈用力。'],
     ['完整的對流循環','冷空氣從爐口進來 → 受熱變輕 → 從煙囪上升出去 → 再有冷空氣補進來。只要火在燒，這個<b>對流</b>就不會停。']]};
 const ST={k:0,u:0,auto:false,spd:1,P:[],paper:[],pacc:0,ash:[]};
-const stKey=()=>SP.sc==='jin'?'jin':SP.day;
-const stOn=()=>SP.sc==='sea'||SP.sc==='jin';
-const STDUR=4.2;
+const stKey=()=>SP.sc==='sea'?SP.day:SP.sc;
+const stOn=()=>true,ptOn=()=>SP.sc==='sea'||SP.sc==='jin'||SP.sc==='chim';
+const STDUR=4.2,stDur=()=>SP.sc==='vac'||SP.sc==='rad'?9:SP.sc==='touch'?6:STDUR;
 function stReset(k=0){ST.k=k;ST.u=0;ST.P=[];ST.paper=[];ST.ash=[];ST.pacc=0;
   const N=SP.sc==='jin'?46:52;for(let i=0;i<N;i++)ST.P.push({s:(i+Math.random()*.6)/N,o:Math.random()*2-1,a:1});}
 function stUI(){const L=STEPS[stKey()];
-  $('stFs').hidden=!stOn();$('stFsN').textContent=(ST.k+1)+'／'+L.length;$('stFsDay').hidden=SP.sc!=='sea';segSet($('stFsDay'),SP.day);
-  $('stFsAuto').textContent=ST.auto?'⏸ 停':'▶ 自動';$('stFsTxt').innerHTML='<b>'+L[ST.k][0]+'</b>　'+L[ST.k][1];
+  $('stFs').hidden=false;$('stFsN').textContent=(ST.k+1)+'／'+L.length+'　'+L[ST.k][0];  $('stFsAuto').textContent=ST.auto?'⏸ 停':'▶ 自動';$('stFsTxt').innerHTML='<b>'+L[ST.k][0]+'</b>　'+L[ST.k][1];
   $('stFs').querySelector('[data-a=prev]').disabled=ST.k===0;$('stFs').querySelector('[data-a=next]').disabled=ST.k===L.length-1;
   $('stSeg').innerHTML=L.map((s,i)=>`<button data-v="${i}" aria-pressed="${i===ST.k}" title="${s[0]}">${i+1}</button>`).join('');
   $('stAuto').textContent=ST.auto?'⏸ 停在這一步':'▶ 自動一步一步播';$('stAuto').classList.toggle('primary',!ST.auto);
   $('stPrev').disabled=ST.k===0;$('stNext').disabled=ST.k===L.length-1;}
-function stGo(k){const L=STEPS[stKey()];k=clamp(k,0,L.length-1);const keep=ST.P;stReset(k);if(keep.length===ST.P.length&&k>0)ST.P=keep;stUI();UI.spread();kick();}
+function stApply(){const st=STEPS[stKey()][ST.k];if(st&&st[2]){st[2]();spSync();}SP.run=true;}
+function spSync(){$('spH').value=SP.h;$('spHo').textContent=nf(SP.h,1)+' 公尺';$('spVent').checked=SP.vent;
+  $('spVacuum').checked=SP.vac;$('spSilver').checked=SP.sil;$('spCap').checked=SP.cap;
+  $('spTT').value=SP.tT;$('spTTo').textContent=nf(SP.tT,0)+' ℃';$('spM0').value=SP.tm[0];$('spM1').value=SP.tm[1];}
+function stGo(k){const L=STEPS[stKey()];k=clamp(k,0,L.length-1);const keep=ST.P;stReset(k);if(keep.length===ST.P.length&&k>0)ST.P=keep;stApply();stUI();UI.spread();kick();}
 $('stPrev').addEventListener('click',()=>{ST.auto=false;stGo(ST.k-1);});
 $('stNext').addEventListener('click',()=>{ST.auto=false;stGo(ST.k+1);});
 $('stAuto').addEventListener('click',()=>{ST.auto=!ST.auto;if(ST.auto&&ST.k===STEPS[stKey()].length-1)stGo(0);SP.run=true;stUI();UI.spread();kick();});
 $('stFs').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
   if(a==='prev')$('stPrev').click();else if(a==='next')$('stNext').click();else if(a==='auto')$('stAuto').click();
   else if(a==='txt'){const t=$('stFsTxt');t.hidden=!t.hidden;b.setAttribute('aria-pressed',!t.hidden);}});
-$('stFsDay').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;$('spDay').querySelector(`[data-v="${b.dataset.v}"]`).click();});
 $('stSeg').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;ST.auto=false;stGo(+b.dataset.v);});
 segOn($('stSpd'),v=>{ST.spd=+v;segSet($('stSpd'),v);});
 
@@ -1278,7 +1281,7 @@ function drawPaper(g,x,y,rot,sy,a){const w=32,h=22;g.save();g.translate(x,y);g.r
   g.fillStyle='#f4e3b5';g.fillRect(-w/2,-h/2,w,h);g.strokeStyle='#c79a3a';g.lineWidth=1;g.strokeRect(-w/2,-h/2,w,h);
   g.fillStyle='#e0b43a';g.fillRect(-w*.24,-h*.26,w*.48,h*.52);g.fillStyle='#c92a2a';g.fillRect(-w*.08,-h*.12,w*.16,h*.24);g.restore();}
 function stTick(dt){const L=STEPS[stKey()];dt*=ST.spd;ST.u+=dt;
-  if(ST.auto&&ST.u>STDUR+1.3&&ST.k<L.length-1){ST.k++;ST.u=0;stUI();UI.spread();}
+  if(ST.auto&&ST.u>stDur()+1.3&&ST.k<L.length-1){ST.k++;ST.u=0;stApply();stUI();UI.spread();}
   if(SP.sc==='jin'){ST.ash.forEach(a=>{a.y+=a.vy*dt;a.l+=dt;});ST.ash=ST.ash.filter(a=>a.l<3);
   }}
 function jinPaper(dt,pts){if(ST.k<5){ST.paper=[];return;}
@@ -1287,6 +1290,61 @@ function jinPaper(dt,pts){if(ST.k<5){ST.paper=[];return;}
   ST.paper=ST.paper.filter(pp=>pp.burn<1);}
 
 stReset(0);stUI();
+
+
+/* 全螢幕時把情境工具列搬進畫面上方，離開時放回去 */
+(()=>{const bars=()=>[$('spScene').closest('.toolbar'),$('spBarSea'),$('spBarChim'),$('spBarRad'),$('spBarTouch'),$('spBarVac')];let marks=null;
+  document.addEventListener('fullscreenchange',()=>{const fe=document.fullscreenElement;
+    if(fe&&fe.contains($('cvSp'))&&!marks){marks=bars().map(b=>{const m=document.createComment('sp');b.before(m);$('spFsHost').appendChild(b);return[m,b];});}
+    else if(!fe&&marks){marks.forEach(([m,b])=>{m.replaceWith(b);});marks=null;}
+    setTimeout(()=>{window.__fsSolve&&window.__fsSolve();kick();},60);});})();
+Object.assign(STEPS,{
+  chim:[['爐子點火，爐內的空氣受熱','火把爐子裡的空氣加熱，溫度升高。',()=>{SP.h=4;SP.vent=true;}],
+    ['熱空氣變輕，往煙囪上升','空氣受熱<b>膨脹、密度變小</b>，被四周較重的冷空氣擠著往上，沿著煙囪跑出去。',()=>{SP.h=4;SP.vent=true;}],
+    ['冷空氣從爐門補進來','爐內的空氣跑掉變少，外面較重的冷空氣就從爐門被擠進來 —— 形成<b>對流</b>。',()=>{SP.h=4;SP.vent=true;}],
+    ['對流一直轉，火一直有新鮮空氣','冷空氣進來 → 受熱變輕 → 從煙囪上升出去 → 再有冷空氣補進來。新鮮空氣帶來<b>氧氣</b>，火就燒得旺。',()=>{SP.h=4;SP.vent=true;}],
+    ['把煙囪加高','煙囪裡的熱空氣柱變長，和外面冷空氣的「輕重差」變大，<b>抽力變強</b>：空氣流得更快，火更旺。',()=>{SP.h=9;SP.vent=true;}],
+    ['煙囪很矮','熱空氣柱很短，抽力小，空氣流得慢，煙也容易倒灌。',()=>{SP.h=1.5;SP.vent=true;}],
+    ['把爐門關起來','冷空氣進不來，熱空氣也就出不去，<b>對流停了</b>；火沒有新鮮空氣，很快變小。',()=>{SP.h=4;SP.vent=false;}],
+    ['結論：對流要「有進有出」','熱空氣上升要有出口（煙囪），冷空氣補進來要有入口（爐門），兩個都要有，對流才會一直轉。',()=>{SP.h=4;SP.vent=true;}]],
+  vac:[['完整的保溫瓶','熱水裝進保溫瓶，四層設計都在：絕熱瓶蓋、外殼、真空夾層、鍍銀內壁。看看溫度掉得多慢。',()=>{SP.fill='hot';SP.cap=SP.vac=SP.sil=true;SP.hr=0;}],
+    ['① 瓶蓋不絕熱','熱可以從瓶口用<b>傳導</b>和<b>對流</b>跑出去 —— 所以瓶蓋要用絕熱材料、要蓋緊。',()=>{SP.fill='hot';SP.cap=false;SP.vac=SP.sil=true;SP.hr=0;}],
+    ['③ 夾層有空氣（不是真空）','夾層裡有空氣，熱就能用<b>傳導</b>和<b>對流</b>穿過夾層。抽成真空，沒有物質，這兩種都走不了。',()=>{SP.fill='hot';SP.vac=false;SP.cap=SP.sil=true;SP.hr=0;}],
+    ['④ 內壁沒有鍍銀','<b>輻射</b>不需要物質，真空也擋不住；鍍銀的亮面把輻射反射回去，才擋得住。',()=>{SP.fill='hot';SP.sil=false;SP.cap=SP.vac=true;SP.hr=0;}],
+    ['三層全部拿掉','傳導、對流、輻射三條路全開，熱水很快就涼了。',()=>{SP.fill='hot';SP.cap=SP.vac=SP.sil=false;SP.hr=0;}],
+    ['裝冰水也一樣','熱改成<b>從外面往裡面跑</b>，擋的還是同樣三條路 —— 保溫瓶也能<b>保冷</b>。',()=>{SP.fill='ice';SP.cap=SP.vac=SP.sil=true;SP.hr=0;}],
+    ['結論：一層擋一種','真空夾層擋<b>傳導和對流</b>、鍍銀內壁擋<b>輻射</b>、絕熱瓶蓋擋瓶口的<b>傳導和對流</b>。',()=>{SP.fill='hot';SP.cap=SP.vac=SP.sil=true;SP.hr=0;}]],
+  rad:[['兩個罐子只差在顏色','兩個一樣的罐子、裝一樣多、一樣溫度的水，一個外面塗黑色，一個白色（亮面）。',()=>{SP.rmode='sun';SP.rt=0;}],
+    ['放到太陽下曬','太陽的熱是用<b>輻射</b>傳過來的，不需要介質。看兩罐的溫度計。',()=>{SP.rmode='sun';SP.rt=0;}],
+    ['黑色吸收多、白色反射多','<b>黑色、粗糙</b>的表面幾乎把輻射全吸收，升溫快；<b>白色、光亮</b>的表面把大部分反射掉，升溫慢。',()=>{SP.rmode='sun';}],
+    ['改成裝 80 ℃ 熱水放涼','兩罐都裝熱水放在室內，這次是罐子把熱<b>輻射出去</b>。',()=>{SP.rmode='cool';SP.rt=0;}],
+    ['黑色放熱也比較快','<b>容易吸收輻射的表面，也容易放出輻射</b>：黑罐降溫快，白罐降溫慢。',()=>{SP.rmode='cool';}],
+    ['結論與生活應用','夏天穿淺色衣服比較涼；散熱片塗黑色幫忙散熱；保溫瓶內壁鍍銀，把輻射反射回去。',()=>{SP.rmode='sun';SP.rt=0;}]],
+  touch:[['鐵和木頭，溫度一樣','鐵塊和木塊放在同一個房間很久，兩個都是 15 ℃（看溫度計）。',()=>{SP.tm=['fe','wood'];SP.tT=15;SP.tt=0;}],
+    ['手放上去','手是 34 ℃，比兩個物體都熱，熱會從手<b>傳導</b>到物體。',()=>{SP.tm=['fe','wood'];SP.tT=15;SP.tt=.001;}],
+    ['鐵摸起來比較冰','鐵是熱的<b>良導體</b>，很快把手的熱帶走，接觸面一下就降溫；木頭是不良導體，帶走得慢。',()=>{SP.tm=['fe','wood'];SP.tT=15;if(!SP.tt)SP.tt=.001;}],
+    ['換成 50 ℃ 的鐵和木頭','這次物體比手熱，熱從物體<b>傳導</b>到手上。',()=>{SP.tm=['fe','wood'];SP.tT=50;SP.tt=.001;}],
+    ['鐵摸起來比較燙','鐵導熱快，很快把熱送到手上，所以覺得比較燙；木頭送得慢，比較不燙。',()=>{SP.tm=['fe','wood'];SP.tT=50;if(!SP.tt)SP.tt=.001;}],
+    ['跟手一樣 34 ℃','沒有溫度差就沒有熱的流動，摸什麼都沒感覺。',()=>{SP.tm=['fe','wood'];SP.tT=34;SP.tt=.001;}],
+    ['結論：感覺的是「熱流的快慢」','我們感覺到的<b>不是物體的溫度</b>，而是熱流進流出手的快慢。所以鍋子用金屬做、鍋柄用木頭或塑膠。',()=>{SP.tm=['fe','wood'];SP.tT=15;SP.tt=.001;}]]});
+/* 煙囪裡的空氣對流 */
+function chimAir(g,W,H,o){const{bx,by,bw,bh,cx,cw,top,dy,dw,GY,fl}=o,k=ST.k;
+  const iy=dy+(by+bh-6-dy)/2;
+  const pts=[[bx-bw*.75,iy],[bx+6,iy],[bx+bw*.5,by+bh*.55],[cx,by+4],[cx,top+4],[cx+bw*.1,top-H*.08]];
+  // 煙囪內部做成剖面
+  g.fillStyle='rgba(60,50,40,.55)';g.fillRect(cx-cw/2+3,top+2,cw-6,by-top+2);
+  const fdt=Math.max(0,Math.min(.1,SP.t-(ST.lt??SP.t)))*ST.spd;ST.lt=SP.t;
+  const lb=legBounds(pts,false),legs=lb.length-1,ch=k<1?null:k===1?[2,legs-1]:[0,legs-1],v=.035+.06*fl*(SP.vent?1:.15);
+  if(ch){const a=lb[ch[0]],b=lb[ch[1]+1];ST.P.forEach(p=>{if(p.s<a-1e-9||p.s>=b)return;p.s+=v*fdt;if(p.s>=b){p.s=a+(p.s-b);p.a=0;}p.a=Math.min(1,p.a+fdt*2);});}
+  const u=clamp(ST.u/STDUR,0,1);
+  ST.P.forEach(p=>{const q=polyAt(pts,p.s,false);let w=[.15,.15+.55*q.lu,.7+.3*q.lu,1,1-.4*q.lu][q.leg];
+    if(k<1)w=q.leg>=1&&q.leg<=3?.5+(w-.5)*u:.5;
+    if(!SP.vent&&q.leg<=1)w=.15;
+    const nx=-Math.sin(q.ang),ny=Math.cos(q.ang),wid=q.leg<=1?(by+bh-6-dy)*.3:q.leg===2?bh*.2:cw*.3,off=p.o*wid;
+    let al=p.a*.95;if(q.leg===4)al*=1-q.lu*.8;if(!SP.vent&&q.leg===0)al*=.35;
+    g.globalAlpha=al;g.fillStyle=airCol(w);g.beginPath();g.arc(q.x+nx*off,q.y+ny*off,(w>.7?5.2:4.2)*Math.min(1.2,Math.max(.8,H/420)),0,TAU);g.fill();
+    g.strokeStyle='rgba(16,24,32,.3)';g.lineWidth=1;g.stroke();g.globalAlpha=1;});
+}
 /* ---- 煙囪 ---- */
 const chimFlow=()=>SP.vent?Math.sqrt(SP.h/4):.12;
 function drawChim(g,W,H){
@@ -1314,12 +1372,13 @@ function drawChim(g,W,H){
     g.fillStyle=i===1?'#ffd43b':'#fd7e14';g.beginPath();
     g.moveTo(fx-7,by+bh-8);g.quadraticCurveTo(fx-9,by+bh-8-fh*.6,fx,by+bh-8-fh);
     g.quadraticCurveTo(fx+9,by+bh-8-fh*.6,fx+7,by+bh-8);g.closePath();g.fill();}
+  chimAir(g,W,H,{bx,by,bw,bh,cx,cw,top,dy,dw,GY,fl});
   // 煙（在煙囪裡上升，出口擴散）
-  const N=20;
+  const N=8;
   for(let i=0;i<N;i++){const ph=((SP.t*(.07+fl*.22)+i/N)%1);
     const y=by-ph*(by-top+40),out=y<top;
     const sp=out?(top-y)*.5:0,x=cx+Math.sin(ph*9+i)*(out?sp*.8:cw*.22);
-    g.fillStyle='#71695f';g.globalAlpha=out?Math.max(0,.5-sp/120):.45;
+    if(!out)continue;g.fillStyle='#71695f';g.globalAlpha=Math.max(0,.5-sp/120);
     g.beginPath();g.arc(x,y,out?5+sp*.07:4,0,TAU);g.fill();}
   g.globalAlpha=1;
   // 進風
@@ -1499,10 +1558,10 @@ function drawTouchG(g,W,H){const ks=['fe','glass','wood','foam'],x0=Math.min(96,
   text(g,'長條越長＝手的熱被帶走（或被灌進來）得越快＝感覺越強烈',x0,H-6,{size:11,col:C.muted});}
 DRAW.spread=()=>{
   const cv=$('cvSp'),g=cv.getContext('2d');
-  const r=stOn()?.5:SP.sc==='vac'?.62:.5,{W,H}=fit(cv,r,260,stOn()?620:560);
+  const pt=SP.sc==='sea'||SP.sc==='jin',r=pt?.5:SP.sc==='vac'?.62:.5,{W,H}=fit(cv,r,260,pt?620:560);
   g.clearRect(0,0,W,H);
   if(SP.sc==='rad')drawRad(g,W,H);else if(SP.sc==='touch')drawTouch(g,W,H);else if(SP.sc==='sea')drawSeaSteps(g,W,H);else if(SP.sc==='jin')drawJin(g,W,H);else if(SP.sc==='chim')drawChim(g,W,H);else drawVac(g,W,H);
-  if(stOn()){const L=STEPS[stKey()][ST.k];$('spHint').textContent=SP.sc==='jin'?'剖面圖：藍色小圓是較冷的空氣，紅色是較熱的空氣。用「上一步／下一步」一步一步講，或按自動播放。':'藍色小圓是較冷的空氣，紅色是較熱的空氣。用「上一步／下一步」一步一步講，或按自動播放；第 8 步是完整的循環。';
+  if(SP.sc==='sea'||SP.sc==='jin'){const L=STEPS[stKey()][ST.k];$('spHint').textContent=SP.sc==='jin'?'剖面圖：藍色小圓是較冷的空氣，紅色是較熱的空氣。用「上一步／下一步」一步一步講，或按自動播放。':'藍色小圓是較冷的空氣，紅色是較熱的空氣。用「上一步／下一步」一步一步講，或按自動播放；第 8 步是完整的循環。';
     $('spSay').innerHTML='<b>步驟 '+(ST.k+1)+'：'+L[0]+'</b>　'+L[1];return;}
   // 文字
   if(SP.sc==='rad'){const tb=radT('b',SP.rt),tw=radT('w',SP.rt),sun=SP.rmode==='sun';
@@ -1525,7 +1584,7 @@ DRAW.spread=()=>{
       : '晚上不再受太陽照射，<b>陸地降溫也快</b>（18 ℃），海水還留著白天的熱（24 ℃）。這次換海面上的空氣上升，陸地上的空氣補過去 —— 風由陸地吹向海，叫做<b>陸風</b>。白天海風、晚上陸風，原因都是<b>比熱不同</b>。';
   }else if(SP.sc==='chim'){
     const f=chimFlow();
-    $('spHint').textContent='煙囪與爐子。';
+    $('spHint').textContent='剖面圖：藍色小圓是較冷的空氣，紅色是較熱的空氣。';
     $('spSay').innerHTML=SP.vent
       ? '煙囪裡是熱空氣，密度比外面的冷空氣小，所以被擠著往上跑；跑掉的空氣由爐門補進來，火就燒得旺。煙囪愈高，這根「輕柱子」愈長，<b>抽力</b>愈大 —— 現在 '+nf(SP.h,1)+' 公尺，抽力是 4 公尺時的 <b>'+nf(SP.h/4,2)+' 倍</b>，進風量 '+nf(f,2)+' 倍。這就是加高煙囪能讓燃燒更完全的原因，屬於<b>對流</b>。'
       : '爐門關起來，空氣進不來，煙囪再高也沒有用（進風量只剩 '+nf(f,2)+' 倍），火就快熄了。<b>對流要能「循環」</b>：有熱空氣出去，就要有冷空氣進來。';
@@ -1537,6 +1596,7 @@ DRAW.spread=()=>{
       : '裝冰水時熱是<b>從外面往裡面跑</b>，但要擋的還是同樣三條路，所以<b>保溫瓶一樣可以用來保冷</b> —— 這是考題很愛問的一點。';
     $('spSay').innerHTML=base+(parts.length?'<br>現在少了：'+parts.join('；')+'。':'<br>三層都在，'+(SP.fill==='hot'?'降溫':'升溫')+'非常慢。');
   }
+  {const L=STEPS[stKey()][ST.k];$('spSay').innerHTML='<b>步驟 '+(ST.k+1)+'：'+L[0]+'</b>　'+L[1]+'<br><span style="color:var(--muted)">'+$('spSay').innerHTML+'</span>';}
 };
 
 // ======================================================================
