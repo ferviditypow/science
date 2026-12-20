@@ -955,11 +955,26 @@ function drawSp(g,W,H){g.fillStyle=C.panel;g.fillRect(0,0,W,H);const c=SP.c,z=SP
     {const rb=rotBtn(selEl());if(rb){g.fillStyle=C.panel;g.strokeStyle=C.accent;g.lineWidth=2;g.beginPath();g.arc(rb[0],rb[1],11,0,TAU);g.fill();g.stroke();text(g,'↻',rb[0],rb[1]+1,{size:15,bold:true,col:C.accent,align:'center',base:'middle'});}}
     endHandles(selEl()).forEach(h=>{g.fillStyle=C.accent;g.beginPath();g.arc(h.x,h.y,5.5,0,TAU);g.fill();g.strokeStyle=C.panel;g.lineWidth=1.5;g.stroke();});
     if(SP.vm){const H2=probeH(),p=probePos(H2[0]),q=probePos(H2[1]);let bx=W-122,by=H-50;
-      /* 講義電路：伏特計放在電路正下方（下面放不下就放右邊），探棒線才不會拉得又長又斜 */
-      if(NT.inNote){const ps=Object.values(c.P);if(ps.length){const xs=ps.map(p=>p[0]),ys=ps.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),y1=Math.max(...ys),y0=Math.min(...ys);
-        if(y1+110<H){bx=(x0+x1)/2-56;by=y1+62;}else if(x1+150<W){bx=x1+34;by=(y0+y1)/2-20;}bx=clamp(bx,8,W-120);by=clamp(by,8,H-48);}}g.fillStyle=C.panel;g.strokeStyle=C.ink;g.lineWidth=1.5;g.beginPath();g.roundRect(bx,by,112,40,8);g.fill();g.stroke();
+      /* 伏特計放在兩支探棒附近、不壓到電路的空白處，探棒線才會短 */
+      if(p&&q){const dragging=H2.some(h=>h.drag),key=[SP.vp,SP.vn,W,H,Math.round(p[0]),Math.round(p[1]),Math.round(q[0]),Math.round(q[1])].join();
+        if(dragging&&SP._vmb)[bx,by]=SP._vmb;else if(SP._vmk===key&&SP._vmb)[bx,by]=SP._vmb;else{
+          const segs=[],obs=[];SP.E.forEach(e=>{const a=c.P[e.a],b=c.P[e.b];if(!a||!b)return;segs.push([a,b]);if(e.t!=='wire'){const mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2,vt=Math.abs(b[1]-a[1])>Math.abs(b[0]-a[0]);
+            for(let d=-70;d<=70;d+=14)obs.push(vt?[mx+d,my]:[mx,my+d*.5]);}});
+          const dseg=(x,y,[a,b])=>{const dx=b[0]-a[0],dy=b[1]-a[1],L=dx*dx+dy*dy||1,t=clamp(((x-a[0])*dx+(y-a[1])*dy)/L,0,1);return Math.hypot(x-a[0]-t*dx,y-a[1]-t*dy);};
+          const clr=(x,y)=>{let m=1e9;for(const sg of segs)m=Math.min(m,dseg(x,y,sg));for(const k in c.P){const pp=c.P[k];m=Math.min(m,Math.hypot(x-pp[0],y-pp[1]));}for(const pp of obs)m=Math.min(m,Math.hypot(x-pp[0],y-pp[1])+6);return m;};
+          const mx=(p[0]+q[0])/2,my=(p[1]+q[1])/2;let best=null;
+          for(let gx=56;gx<=W-56;gx+=14)for(let gy=24;gy<=H-24;gy+=14){
+            let c0=1e9;for(const [ox,oy] of [[-56,-20],[0,-20],[56,-20],[-56,0],[0,0],[56,0],[-56,20],[0,20],[56,20]])c0=Math.min(c0,clr(gx+ox,gy+oy));
+            if(c0<14)continue;const d=Math.hypot(gx-mx,gy-my),sc=Math.min(c0,46)*2-d*.55;if(!best||sc>best[0])best=[sc,gx,gy];}
+          if(best){bx=best[1]-56;by=best[2]-20;}SP._vmb=[bx,by];SP._vmk=key;}}
+      g.fillStyle=C.panel;g.strokeStyle=C.ink;g.lineWidth=1.5;g.beginPath();g.roundRect(bx,by,112,40,8);g.fill();g.stroke();
       const v=SP.vp&&SP.vn&&c.V?c.V[SP.vp]-c.V[SP.vn]:0;text(g,'V',bx+14,by+25,{size:16,bold:true});text(g,SP.hide?'？':(SP.vp===SP.vn||!SP.vp||!SP.vn?'—':fV(v)),bx+102,by+26,{size:15,bold:true,col:C.blue,align:'right'});
-      [[p,CC.pos,bx+30],[q,CC.dark?'#9aa3ad':'#333',bx+80]].forEach(([pp,col,tx])=>{if(!pp)return;g.strokeStyle=col;g.lineWidth=1.6;g.beginPath();g.moveTo(tx,by);g.bezierCurveTo(tx,by-60,pp[0],pp[1]+60,pp[0],pp[1]);g.stroke();});
+      /* 正負端子放在靠近各自探棒的那一側 */
+      const cx0=bx+56,cy0=by+20,tp=(pp)=>{if(!pp)return[cx0,by];const dx=pp[0]-cx0,dy=pp[1]-cy0;return Math.abs(dy)*2.8>Math.abs(dx)?[cx0+clamp(dx*.5,-40,40),dy<0?by:by+40]:[dx<0?bx:bx+112,cy0+clamp(dy*.3,-12,12)];};
+      let tP=tp(p),tQ=tp(q);if(p&&q&&Math.hypot(tP[0]-tQ[0],tP[1]-tQ[1])<20){tP=[tP[0]-14,tP[1]];tQ=[tQ[0]+14,tQ[1]];}
+      [[p,CC.pos,tP],[q,CC.dark?'#9aa3ad':'#333',tQ]].forEach(([pp,col,t])=>{if(!pp)return;g.strokeStyle=col;g.lineWidth=1.8;g.beginPath();g.moveTo(t[0],t[1]);
+        const k=.35;g.bezierCurveTo(t[0]+(pp[0]-t[0])*k,t[1]+(pp[1]-t[1])*k*.2+(t[1]===by?-20:t[1]===by+40?20:0),pp[0]-(pp[0]-t[0])*k,pp[1]-(pp[1]-t[1])*k,pp[0],pp[1]);g.stroke();
+        g.fillStyle=col;g.beginPath();g.arc(t[0],t[1],3.2,0,TAU);g.fill();});
       H2.forEach(h=>{const pp=probePos(h);if(pp)drawHandle(g,pp,h.col,h.lab);});}
     const S=spState();if(S.short&&!SP.hide)text(g,'短路！電流非常大',W/2,H-12,{size:14,bold:true,col:CC.pos,align:'center',bg:C.panel});}
   if(drg&&drg.k==='wire'&&drg.moved){const s0=nodeAt(drg.x,drg.y,11),s1=nodeAt(drg.cx,drg.cy,11);const sn=(x,y,n)=>n?SP.c.P[n]||scr(n):(()=>{const [a,b]=wxy(x,y);returnTW(snapV(a),snapV(b));})();
