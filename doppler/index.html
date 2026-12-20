@@ -134,6 +134,11 @@ dl.fk dd small{font-family:var(--f-body);font-weight:400;color:var(--muted);marg
         <input type="radio" name="waves" id="w-on" value="on" checked><label for="w-on">顯示</label>
         <input type="radio" name="waves" id="w-off" value="off"><label for="w-off">隱藏</label>
       </div>
+      <span class="tlabel">連線上的速度</span>
+      <div class="seg" role="radiogroup" aria-label="顯示沿連線的速度">
+        <input type="radio" name="los" id="los-on" value="on"><label for="los-on">顯示</label>
+        <input type="radio" name="los" id="los-off" value="off" checked><label for="los-off">隱藏</label>
+      </div>
       <span class="spacer"></span>
       <span class="tlabel">聽</span>
       <div class="seg" role="radiogroup" aria-label="播放哪個聲音">
@@ -420,7 +425,7 @@ const S = {
   circ:{cx:300, cy:.5, R:120, th:0},
   waves: [], t: 0, nextEmit: 0, running: true, ts: 1, edge: 'bounce', listen: 'obs',
   flash: 0, heard: null, heardQ: null, hist: [], drag: null,
-  showWaves: true, preset: 'approach', lastPreset: 'approach', timbre: 'siren', prop: 'instant', saved: null
+  showWaves: true, showLos: false, preset: 'approach', lastPreset: 'approach', timbre: 'siren', prop: 'instant', saved: null
 };
 let W = 800, H = 360, sc = 0.8, WH = 450, dpr = 1;
 
@@ -460,7 +465,7 @@ const PRESETS = [
 let C = {};
 function readColors(){
   const cs = getComputedStyle(document.documentElement);
-  for (const k of ['panel','ink','muted','line','grid','wave','src','obs','src-soft','obs-soft','up','down','bg','q'])
+  for (const k of ['panel','ink','muted','line','grid','wave','src','obs','src-soft','obs-soft','up','down','bg','q','accent'])
     C[k] = cs.getPropertyValue('--'+k).trim();
 }
 readColors();
@@ -613,6 +618,7 @@ for (const key of ['src','obs']){
   $('#'+key+'Ago').onclick = () => { if (!(o.a > 0)){ o.a = 30; } armAccel(o); unmark(); syncSliders(); setRunning(true); };
 }
 document.querySelectorAll('input[name=waves]').forEach(r => r.onchange = () => S.showWaves = r.value === 'on');
+document.querySelectorAll('input[name=los]').forEach(r => r.onchange = () => S.showLos = r.value === 'on');
 document.querySelectorAll('input[name=ts]').forEach(r => r.onchange = () => S.ts = +r.value);
 document.querySelectorAll('input[name=edge]').forEach(r => r.onchange = () => S.edge = r.value);
 document.querySelectorAll('input[name=listen]').forEach(r => r.onchange = () => S.listen = r.value);
@@ -863,6 +869,39 @@ function drawEmitMarker(h, color, label){
     ctx.fillText(label, x + dx*14, y + dy*14);
   }
 }
+/* 聲源與觀察者連線上的速度分量 */
+function losTag(x, y, txt, color, below){
+  ctx.font = '700 13px "Noto Sans TC", sans-serif';
+  const w = ctx.measureText(txt).width + 12, tx = Math.min(W-w/2-6, Math.max(w/2+6, x)), ty = below ? y + 6 : y - 26;
+  ctx.globalAlpha = .92; ctx.fillStyle = C.panel; ctx.strokeStyle = color; ctx.lineWidth = 1.4;
+  ctx.beginPath(); ctx.roundRect ? ctx.roundRect(tx-w/2, ty, w, 21, 5) : ctx.rect(tx-w/2, ty, w, 21); ctx.fill(); ctx.globalAlpha = 1; ctx.stroke();
+  ctx.fillStyle = color; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(txt, tx, ty + 11);
+}
+function drawLos(sx, sy, ox, oy){
+  const dx = ox - sx, dy = oy - sy, d = Math.hypot(dx, dy); if (d < 30) return;
+  const ux = dx/d, uy = dy/d;                 // 由聲源指向觀察者
+  // 連線
+  ctx.strokeStyle = C.accent || '#c2410c'; ctx.globalAlpha = .75; ctx.lineWidth = 2; ctx.setLineDash([8,6]);
+  ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(ox, oy); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
+  const sv = vel(S.src), ov = vel(S.obs);
+  const vs = sv.vx*ux + sv.vy*uy;             // 聲源朝觀察者（＋＝接近）
+  const vo = -(ov.vx*ux + ov.vy*uy);          // 觀察者朝聲源（＋＝接近）
+  const k = 0.28*sc, pr = (x, y, v, dir, col) => {
+    // dir：沿連線的單位方向（＋往對方）；v：朝對方的分量
+    if (Math.abs(v) < 0.3) return;
+    const ex = dir.x*v*k, ey = dir.y*v*k, x0 = x + dir.x*Math.sign(v)*20, y0 = y + dir.y*Math.sign(v)*20;
+    ctx.globalAlpha = .95; arrow(x0, y0, x0 + ex, y0 + ey, col, 4); ctx.globalAlpha = 1;
+  };
+  pr(sx, sy, vs, {x:ux, y:uy}, C.src);
+  pr(ox, oy, vo, {x:-ux, y:-uy}, C.obs);
+  // 標籤：放在連線的外側
+  const nx = -uy, ny = ux, side = ny > 0 ? -1 : 1;
+  const word = v => Math.abs(v) < 0.3 ? '不動' : (v > 0 ? '接近' : '遠離');
+  losTag(sx + nx*side*62, sy + ny*side*62, `聲源沿連線 ${Math.abs(vs).toFixed(1)} m/s ${word(vs)}`, C.src, ny*side > 0);
+  losTag(ox + nx*side*50, oy + ny*side*50, `觀察者沿連線 ${Math.abs(vo).toFixed(1)} m/s ${word(vo)}`, C.obs, ny*side > 0);
+  const rel = vs + vo, mx = (sx+ox)/2, my = (sy+oy)/2;
+  losTag(mx - nx*side*30, my - ny*side*30, `相對速度 ${Math.abs(rel).toFixed(1)} m/s ${Math.abs(rel) < 0.3 ? '' : rel > 0 ? '互相接近' : '互相遠離'}`, C.accent || '#c2410c', ny*side < 0);
+}
 function draw(){
   ctx.setTransform(dpr,0,0,dpr,0,0);
   ctx.fillStyle = C.panel; ctx.fillRect(0,0,W,H);
@@ -933,6 +972,7 @@ function draw(){
     ctx.fillStyle = C.src; ctx.font = '700 13px "Noto Sans TC", sans-serif'; ctx.textAlign='center'; ctx.textBaseline = 'bottom';
     ctx.fillText(siren ? '救護車' : '聲源', sx, sy - (siren ? 26 : 20));
   }
+  if (S.showLos) drawLos(sx, sy, ox, oy);
   // 角落讀數
   ctx.textAlign='right'; ctx.textBaseline='top'; ctx.font = '600 14px "IBM Plex Mono", monospace'; ctx.fillStyle = C.ink;
   ctx.fillText((circle ? 'P: ' : '') + (S.heard ? `f′ = ${Math.round(S.heard.f)} Hz` : 'f′ = —'), W-12, 10);
