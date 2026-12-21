@@ -541,7 +541,7 @@ function updateModeUI(){
   $('#legP').textContent = c ? 'P 聽到' : '觀察者聽到 f′';
   $('#fTitle').textContent = c ? 'P 點聽到的頻率 f′' : '觀察者聽到的頻率 f′';
   $('#l-q-lab').hidden = !c; $('#qdt').hidden = !c; $('#qdd').hidden = !c; $('#legQ').hidden = !c;
-  $('#hint').textContent = c ? '可沿軌道拖曳聲源（拖動快慢就是速率）；也可拖曳 P、Q 改變位置' : '可直接拖曳聲源或觀察者改變位置（上下拖可偏離同一直線）；拖的時候時間暫停、速率維持原本的，放開後繼續';
+  $('#hint').textContent = c ? '可沿軌道拖曳聲源（拖的時候時間暫停、速率維持原本的）；也可拖曳 P、Q 改變位置' : '可直接拖曳聲源或觀察者改變位置（上下拖可偏離同一直線）；拖的時候時間暫停、速率維持原本的，放開後繼續';
 }
 function applyPreset(p){
   setMode(p.mode || 'linear');

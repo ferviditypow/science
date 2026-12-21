@@ -54,7 +54,6 @@ select.pick{min-height:44px;padding:0 12px;border:1px solid var(--line);border-r
 .grid2.one{grid-template-columns:1fr}
 .stFs{display:none;flex-direction:column;gap:6px;margin:0 0 8px}
 #spFsHost .toolbar{padding:0;border:0;margin:0}
-:fullscreen .stFs:not([hidden]){display:flex}
 .stFsBar{display:flex;font-weight:700;flex-wrap:wrap;gap:8px;align-items:center}
 .stFsBar .btn,.stFsBar .seg button{min-height:48px;font-size:17px}
 .stFsN{font:600 18px var(--f-mono);color:var(--ink);padding:0 6px}
@@ -1292,12 +1291,6 @@ function jinPaper(dt,pts){if(ST.k<5){ST.paper=[];return;}
 stReset(0);stUI();
 
 
-/* 全螢幕時把情境工具列搬進畫面上方，離開時放回去 */
-(()=>{const bars=()=>[$('spScene').closest('.toolbar'),$('spBarSea'),$('spBarChim'),$('spBarRad'),$('spBarTouch'),$('spBarVac')];let marks=null;
-  document.addEventListener('fullscreenchange',()=>{const fe=document.fullscreenElement;
-    if(fe&&fe.contains($('cvSp'))&&!marks){marks=bars().map(b=>{const m=document.createComment('sp');b.before(m);$('spFsHost').appendChild(b);return[m,b];});}
-    else if(!fe&&marks){marks.forEach(([m,b])=>{m.replaceWith(b);});marks=null;}
-    setTimeout(()=>{window.__fsSolve&&window.__fsSolve();kick();},60);});})();
 Object.assign(STEPS,{
   chim:[['爐子點火，爐內的空氣受熱','火把爐子裡的空氣加熱，溫度升高。',()=>{SP.h=4;SP.vent=true;}],
     ['熱空氣變輕，往煙囪上升','空氣受熱<b>膨脹、密度變小</b>，被四周較重的冷空氣擠著往上，沿著煙囪跑出去。',()=>{SP.h=4;SP.vent=true;}],

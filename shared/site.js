@@ -82,6 +82,22 @@ header .foldbtn{display:none}
   .pm:fullscreen{background:var(--bg);max-width:none;width:100vw;height:100vh;padding:8px 14px 14px}
   .pm:fullscreen .panel.box,.pm:fullscreen .hint,.pm:fullscreen .grid2.even>.panel.box{display:none!important}
   .pm:fullscreen .panel{margin-bottom:8px}
+  /* 實驗台（section.bench）整組全螢幕：控制列、畫布、狀態列都在，上課不用再跳出來調 */
+  div.pane:fullscreen,section.bench:fullscreen{background:var(--bg);border:0;border-radius:0;max-width:none;width:100vw;height:100vh;padding:8px 14px 14px}
+  section.bench:fullscreen .panel,div.pane:fullscreen .panel{margin-bottom:8px}
+  section.bench:fullscreen .notes{display:none!important}
+  :fullscreen .fsAway{display:none!important}
+  .pm:fullscreen .grid2:has(> .panel.box),:fullscreen .grid2:has(> .fsAway){grid-template-columns:1fr!important}
+  .fsMoreBtn{position:fixed;left:10px;bottom:10px;z-index:60;padding:8px 14px;min-height:40px;display:none;
+    border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--ink);
+    font:600 .9rem/1 var(--f-body);box-shadow:0 2px 10px rgba(0,0,0,.14);cursor:pointer}
+  .fsMoreBtn[aria-pressed="true"]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+  .fsDrawer{position:fixed;top:0;right:0;bottom:0;width:min(600px,48vw);overflow:auto;z-index:59;background:var(--bg);
+    box-shadow:-6px 0 24px rgba(0,0,0,.22);padding:52px 14px 80px;display:flex;flex-direction:column;gap:10px}
+  .fsDrawer .fsDrawerX{position:absolute;top:8px;right:10px;min-height:38px}
+  .fsDrawer>*{flex:none;max-width:100%}
+  .fsDrawer [class*=grid],.fsDrawer .cards{grid-template-columns:1fr!important;display:grid}
+  @media print{.fsMoreBtn,.fsDrawer{display:none!important}}
   .stepbar{position:fixed;right:10px;bottom:58px;z-index:60;display:flex;gap:6px;align-items:center}
   .stepbar button{padding:8px 12px;min-height:40px;border:1px solid var(--line);border-radius:999px;
     background:var(--panel);color:var(--ink);font-size:.84rem;font-weight:500;box-shadow:0 2px 10px rgba(0,0,0,.14);cursor:pointer;opacity:.62}
@@ -216,6 +232,19 @@ header .foldbtn{display:none}
     if (cv._fsTop == null) cv._fsTop = cv.getBoundingClientRect().top;
     return Math.max(maxH, Math.floor(innerHeight - cv._fsTop - 14));
   };
+  /* 按 ⛶ 時要全螢幕哪一塊：.pm ＞ 整個實驗台 section.bench ＞ 畫布所在的面板。
+     頁面可以在面板加 data-fspanel，表示「只要這塊」（自己處理全螢幕版面的頁面用） */
+  function fsTarget(cv) {
+    const own = cv.closest('[data-fspanel]'), pm = cv.closest('.pm');
+    if (pm) return pm;
+    const b = !own && cv.closest('section.bench');
+    if (b) {   // 只有實驗台的「主圖」才整台全螢幕；旁邊的小圖只放大那一塊（其他東西在抽屜裡）
+      const big = el => [...el.querySelectorAll('canvas,svg')].some(c => c.getBoundingClientRect().width > 120 && !c.closest('button,.seg,.chip'));
+      const main = [...b.children].find(el => !el.hidden && big(el));
+      if (!main || main.contains(cv)) return b;
+    }
+    return own || cv.closest('.panel');
+  }
   function fsBtns() {
     if (embedded || !document.fullscreenEnabled) return;
     const add = () => {
@@ -224,7 +253,6 @@ header .foldbtn{display:none}
         const box = cv.closest('.cbox') || cv.parentElement;
         if (!box || box.querySelector(':scope > .fsbtn')) return;
         if (cv.clientWidth && cv.clientWidth < 180) return;
-        const panel = cv.closest('.pm') || cv.closest('.panel') || box;   // .pm＝控制列和畫布分在兩個面板的頁面，整組一起全螢幕，控制項才調得到
         box.classList.add('fsbox');
         const b = document.createElement('button');
         b.type = 'button'; b.className = 'fsbtn'; b.textContent = '⛶';
@@ -232,7 +260,7 @@ header .foldbtn{display:none}
         b.addEventListener('click', e => {
           e.preventDefault(); e.stopPropagation();
           if (document.fullscreenElement) document.exitFullscreen();
-          else panel.requestFullscreen && panel.requestFullscreen().catch(() => {});
+          else { window.__fsCv = cv; const panel = fsTarget(cv) || box; panel.requestFullscreen && panel.requestFullscreen().catch(() => {}); }
         });
         box.appendChild(b);
       });
@@ -252,21 +280,22 @@ header .foldbtn{display:none}
         if (r.width < 180 || r.bottom < 0 || r.top > innerHeight) return;
         const vis = Math.min(r.bottom, innerHeight) - Math.max(r.top, 0);
         const a = r.width * Math.max(0, vis); if (a > ba) { ba = a; best = el; } });
+      window.__fsBig = best;
       if (!best) return null;
       // 較早做的五個頁面（透鏡、針孔、橫波…）畫布不在面板裡，控制項散在頁面各處，
       // 所以改成整頁進全螢幕（標題與說明收起來），不然全螢幕裡沒有東西可以調
       const pg = location.pathname.replace(/index\.html$/, '').split('/').filter(Boolean).pop();
       if (['lens', 'pinhole', 'wave', 'wavetype', 'ripple'].includes(pg) && !best.closest('.panel')) return document.querySelector('.wrap');
-      return best.closest('.pm') || best.closest('.panel') || best.closest('.cbox') || best; };
+      return fsTarget(best) || best.closest('.cbox') || best; };
     fx.addEventListener('click', () => {
       if (document.fullscreenElement) { document.exitFullscreen(); return; }
-      const el = biggest(); if (el && el.requestFullscreen) el.requestFullscreen(); });
+      const el = biggest(); window.__fsCv = window.__fsBig || null; if (el && el.requestFullscreen) el.requestFullscreen(); });
     document.addEventListener('fullscreenchange', () => {
       fx.textContent = document.fullscreenElement ? '⛶ 離開全螢幕' : '⛶ 全螢幕'; });
     // ---- 全螢幕裡的雙指縮放／平移（瀏覽器在全螢幕時會鎖住原生 pinch-zoom，只能自己來）----
     const Z = { s: 1, tx: 0, ty: 0, wrap: null, pts: new Map(), d0: 0, s0: 1, mx: 0, my: 0, tx0: 0, ty0: 0 };
     window.__fsZoom = Z;                                   // 手寫層要用同一組變換才會對齊
-    const SKIP = '.stepbar,.touchbtn,.fsfix,.fsz11,.fabtog,#inkCv,#inkGo,#inkBar';
+    const SKIP = '.stepbar,.touchbtn,.fsfix,.fsz11,.fabtog,.fsMoreBtn,.fsDrawer,#inkCv,#inkGo,#inkBar';
     Z.ix = 0; Z.iy = 0; Z.is = 1;                          // 墨水層上一次「真的重畫」時的變換
     let zq = 0;
     function zApply(now) {                                 // now=true：立刻套用（手勢結束、重設）
@@ -352,9 +381,63 @@ header .foldbtn{display:none}
     z11.title = '回到原來的大小'; z11.addEventListener('click', zReset);
     document.body.appendChild(z11);
 
+    /* 全螢幕時只留「控制列＋按下 ⛶ 的那張圖＋狀態列」，其他面板（別的圖、算式、表格、題目）收進右邊抽屜：
+       動畫才夠大，而且同一個實驗台的所有控制項都還在（抽屜一按就出來） */
+    const moreBtn = document.createElement('button');
+    moreBtn.className = 'fsMoreBtn'; moreBtn.type = 'button';
+    moreBtn.setAttribute('aria-pressed', 'false');
+    document.body.appendChild(moreBtn);
+    const DR = { el: null, moved: [], blocks: [] };
+    function drawerClose() {
+      DR.moved.forEach(([m, b, away]) => { m.replaceWith(b); if (away) b.classList.add('fsAway'); }); DR.moved = [];
+      if (DR.el) { DR.el.remove(); DR.el = null; }
+      moreBtn.setAttribute('aria-pressed', 'false');
+      window.__fsSolve && window.__fsSolve(); dispatchEvent(new Event('resize'));
+    }
+    function drawerOpen() {
+      const fe = document.fullscreenElement; if (!fe || !DR.blocks.length) return;
+      const d = document.createElement('div'); d.className = 'fsDrawer';
+      const x = document.createElement('button'); x.type = 'button'; x.className = 'btn fsDrawerX'; x.textContent = '✕ 收起';
+      x.addEventListener('click', drawerClose); d.appendChild(x);
+      DR.blocks.forEach(b => { const away = b.classList.contains('fsAway'); b.classList.remove('fsAway');
+        const m = document.createComment('fsdrawer'); b.before(m); d.appendChild(b); DR.moved.push([m, b, away]); });
+      fe.appendChild(d); DR.el = d; moreBtn.setAttribute('aria-pressed', 'true');
+      [0, 80].forEach(t => setTimeout(() => dispatchEvent(new Event('resize')), t));
+    }
+    moreBtn.addEventListener('click', () => DR.el ? drawerClose() : drawerOpen());
+    const shown = el => !el.hidden && el.getClientRects().length > 0;
+    const bigPic = el => [...el.querySelectorAll('canvas,svg')].some(c => c.getBoundingClientRect().width > 120 && !c.closest('button,.seg,.chip'));
+    const hasCtl = el => !!el.querySelector('input,select,textarea,.seg,.btn,.slider,.tog,.chip');
+    function drawerSetup(fe) {
+      DR.blocks = [];
+      document.querySelectorAll('.fsAway').forEach(e => e.classList.remove('fsAway'));
+      const cv = window.__fsCv && fe.contains(window.__fsCv) ? window.__fsCv : null;
+      if (fe.matches('section.bench')) {
+        const kids = el => [...el.children].filter(c => !c.matches(SKIP) && shown(c));
+        const list = Z.wrap ? kids(Z.wrap) : kids(fe);
+        let mi = list.findIndex(el => cv ? el.contains(cv) : bigPic(el)); if (mi < 0) mi = list.length;
+        const toolOnly = el => (el.matches('.toolbar') || !!el.querySelector(':scope > .toolbar, :scope > .slider')) && !el.querySelector('h2,h3,ul,ol,table,dl,.kv,select');
+        list.forEach((el, i) => {
+          if (i === mi || el.matches('.verdict') || el.closest('[data-fskeep]') || el.querySelector('[data-fskeep]')) return;   // 主圖、狀態列
+          if (i < mi ? hasCtl(el) && !bigPic(el) : toolOnly(el)) return;    // 主圖上面的控制列；下面只留單純的工具列
+          el.classList.add('fsAway'); DR.blocks.push(el);
+        });
+      } else {
+        const host = fe.parentElement && (fe.parentElement.closest('section.bench, div.pane') || document.querySelector('.wrap'));
+        const walk = el => [...el.children].forEach(c => {
+          if (c === fe || c.matches(SKIP + ',header,.notes,.optnav,footer,script,.fsDrawer') || !shown(c)) return;
+          if (c.contains(fe)) walk(c); else if (hasCtl(c)) DR.blocks.push(c); });
+        if (host) walk(host);
+      }
+      moreBtn.textContent = `⚙ 其他圖表與設定（${DR.blocks.length}）`;
+      moreBtn.style.display = DR.blocks.length ? 'block' : 'none';
+    }
     document.addEventListener('fullscreenchange', () => {
       const fe = document.fullscreenElement;
+      if (DR.el) drawerClose();
       if (fe) zWrap(fe); else zUnwrap();
+      if (fe) drawerSetup(fe); else moreBtn.style.display = 'none';
+      if (!fe) document.querySelectorAll('.fsAway').forEach(e => e.classList.remove('fsAway'));
       document.querySelectorAll('canvas').forEach(c => { c._fsTop = null; c._fh = 0; });
       // 沒有用共用 fit() 的頁面（畫布高度寫在 CSS 裡）：全螢幕時也讓它長高一點
       if (fe) {
@@ -370,7 +453,7 @@ header .foldbtn{display:none}
       }
       // 全螢幕時只有該元素的子孫會顯示，所以把浮動按鈕搬進去
       const host = fe || document.body;
-      document.querySelectorAll('.stepbar,.touchbtn,.fsfix,.fsz11,.fabtog,#inkCv,#inkGo,#inkBar').forEach(el => host.appendChild(el));
+      document.querySelectorAll('.stepbar,.touchbtn,.fsfix,.fsz11,.fabtog,.fsMoreBtn,#inkCv,#inkGo,#inkBar').forEach(el => host.appendChild(el));
       FS.k = 1; FS.prev = 0;
       [0, 60].forEach(d => setTimeout(() => dispatchEvent(new Event('resize')), d));
       setTimeout(() => fsSolve(0), 200);

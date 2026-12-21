@@ -1451,7 +1451,7 @@ function noteSwap(to){const host=$('ntHost'),sp=$('b-sp');
   $('ntPrev').onclick=()=>step(-1);$('ntNext').onclick=()=>step(1);}
 SIZE.note=()=>SIZE.sp();DRAW.note=()=>DRAW.sp();TICK.note=dt=>TICK.sp(dt);UI.note=()=>{edPanel();spUI();noteUI();};
 
-{const ed=$('cvSp').closest('.panel');ed.id='spEd';const tb=document.createElement('button');tb.className='btn tbTog';tb.textContent='🛠 顯示工具列';ed.prepend(tb);
+{const ed=$('cvSp').closest('.panel');ed.id='spEd';ed.dataset.fspanel='1';const tb=document.createElement('button');tb.className='btn tbTog';tb.textContent='🛠 顯示工具列';ed.prepend(tb);
   const re=()=>{tb.textContent=ed.classList.contains('tbOpen')?'🛠 收起工具列':'🛠 顯示工具列';requestAnimationFrame(()=>{if(window.__fsSolve)window.__fsSolve();dispatchEvent(new Event('resize'));[60,250,500].forEach(t=>setTimeout(()=>{SIZE[bench]&&SIZE[bench]();if(bench==='sp'||bench==='note')edFit();kick();},t));});};
   tb.addEventListener('click',()=>{ed.classList.toggle('tbOpen');re();});document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)ed.classList.remove('tbOpen');re();});}
 setBench((location.hash||'#flow').slice(1),true);
