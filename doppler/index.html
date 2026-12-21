@@ -167,7 +167,7 @@ dl.fk dd small{font-family:var(--f-body);font-weight:400;color:var(--muted);marg
     </div>
     <div class="canvas-box">
       <canvas id="stage" aria-label="聲源與觀察者的波前動畫"></canvas>
-      <div class="hint" id="hint">可直接拖曳聲源或觀察者改變位置（上下拖可偏離同一直線）</div>
+      <div class="hint" id="hint">可直接拖曳聲源或觀察者改變位置（上下拖可偏離同一直線）；拖的時候時間暫停、速率維持原本的，放開後繼續</div>
     </div>
   </section>
 
@@ -447,7 +447,6 @@ const circPos = th => ({x: S.circ.cx + S.circ.R*Math.cos(th), y: S.circ.cy - S.c
 const circVel = th => ({vx: -S.src.v*Math.sin(th), vy: -S.src.v*Math.cos(th)}); // m/s，畫面 y 向下
 
 function vel(o){
-  if (o === S.drag) return {vx:o.dvx||0, vy:o.dvy||0};
   if (o === S.src && S.mode === 'circle') return circVel(S.circ.th);
   return {vx:o.v||0, vy:0};
 }
@@ -542,7 +541,7 @@ function updateModeUI(){
   $('#legP').textContent = c ? 'P 聽到' : '觀察者聽到 f′';
   $('#fTitle').textContent = c ? 'P 點聽到的頻率 f′' : '觀察者聽到的頻率 f′';
   $('#l-q-lab').hidden = !c; $('#qdt').hidden = !c; $('#qdd').hidden = !c; $('#legQ').hidden = !c;
-  $('#hint').textContent = c ? '可沿軌道拖曳聲源（拖動快慢就是速率）；也可拖曳 P、Q 改變位置' : '可直接拖曳聲源或觀察者改變位置（上下拖可偏離同一直線）';
+  $('#hint').textContent = c ? '可沿軌道拖曳聲源（拖動快慢就是速率）；也可拖曳 P、Q 改變位置' : '可直接拖曳聲源或觀察者改變位置（上下拖可偏離同一直線）；拖的時候時間暫停、速率維持原本的，放開後繼續';
 }
 function applyPreset(p){
   setMode(p.mode || 'linear');
@@ -702,9 +701,7 @@ function hit(p){
 }
 cv.addEventListener('pointerdown', e => {
   const o = hit(toWorld(e)); if (!o) return;
-  S.drag = o; o.v = 0;
-  if ('astate' in o) o.astate = o.a > 0 ? 'held' : 'off';
-  o.dvx = 0; o.dvy = 0; o.lastMove = performance.now();
+  S.drag = o; o.lastMove = performance.now();   // 拖曳時時間凍結，速率維持原本的
   cv.setPointerCapture(e.pointerId); cv.style.cursor='grabbing'; unmark(); syncSliders();
 });
 cv.addEventListener('pointermove', e => {
@@ -716,18 +713,22 @@ cv.addEventListener('pointermove', e => {
       S.circ.th = Math.atan2(-(p.y - S.circ.cy)*WH, p.x - S.circ.cx);
       const cp = circPos(S.circ.th); nx = cp.x; ny = cp.y;
     }
-    if (dt > 0.001){
-      // 拖曳速度換算成 m/s
-      let vx = (nx - o.x)/K/(dt*S.ts), vy = (ny - o.y)*WH/K/(dt*S.ts);
-      const m = Math.hypot(vx, vy); if (m > 300){ vx *= 300/m; vy *= 300/m; }
-      const a = Math.min(1, dt/0.08);
-      o.dvx += (vx - o.dvx)*a; o.dvy += (vy - o.dvy)*a;
-    }
     o.x = nx; o.y = ny; o.lastMove = now;
+    if (o === S.src) rebuildWaves();
   }
   else cv.style.cursor = hit(p) ? 'grab' : 'default';
 });
-const endDrag = () => { S.drag = null; cv.style.cursor='default'; };
+const endDrag = () => { if (S.drag === S.src) rebuildWaves(); S.drag = null; cv.style.cursor='default'; };
+/* 拖曳聲源時：假設它一直以現在的速度走過來，重畫波紋（波紋疏密才和速度一致） */
+function rebuildWaves(){
+  const T = Tv(), R = maxR(), out = [];
+  for (let te = S.nextEmit - T; CW*(S.t - te) <= R && out.length < 400; te -= T){
+    const back = S.t - te;
+    if (S.mode === 'circle'){ const th = S.circ.th - circOmega()*back, p = circPos(th), v = circVel(th); out.push({t:te, x:p.x, y:p.y, vx:v.vx, vy:v.vy}); }
+    else { const v = S.src.v||0; out.push({t:te, x:S.src.x - v*K*back, y:S.src.y, vx:v, vy:0}); }
+  }
+  S.waves = out.reverse();
+}
 cv.addEventListener('pointerup', endDrag); cv.addEventListener('pointercancel', endDrag);
 
 /* ---------- 物理 ---------- */
@@ -765,7 +766,7 @@ function step(dt){
   const T = Tv();
   while (S.nextEmit <= S.t){
     const back = S.t - S.nextEmit;
-    if (S.mode === 'circle' && S.drag !== S.src){
+    if (S.mode === 'circle'){
       const th = S.circ.th - circOmega()*back, p = circPos(th), v = circVel(th);
       S.waves.push({t:S.nextEmit, x:p.x, y:p.y, vx:v.vx, vy:v.vy});
     } else {
@@ -895,8 +896,9 @@ function vArrowG(g, x1, y1, x2, y2, col, w){
 }
 /* 標籤：避開已放的標籤，超出畫面就推回來 */
 function vTag(g, x, y, txt, col, P, Wd, Hd, dir){
-  g.font = '700 14px "Noto Sans TC", sans-serif';
-  const w = g.measureText(txt).width + 14, h = 23;
+  const fz = Wd > 1400 ? 17 : 14;
+  g.font = `700 ${fz}px "Noto Sans TC", sans-serif`;
+  const w = g.measureText(txt).width + 14, h = fz + 9;
   if (dir){ const e = Math.abs(dir[0])*w/2 + Math.abs(dir[1])*h/2 + 10; x += dir[0]*e; y += dir[1]*e; }
   let cx = x, cy = y;
   const fitIn = () => { cx = Math.min(Wd - w/2 - 4, Math.max(w/2 + 4, cx)); cy = Math.min(Hd - h/2 - 4, Math.max(h/2 + 4, cy)); };
@@ -922,14 +924,39 @@ function decompose(g, px, py, vx, vy, ux, uy, o, P, Wd, Hd){
     if (Math.abs(vp) > 0.5) vArrowG(g, px, py, ax, ay, o.col, 5.5);
     if (o.total) vArrowG(g, px, py, tx, ty, o.vcol, 4);
   }
-  const word = Math.abs(vp) < 0.5 ? '' : ((vp > 0) === o.toward ? '（接近）' : '（遠離）');
-  if (o.quiet && sp < 0.5) return vp;
-  // 標籤放在箭頭尖端的外側；分量太短時，沿連線的放在連線方向、垂直的放在垂直方向
-  const dA = Math.abs(vp) > 0.5 ? [Math.sign(vp)*ux, Math.sign(vp)*uy] : [ux, uy];
-  const dB = vq > 0.5 ? [qx/vq, qy/vq] : [-uy, ux];
-  vTag(g, ax, ay, `${o.who}沿連線 ${Math.abs(vp).toFixed(1)} m/s${word}`, o.col, P, Wd, Hd, dA);
-  if (o.perp !== false) vTag(g, bx, by, `${o.who}垂直連線 ${vq.toFixed(1)} m/s`, PERP_COL, P, Wd, Hd, dB);
+  const near = Math.abs(vp) < 0.5 ? '' : ((vp > 0) === o.toward ? '接近' : '遠離');
+  if (o.rows) o.rows.push({who:o.who, col:o.col, vp:Math.abs(vp), vq, near, still: sp < 0.5});
+  if (sp < 0.5) return vp;
+  // 箭頭旁只放短標籤；完整說明在角落的表格
+  const tagN = o.tag ? o.tag + ' ' : '';
+  if (Math.abs(vp) > 0.5) vTag(g, ax, ay, `${tagN}∥ ${Math.abs(vp).toFixed(1)}`, o.col, P, Wd, Hd, [Math.sign(vp)*ux, Math.sign(vp)*uy]);
+  if (vq > 0.5) vTag(g, bx, by, `${tagN}⊥ ${vq.toFixed(1)}`, PERP_COL, P, Wd, Hd, [qx/vq, qy/vq]);
   return vp;
+}
+/* 角落表格：放在離重要物件最遠的角落 */
+function vTable(g, rows, extra, obs, Wd, Hd){
+  if (!rows.length && !extra) return;
+  const fs = Wd > 1100 ? 16 : 14, lh = fs + 9;
+  g.font = `700 ${fs}px "Noto Sans TC", sans-serif`;
+  const lines = [];
+  for (const r of rows){
+    if (r.still){ lines.push([r.col, `${r.who}靜止`]); continue; }
+    lines.push([r.col, `${r.who}∥ 沿連線 ${r.vp.toFixed(1)} m/s${r.near ? '（' + r.near + '）' : ''}`]);
+    lines.push([PERP_COL, `${r.who}⊥ 垂直連線 ${r.vq.toFixed(1)} m/s（不影響頻率）`]);
+  }
+  if (extra) lines.push(extra);
+  const w = Math.max(...lines.map(l => g.measureText(l[1]).width)) + 24, h = lines.length*lh + 12;
+  const cands = [[10, 34], [Wd - w - 10, 70], [10, Hd - h - 40], [Wd - w - 10, Hd - h - 70]];
+  let best = cands[0], bs = 1e9;
+  for (const [x0, y0] of cands){
+    let sc0 = 0; for (const [ox, oy, bw = 0, bh = 0] of obs) if (ox + bw/2 > x0 - 20 && ox - bw/2 < x0 + w + 20 && oy + bh/2 > y0 - 20 && oy - bh/2 < y0 + h + 20) sc0 += bw ? 2 : 3;
+    if (sc0 < bs){ bs = sc0; best = [x0, y0]; }
+  }
+  const [x0, y0] = best;
+  g.globalAlpha = .93; g.fillStyle = C.panel; g.strokeStyle = C.line; g.lineWidth = 1.2;
+  g.beginPath(); g.roundRect ? g.roundRect(x0, y0, w, h, 8) : g.rect(x0, y0, w, h); g.fill(); g.globalAlpha = 1; g.stroke();
+  g.textAlign = 'left'; g.textBaseline = 'middle';
+  lines.forEach(([c, t], i) => { g.fillStyle = c; g.fillText(t, x0 + 12, y0 + 6 + lh*(i + .5)); });
 }
 function losLine(g, x1, y1, x2, y2, col){
   g.save(); g.strokeStyle = col; g.globalAlpha = .7; g.lineWidth = 2; g.setLineDash([9,6]);
@@ -940,20 +967,22 @@ function drawLos(sx, sy, ox, oy){
   const circle = S.mode === 'circle', sv = vel(S.src), P = [[ox, oy+8, 46, 56], [sx, sy, 34, 34]];
   if (circle) P.push([S.q.x*sc, S.q.y*H+8, 40, 50]);
   const tg = circle ? (S.losTgt === 'both' ? [['P', S.obs, C.obs], ['Q', S.q, C.q]] : S.losTgt === 'Q' ? [['Q', S.q, C.q]] : [['P', S.obs, C.obs]]) : [['', S.obs, C.obs]];
-  let first = true;
+  let first = true; const rows = []; let extra = null; const obsPts = [[ox, oy], [sx, sy]];
+  if (circle) obsPts.push([S.q.x*sc, S.q.y*H]);
   for (const [nm, ob, col] of tg){
     const px = ob.x*sc, py = ob.y*H, dx = px - sx, dy = py - sy, d = Math.hypot(dx, dy); if (d < 30) continue;
     const ux = dx/d, uy = dy/d;
     losLine(ctx, sx, sy, px, py, col);
-    const vs = decompose(ctx, sx, sy, sv.vx, sv.vy, ux, uy, {k:KV(), col, vcol:C.src, total:first, who: circle ? `對 ${nm}：` : '聲源', toward:true}, P, W, H);
+    const vs = decompose(ctx, sx, sy, sv.vx, sv.vy, ux, uy, {k:KV(), col, vcol:C.src, total:first, who: circle ? `聲源對 ${nm}：` : '聲源：', tag: circle && tg.length > 1 ? nm : '', toward:true, rows}, P, W, H);
     first = false;
     if (!circle){
       const ov = vel(S.obs);
-      const vo = decompose(ctx, px, py, ov.vx||0, ov.vy||0, -ux, -uy, {k:KV(), col, vcol:C.obs, total:true, who:'觀察者', toward:true, quiet:true}, P, W, H);
-      const rel = vs + vo, nx = -uy, ny = ux;
-      vTag(ctx, (sx+px)/2 + nx*26, (sy+py)/2 + ny*26, `相對速度（沿連線）${Math.abs(rel).toFixed(1)} m/s ${Math.abs(rel) < 0.5 ? '' : rel > 0 ? '互相接近' : '互相遠離'}`, C.ink, P, W, H);
+      const vo = decompose(ctx, px, py, ov.vx||0, ov.vy||0, -ux, -uy, {k:KV(), col:C.obs, vcol:C.obs, total:true, who:'觀察者：', toward:true, rows}, P, W, H);
+      const rel = vs + vo;
+      extra = [C.ink, `相對速度（沿連線）${Math.abs(rel).toFixed(1)} m/s${Math.abs(rel) < 0.5 ? '' : rel > 0 ? '，互相接近' : '，互相遠離'}`];
     }
   }
+  vTable(ctx, rows, extra, obsPts.concat(P), W, H);
 }
 function draw(){
   ctx.setTransform(dpr,0,0,dpr,0,0);
@@ -1124,13 +1153,12 @@ function updateReadout(){
 let last = performance.now(), lastUI = 0, lastHist = 0;
 function frame(now){
   const realDt = Math.min(0.05, (now - last)/1000); last = now;
-  if (S.running){
+  if (S.running && !S.drag){
     step(realDt * S.ts);
     S.flash = Math.max(0, S.flash - realDt*4);
   }
-  if (S.drag && now - (S.drag.lastMove||0) > 60){ S.drag.dvx *= 0.8; S.drag.dvy *= 0.8; } // 手停下來就減速
   computeHeard();
-  if (S.running && now - lastHist > 50){
+  if (S.running && !S.drag && now - lastHist > 50){
     S.hist.push({st: S.t, f: S.heard ? S.heard.f : null, fq: S.heardQ ? S.heardQ.f : null}); lastHist = now;
     while (S.hist.length && S.t - S.hist[0].st > 12.5) S.hist.shift();
   }
@@ -1188,7 +1216,7 @@ function arrow(x, a, b, c, d, col, w=2.2){
 }
 function dot(x, px, py, r, col, label, lc){
   x.fillStyle = col; x.beginPath(); x.arc(px, py, r, 0, 7); x.fill();
-  if (label){ x.fillStyle = lc || col; x.font = '700 14px "Noto Sans TC",sans-serif'; x.textAlign = 'center'; x.textBaseline = 'top'; x.fillText(label, px, py + r + 3); }
+  if (label){ x.fillStyle = lc || col; x.font = (x.canvas.clientWidth > 1400 ? '700 18px' : '700 14px') + ' "Noto Sans TC",sans-serif'; x.textAlign = 'center'; x.textBaseline = 'top'; x.fillText(label, px, py + r + 3); }
 }
 const fmt = (n, d=0) => n.toFixed(d);
 function exChips(box, list, exBox, apply){
@@ -1219,8 +1247,9 @@ function vArrowG(g, x1, y1, x2, y2, col, w){
 }
 /* 標籤：避開已放的標籤，超出畫面就推回來 */
 function vTag(g, x, y, txt, col, P, Wd, Hd, dir){
-  g.font = '700 14px "Noto Sans TC", sans-serif';
-  const w = g.measureText(txt).width + 14, h = 23;
+  const fz = Wd > 1400 ? 17 : 14;
+  g.font = `700 ${fz}px "Noto Sans TC", sans-serif`;
+  const w = g.measureText(txt).width + 14, h = fz + 9;
   if (dir){ const e = Math.abs(dir[0])*w/2 + Math.abs(dir[1])*h/2 + 10; x += dir[0]*e; y += dir[1]*e; }
   let cx = x, cy = y;
   const fitIn = () => { cx = Math.min(Wd - w/2 - 4, Math.max(w/2 + 4, cx)); cy = Math.min(Hd - h/2 - 4, Math.max(h/2 + 4, cy)); };
@@ -1246,14 +1275,39 @@ function decompose(g, px, py, vx, vy, ux, uy, o, P, Wd, Hd){
     if (Math.abs(vp) > 0.5) vArrowG(g, px, py, ax, ay, o.col, 5.5);
     if (o.total) vArrowG(g, px, py, tx, ty, o.vcol, 4);
   }
-  const word = Math.abs(vp) < 0.5 ? '' : ((vp > 0) === o.toward ? '（接近）' : '（遠離）');
-  if (o.quiet && sp < 0.5) return vp;
-  // 標籤放在箭頭尖端的外側；分量太短時，沿連線的放在連線方向、垂直的放在垂直方向
-  const dA = Math.abs(vp) > 0.5 ? [Math.sign(vp)*ux, Math.sign(vp)*uy] : [ux, uy];
-  const dB = vq > 0.5 ? [qx/vq, qy/vq] : [-uy, ux];
-  vTag(g, ax, ay, `${o.who}沿連線 ${Math.abs(vp).toFixed(1)} m/s${word}`, o.col, P, Wd, Hd, dA);
-  if (o.perp !== false) vTag(g, bx, by, `${o.who}垂直連線 ${vq.toFixed(1)} m/s`, PERP_COL, P, Wd, Hd, dB);
+  const near = Math.abs(vp) < 0.5 ? '' : ((vp > 0) === o.toward ? '接近' : '遠離');
+  if (o.rows) o.rows.push({who:o.who, col:o.col, vp:Math.abs(vp), vq, near, still: sp < 0.5});
+  if (sp < 0.5) return vp;
+  // 箭頭旁只放短標籤；完整說明在角落的表格
+  const tagN = o.tag ? o.tag + ' ' : '';
+  if (Math.abs(vp) > 0.5) vTag(g, ax, ay, `${tagN}∥ ${Math.abs(vp).toFixed(1)}`, o.col, P, Wd, Hd, [Math.sign(vp)*ux, Math.sign(vp)*uy]);
+  if (vq > 0.5) vTag(g, bx, by, `${tagN}⊥ ${vq.toFixed(1)}`, PERP_COL, P, Wd, Hd, [qx/vq, qy/vq]);
   return vp;
+}
+/* 角落表格：放在離重要物件最遠的角落 */
+function vTable(g, rows, extra, obs, Wd, Hd){
+  if (!rows.length && !extra) return;
+  const fs = Wd > 1100 ? 16 : 14, lh = fs + 9;
+  g.font = `700 ${fs}px "Noto Sans TC", sans-serif`;
+  const lines = [];
+  for (const r of rows){
+    if (r.still){ lines.push([r.col, `${r.who}靜止`]); continue; }
+    lines.push([r.col, `${r.who}∥ 沿連線 ${r.vp.toFixed(1)} m/s${r.near ? '（' + r.near + '）' : ''}`]);
+    lines.push([PERP_COL, `${r.who}⊥ 垂直連線 ${r.vq.toFixed(1)} m/s（不影響頻率）`]);
+  }
+  if (extra) lines.push(extra);
+  const w = Math.max(...lines.map(l => g.measureText(l[1]).width)) + 24, h = lines.length*lh + 12;
+  const cands = [[10, 34], [Wd - w - 10, 70], [10, Hd - h - 40], [Wd - w - 10, Hd - h - 70]];
+  let best = cands[0], bs = 1e9;
+  for (const [x0, y0] of cands){
+    let sc0 = 0; for (const [ox, oy, bw = 0, bh = 0] of obs) if (ox + bw/2 > x0 - 20 && ox - bw/2 < x0 + w + 20 && oy + bh/2 > y0 - 20 && oy - bh/2 < y0 + h + 20) sc0 += bw ? 2 : 3;
+    if (sc0 < bs){ bs = sc0; best = [x0, y0]; }
+  }
+  const [x0, y0] = best;
+  g.globalAlpha = .93; g.fillStyle = C.panel; g.strokeStyle = C.line; g.lineWidth = 1.2;
+  g.beginPath(); g.roundRect ? g.roundRect(x0, y0, w, h, 8) : g.rect(x0, y0, w, h); g.fill(); g.globalAlpha = 1; g.stroke();
+  g.textAlign = 'left'; g.textBaseline = 'middle';
+  lines.forEach(([c, t], i) => { g.fillStyle = c; g.fillText(t, x0 + 12, y0 + 6 + lh*(i + .5)); });
 }
 function losLine(g, x1, y1, x2, y2, col){
   g.save(); g.strokeStyle = col; g.globalAlpha = .7; g.lineWidth = 2; g.setLineDash([9,6]);
@@ -1367,6 +1421,31 @@ $('#ftPlay').onclick = () => { const [a,b] = ftRange(); if (!FT.playing && FT.t 
 $('#ftReset').onclick = () => { ftSetT(ftRange()[0]); ftDraw(); };
 $('#ftT').addEventListener('input', e => { const [a,b] = ftRange(); ftPlay(false); ftSetT(a + (b-a)*e.target.value/1000); ftDraw(); });
 
+/* 拖聲源＝拖時間（等速運動，位置和時間一對一，速率不變） */
+(() => {
+  const cv = $('#ftScene'); let dragging = false;
+  cv.style.touchAction = 'none';
+  const wp = e => { const r = cv.getBoundingClientRect(), m = FT._m; if (!m) return null; return {x:(e.clientX - r.left - m.ox)/m.k, y:(m.oy - (e.clientY - r.top))/m.k}; };
+  /* 按在聲源附近，或直接按在軌道上（鐵軌、圓周）都可以拖 */
+  const near = p => { const s = ftSrc(FT.t), m = FT._m; if (Math.hypot(s.x - p.x, s.y - p.y)*m.k < 60) return true;
+    if (FT.mode === 'train') return Math.abs(p.y)*m.k < 30;
+    if (FT.mode === 'circle') return Math.abs(Math.hypot(p.x, p.y) - FT.circ.R)*m.k < 30;
+    return Math.abs(p.y)*m.k < 30; };
+  const toT = p => {
+    const [a, b] = ftRange();
+    if (FT.mode === 'train') return 3 + p.x/FT.train.v;
+    if (FT.mode === 'burst') return p.x/FT.burst.v;
+    const c = FT.circ, w = c.v/c.R, th = Math.atan2(p.y, p.x), th1 = ftSrc(FT.t).th;
+    let d = th - th1; d -= 2*Math.PI*Math.round(d/(2*Math.PI));
+    let t = FT.t + d/w; const T = 2*Math.PI/w;
+    while (t < a) t += T; while (t > b) t -= T; return t;
+  };
+  cv.addEventListener('pointerdown', e => { const p = wp(e); if (!p || !near(p)) return; dragging = true; ftPlay(false); cv.setPointerCapture(e.pointerId); cv.style.cursor = 'grabbing'; });
+  cv.addEventListener('pointermove', e => { const p = wp(e); if (!p) return;
+    if (dragging){ ftSetT(toT(p)); ftDraw(); } else cv.style.cursor = near(p) ? 'grab' : 'default'; });
+  const end = () => { dragging = false; cv.style.cursor = 'default'; };
+  cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
+})();
 function ftLabel(L){ return FT.mode === 'train' && FT.xyz ? L.xyz : L.name; }
 
 function ftDraw(){
@@ -1387,6 +1466,7 @@ function drawFtScene(){
   const k = Math.min((w-40)/(xmax-xmin), (h-40)/(ymax-ymin));
   const ox = w/2 - k*(xmin+xmax)/2, oy = h/2 + k*(ymin+ymax)/2;
   const X = v => ox + v*k, Y = v => oy - v*k;
+  FT._m = {ox, oy, k};
 
   // 波前
   x.save(); x.beginPath(); x.rect(0,0,w,h); x.clip();
@@ -1430,7 +1510,7 @@ function drawFtScene(){
     x.setLineDash([4,4]); x.strokeStyle = C.muted; x.lineWidth = 1;
     x.beginPath(); x.moveTo(X(-c.R), Y(0)); x.lineTo(X(c.kQ*c.R), Y(0)); x.stroke(); x.setLineDash([]);
     const labs = c.labels || LAB_DEF;
-    x.font = '700 14px "Noto Sans TC",sans-serif'; x.fillStyle = C.ink; x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.font = (w > 1400 ? '700 20px' : '700 14px') + ' "Noto Sans TC",sans-serif'; x.fillStyle = C.ink; x.textAlign = 'center'; x.textBaseline = 'middle';
     for (const [nm, deg] of labs){ const a = deg*Math.PI/180; dot(x, X(c.R*Math.cos(a)), Y(c.R*Math.sin(a)), 3.5, C.ink);
       x.fillStyle = C.ink; x.fillText(nm, X(c.R*1.16*Math.cos(a)), Y(c.R*1.16*Math.sin(a))); }
     dot(x, X(0), Y(0), 2.5, C.muted);
@@ -1441,13 +1521,13 @@ function drawFtScene(){
         x.strokeStyle = sg < 0 ? C.up : C.down; x.setLineDash([5,4]); x.lineWidth = 1.2;
         x.beginPath(); x.moveTo(X(d), Y(0)); x.lineTo(X(tx), Y(ty)); x.stroke(); x.setLineDash([]);
         dot(x, X(tx), Y(ty), 5, sg < 0 ? C.up : C.down);
-        x.fillStyle = sg < 0 ? C.up : C.down; x.font = '12px "Noto Sans TC",sans-serif';
+        x.fillStyle = sg < 0 ? C.up : C.down; x.font = (w > 1400 ? '16px' : '12px') + ' "Noto Sans TC",sans-serif';
         { const rr = Math.hypot(tx, ty) || 1, lx = X(tx) + tx/rr*34, ly = Y(ty) - ty/rr*24; x.fillText(sg < 0 ? '最高頻在此發出' : '最低頻在此發出', Math.min(w-60, Math.max(60, lx)), Math.min(h-10, Math.max(10, ly))); }
       }
     }
     const s = ftSrc(t);
     dot(x, X(s.x), Y(s.y), 8, C.src);
-    const sp = Math.min(110, 40 + c.v*0.6);
+    const sp = Math.max(Math.min(110, 40 + c.v*0.6), c.R*k*0.55);
     if (!FT.los) vArrowG(x, X(s.x), Y(s.y), X(s.x) + s.vx/c.v*sp, Y(s.y) - s.vy/c.v*sp, C.src, 3.5);
   }
   if (FT.mode === 'burst'){
@@ -1465,7 +1545,8 @@ function drawFtScene(){
   }
 
   // 聽者與視線分速度
-  const TP = Ls.filter(ftVis).map(L => { const p = L.pos(t); return [X(p.x), Y(p.y)+8, 34, 40]; }); let firstTot = true;
+  const TP = Ls.filter(ftVis).map(L => { const p = L.pos(t); return [X(p.x), Y(p.y)+8, 34, 40]; }); let firstTot = true; const FTrows = [];
+  { const s0 = ftSrc(t); TP.push([X(s0.x), Y(s0.y), 30, 30]); }
   for (const L of Ls){
     if (!ftVis(L)) continue;
     const p = L.pos(t);
@@ -1474,8 +1555,8 @@ function drawFtScene(){
       if (hh && FT.mode !== 'burst' && FT.los){
         const s = FT.delay ? hh.s : ftSrc(t), dx = p.x - s.x, dy = p.y - s.y, d = Math.hypot(dx,dy) || 1;
         losLine(x, X(s.x), Y(s.y), X(p.x), Y(p.y), L.col);
-        const sv = FT.mode === 'train' ? FT.train.v : FT.circ.v, sl = Math.min(110, 40 + sv*0.6)/sv;
-        decompose(x, X(s.x), Y(s.y), s.vx, -s.vy, dx/d, -dy/d, {k:sl, col:L.col, vcol:C.src, total: firstTot || FT.delay, who:`對${ftLabel(L)}：`, toward:true}, TP, w, h);
+        const sv = FT.mode === 'train' ? FT.train.v : FT.circ.v, sl = Math.max(Math.min(110, 40 + sv*0.6), FT.mode === 'train' ? h*0.17 : FT.circ.R*k*0.55)/sv;
+        decompose(x, X(s.x), Y(s.y), s.vx, -s.vy, dx/d, -dy/d, {k:sl, col:L.col, vcol:C.src, total: firstTot || FT.delay, who:`聲源對${ftLabel(L)}：`, tag: ftLabel(L).replace(/（.*）/,''), toward:true, rows:FTrows}, TP, w, h);
         firstTot = false;
         if (FT.delay){ dot(x, X(s.x), Y(s.y), 3, L.col); }
       }
@@ -1483,6 +1564,7 @@ function drawFtScene(){
     if (L.ride){ dot(x, X(p.x), Y(p.y), 6, L.col); x.fillStyle = L.col; x.font = '700 13px "Noto Sans TC",sans-serif'; x.textAlign = 'center'; x.textBaseline = 'top'; x.fillText(ftLabel(L), X(p.x), Y(-3)+4); }
     else dot(x, X(p.x), Y(p.y), 7, L.col, ftLabel(L));
   }
+  if (FT.los && FTrows.length) vTable(x, FTrows, null, TP.concat(Ls.filter(ftVis).map(L => { const p = L.pos(t); return [X(p.x), Y(p.y)]; })), w, h);
   // 比例尺
   const sb = niceLen((xmax-xmin)/5);
   x.strokeStyle = C.muted; x.fillStyle = C.muted; x.lineWidth = 1.5;
