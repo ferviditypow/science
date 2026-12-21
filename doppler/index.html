@@ -139,6 +139,12 @@ dl.fk dd small{font-family:var(--f-body);font-weight:400;color:var(--muted);marg
         <input type="radio" name="los" id="los-on" value="on"><label for="los-on">顯示</label>
         <input type="radio" name="los" id="los-off" value="off" checked><label for="los-off">隱藏</label>
       </div>
+      <span id="losTgtW" hidden style="display:contents"><span class="tlabel">連線到</span>
+      <div class="seg" role="radiogroup" aria-label="連線到哪一點">
+        <input type="radio" name="lost" id="lt-p" value="P" checked><label for="lt-p">P</label>
+        <input type="radio" name="lost" id="lt-q" value="Q"><label for="lt-q">Q</label>
+        <input type="radio" name="lost" id="lt-b" value="both"><label for="lt-b">P 和 Q</label>
+      </div></span>
       <span class="spacer"></span>
       <span class="tlabel">聽</span>
       <div class="seg" role="radiogroup" aria-label="播放哪個聲音">
@@ -284,6 +290,12 @@ dl.fk dd small{font-family:var(--f-body);font-weight:400;color:var(--muted);marg
         <label class="tog"><input type="checkbox" id="ftDelay"> 考慮聲音傳到的時間</label>
         <label class="tog" id="ftXYZw"><input type="checkbox" id="ftXYZ"> 曲線只標 X、Y、Z</label>
         <label class="tog" id="ftTanW" hidden><input type="checkbox" id="ftTan" checked> 畫出切線</label>
+        <label class="tog"><input type="checkbox" id="ftWave" checked> 波紋</label>
+        <label class="tog"><input type="checkbox" id="ftLos" checked> 連線上的速度</label>
+        <span class="tlabel" id="ftWhoL" hidden>看</span>
+        <span class="seg" role="group" aria-label="看哪一點" id="ftWho" hidden>
+          <button data-v="P" aria-pressed="false">只看 P</button><button data-v="Q" aria-pressed="false">只看 Q</button><button data-v="both" aria-pressed="true">P 和 Q</button>
+        </span>
       </div>
       <div class="cbox"><canvas id="ftScene" aria-label="俯視圖：聲源與聽者"></canvas></div>
       <div class="toolbar">
@@ -311,7 +323,7 @@ dl.fk dd small{font-family:var(--f-body);font-weight:400;color:var(--muted);marg
           <div class="slider"><span class="tlabel">圓的半徑</span><input type="range" id="buR" min="20" max="200" step="10" value="80"><output id="buRo"></output></div>
         </div>
         <div class="slider"><span class="tlabel">原本頻率 f₀</span><input type="range" id="ftF0" min="200" max="2000" step="50" value="1000"><output id="ftF0o"></output></div>
-        <p class="note">聲速 v = 340 m/s。f′ = f₀ × v ／（v − v<sub>s</sub> cosθ），θ 是聲源速度與「聲源→聽者」連線的夾角，v<sub>s</sub> cosθ 就是聲源朝聽者的分速度（畫面上的小箭頭）。</p>
+        <p class="note">聲速 v = 340 m/s。f′ = f₀ × v ／（v − v<sub>s</sub> cosθ），θ 是聲源速度與「聲源→聽者」連線的夾角，v<sub>s</sub> cosθ 就是聲源沿連線的分速度（畫面上和連線同色的粗箭頭；灰色是垂直連線的分速度，不影響頻率）。</p>
       </section>
       <section class="panel card">
         <h2>現在各人聽到的頻率</h2>
@@ -425,7 +437,7 @@ const S = {
   circ:{cx:300, cy:.5, R:120, th:0},
   waves: [], t: 0, nextEmit: 0, running: true, ts: 1, edge: 'bounce', listen: 'obs',
   flash: 0, heard: null, heardQ: null, hist: [], drag: null,
-  showWaves: true, showLos: false, preset: 'approach', lastPreset: 'approach', timbre: 'siren', prop: 'instant', saved: null
+  showWaves: true, showLos: false, losTgt: 'P', preset: 'approach', lastPreset: 'approach', timbre: 'siren', prop: 'instant', saved: null
 };
 let W = 800, H = 360, sc = 0.8, WH = 450, dpr = 1;
 
@@ -619,6 +631,7 @@ for (const key of ['src','obs']){
 }
 document.querySelectorAll('input[name=waves]').forEach(r => r.onchange = () => S.showWaves = r.value === 'on');
 document.querySelectorAll('input[name=los]').forEach(r => r.onchange = () => S.showLos = r.value === 'on');
+document.querySelectorAll('input[name=lost]').forEach(r => r.onchange = () => S.losTgt = r.value);
 document.querySelectorAll('input[name=ts]').forEach(r => r.onchange = () => S.ts = +r.value);
 document.querySelectorAll('input[name=edge]').forEach(r => r.onchange = () => S.edge = r.value);
 document.querySelectorAll('input[name=listen]').forEach(r => r.onchange = () => S.listen = r.value);
@@ -803,13 +816,13 @@ function computeHeard(){
 function arrow(x1,y1,x2,y2,color,w=2.5){
   ctx.strokeStyle=color; ctx.fillStyle=color; ctx.lineWidth=w; ctx.lineCap='round';
   ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
-  const a = Math.atan2(y2-y1,x2-x1), s=8;
+  const a = Math.atan2(y2-y1,x2-x1), s=Math.min(7+w*2.2, Math.hypot(x2-x1,y2-y1)*.6);
   ctx.beginPath(); ctx.moveTo(x2,y2); ctx.lineTo(x2-s*Math.cos(a-0.45),y2-s*Math.sin(a-0.45)); ctx.lineTo(x2-s*Math.cos(a+0.45),y2-s*Math.sin(a+0.45)); ctx.closePath(); ctx.fill();
 }
 function velArrow(x, y, v, color){
   const m = Math.hypot(v.vx, v.vy); if (m < 3) return;
   const ux = v.vx/m, uy = v.vy/m;
-  arrow(x+ux*18, y+uy*18, x+ux*18 + v.vx*0.28*sc, y+uy*18 + v.vy*0.28*sc, color);
+  arrow(x+ux*18, y+uy*18, x+ux*18 + v.vx*KV(), y+uy*18 + v.vy*KV(), color, 3.5);
 }
 function accArrow(x, y, dir, color){
   ctx.globalAlpha = 0.85;
@@ -869,38 +882,78 @@ function drawEmitMarker(h, color, label){
     ctx.fillText(label, x + dx*14, y + dy*14);
   }
 }
-/* 聲源與觀察者連線上的速度分量 */
-function losTag(x, y, txt, color, below){
-  ctx.font = '700 13px "Noto Sans TC", sans-serif';
-  const w = ctx.measureText(txt).width + 12, tx = Math.min(W-w/2-6, Math.max(w/2+6, x)), ty = below ? y + 6 : y - 26;
-  ctx.globalAlpha = .92; ctx.fillStyle = C.panel; ctx.strokeStyle = color; ctx.lineWidth = 1.4;
-  ctx.beginPath(); ctx.roundRect ? ctx.roundRect(tx-w/2, ty, w, 21, 5) : ctx.rect(tx-w/2, ty, w, 21); ctx.fill(); ctx.globalAlpha = 1; ctx.stroke();
-  ctx.fillStyle = color; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(txt, tx, ty + 11);
+/* ---------- 速度分解（平行連線、垂直連線），實驗台 1、2 共用 ---------- */
+const KV = () => 0.55*sc;                    // 實驗台 1：每 m/s 幾像素
+const PERP_COL = '#868e96';
+function vArrowG(g, x1, y1, x2, y2, col, w){
+  const L = Math.hypot(x2-x1, y2-y1); if (L < 2) return;
+  const a = Math.atan2(y2-y1, x2-x1), hs = Math.min(7 + w*2.2, L*0.6), hw = 0.42;
+  const bx = x2 - hs*0.8*Math.cos(a), by = y2 - hs*0.8*Math.sin(a);
+  g.strokeStyle = g.fillStyle = col; g.lineWidth = w; g.lineCap = 'round';
+  g.beginPath(); g.moveTo(x1, y1); g.lineTo(bx, by); g.stroke();
+  g.beginPath(); g.moveTo(x2, y2); g.lineTo(x2 - hs*Math.cos(a-hw), y2 - hs*Math.sin(a-hw)); g.lineTo(x2 - hs*Math.cos(a+hw), y2 - hs*Math.sin(a+hw)); g.closePath(); g.fill();
 }
+/* 標籤：避開已放的標籤，超出畫面就推回來 */
+function vTag(g, x, y, txt, col, P, Wd, Hd, dir){
+  g.font = '700 14px "Noto Sans TC", sans-serif';
+  const w = g.measureText(txt).width + 14, h = 23;
+  if (dir){ const e = Math.abs(dir[0])*w/2 + Math.abs(dir[1])*h/2 + 10; x += dir[0]*e; y += dir[1]*e; }
+  let cx = x, cy = y;
+  const fitIn = () => { cx = Math.min(Wd - w/2 - 4, Math.max(w/2 + 4, cx)); cy = Math.min(Hd - h/2 - 4, Math.max(h/2 + 4, cy)); };
+  fitIn();
+  const hit = () => P.some(b => Math.abs(b[0]-cx) < (b[2]+w)/2 + 3 && Math.abs(b[1]-cy) < (b[3]+h)/2 + 2);
+  for (let i = 1; i < 12 && hit(); i++){ cy = y + (i%2 ? 1 : -1)*Math.ceil(i/2)*(h+3); cx = x; fitIn(); }
+  P.push([cx, cy, w, h]);
+  g.globalAlpha = 0.94; g.fillStyle = C.panel; g.strokeStyle = col; g.lineWidth = 1.6;
+  g.beginPath(); g.roundRect ? g.roundRect(cx-w/2, cy-h/2, w, h, 6) : g.rect(cx-w/2, cy-h/2, w, h); g.fill(); g.globalAlpha = 1; g.stroke();
+  g.fillStyle = col; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(txt, cx, cy + 1);
+}
+/* 在 (px,py) 把速度 (vx,vy)（m/s，畫面座標 y 向下）分解成沿 (ux,uy) 與垂直的兩個分量
+   o = {k: 每 m/s 像素, col: 連線顏色, vcol: 物體顏色, total: 是否畫總速度, who: 標籤前綴, toward: true＝u 指向對方 } */
+function decompose(g, px, py, vx, vy, ux, uy, o, P, Wd, Hd){
+  const k = o.k, vp = vx*ux + vy*uy, qx = vx - vp*ux, qy = vy - vp*uy, vq = Math.hypot(qx, qy);
+  const tx = px + vx*k, ty = py + vy*k, ax = px + vp*ux*k, ay = py + vp*uy*k, bx = px + qx*k, by = py + qy*k;
+  const sp = Math.hypot(vx, vy);
+  if (sp > 0.5){
+    // 平行四邊形的虛線
+    g.save(); g.strokeStyle = C.muted; g.lineWidth = 1.4; g.setLineDash([5,4]); g.globalAlpha = .8;
+    g.beginPath(); g.moveTo(tx, ty); g.lineTo(ax, ay); g.moveTo(tx, ty); g.lineTo(bx, by); g.stroke(); g.restore();
+    if (vq > 0.5) vArrowG(g, px, py, bx, by, PERP_COL, 5.5);
+    if (Math.abs(vp) > 0.5) vArrowG(g, px, py, ax, ay, o.col, 5.5);
+    if (o.total) vArrowG(g, px, py, tx, ty, o.vcol, 4);
+  }
+  const word = Math.abs(vp) < 0.5 ? '' : ((vp > 0) === o.toward ? '（接近）' : '（遠離）');
+  if (o.quiet && sp < 0.5) return vp;
+  // 標籤放在箭頭尖端的外側；分量太短時，沿連線的放在連線方向、垂直的放在垂直方向
+  const dA = Math.abs(vp) > 0.5 ? [Math.sign(vp)*ux, Math.sign(vp)*uy] : [ux, uy];
+  const dB = vq > 0.5 ? [qx/vq, qy/vq] : [-uy, ux];
+  vTag(g, ax, ay, `${o.who}沿連線 ${Math.abs(vp).toFixed(1)} m/s${word}`, o.col, P, Wd, Hd, dA);
+  if (o.perp !== false) vTag(g, bx, by, `${o.who}垂直連線 ${vq.toFixed(1)} m/s`, PERP_COL, P, Wd, Hd, dB);
+  return vp;
+}
+function losLine(g, x1, y1, x2, y2, col){
+  g.save(); g.strokeStyle = col; g.globalAlpha = .7; g.lineWidth = 2; g.setLineDash([9,6]);
+  g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); g.restore();
+}
+/* 實驗台 1：聲源與觀察者（或 P、Q）的連線與速度分解 */
 function drawLos(sx, sy, ox, oy){
-  const dx = ox - sx, dy = oy - sy, d = Math.hypot(dx, dy); if (d < 30) return;
-  const ux = dx/d, uy = dy/d;                 // 由聲源指向觀察者
-  // 連線
-  ctx.strokeStyle = C.accent || '#c2410c'; ctx.globalAlpha = .75; ctx.lineWidth = 2; ctx.setLineDash([8,6]);
-  ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(ox, oy); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
-  const sv = vel(S.src), ov = vel(S.obs);
-  const vs = sv.vx*ux + sv.vy*uy;             // 聲源朝觀察者（＋＝接近）
-  const vo = -(ov.vx*ux + ov.vy*uy);          // 觀察者朝聲源（＋＝接近）
-  const k = 0.28*sc, pr = (x, y, v, dir, col) => {
-    // dir：沿連線的單位方向（＋往對方）；v：朝對方的分量
-    if (Math.abs(v) < 0.3) return;
-    const ex = dir.x*v*k, ey = dir.y*v*k, x0 = x + dir.x*Math.sign(v)*20, y0 = y + dir.y*Math.sign(v)*20;
-    ctx.globalAlpha = .95; arrow(x0, y0, x0 + ex, y0 + ey, col, 4); ctx.globalAlpha = 1;
-  };
-  pr(sx, sy, vs, {x:ux, y:uy}, C.src);
-  pr(ox, oy, vo, {x:-ux, y:-uy}, C.obs);
-  // 標籤：放在連線的外側
-  const nx = -uy, ny = ux, side = ny > 0 ? -1 : 1;
-  const word = v => Math.abs(v) < 0.3 ? '不動' : (v > 0 ? '接近' : '遠離');
-  losTag(sx + nx*side*62, sy + ny*side*62, `聲源沿連線 ${Math.abs(vs).toFixed(1)} m/s ${word(vs)}`, C.src, ny*side > 0);
-  losTag(ox + nx*side*50, oy + ny*side*50, `觀察者沿連線 ${Math.abs(vo).toFixed(1)} m/s ${word(vo)}`, C.obs, ny*side > 0);
-  const rel = vs + vo, mx = (sx+ox)/2, my = (sy+oy)/2;
-  losTag(mx - nx*side*30, my - ny*side*30, `相對速度 ${Math.abs(rel).toFixed(1)} m/s ${Math.abs(rel) < 0.3 ? '' : rel > 0 ? '互相接近' : '互相遠離'}`, C.accent || '#c2410c', ny*side < 0);
+  const circle = S.mode === 'circle', sv = vel(S.src), P = [[ox, oy+8, 46, 56], [sx, sy, 34, 34]];
+  if (circle) P.push([S.q.x*sc, S.q.y*H+8, 40, 50]);
+  const tg = circle ? (S.losTgt === 'both' ? [['P', S.obs, C.obs], ['Q', S.q, C.q]] : S.losTgt === 'Q' ? [['Q', S.q, C.q]] : [['P', S.obs, C.obs]]) : [['', S.obs, C.obs]];
+  let first = true;
+  for (const [nm, ob, col] of tg){
+    const px = ob.x*sc, py = ob.y*H, dx = px - sx, dy = py - sy, d = Math.hypot(dx, dy); if (d < 30) continue;
+    const ux = dx/d, uy = dy/d;
+    losLine(ctx, sx, sy, px, py, col);
+    const vs = decompose(ctx, sx, sy, sv.vx, sv.vy, ux, uy, {k:KV(), col, vcol:C.src, total:first, who: circle ? `對 ${nm}：` : '聲源', toward:true}, P, W, H);
+    first = false;
+    if (!circle){
+      const ov = vel(S.obs);
+      const vo = decompose(ctx, px, py, ov.vx||0, ov.vy||0, -ux, -uy, {k:KV(), col, vcol:C.obs, total:true, who:'觀察者', toward:true, quiet:true}, P, W, H);
+      const rel = vs + vo, nx = -uy, ny = ux;
+      vTag(ctx, (sx+px)/2 + nx*26, (sy+py)/2 + ny*26, `相對速度（沿連線）${Math.abs(rel).toFixed(1)} m/s ${Math.abs(rel) < 0.5 ? '' : rel > 0 ? '互相接近' : '互相遠離'}`, C.ink, P, W, H);
+    }
+  }
 }
 function draw(){
   ctx.setTransform(dpr,0,0,dpr,0,0);
@@ -953,7 +1006,7 @@ function draw(){
   const ox = S.obs.x*sc, oy = S.obs.y*H;
   if (circle) drawListener(S.q.x*sc, S.q.y*H, C.q, C.panel, 'Q', 0);
   drawListener(ox, oy, C.obs, C['obs-soft'], circle ? 'P' : '觀察者', S.flash);
-  velArrow(ox, oy, vel(S.obs), C.obs);
+  if (!(S.showLos && !circle)) velArrow(ox, oy, vel(S.obs), C.obs);
   if (S.obs.astate === 'on') accArrow(ox, oy + 46, S.obs.adir, C.obs);
   // 聲源
   const sx = S.src.x*sc;
@@ -966,7 +1019,8 @@ function draw(){
     ctx.fillStyle = sirenTone() === 1 ? '#e5322d' : '#2f6fe0';
     ctx.beginPath(); ctx.roundRect ? ctx.roundRect(sx-7, sy-23, 14, 6, 3) : ctx.rect(sx-7, sy-23, 14, 6); ctx.fill();
   }
-  velArrow(sx, sy, vel(S.src), C.src);
+  if (!S.showLos) velArrow(sx, sy, vel(S.src), C.src);
+  { const w = $('#losTgtW'); if (w.hidden === circle) w.hidden = !circle; }
   if (!circle && S.src.astate === 'on') accArrow(sx, sy + 28, S.src.adir, C.src);
   if (!circle){
     ctx.fillStyle = C.src; ctx.font = '700 13px "Noto Sans TC", sans-serif'; ctx.textAlign='center'; ctx.textBaseline = 'bottom';
@@ -1153,7 +1207,59 @@ function clearEx(box, exBox){ $(box).querySelectorAll('.chip').forEach(c => c.se
 /* ======================================================================
    實驗台 2：接收頻率 f–t 圖
    ====================================================================== */
-const FT = {mode:'train', t:0, playing:false, ts:0.25, delay:false, xyz:false, tan:true,
+/* 速度分解（和實驗台 1 同一套畫法） */
+const PERP_COL = '#868e96';
+function vArrowG(g, x1, y1, x2, y2, col, w){
+  const L = Math.hypot(x2-x1, y2-y1); if (L < 2) return;
+  const a = Math.atan2(y2-y1, x2-x1), hs = Math.min(7 + w*2.2, L*0.6), hw = 0.42;
+  const bx = x2 - hs*0.8*Math.cos(a), by = y2 - hs*0.8*Math.sin(a);
+  g.strokeStyle = g.fillStyle = col; g.lineWidth = w; g.lineCap = 'round';
+  g.beginPath(); g.moveTo(x1, y1); g.lineTo(bx, by); g.stroke();
+  g.beginPath(); g.moveTo(x2, y2); g.lineTo(x2 - hs*Math.cos(a-hw), y2 - hs*Math.sin(a-hw)); g.lineTo(x2 - hs*Math.cos(a+hw), y2 - hs*Math.sin(a+hw)); g.closePath(); g.fill();
+}
+/* 標籤：避開已放的標籤，超出畫面就推回來 */
+function vTag(g, x, y, txt, col, P, Wd, Hd, dir){
+  g.font = '700 14px "Noto Sans TC", sans-serif';
+  const w = g.measureText(txt).width + 14, h = 23;
+  if (dir){ const e = Math.abs(dir[0])*w/2 + Math.abs(dir[1])*h/2 + 10; x += dir[0]*e; y += dir[1]*e; }
+  let cx = x, cy = y;
+  const fitIn = () => { cx = Math.min(Wd - w/2 - 4, Math.max(w/2 + 4, cx)); cy = Math.min(Hd - h/2 - 4, Math.max(h/2 + 4, cy)); };
+  fitIn();
+  const hit = () => P.some(b => Math.abs(b[0]-cx) < (b[2]+w)/2 + 3 && Math.abs(b[1]-cy) < (b[3]+h)/2 + 2);
+  for (let i = 1; i < 12 && hit(); i++){ cy = y + (i%2 ? 1 : -1)*Math.ceil(i/2)*(h+3); cx = x; fitIn(); }
+  P.push([cx, cy, w, h]);
+  g.globalAlpha = 0.94; g.fillStyle = C.panel; g.strokeStyle = col; g.lineWidth = 1.6;
+  g.beginPath(); g.roundRect ? g.roundRect(cx-w/2, cy-h/2, w, h, 6) : g.rect(cx-w/2, cy-h/2, w, h); g.fill(); g.globalAlpha = 1; g.stroke();
+  g.fillStyle = col; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(txt, cx, cy + 1);
+}
+/* 在 (px,py) 把速度 (vx,vy)（m/s，畫面座標 y 向下）分解成沿 (ux,uy) 與垂直的兩個分量
+   o = {k: 每 m/s 像素, col: 連線顏色, vcol: 物體顏色, total: 是否畫總速度, who: 標籤前綴, toward: true＝u 指向對方 } */
+function decompose(g, px, py, vx, vy, ux, uy, o, P, Wd, Hd){
+  const k = o.k, vp = vx*ux + vy*uy, qx = vx - vp*ux, qy = vy - vp*uy, vq = Math.hypot(qx, qy);
+  const tx = px + vx*k, ty = py + vy*k, ax = px + vp*ux*k, ay = py + vp*uy*k, bx = px + qx*k, by = py + qy*k;
+  const sp = Math.hypot(vx, vy);
+  if (sp > 0.5){
+    // 平行四邊形的虛線
+    g.save(); g.strokeStyle = C.muted; g.lineWidth = 1.4; g.setLineDash([5,4]); g.globalAlpha = .8;
+    g.beginPath(); g.moveTo(tx, ty); g.lineTo(ax, ay); g.moveTo(tx, ty); g.lineTo(bx, by); g.stroke(); g.restore();
+    if (vq > 0.5) vArrowG(g, px, py, bx, by, PERP_COL, 5.5);
+    if (Math.abs(vp) > 0.5) vArrowG(g, px, py, ax, ay, o.col, 5.5);
+    if (o.total) vArrowG(g, px, py, tx, ty, o.vcol, 4);
+  }
+  const word = Math.abs(vp) < 0.5 ? '' : ((vp > 0) === o.toward ? '（接近）' : '（遠離）');
+  if (o.quiet && sp < 0.5) return vp;
+  // 標籤放在箭頭尖端的外側；分量太短時，沿連線的放在連線方向、垂直的放在垂直方向
+  const dA = Math.abs(vp) > 0.5 ? [Math.sign(vp)*ux, Math.sign(vp)*uy] : [ux, uy];
+  const dB = vq > 0.5 ? [qx/vq, qy/vq] : [-uy, ux];
+  vTag(g, ax, ay, `${o.who}沿連線 ${Math.abs(vp).toFixed(1)} m/s${word}`, o.col, P, Wd, Hd, dA);
+  if (o.perp !== false) vTag(g, bx, by, `${o.who}垂直連線 ${vq.toFixed(1)} m/s`, PERP_COL, P, Wd, Hd, dB);
+  return vp;
+}
+function losLine(g, x1, y1, x2, y2, col){
+  g.save(); g.strokeStyle = col; g.globalAlpha = .7; g.lineWidth = 2; g.setLineDash([9,6]);
+  g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); g.restore();
+}
+const FT = {mode:'train', t:0, playing:false, ts:0.25, delay:false, xyz:false, tan:true, waves:true, los:true, who:'both',
   train:{v:40, d1:15, d2:60}, circ:{R:20, v:60, kP:1.6, kQ:3, th0:Math.PI, labels:null}, burst:{v:60, R:80}, f0:1000, curves:[], lastTs:0};
 const LAB_DEF = [['A',0],['B',90],['C',180],['D',270]];
 
@@ -1232,6 +1338,8 @@ function ftSync(){
   $('#ftDelay').checked = FT.delay; $('#ftXYZ').checked = FT.xyz; $('#ftTan').checked = FT.tan;
   document.querySelectorAll('#pane-ft .ctl').forEach(el => el.hidden = el.dataset.m !== FT.mode);
   $('#ftXYZw').hidden = FT.mode !== 'train'; $('#ftTanW').hidden = FT.mode !== 'circle';
+  $('#ftWho').hidden = $('#ftWhoL').hidden = FT.mode !== 'circle'; setSeg('#ftWho', FT.who);
+  $('#ftWave').checked = FT.waves; $('#ftLos').checked = FT.los; $('#ftLos').closest('label').hidden = FT.mode === 'burst';
   $('#ftDelay').closest('label').hidden = FT.mode === 'burst';
   setSeg('#ftMode', FT.mode); setSeg('#ftTs', FT.ts);
   ftCompute();
@@ -1249,6 +1357,10 @@ bindRange('#ftF0', v => FT.f0 = v);
 $('#ftDelay').onchange = e => { FT.delay = e.target.checked; ftSync(); ftDraw(); };
 $('#ftXYZ').onchange = e => { FT.xyz = e.target.checked; ftDraw(); };
 $('#ftTan').onchange = e => { FT.tan = e.target.checked; ftDraw(); };
+$('#ftWave').onchange = e => { FT.waves = e.target.checked; ftDraw(); };
+$('#ftLos').onchange = e => { FT.los = e.target.checked; ftDraw(); };
+seg('#ftWho', v => { FT.who = v; ftDraw(); });
+const ftVis = L => FT.mode !== 'circle' || FT.who === 'both' || L.id === FT.who;
 seg('#ftMode', m => { FT.mode = m; FT.circ.labels = null; FT.circ.th0 = Math.PI; clearEx('#ftEx', '#ftExBox'); ftSync(); ftSetT(ftRange()[0]); ftPlay(true); ftDraw(); });
 seg('#ftTs', v => { FT.ts = +v; });
 $('#ftPlay').onclick = () => { const [a,b] = ftRange(); if (!FT.playing && FT.t >= b - 1e-6) ftSetT(a); ftPlay(!FT.playing); };
@@ -1278,18 +1390,19 @@ function drawFtScene(){
 
   // 波前
   x.save(); x.beginPath(); x.rect(0,0,w,h); x.clip();
+  if (!FT.waves) x.globalAlpha = 0;
   x.strokeStyle = C.wave; x.lineWidth = 1;
   const span = Math.max(xmax-xmin, ymax-ymin), dT = FT.mode === 'burst' ? BURST/5 : span/VS/9;
   if (FT.mode === 'burst'){
     for (let te = -BURST/2; te <= BURST/2 + 1e-9; te += dT){
       if (te > t) break; const s = ftSrc(te), r = (t-te)*VS*k; if (r <= 0) continue;
-      x.globalAlpha = 0.85; x.beginPath(); x.arc(X(s.x), Y(s.y), r, 0, 7); x.stroke();
+      x.globalAlpha = FT.waves ? 0.85 : 0; x.beginPath(); x.arc(X(s.x), Y(s.y), r, 0, 7); x.stroke();
     }
   } else {
     const t0 = Math.floor(t/dT)*dT;
     for (let j = 0; j < 40; j++){
       const te = t0 - j*dT, r = (t-te)*VS*k; if (r > span*k*1.6) break;
-      const s = ftSrc(te); x.globalAlpha = Math.max(0.08, 0.6 - j*0.02);
+      const s = ftSrc(te); x.globalAlpha = FT.waves ? Math.max(0.08, 0.6 - j*0.02) : 0;
       x.beginPath(); x.arc(X(s.x), Y(s.y), r, 0, 7); x.stroke();
     }
   }
@@ -1309,7 +1422,7 @@ function drawFtScene(){
     x.beginPath(); x.roundRect(X(s.x - len), Y(3), len*k, 6*k, 3); x.fill(); x.stroke();
     dot(x, X(s.x), Y(s.y), 7, C.src);
     x.fillStyle = C.src; x.font = '700 13px "Noto Sans TC",sans-serif'; x.textAlign = 'center'; x.textBaseline = 'bottom'; x.fillText('聲源', X(s.x), Y(3) - 4);
-    arrow(x, X(s.x)+10, Y(5)-8, X(s.x)+10+Math.max(18, FT.train.v*0.5), Y(5)-8, C.src, 2);
+    if (!FT.los) arrow(x, X(s.x)+10, Y(5)-8, X(s.x)+10+Math.max(18, FT.train.v*0.5), Y(5)-8, C.src, 2);
   }
   if (FT.mode === 'circle'){
     const c = FT.circ;
@@ -1322,20 +1435,20 @@ function drawFtScene(){
       x.fillStyle = C.ink; x.fillText(nm, X(c.R*1.16*Math.cos(a)), Y(c.R*1.16*Math.sin(a))); }
     dot(x, X(0), Y(0), 2.5, C.muted);
     if (FT.tan){ // 由 P 對圓畫切線，切點是最高、最低頻率的發聲處
-      const d = c.kP*c.R, al = Math.acos(c.R/d);
+      const d = (FT.who === 'Q' ? c.kQ : c.kP)*c.R, al = Math.acos(c.R/d);
       for (const sg of [1,-1]){
         const tx = c.R*Math.cos(sg*al), ty = c.R*Math.sin(sg*al);
         x.strokeStyle = sg < 0 ? C.up : C.down; x.setLineDash([5,4]); x.lineWidth = 1.2;
         x.beginPath(); x.moveTo(X(d), Y(0)); x.lineTo(X(tx), Y(ty)); x.stroke(); x.setLineDash([]);
         dot(x, X(tx), Y(ty), 5, sg < 0 ? C.up : C.down);
         x.fillStyle = sg < 0 ? C.up : C.down; x.font = '12px "Noto Sans TC",sans-serif';
-        x.fillText(sg < 0 ? '最高頻在此發出' : '最低頻在此發出', X(tx*1.55), Y(ty*1.55 + (sg<0?-1:1)*c.R*0.05));
+        { const rr = Math.hypot(tx, ty) || 1, lx = X(tx) + tx/rr*34, ly = Y(ty) - ty/rr*24; x.fillText(sg < 0 ? '最高頻在此發出' : '最低頻在此發出', Math.min(w-60, Math.max(60, lx)), Math.min(h-10, Math.max(10, ly))); }
       }
     }
     const s = ftSrc(t);
     dot(x, X(s.x), Y(s.y), 8, C.src);
-    const sp = Math.min(46, 16 + c.v*0.25);
-    arrow(x, X(s.x), Y(s.y), X(s.x) + s.vx/c.v*sp, Y(s.y) - s.vy/c.v*sp, C.src, 2);
+    const sp = Math.min(110, 40 + c.v*0.6);
+    if (!FT.los) vArrowG(x, X(s.x), Y(s.y), X(s.x) + s.vx/c.v*sp, Y(s.y) - s.vy/c.v*sp, C.src, 3.5);
   }
   if (FT.mode === 'burst'){
     const R = FT.burst.R;
@@ -1352,17 +1465,18 @@ function drawFtScene(){
   }
 
   // 聽者與視線分速度
+  const TP = Ls.filter(ftVis).map(L => { const p = L.pos(t); return [X(p.x), Y(p.y)+8, 34, 40]; }); let firstTot = true;
   for (const L of Ls){
+    if (!ftVis(L)) continue;
     const p = L.pos(t);
     if (!L.ride){
       const hh = heard(L, t);
-      if (hh && FT.mode !== 'burst'){
+      if (hh && FT.mode !== 'burst' && FT.los){
         const s = FT.delay ? hh.s : ftSrc(t), dx = p.x - s.x, dy = p.y - s.y, d = Math.hypot(dx,dy) || 1;
-        x.strokeStyle = L.col; x.globalAlpha = 0.45; x.setLineDash([3,4]); x.lineWidth = 1;
-        x.beginPath(); x.moveTo(X(s.x), Y(s.y)); x.lineTo(X(p.x), Y(p.y)); x.stroke(); x.setLineDash([]); x.globalAlpha = 1;
-        const sv = FT.mode === 'train' ? FT.train.v : FT.circ.v, sl = Math.min(46, 16 + sv*0.25)/sv;
-        const comp = hh.vt; // 朝向聽者的分速度
-        if (Math.abs(comp) > 0.5) arrow(x, X(s.x), Y(s.y), X(s.x) + dx/d*comp*sl, Y(s.y) - dy/d*comp*sl, L.col, 2.4);
+        losLine(x, X(s.x), Y(s.y), X(p.x), Y(p.y), L.col);
+        const sv = FT.mode === 'train' ? FT.train.v : FT.circ.v, sl = Math.min(110, 40 + sv*0.6)/sv;
+        decompose(x, X(s.x), Y(s.y), s.vx, -s.vy, dx/d, -dy/d, {k:sl, col:L.col, vcol:C.src, total: firstTot || FT.delay, who:`對${ftLabel(L)}：`, toward:true}, TP, w, h);
+        firstTot = false;
         if (FT.delay){ dot(x, X(s.x), Y(s.y), 3, L.col); }
       }
     }
@@ -1382,7 +1496,8 @@ function drawFtGraph(){
   const {x, w, h} = g, [a, b] = ftRange();
   x.clearRect(0,0,w,h);
   let lo = Infinity, hi = -Infinity;
-  for (const c of FT.curves) for (const [, f] of c.pts) if (f != null){ lo = Math.min(lo, f); hi = Math.max(hi, f); }
+  const CV = FT.curves.filter(c => ftVis(c.L));
+  for (const c of CV) for (const [, f] of c.pts) if (f != null){ lo = Math.min(lo, f); hi = Math.max(hi, f); }
   lo = Math.min(lo, FT.f0); hi = Math.max(hi, FT.f0);
   const pad = Math.max((hi-lo)*0.15, FT.f0*0.01); lo -= pad; hi += pad;
   const L = 58, R = 14, T = 10, B = 26, gw = w-L-R, gh = h-T-B;
@@ -1395,14 +1510,14 @@ function drawFtGraph(){
   x.save(); x.translate(12, T+gh/2); x.rotate(-Math.PI/2); x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('f（Hz）', 0, 0); x.restore();
   x.strokeStyle = C.src; x.setLineDash([5,4]); x.lineWidth = 1.2; x.beginPath(); x.moveTo(L, Y(FT.f0)); x.lineTo(w-R, Y(FT.f0)); x.stroke(); x.setLineDash([]);
   if (FT.mode === 'train'){ x.strokeStyle = C.muted; x.setLineDash([2,3]); x.beginPath(); x.moveTo(X(3), T); x.lineTo(X(3), T+gh); x.stroke(); x.setLineDash([]); }
-  for (const c of FT.curves){
+  for (const c of CV){
     x.strokeStyle = c.L.col; x.lineWidth = FT.mode === 'burst' ? 4 : 2.4; x.beginPath(); let pen = false;
     for (const [t, f] of c.pts){ if (f == null){ pen = false; continue; } if (!pen){ x.moveTo(X(t), Y(f)); pen = true; } else x.lineTo(X(t), Y(f)); }
     x.stroke();
     // 曲線標籤（放在曲線右端附近）
   }
   if (FT.mode !== 'burst'){
-    const labs = FT.curves.map(c => { const p0 = c.pts[Math.round(c.pts.length*0.12)]; return p0[1] == null ? null : {c, x:X(p0[0]) + 4, y:Y(p0[1]) - 4}; }).filter(Boolean).sort((a,b) => a.y - b.y);
+    const labs = CV.map(c => { const p0 = c.pts[Math.round(c.pts.length*0.12)]; return p0[1] == null ? null : {c, x:X(p0[0]) + 4, y:Y(p0[1]) - 4}; }).filter(Boolean).sort((a,b) => a.y - b.y);
     for (let i = 1; i < labs.length; i++) if (labs[i].y - labs[i-1].y < 15) labs[i].y = labs[i-1].y + 15;
     x.font = '700 13px "Noto Sans TC",sans-serif'; x.textAlign = 'left'; x.textBaseline = 'bottom';
     for (const l of labs){ x.fillStyle = l.c.L.col; x.fillText(ftLabel(l.c.L), l.x, l.y); }
@@ -1410,13 +1525,13 @@ function drawFtGraph(){
   if (FT.mode === 'burst'){ // 標出每人的短音
     x.font = '700 13px "Noto Sans TC",sans-serif'; x.textBaseline = 'bottom'; x.textAlign = 'center';
     const seen = {};
-    for (const c of FT.curves){ const pts = c.pts.filter(p => p[1] != null); if (!pts.length) continue; const m = pts[Math.floor(pts.length/2)];
+    for (const c of CV){ const pts = c.pts.filter(p => p[1] != null); if (!pts.length) continue; const m = pts[Math.floor(pts.length/2)];
       const key = Math.round(m[1]); seen[key] = (seen[key] || 0) + 1; x.fillStyle = c.L.col; x.fillText(c.L.name, X(m[0]) + (seen[key]-1)*14 - 0, Y(m[1]) - 6); }
   }
   // 時間游標
   x.strokeStyle = C.ink; x.lineWidth = 1.2; x.beginPath(); x.moveTo(X(FT.t), T); x.lineTo(X(FT.t), T+gh); x.stroke();
-  for (const c of FT.curves){ const hh = heard(c.L, FT.t); if (hh) dot(x, X(FT.t), Y(hh.f), 4.5, c.L.col); }
-  $('#ftLeg').innerHTML = FT.curves.map(c => `<span class="leg"><i style="background:${c.L.col}"></i>${ftLabel(c.L)}</span>`).join('') + '<span class="leg"><i class="dash"></i>原本頻率 f₀</span>';
+  for (const c of CV){ const hh = heard(c.L, FT.t); if (hh) dot(x, X(FT.t), Y(hh.f), 4.5, c.L.col); }
+  $('#ftLeg').innerHTML = CV.map(c => `<span class="leg"><i style="background:${c.L.col}"></i>${ftLabel(c.L)}</span>`).join('') + '<span class="leg"><i class="dash"></i>原本頻率 f₀</span>';
 }
 
 function ftReadout(){
