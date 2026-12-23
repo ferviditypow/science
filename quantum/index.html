@@ -21,6 +21,18 @@
 .sw{display:inline-block;width:1.1em;height:1.1em;border-radius:4px;vertical-align:-3px;margin-right:6px;border:1px solid var(--line)}
 table.cmp td,table.cmp th{text-align:left;vertical-align:top;font-size:.9rem}
 table.cmp td:first-child{white-space:nowrap}
+/* 「一顆光子的能量怎麼花」移到圖下方：寬螢幕時長條圖和數值左右排 */
+@media (min-width:900px){#pm-one>.panel.box{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 32px;align-items:start}
+  #pm-one>.panel.box>h3,#pm-one>.panel.box>.mini{grid-column:1/-1}
+  #pm-one>.panel.box>dl{margin-top:0!important}}
+/* 全螢幕：圖要大，控制列縮小；關係圖、公式說明不出現 */
+.pm:fullscreen .fsHide{display:none!important}
+.pm:fullscreen .toolbar{padding-top:4px;padding-bottom:4px;gap:6px 10px}
+.pm:fullscreen .btn,.pm:fullscreen .seg button,.pm:fullscreen .chip{min-height:34px;padding-top:4px;padding-bottom:4px}
+#pm-two:fullscreen .grid2.even>div{display:flex;flex-wrap:wrap;align-items:center;gap:2px 12px}
+#pm-two:fullscreen .grid2.even>div>.toolbar{border:0;padding:2px 0;flex:0 1 auto}
+#pm-two:fullscreen .grid2.even .slider{min-width:190px!important}
+#pm-two:fullscreen .grid2.even>div>p.fx{flex:1 1 100%;margin:2px 0;padding:4px 10px;font-size:.88rem;line-height:1.5}
 </style>
 <!-- pwa -->
 <link rel="manifest" href="../manifest.webmanifest">
@@ -123,9 +135,9 @@ table.cmp td:first-child{white-space:nowrap}
           <span class="chips"><button class="chip" id="eAuto">自動量 6 筆：鈉板，600 → 300 nm</button><button class="chip" id="eAuto2">自動量：同一道光照 6 種金屬</button></span>
         </div>
       </section>
-      <div class="grid2 wide">
-        <section class="panel"><div class="cbox"><canvas class="cv" id="cvE" aria-label="光電效應裝置"></canvas></div>
+      <section class="panel"><div class="cbox"><canvas class="cv" id="cvE" aria-label="光電效應裝置"></canvas></div>
           <p class="hint">有顏色的點是<b>光子</b>，藍色的點是被打出來的<b>光電子</b>。一顆光子最多只能打出一顆電子。</p></section>
+      <div class="verdict" id="eSay"></div>
         <section class="panel box"><h3>一顆光子的能量怎麼花</h3>
           <canvas id="cvEB" data-nofs="1" style="width:100%;display:block" aria-label="光子能量分配"></canvas>
           <dl class="fk" style="margin-top:8px">
@@ -139,9 +151,7 @@ table.cmp td:first-child{white-space:nowrap}
           </dl>
           <p class="mini">光電方程式：<b>K<sub>max</sub> ＝ hf － W</b>。一顆光子的能量 hf 先付過路費 W 離開金屬，剩下的才是電子的動能。</p>
         </section>
-      </div>
-      <div class="verdict" id="eSay"></div>
-      <section class="panel"><div class="cbox"><canvas class="cv" id="cvEG" aria-label="光電效應的關係圖"></canvas></div>
+      <section class="panel fsHide"><div class="cbox"><canvas class="cv" id="cvEG" aria-label="光電效應的關係圖"></canvas></div>
         <p class="hint">左圖：K<sub>max</sub> 和頻率 f 的關係（橘點可以左右拖曳改頻率）。每一種金屬是一條<b>斜率相同（＝h）</b>的直線，只是起點（底限頻率 f₀）不同。按「記錄這一筆」，量到的點會留在圖上，兩筆以上就自動畫出最佳直線。右圖：固定頻率時，光電流和強度成正比。</p></section>
       <section class="panel box"><h3>實驗紀錄 <small style="font-weight:400;color:var(--muted)">點一列可以回到那一筆的設定</small></h3>
         <div style="overflow:auto;max-height:340px"><table class="tb" id="eRec"></table></div>
@@ -191,7 +201,7 @@ table.cmp td:first-child{white-space:nowrap}
           </span>
           <button class="btn pePause">⏸ 暫停</button>
         </div>
-        <p class="fx" style="margin:0 0 8px">公式：一顆光子的能量 E＝hf＝<span class="frac"><span>hc</span><span>λ</span></span>＝<span class="frac"><span>1240</span><span>λ（nm）</span></span> eV　　光電子最大動能 K<sub>max</sub>＝hf－W</p>
+        <p class="fx fsHide" style="margin:0 0 8px">公式：一顆光子的能量 E＝hf＝<span class="frac"><span>hc</span><span>λ</span></span>＝<span class="frac"><span>1240</span><span>λ（nm）</span></span> eV　　光電子最大動能 K<sub>max</sub>＝hf－W</p>
         <div class="grid2 even">
           <div>
             <div class="toolbar"><span class="tlabel"><b>甲</b> 金屬</span><select class="pick" id="tM0"></select></div>
@@ -591,7 +601,7 @@ function drawEB(){const cv=$('cvEB'),{g,W,H:Hh}=fit(cv,.36,104,150);const x0=34,
   text(g,nf(Eph,2)+' eV',X(Eph)+(Eph>6.8?-6:6),y1+bh*.68,{size:12.5,bold:true,mono:true,align:Eph>6.8?'right':'left',col:Eph>6.8?'#fff':C.ink});
   rrect(g,x0,y2,X(Wm)-x0,bh,5,C.metal,C.ink,1);text(g,'W',x0-6,y2+bh*.68,{size:13,bold:true,align:'right'});
   text(g,'過路費 '+Wm.toFixed(2),(x0+X(Wm))/2,y2+bh*.68,{size:12,bold:true,align:'center',col:C.ink});
-  if(K>0){rrect(g,X(Wm),y2,X(Eph)-X(Wm),bh,5,C.ec,C.ink,1);if(X(Eph)-X(Wm)>70)text(g,'K '+nf(K,2),(X(Wm)+X(Eph))/2,y2+bh*.68,{size:12,bold:true,align:'center',col:'#fff'});
+  if(K>0){rrect(g,X(Wm),y2,X(Eph)-X(Wm),bh,5,C.ec,C.ink,1);{const kw=X(Eph)-X(Wm),kt=(kw>70?'K ':'')+nf(K,2);if(kw>34)text(g,kt,(X(Wm)+X(Eph))/2,y2+bh*.68,{size:12,bold:true,align:'center',col:'#fff'});else text(g,'K '+nf(K,2),X(Eph)+6,y2+bh*.68,{size:12,bold:true,col:C.ec});}
     line(g,X(Eph),y1+bh,X(Eph),y2,C.muted,1,[3,3]);}
   else{line(g,X(Eph),y1+bh,X(Eph),y2+bh,C.red,2,[4,3]);text(g,'還差 '+nf(-K,2)+' eV，付不起過路費',X(Wm)+4,y2+bh+16,{size:12,bold:true,col:C.red,align:X(Wm)>W*.6?'right':'left'});}
   const ya=Hh-6;for(let e=0;e<=8;e+=2){line(g,X(e),ya-5,X(e),ya-1,C.muted,1);text(g,String(e),X(e),ya-8,{size:10.5,col:C.muted,align:'center',mono:true});}
