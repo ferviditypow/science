@@ -130,9 +130,9 @@ body.hfs{overflow:hidden}
       <div class="panel" id="hPanel">
         <div class="toolbar">
           <span class="seg" id="hDim"><button data-v="2" aria-pressed="true">2D 剖面</button><button data-v="3" aria-pressed="false">3D 立體</button></span>
-          <button class="btn primary" id="hPlay">⏸ 暫停</button>
+          <button class="btn primary" id="hPlay">▶ 播放</button>
           <button class="btn" id="hStep">下一步 ▸</button>
-          <label class="tog" style="font-weight:700"><input type="checkbox" id="hLung" checked> 🫁 顯示肺臟</label>
+          <label class="tog" style="font-weight:700"><input type="checkbox" id="hLung"> 🫁 顯示肺臟</label>
           <button class="btn" id="hFS">⛶ 全螢幕</button>
         </div>
         <div class="toolbar" style="padding-top:0">
@@ -150,7 +150,7 @@ body.hfs{overflow:hidden}
           <span class="seg" id="hLab"><button data-v="name" aria-pressed="true">名稱</button><button data-v="code" aria-pressed="false">代號</button><button data-v="none" aria-pressed="false">不標（考自己）</button></span>
           <span class="seg" id="hMode"><button data-v="2" aria-pressed="true">課本兩步</button><button data-v="3" aria-pressed="false">分三步</button></span>
           <label class="tog" id="hTintL"><input type="checkbox" id="hTint" checked> 血液上色（關掉＝考卷樣式）</label>
-          <label class="tog"><input type="checkbox" id="hDots" checked> 血球紅藍點</label>
+          <label class="tog"><input type="checkbox" id="hDots"> 血球紅藍點</label>
           <label class="tog"><input type="checkbox" id="hSnd"> 🔊 心音</label>
         </div>
         <div class="toolbar">
@@ -469,7 +469,7 @@ function mkView(W,H,w0,h0,pad=6){const s=Math.min((W-2*pad)/w0,(H-2*pad)/h0);ret
 <script>
 // ================= 1 心臟 =================
 // 心動週期 t∈[0,1)：A 心房收縮 0–0.12、V 心室收縮 0.12–0.45、D 全心舒張 0.45–1
-const HS={t:0.28,dur:3.2,play:true,mode:2,lab:'name',def:'',snd:false,dim:'2',sel:null,target:null,tint:true,lung:true,dots:true,
+const HS={t:0.7,dur:3.2,play:false,mode:2,lab:'name',def:'',snd:false,dim:'2',sel:null,target:null,tint:true,lung:false,dots:false,
   codes:{RA:'丁',RV:'丙',LA:'甲',LV:'乙',svc:'d',ao:'b',pa:'c',pv:'a',ivc:''}};
 window.HS=HS;
 const phaseOf=t=>t<.12?'A':t<.45?'V':'D';
