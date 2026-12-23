@@ -24,6 +24,15 @@
 .benchbar .seg button{font-weight:700;min-height:44px;padding:0 14px}
 .benchbar .seg button .n{font-family:var(--f-mono);margin-right:5px;opacity:.65}
 .bench{display:flex;flex-direction:column;gap:12px}
+.d3box{min-height:300px}
+.d3info{position:absolute;left:14px;top:10px;pointer-events:none;font-weight:700;line-height:1.25;text-shadow:0 0 6px var(--bg),0 0 3px var(--bg)}
+.d3info .t{font-size:clamp(1.3rem,2.6vw,2.4rem);color:var(--ink)}
+.d3info .e{font-size:clamp(1.1rem,2vw,1.9rem);color:var(--ec)}.d3info .p{font-size:clamp(1.1rem,2vw,1.9rem);color:var(--pc)}.d3info .n{font-size:clamp(1.1rem,2vw,1.9rem);color:var(--nc)}
+.chips{display:inline-flex;flex-wrap:wrap;gap:4px}
+.chips button{min-width:44px;min-height:40px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);font:600 .95rem var(--f-mono);cursor:pointer;padding:2px 6px;line-height:1.05}
+.chips button small{display:block;font:500 .62rem var(--f-body);color:var(--muted)}
+.chips button[aria-pressed="true"]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.chips button[aria-pressed="true"] small{color:inherit;opacity:.8}
 .bench[hidden]{display:none}
 .grid2{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:12px;align-items:start}
 @media (max-width:860px){.grid2{grid-template-columns:minmax(0,1fr)}}
@@ -55,19 +64,39 @@ table.pt2 th{color:var(--muted);font-weight:500;font-size:.82rem}
 table.pt2 td:first-child{font-weight:700;text-align:left}
 /* 週期表 */
 .ptwrap{overflow-x:auto;padding:4px 2px 8px}
-.ptable{display:grid;grid-template-columns:repeat(18,minmax(38px,1fr));gap:3px;min-width:720px}
-.ptable .gh{font-family:var(--f-mono);font-size:.72rem;color:var(--muted);text-align:center;align-self:end}
-.el{position:relative;aspect-ratio:1/1.08;border:1.5px solid transparent;border-radius:6px;background:var(--solid);color:var(--ink);cursor:pointer;padding:0;
+.ptpanel{position:relative}
+.tfs{position:absolute;right:10px;top:8px;z-index:3;min-height:34px;padding:4px 10px}
+/* 大螢幕：週期表比頁面寬，盡量用滿整個螢幕寬 */
+@media (min-width:1300px){#tPanel:not(:fullscreen){width:min(calc(100vw - 32px),1880px);margin-left:calc(50% - min(calc(50vw - 16px),940px))}}
+#tPanel:fullscreen{background:var(--bg);overflow:auto;padding:14px 18px;display:flex;flex-direction:column;justify-content:center}
+#tPanel:fullscreen .ptable{min-width:0;width:min(100%,calc((100vh - 120px)*1.49));margin:0 auto}
+#tPanel:fullscreen .hint{display:none}
+#tPanel:fullscreen .leg{justify-content:center}
+.ptable{display:grid;grid-template-columns:repeat(18,minmax(44px,1fr));gap:3px;min-width:860px}
+.ptable .gh{font-family:var(--f-mono);font-size:.8rem;color:var(--muted);text-align:center;align-self:end;line-height:1.1;padding-bottom:2px}
+.ptable .gh small{display:block;font:600 .66rem var(--f-body);color:var(--ink)}
+.ptable .fnote{border:1.5px dashed var(--line);border-radius:6px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:.72rem;color:var(--muted);line-height:1.2}
+.ptable .frow{display:flex;align-items:center;justify-content:flex-end;padding-right:8px;font-weight:700;color:var(--muted)}
+.ptable .fgap{height:8px}
+.el{position:relative;aspect-ratio:1/1.34;border:1.5px solid transparent;border-radius:6px;background:var(--solid);color:var(--ink);cursor:pointer;padding:0;overflow:hidden;container-type:inline-size;
   display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;font:inherit;min-width:0}
-.el .z{position:absolute;left:3px;top:2px;font-family:var(--f-mono);font-size:.6rem;color:var(--muted)}
-.el .s{font-weight:700;font-size:1.02rem}
-.el .c{font-size:.68rem;color:var(--muted)}
+.el{justify-content:flex-start!important}
+.el .hd{display:block;width:100%;background:#8a929b;color:#fff;text-align:center;flex:none}
+.el .hd .z{font:700 17cqw/1.25 var(--f-mono)}
+.el .s{font-weight:800;font-size:33cqw;line-height:1.08;margin-top:3cqw}
+.el .c{display:flex;align-items:center;justify-content:center;gap:1cqw;font-size:27cqw;font-weight:700;color:var(--ink);line-height:1}
+.el .m{font:500 15.5cqw/1.2 var(--f-mono);color:var(--muted);margin-top:auto;margin-bottom:3cqw}
+.zy{display:inline-flex;align-items:center;font-weight:600;color:var(--ink);opacity:.82}
+.zy .zb{writing-mode:vertical-rl;text-orientation:upright;font-size:.52em;line-height:1;letter-spacing:-.12em}
+.zy .zt{font-size:.52em;line-height:1;margin-left:-.05em;align-self:flex-end;margin-bottom:.25em}
+.noName .el .c{display:none}.noZy .zy{display:none}.noMass .el .m{display:none}
+.noName .el .s{font-size:40cqw;margin-top:8cqw}
 .el:hover{border-color:var(--accent)}
 .el[aria-pressed="true"]{border-color:var(--ink);box-shadow:0 0 0 2px var(--ink)}
 .el.dim{opacity:.28}
 .el.same{box-shadow:inset 0 0 0 2px var(--accent)}
 .el.gap{visibility:hidden}
-@media (max-width:700px){.ptable{min-width:800px}.el .s{font-size:.95rem;margin-top:8px}.el .z{font-size:.55rem;top:1px}.el .c{font-size:.62rem}}
+@media (max-width:700px){.ptable{min-width:900px}}
 .el.note{grid-column:span 1;cursor:default;font-size:.66rem;color:var(--muted);background:transparent;border:1.5px dashed var(--line)}
 .leg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.86rem;color:var(--muted);margin:8px 0 0}
 .leg i{display:inline-block;width:14px;height:14px;border-radius:3px;margin-right:5px;vertical-align:-2px;border:1px solid var(--line)}
@@ -75,7 +104,7 @@ table.pt2 td:first-child{font-weight:700;text-align:left}
 .ecard .big{width:108px;height:116px;border-radius:12px;border:2px solid var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;flex:none;position:relative}
 .ecard .big .z{position:absolute;left:8px;top:5px;font-family:var(--f-mono);font-size:.9rem}
 .ecard .big .s{font-size:2.5rem;font-weight:700;line-height:1}
-.ecard .big .c{font-size:1.05rem;margin-top:4px}
+.ecard .big .c{font-size:1.5rem;font-weight:700;margin-top:4px;display:flex;align-items:center;gap:2px}
 .ecard dl{flex:1 1 240px}
 /* 練習 */
 .quiz{display:flex;flex-direction:column;gap:10px}
@@ -124,18 +153,20 @@ table.pt2 td:first-child{font-weight:700;text-align:left}
       <div class="eyebrow"><a href="../">自然科模擬動畫</a> · 國2 第 6 章 元素與化合物</div>
       <h1>原子、元素與化合物</h1>
     </div>
-    <p>六個實驗台：自己加減質子、中子、電子組一顆原子；用 α 粒子打金箔，看原子模型怎麼被一步步修正；可以點的週期表；用粒子圖分辨元素、化合物、混合物；化學式的意義與用價數寫化學式；實際測一測金屬和非金屬的性質。</p>
+    <p>八個實驗台：自己加減質子、中子、電子組一顆原子（也可以多顆並排比較）；可以轉的 3D 原子模型；電子一步一步轉移、形成離子；用 α 粒子打金箔，看原子模型怎麼被一步步修正；可以點的週期表（含原子量與注音）；用粒子圖分辨元素、化合物、混合物；化學式的意義與用價數寫化學式；實際測一測金屬和非金屬的性質。</p>
   </header>
 
   <nav class="panel benchbar" aria-label="實驗台">
     <span class="tlabel">實驗台</span>
     <span class="seg" id="benchSeg" role="group">
       <button data-v="build" aria-pressed="true"><span class="n">1</span>組一顆原子</button>
-      <button data-v="model" aria-pressed="false"><span class="n">2</span>原子模型</button>
-      <button data-v="table" aria-pressed="false"><span class="n">3</span>週期表</button>
-      <button data-v="matter" aria-pressed="false"><span class="n">4</span>元素・化合物・混合物</button>
-      <button data-v="formula" aria-pressed="false"><span class="n">5</span>化學式與價數</button>
-      <button data-v="prop" aria-pressed="false"><span class="n">6</span>金屬與非金屬</button>
+      <button data-v="a3d" aria-pressed="false"><span class="n">2</span>3D 原子模型</button>
+      <button data-v="ion" aria-pressed="false"><span class="n">3</span>離子的形成</button>
+      <button data-v="model" aria-pressed="false"><span class="n">4</span>原子模型</button>
+      <button data-v="table" aria-pressed="false"><span class="n">5</span>週期表</button>
+      <button data-v="matter" aria-pressed="false"><span class="n">6</span>元素・化合物・混合物</button>
+      <button data-v="formula" aria-pressed="false"><span class="n">7</span>化學式與價數</button>
+      <button data-v="prop" aria-pressed="false"><span class="n">8</span>金屬與非金屬</button>
     </span>
   </nav>
 
@@ -153,6 +184,13 @@ table.pt2 td:first-child{font-weight:700;text-align:left}
         <button class="btn" id="bNeutral">變回電中性</button>
         <button class="btn" id="bIon">變成穩定的離子</button>
         <label class="tog"><input type="checkbox" id="bNum" checked> 標出各層電子數</label>
+        <label class="tog"><input type="checkbox" id="bSpin"> 電子繞著轉</label>
+      </div>
+      <div class="toolbar">
+        <span class="tlabel">看幾顆</span>
+        <span class="seg" id="bMode"><button data-v="one" aria-pressed="true">一顆（自己組）</button><button data-v="multi" aria-pressed="false">多顆一起比</button></span>
+        <span class="chips" id="bMulti" hidden></span>
+        <button class="btn" id="bMultiClr" hidden>清空</button>
       </div>
     </section>
     <div class="grid2">
@@ -184,7 +222,54 @@ table.pt2 td:first-child{font-weight:700;text-align:left}
     </section>
   </section>
 
-  <!-- ============ 2 原子模型 ============ -->
+  <!-- ============ 2 3D 原子模型 ============ -->
+  <section class="bench" id="b-a3d" hidden>
+    <section class="panel">
+      <div class="toolbar">
+        <span class="tlabel">選元素</span>
+        <span class="chips" id="dPick"></span>
+      </div>
+      <div class="toolbar">
+        <button class="btn primary" id="dPlay">⏸ 暫停</button>
+        <label class="tog"><input type="checkbox" id="dRings" checked> 顯示軌道</label>
+        <label class="tog"><input type="checkbox" id="dCloud"> 電子雲（霧狀）</label>
+        <label class="tog"><input type="checkbox" id="dExplode"> 原子核拆開看</label>
+        <button class="btn" id="dReset">⟲ 回到正面</button>
+      </div>
+    </section>
+    <section class="panel"><div class="cbox d3box" id="d3box" style="padding:0;position:relative">
+      <canvas class="cv" id="cv3" aria-label="3D 原子模型" style="touch-action:none"></canvas>
+      <div class="d3info" id="d3info"></div>
+    </div>
+      <p class="hint">用手指或滑鼠拖曳可以旋轉，雙指或滾輪可以放大。紅色是質子、灰色是中子、藍色是電子。真正的原子核只有原子的十萬分之一大，電子也不是沿著固定軌道跑 —— 這是方便想像的「波耳模型」。</p></section>
+    <div class="verdict" id="dSay"></div>
+  </section>
+
+  <!-- ============ 3 離子的形成 ============ -->
+  <section class="bench" id="b-ion" hidden>
+    <section class="panel">
+      <div class="toolbar">
+        <span class="tlabel">一顆原子</span>
+        <span class="seg" id="iCase1"><button data-v="na" aria-pressed="true">Na → Na⁺</button><button data-v="mg" aria-pressed="false">Mg → Mg²⁺</button><button data-v="cl" aria-pressed="false">Cl → Cl⁻</button><button data-v="o" aria-pressed="false">O → O²⁻</button></span>
+      </div>
+      <div class="toolbar">
+        <span class="tlabel">兩種原子</span>
+        <span class="seg" id="iCase2"><button data-v="nacl" aria-pressed="false">NaCl</button><button data-v="mgcl2" aria-pressed="false">MgCl₂</button><button data-v="na2o" aria-pressed="false">Na₂O</button><button data-v="mgo" aria-pressed="false">MgO</button></span>
+      </div>
+      <div class="toolbar">
+        <button class="btn" id="iPrev">⏮ 上一步</button>
+        <button class="btn primary" id="iAuto">▶ 自動播放</button>
+        <button class="btn" id="iNext">下一步 ⏭</button>
+        <span class="tlabel">步驟</span><span class="seg" id="iStep"></span>
+        <button class="btn" id="iReplay">⟲ 重播這一步</button>
+      </div>
+    </section>
+    <section class="panel"><div class="cbox" style="padding:0"><canvas class="cv" id="cvI" aria-label="離子的形成"></canvas></div>
+      <p class="hint">橘色的是會轉移的電子（價電子）。金屬原子最外層電子少，容易<b>失去</b>電子變成正離子；非金屬原子最外層電子多，容易<b>得到</b>電子變成負離子。</p></section>
+    <div class="verdict" id="iSay"></div>
+  </section>
+
+  <!-- ============ 4 原子模型 ============ -->
   <section class="bench" id="b-model" hidden>
     <section class="panel">
       <div class="toolbar">
@@ -231,12 +316,15 @@ table.pt2 td:first-child{font-weight:700;text-align:left}
         <span class="seg" id="tMode"><button data-v="kind" aria-pressed="true">金屬／非金屬</button><button data-v="state" aria-pressed="false">常溫狀態</button><button data-v="group" aria-pressed="false">常考的四個族</button></span>
         <label class="tog"><input type="checkbox" id="tSame" checked> 點元素時標出同族、同週期</label>
         <label class="tog"><input type="checkbox" id="tName" checked> 顯示中文名稱</label>
+        <label class="tog"><input type="checkbox" id="tZy" checked> 顯示注音</label>
+        <label class="tog"><input type="checkbox" id="tMass" checked> 顯示原子量</label>
+        <button class="btn" id="tFS" title="全螢幕看週期表">⛶ 全螢幕</button>
       </div>
     </section>
-    <section class="panel">
+    <section class="panel ptpanel" id="tPanel" data-fspanel="1">
       <div class="ptwrap"><div class="ptable" id="ptable"></div></div>
       <div class="leg" id="tLeg"></div>
-      <p class="hint">直的一行叫「族」（共 18 族），橫的一列叫「週期」。第 6 週期的鑭系（57～71）合成一格；第 7 週期多半是放射性或人造元素，這裡省略。</p>
+      <p class="hint">直的一行叫「族」（共 18 族），橫的一列叫「週期」。每一格：上方是原子序，中間是元素符號和中文名稱，最下面是原子量。鑭系（57～71）和錒系（89～103）太多放不下，拉到最下面另外排。</p>
     </section>
     <div class="grid2">
       <section class="panel box"><div class="ecard" id="tCard"></div></section>
@@ -419,7 +507,7 @@ const J=x=>{const a=Math.abs(x);return a>=1e5?(x/1000).toFixed(0)+' kJ':a>=100?x
 let G=9.8;
 function sliderBind(id,fn,fmt){const el=$(id),o=$(id+'o');const up=()=>{o.textContent=fmt(+el.value);};el.addEventListener('input',()=>{fn(+el.value);up();hideStory();kick();});up();return v=>{el.value=v;o.textContent=fmt(v);};}
 // ================= 實驗台切換與迴圈 =================
-let bench='build';const BENCHES=['build','model','table','matter','formula','prop'];
+let bench='build';const BENCHES=['build','a3d','ion','model','table','matter','formula','prop'];
 const DRAW={},TICK={},UI={};
 function setBench(b,noHash){if(!BENCHES.includes(b))b='build';bench=b;segSet($('benchSeg'),b);
   BENCHES.forEach(k=>$('b-'+k).hidden=k!==b);if(!noHash)history.replaceState(null,'','#'+b);UI[b]&&UI[b]();kick();}
@@ -443,20 +531,29 @@ const ELS={1:['H','氫','n','g'],2:['He','氦','n','g'],3:['Li','鋰','m','s'],4
 19:['K','鉀','m','s'],20:['Ca','鈣','m','s'],21:['Sc','鈧','m','s'],22:['Ti','鈦','m','s'],23:['V','釩','m','s'],24:['Cr','鉻','m','s'],25:['Mn','錳','m','s'],26:['Fe','鐵','m','s'],27:['Co','鈷','m','s'],28:['Ni','鎳','m','s'],29:['Cu','銅','m','s'],30:['Zn','鋅','m','s'],31:['Ga','鎵','m','s'],32:['Ge','鍺','s','s'],33:['As','砷','s','s'],34:['Se','硒','n','s'],35:['Br','溴','n','l'],36:['Kr','氪','n','g'],
 37:['Rb','銣','m','s'],38:['Sr','鍶','m','s'],39:['Y','釔','m','s'],40:['Zr','鋯','m','s'],41:['Nb','鈮','m','s'],42:['Mo','鉬','m','s'],43:['Tc','鎝','m','s'],44:['Ru','釕','m','s'],45:['Rh','銠','m','s'],46:['Pd','鈀','m','s'],47:['Ag','銀','m','s'],48:['Cd','鎘','m','s'],49:['In','銦','m','s'],50:['Sn','錫','m','s'],51:['Sb','銻','s','s'],52:['Te','碲','s','s'],53:['I','碘','n','s'],54:['Xe','氙','n','g'],
 55:['Cs','銫','m','s'],56:['Ba','鋇','m','s'],57:['La','鑭','m','s'],72:['Hf','鉿','m','s'],73:['Ta','鉭','m','s'],74:['W','鎢','m','s'],75:['Re','錸','m','s'],76:['Os','鋨','m','s'],77:['Ir','銥','m','s'],78:['Pt','鉑','m','s'],79:['Au','金','m','s'],80:['Hg','汞','m','l'],81:['Tl','鉈','m','s'],82:['Pb','鉛','m','s'],83:['Bi','鉍','m','s'],84:['Po','釙','m','s'],85:['At','砈','n','s'],86:['Rn','氡','n','g']};
+Object.assign(ELS,{58:['Ce','鈰','m','s'],59:['Pr','鐠','m','s'],60:['Nd','釹','m','s'],61:['Pm','鉕','m','s'],62:['Sm','釤','m','s'],63:['Eu','銪','m','s'],64:['Gd','釓','m','s'],65:['Tb','鋱','m','s'],66:['Dy','鏑','m','s'],67:['Ho','鈥','m','s'],68:['Er','鉺','m','s'],69:['Tm','銩','m','s'],70:['Yb','鐿','m','s'],71:['Lu','鎦','m','s'],87:['Fr','鍅','m','s'],88:['Ra','鐳','m','s'],89:['Ac','錒','m','s'],90:['Th','釷','m','s'],91:['Pa','鏷','m','s'],92:['U','鈾','m','s'],93:['Np','錼','m','s'],94:['Pu','鈽','m','s'],95:['Am','鋂','m','s'],96:['Cm','鋦','m','s'],97:['Bk','鉳','m','s'],98:['Cf','鉲','m','s'],99:['Es','鑀','m','s'],100:['Fm','鐨','m','s'],101:['Md','鍆','m','s'],102:['No','鍩','m','s'],103:['Lr','鐒','m','s'],104:['Rf','鑪','m','s'],105:['Db','𨧀','m','s'],106:['Sg','𨭎','m','s'],107:['Bh','𨨏','m','s'],108:['Hs','𨭆','m','s'],109:['Mt','䥑','u','?'],110:['Ds','鐽','u','?'],111:['Rg','錀','u','?'],112:['Cn','鎶','u','?'],113:['Nh','鉨','u','?'],114:['Fl','鈇','u','?'],115:['Mc','鏌','u','?'],116:['Lv','鉝','u','?'],117:['Ts','鿬','u','?'],118:['Og','鿫','u','?']});
+const MASS=["", "1.008", "4.003", "6.94", "9.012", "10.81", "12.01", "14.01", "16.00", "19.00", "20.18", "22.99", "24.31", "26.98", "28.09", "30.97", "32.07", "35.45", "39.95", "39.10", "40.08", "44.96", "47.87", "50.94", "52.00", "54.94", "55.85", "58.93", "58.69", "63.55", "65.38", "69.72", "72.63", "74.92", "78.97", "79.90", "83.80", "85.47", "87.62", "88.91", "91.22", "92.91", "95.95", "[98]", "101.1", "102.9", "106.4", "107.9", "112.4", "114.8", "118.7", "121.8", "127.6", "126.9", "131.3", "132.9", "137.3", "138.9", "140.1", "140.9", "144.2", "[145]", "150.4", "152.0", "157.3", "158.9", "162.5", "164.9", "167.3", "168.9", "173.0", "175.0", "178.5", "180.9", "183.8", "186.2", "190.2", "192.2", "195.1", "197.0", "200.6", "204.4", "207.2", "209.0", "[209]", "[210]", "[222]", "[223]", "[226]", "[227]", "232.0", "231.0", "238.0", "[237]", "[244]", "[243]", "[247]", "[247]", "[251]", "[252]", "[257]", "[258]", "[259]", "[262]", "[267]", "[268]", "[269]", "[270]", "[269]", "[278]", "[281]", "[282]", "[285]", "[286]", "[290]", "[290]", "[293]", "[294]", "[294]"];
+const ZY=["", "ㄑㄧㄥ", "ㄏㄞˋ", "ㄌㄧˇ", "ㄆㄧˊ", "ㄆㄥˊ", "ㄊㄢˋ", "ㄉㄢˋ", "ㄧㄤˇ", "ㄈㄨˊ", "ㄋㄞˇ", "ㄋㄚˋ", "ㄇㄟˇ", "ㄌㄩˇ", "ㄒㄧˋ", "ㄌㄧㄣˊ", "ㄌㄧㄡˊ", "ㄌㄩˋ", "ㄧㄚˋ", "ㄐㄧㄚˇ", "ㄍㄞˋ", "ㄎㄤˋ", "ㄊㄞˋ", "ㄈㄢˊ", "ㄍㄜˋ", "ㄇㄥˇ", "ㄊㄧㄝˇ", "ㄍㄨˇ", "ㄋㄧㄝˋ", "ㄊㄨㄥˊ", "ㄒㄧㄣ", "ㄐㄧㄚ", "ㄓㄜˇ", "ㄕㄣ", "ㄒㄧ", "ㄒㄧㄡˋ", "ㄎㄜˋ", "ㄖㄨˊ", "ㄙ", "ㄧˇ", "ㄍㄠˋ", "ㄋㄧˊ", "ㄇㄨˋ", "ㄉㄚˊ", "ㄌㄧㄠˇ", "ㄌㄠˇ", "ㄅㄚˇ", "ㄧㄣˊ", "ㄍㄜˊ", "ㄧㄣ", "ㄒㄧ", "ㄊㄧ", "ㄉㄧˋ", "ㄉㄧㄢˇ", "ㄒㄧㄢ", "ㄙㄜˋ", "ㄅㄟˋ", "ㄌㄢˊ", "ㄕˋ", "ㄆㄨˇ", "ㄋㄩˇ", "ㄆㄛˇ", "ㄕㄢ", "ㄧㄡˇ", "ㄍㄚˊ", "ㄊㄜˋ", "ㄉㄧ", "ㄏㄨㄛˇ", "ㄦˇ", "ㄉㄧㄡ", "ㄧˋ", "ㄌㄧㄡˊ", "ㄏㄚ", "ㄊㄢˇ", "ㄨ", "ㄌㄞˊ", "ㄜˊ", "ㄧ", "ㄅㄛˊ", "ㄐㄧㄣ", "ㄍㄨㄥˇ", "ㄊㄚ", "ㄑㄧㄢ", "ㄅㄧˋ", "ㄆㄛ", "ㄜˋ", "ㄉㄨㄥ", "ㄈㄚˇ", "ㄌㄟˊ", "ㄚ", "ㄊㄨˇ", "ㄆㄨˊ", "ㄧㄡˊ", "ㄋㄞˋ", "ㄅㄨˋ", "ㄇㄟˊ", "ㄐㄩ", "ㄅㄟˇ", "ㄎㄞˇ", "ㄞˋ", "ㄈㄟˋ", "ㄇㄣˊ", "ㄋㄨㄛˋ", "ㄌㄠˊ", "ㄌㄨˊ", "ㄉㄨˋ", "ㄒㄧˇ", "ㄅㄛ", "ㄏㄜ", "ㄇㄞˋ", "ㄉㄚˊ", "ㄌㄨㄣˊ", "ㄍㄜ", "ㄋㄧˇ", "ㄈㄨ", "ㄇㄛˋ", "ㄌㄧˋ", "ㄊㄧㄢˊ", "ㄠˋ"];
 const ZOF={};Object.keys(ELS).forEach(z=>ZOF[ELS[z][0]]=+z);
 function ptPos(z){if(z===1)return[1,1];if(z===2)return[1,18];
   if(z<=10)return[2,z<=4?z-2:z+8];if(z<=18)return[3,z<=12?z-10:z];
   if(z<=36)return[4,z-18];if(z<=54)return[5,z-36];
-  if(z<=57)return[6,z-54];return[6,z-68];}
+  if(z<=56)return[6,z-54];if(z<=71)return[6,3];if(z<=86)return[6,z-68];
+  if(z<=88)return[7,z-86];if(z<=103)return[7,3];return[7,z-100];}
+/* 週期表上的格子位置 [列, 行]：鑭系、錒系另外放在下面兩列 */
+function gridPos(z){if(z>=57&&z<=71)return[10,z-54];if(z>=89&&z<=103)return[11,z-86];const [p,g]=ptPos(z);return[p+1,g];}
+const isF=z=>(z>=57&&z<=71)||(z>=89&&z<=103);
+function zyHTML(z){const t=ZY[z]||'',m=t.match(/[ˊˇˋ˙]$/),b=m?t.slice(0,-1):t;
+  return'<span class="zy"><span class="zb">'+b+'</span>'+(m?'<span class="zt">'+m[0]+'</span>':'')+'</span>';}
 const GNAME={1:'鹼金屬',2:'鹼土金屬',17:'鹵素',18:'鈍氣（惰性氣體）'};
-const KIND={m:'金屬',n:'非金屬',s:'類金屬'},STATE={s:'固體',l:'液體',g:'氣體'};
+const KIND={m:'金屬',n:'非金屬',s:'類金屬',u:'還不確定（人造元素）'},STATE={s:'固體',l:'液體',g:'氣體','?':'還不確定'};
 function shells(e){const cap=[2,8,8,2],r=[];for(const c of cap){if(e<=0)break;const k=Math.min(c,e);r.push(k);e-=k;}return r;}
 const USE={H:'最輕的元素，氫氣可當燃料',He:'填充氣球、飛船，很安定不會燃燒',C:'鑽石、石墨、碳六十都只由碳組成',N:'空氣中最多的氣體（約 78%）',O:'空氣中約 21%，幫助燃燒與呼吸',F:'牙膏裡的氟化物可預防蛀牙',Ne:'霓虹燈（通電發紅光）',Na:'很活潑，要存在煤油裡；遇水劇烈反應',Mg:'燃燒發出強烈白光，用在煙火',Al:'輕、不易鏽，鋁罐、鋁箔',Si:'半導體、晶片的主要材料',P:'火柴、肥料',S:'黃色固體，火藥、硫酸的原料',Cl:'黃綠色有毒氣體，自來水消毒',Ar:'填充燈泡、焊接時隔絕氧氣；空氣中含量最多的鈍氣',K:'比鈉更活潑，存在煤油裡',Ca:'骨骼、牙齒、石灰石的成分',Fe:'用量最多的金屬，會生鏽',Cu:'導電性好，做電線；紅色金屬',Zn:'乾電池的外殼、鍍在鐵上防鏽',Ag:'導電、導熱最好的金屬',Au:'延展性最好的金屬，很安定',Hg:'常溫下唯一的液體金屬（水銀）',Br:'常溫下唯一的液體非金屬，暗紅色',I:'紫黑色固體，碘酒消毒',Pb:'鉛蓄電池、擋輻射',Pt:'很安定的貴金屬，當催化劑、電極',W:'熔點最高的金屬，做燈絲',Ti:'輕又堅固，眼鏡架、人工關節',Sn:'焊錫、馬口鐵的鍍層',Ba:'硫酸鋇用在腸胃 X 光顯影',Mn:'乾電池裡的二氧化錳',Ni:'不鏽鋼、硬幣',Cr:'不鏽鋼、電鍍',Co:'鋰電池的正極材料',Li:'鋰電池',Ge:'半導體',As:'砒霜（三氧化二砷）有劇毒',Y:'稀土元素，用在螢光粉、雷射'};
 
 // ======================================================================
 // 1 組一顆原子
 // ======================================================================
-const B={p:6,n:6,e:6,num:true};
+const B={p:6,n:6,e:6,num:true,mode:'one',multi:[3,11,17],spin:false,t:0};
 const ISO={1:[0,1,2],2:[1,2],3:[3,4],4:[5],5:[5,6],6:[6,7,8],7:[7,8],8:[8,9,10],9:[10],10:[10,11,12],11:[12],12:[12,13,14],13:[14],14:[14,15,16],15:[16],16:[16,17,18,20],17:[18,20],18:[18,20,22],19:[20,21,22],20:[20,22,23,24,26,28]};
 const RAD={'1-2':1,'6-8':1,'19-21':1};
 const MAINN={1:0,2:2,3:4,4:5,5:6,6:6,7:7,8:8,9:10,10:10,11:12,12:12,13:14,14:14,15:16,16:16,17:18,18:22,19:20,20:20};
@@ -471,7 +568,11 @@ document.querySelectorAll('#b-build .step button').forEach(b=>b.addEventListener
 $('bNeutral').addEventListener('click',()=>{B.e=B.p;UI.build();kick();});
 $('bIon').addEventListener('click',()=>{B.e=stableE(B.p).e;UI.build();kick();});
 $('bNum').addEventListener('change',e=>{B.num=e.target.checked;kick();});
-UI.build=()=>{const el=ELS[B.p],q=B.p-B.e,A=B.p+B.n,sh=shells(B.e),v=sh.length?sh[sh.length-1]:0;
+UI.build=()=>{segSet($('bMode'),B.mode);const mu=B.mode==='multi';$('bMulti').hidden=$('bMultiClr').hidden=!mu;
+  document.querySelectorAll('#bMulti button').forEach(b=>b.setAttribute('aria-pressed',String(B.multi.includes(+b.dataset.z))));
+  document.querySelectorAll('#b-build .step, #bPick, #bNeutral, #bIon').forEach(x=>x.style.opacity=mu?.4:'');
+  $('bA').closest('.panel').hidden=mu;$('bSay').hidden=mu;
+  const el=ELS[B.p],q=B.p-B.e,A=B.p+B.n,sh=shells(B.e),v=sh.length?sh[sh.length-1]:0;
   $('bP').textContent=B.p;$('bN').textContent=B.n;$('bE').textContent=B.e;$('bPick').value=B.p;
   $('bA').textContent=A;$('bZ').textContent=B.p;$('bSym').textContent=el[0];$('bChg').textContent=chgStr(q);
   $('bName').textContent=el[1]+'（'+el[0]+'）';$('bZ2').textContent=B.p;$('bA2').textContent=B.p+' ＋ '+B.n+' ＝ '+A;
@@ -489,23 +590,179 @@ UI.build=()=>{const el=ELS[B.p],q=B.p-B.e,A=B.p+B.n,sh=shells(B.e),v=sh.length?s
   s+='中子只改變質量，不改變元素種類：質量數＝'+B.p+'＋'+B.n+'＝'+A+'，'+(ok?'這是'+el[1]+'-'+A+(ISO[B.p].length>1?'；同樣是'+el[1]+'但中子數不同的原子互稱<b>同位素</b>（'+ISO[B.p].map(n=>el[1]+'-'+(B.p+n)).join('、')+'）。':'。'):'但自然界找不到這種原子。');
   s+=q===0?'電子數和質子數一樣多，正負電抵消，整顆原子<b>不帶電</b>。':'電子'+(q>0?'比質子少 '+q:'比質子多 '+(-q))+' 個，所以是帶'+(q>0?'正':'負')+'電的<b>'+(q>0?'陽':'陰')+'離子</b> '+el[0]+'<sup>'+chgStr(q)+'</sup>；元素還是'+el[1]+'，因為質子沒變。';
   $('bSay').innerHTML=s;};
-DRAW.build=()=>{const cv=$('cvB'),g=cv.getContext('2d'),{W,H}=fit(cv,.74,300,520);g.clearRect(0,0,W,H);
-  g.fillStyle=C.bg;g.fillRect(0,0,W,H);
-  const cx=W/2,cy=H/2,sh=shells(B.e),R=Math.min(W,H)/2-16,nuc=B.p+B.n;
-  const nr=clamp(R*.30/Math.sqrt(Math.max(nuc,6)),3.2,11),NR=nr*1.02*Math.sqrt(nuc)+nr;
-  const step=(R-NR-10)/4.2;
-  // 電子殼層
-  for(let k=0;k<4;k++){const r=NR+10+step*(k+1);const has=k<sh.length;
-    g.beginPath();g.arc(cx,cy,r,0,TAU);g.strokeStyle=C.shell;g.lineWidth=has?1.6:1;g.setLineDash(has?[]:[3,6]);g.globalAlpha=has?1:.45;g.stroke();g.setLineDash([]);g.globalAlpha=1;
-    if(has){const n=sh[k],er=clamp(step*.2,4,8);
-      for(let i=0;i<n;i++){const a=-Math.PI/2+i/n*TAU+(k%2?Math.PI/n:0);ball(g,cx+r*Math.cos(a),cy+r*Math.sin(a),er,C.ec);}
-      if(B.num)text(g,n+'',cx+r*Math.cos(.62)+10,cy+r*Math.sin(.62)+4,{col:C.ec,size:13,bold:true,mono:true,bg:C.bg});}}
+/* 立體感的小球：左上亮、右下暗 */
+function gball(g,x,y,r,col,{ring=null,glow=0}={}){
+  if(glow){const gg=g.createRadialGradient(x,y,r*.6,x,y,r*2.2);gg.addColorStop(0,col);gg.addColorStop(1,'rgba(0,0,0,0)');g.globalAlpha=.28*glow;g.fillStyle=gg;g.beginPath();g.arc(x,y,r*2.2,0,TAU);g.fill();g.globalAlpha=1;}
+  const gr=g.createRadialGradient(x-r*.38,y-r*.42,r*.08,x,y,r);gr.addColorStop(0,'#ffffff');gr.addColorStop(.28,col);gr.addColorStop(1,shade(col,-.38));
+  g.fillStyle=gr;g.beginPath();g.arc(x,y,r,0,TAU);g.fill();if(ring){g.lineWidth=1.2;g.strokeStyle=ring;g.stroke();}}
+function shade(hex,k){let c=hex.trim();if(c.startsWith('rgb')){const m=c.match(/\d+/g).map(Number);return`rgb(${m.slice(0,3).map(v=>Math.round(k<0?v*(1+k):v+(255-v)*k)).join(',')})`;}
+  if(c.length===4)c='#'+c[1]+c[1]+c[2]+c[2]+c[3]+c[3];const v=[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));
+  return'rgb('+v.map(x=>Math.round(k<0?x*(1+k):x+(255-x)*k)).join(',')+')';}
+/* 畫一顆原子（波耳模型）。回傳各殼層半徑與電子位置，離子動畫也用這個 */
+function drawAtom(g,cx,cy,R,p,n,e,o={}){
+  const sh=o.shells||shells(e),nuc=p+n,ns=o.nShells||Math.max(sh.length,1);
+  const nr=o.nr||clamp(R*.34/Math.sqrt(Math.max(nuc,6)),2.6,12),NR=nr*1.02*Math.sqrt(Math.max(nuc,1))+nr;
+  const step=o.step||(R-NR-8)/(Math.max(ns,o.minShells||ns)+.25);
+  // 原子核外的淡淡光暈
+  const halo=g.createRadialGradient(cx,cy,NR*.6,cx,cy,NR*2.4);halo.addColorStop(0,'rgba(224,49,49,.16)');halo.addColorStop(1,'rgba(224,49,49,0)');
+  g.fillStyle=halo;g.beginPath();g.arc(cx,cy,NR*2.4,0,TAU);g.fill();
+  const out={rs:[],pos:[],NR};
+  for(let k=0;k<ns;k++){const r=NR+8+step*(k+1);out.rs.push(r);const has=k<sh.length&&sh[k]>0,ghost=o.ghost&&o.ghost[k];
+    g.beginPath();g.arc(cx,cy,r,0,TAU);g.strokeStyle=C.shell;g.lineWidth=has?2:1.2;g.setLineDash(has&&!ghost?[]:[4,6]);g.globalAlpha=has&&!ghost?1:.5;g.stroke();g.setLineDash([]);g.globalAlpha=1;
+    const m=has?sh[k]:0,er=o.erFix||clamp(step*.2,3.5,o.er||9),rot=(o.t||0)*(.5/(k+1))*(k%2?-1:1),val=k===sh.length-1;
+    out.pos[k]=[];
+    for(let i=0;i<m;i++){const a=-Math.PI/2+i/m*TAU+(k%2?Math.PI/m:0)+rot,x=cx+r*Math.cos(a),y=cy+r*Math.sin(a);out.pos[k].push([x,y]);
+      if(o.skip&&o.skip(k,i))continue;gball(g,x,y,er,o.ecol?o.ecol(k,i):C.ec,{glow:val&&o.valGlow?1:0});}
+    if(has&&o.num)text(g,m+'',cx+r*Math.cos(.62)+12,cy+r*Math.sin(.62)+5,{col:C.ec,size:Math.round(clamp(R*.09,14,22)),bold:true,mono:true,bg:C.bg});}
   // 原子核：質子與中子交錯排
-  const kinds=[];let p=B.p,n=B.n;while(p>0||n>0){if(p>0&&(p>=n||n===0)){kinds.push('p');p--;}else{kinds.push('n');n--;}}
-  kinds.forEach((k,i)=>{const r=nr*1.02*Math.sqrt(i+.35),a=i*2.39996;ball(g,cx+r*Math.cos(a),cy+r*Math.sin(a),nr,k==='p'?C.pc:C.nc,C.bg);});
-  text(g,'原子核：'+B.p+' 質子 ＋ '+B.n+' 中子',W-10,20,{col:C.muted,size:12.5,align:'right'});
-  text(g,'電子 '+B.e+' 個'+(sh.length?'（'+sh.join('、')+'）':''),10,20,{col:C.ec,size:13,bold:true});
+  const kinds=[];let pp=p,nn=n;while(pp>0||nn>0){if(pp>0&&(pp>=nn||nn===0)){kinds.push('p');pp--;}else{kinds.push('n');nn--;}}
+  const pts=kinds.map((k,i)=>{const r=nr*1.02*Math.sqrt(i+.35),a=i*2.39996;return[cx+r*Math.cos(a),cy+r*Math.sin(a),k,r];});
+  pts.sort((a,b)=>b[3]-a[3]).forEach(([x,y,k])=>gball(g,x,y,nr,k==='p'?C.pc:C.nc));
+  if(o.label)text(g,o.label,cx,cy+NR*.0+nr*.4,{col:'#fff',size:Math.round(clamp(nr*1.6,12,22)),bold:true,align:'center',base:'middle'});
+  return out;}
+/* 左上角的大字：電子、質子、中子 */
+function bigCounts(g,x,y,p,n,e,fs){const sh=shells(e);
+  text(g,'電子 '+e+' 個'+(sh.length?'（'+sh.join('、')+'）':''),x,y+fs,{col:C.ec,size:fs,bold:true});
+  text(g,'質子 '+p+' 個',x,y+fs*2.25,{col:C.pc,size:fs,bold:true});
+  text(g,'中子 '+n+' 個',x,y+fs*3.5,{col:C.nc,size:fs,bold:true});}
+DRAW.build=()=>{const cv=$('cvB'),g=cv.getContext('2d'),multi=B.mode==='multi',L=multi?B.multi:[B.p];
+  const cols=multi?Math.min(L.length||1,L.length>4?3:L.length):1,rows=multi?Math.ceil((L.length||1)/cols):1;
+  const {W,H}=fit(cv,multi?(rows/cols)*.92+.04:.74,300,multi?900:560);g.clearRect(0,0,W,H);
+  g.fillStyle=C.bg;g.fillRect(0,0,W,H);
+  if(!multi){const fs=Math.round(clamp(W*.026,17,34));
+    drawAtom(g,W/2,H/2+fs*.4,Math.min(W,H)/2-14,B.p,B.n,B.e,{num:B.num,t:B.t,minShells:4,nShells:4,valGlow:true});
+    bigCounts(g,14,6,B.p,B.n,B.e,fs);return;}
+  if(!L.length){text(g,'上面點元素，最多放 6 顆',W/2,H/2,{col:C.muted,size:18,align:'center'});return;}
+  const cw=W/cols,ch=H/rows,fs=Math.round(clamp(cw*.058,14,30));
+  L.forEach((z,i)=>{const x0=(i%cols)*cw,y0=Math.floor(i/cols)*ch,el=ELS[z],nn=MAINN[z]??Math.round(z*1.1);
+    if(i)g.strokeStyle=C.line,g.lineWidth=1;
+    g.save();g.strokeStyle=C.line;g.setLineDash([3,5]);if(i%cols)line(g,x0,y0+10,x0,y0+ch-10,C.line,1,[3,5]);g.restore();
+    text(g,el[0]+'　'+el[1],x0+12,y0+fs*1.25,{size:Math.round(fs*1.3),bold:true});
+    text(g,'電子 '+z+'（'+shells(z).join('、')+'）',x0+12,y0+fs*2.6,{col:C.ec,size:fs,bold:true});
+    text(g,'質子 '+z,x0+12,y0+fs*3.85,{col:C.pc,size:fs,bold:true});
+    g.font='700 '+fs+'px '+FONT;text(g,'中子 '+nn,x0+12+g.measureText('質子 '+z).width+fs*.8,y0+fs*3.85,{col:C.nc,size:fs,bold:true});
+    const top=fs*4.4,Rr=Math.min(cw,ch-top)/2-8;
+    drawAtom(g,x0+cw/2,y0+top+(ch-top)/2-4,Rr,z,nn,z,{num:B.num,t:B.t,nShells:Math.max(...L.map(q=>shells(q).length)),valGlow:true,er:8});});
 };
+TICK.build=dt=>{if(!B.spin)return false;B.t=(B.t||0)+dt;return true;};
+$('bSpin').addEventListener('change',e=>{B.spin=e.target.checked;kick();});
+(function(){const box=$('bMulti');let h='';for(let z=1;z<=18;z++)h+='<button data-z="'+z+'" aria-pressed="false">'+ELS[z][0]+'<small>'+ELS[z][1]+'</small></button>';box.innerHTML=h;
+  box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const z=+b.dataset.z,k=B.multi.indexOf(z);
+    if(k>=0)B.multi.splice(k,1);else{if(B.multi.length>=6)B.multi.shift();B.multi.push(z);}UI.build();kick();});})();
+segOn($('bMode'),v=>{B.mode=v;UI.build();kick();});
+$('bMultiClr').addEventListener('click',()=>{B.multi=[];UI.build();kick();});
+
+
+// ======================================================================
+// 3 離子的形成（照投影片：電子從一顆原子飛到另一顆）
+// ======================================================================
+/* atoms: [z, x 比例]；tr: [從哪顆, 到哪顆]，-1 代表畫面外 */
+const ICASE={
+  na:{atoms:[[11,.42]],tr:[[0,-1]],name:'鈉原子變成鈉離子'},
+  mg:{atoms:[[12,.42]],tr:[[0,-1],[0,-1]],name:'鎂原子變成鎂離子'},
+  cl:{atoms:[[17,.58]],tr:[[-1,0]],name:'氯原子變成氯離子'},
+  o:{atoms:[[8,.58]],tr:[[-1,0],[-1,0]],name:'氧原子變成氧離子'},
+  nacl:{atoms:[[11,.27],[17,.73]],tr:[[0,1]],name:'鈉和氯 → 氯化鈉 NaCl'},
+  mgcl2:{atoms:[[17,.17],[12,.5],[17,.83]],tr:[[1,0],[1,2]],name:'鎂和氯 → 氯化鎂 MgCl₂'},
+  na2o:{atoms:[[11,.17],[8,.5],[11,.83]],tr:[[0,1],[2,1]],name:'鈉和氧 → 氧化鈉 Na₂O'},
+  mgo:{atoms:[[12,.3],[8,.7]],tr:[[0,1],[0,1]],name:'鎂和氧 → 氧化鎂 MgO'}};
+const ISTEPS=['① 原子','② 找最外層','③ 電子轉移','④ 變成離子'];
+const I={c:'nacl',step:0,u:0,auto:false,hold:0};window.__I=I;window.__kick=()=>kick();
+$('iStep').innerHTML=ISTEPS.map((t,i)=>'<button data-v="'+i+'" aria-pressed="'+(i===0)+'">'+t+'</button>').join('');
+function iDur(st){const c=ICASE[I.c];return st===2?1.5+(c.tr.length-1)*.55+.3:st===3?1.5:0;}
+function iGo(st){I.step=clamp(st,0,3);I.u=0;I.hold=0;UI.ion();kick();}
+segOn($('iStep'),v=>{I.auto=false;iGo(+v);});
+segOn($('iCase1'),v=>{I.c=v;I.auto=false;iGo(0);});segOn($('iCase2'),v=>{I.c=v;I.auto=false;iGo(0);});
+$('iPrev').addEventListener('click',()=>{I.auto=false;iGo(I.step-1);});
+$('iNext').addEventListener('click',()=>{I.auto=false;iGo(I.step+1);});
+$('iReplay').addEventListener('click',()=>{I.u=0;kick();});
+$('iAuto').addEventListener('click',()=>{if(I.auto){I.auto=false;UI.ion();return;}I.auto=true;if(I.step===3)I.step=0;iGo(I.step);});
+TICK.ion=dt=>{const d=iDur(I.step);if(I.u<d){I.u=Math.min(d,I.u+dt);return true;}
+  if(I.auto){I.hold+=dt;if(I.hold>1.6){if(I.step<3)iGo(I.step+1);else{I.auto=false;UI.ion();}}return I.auto;}return false;};
+/* 每顆原子：一開始幾個電子、最後幾個電子、送出/收到哪幾個 */
+function iState(){const c=ICASE[I.c],A=c.atoms.map(([z,x])=>({z,x,e0:z,e1:z,out:[],inn:[]}));
+  c.tr.forEach(([f,t],k)=>{if(f>=0){A[f].e1--;A[f].out.push(k);}if(t>=0){A[t].e1++;A[t].inn.push(k);}});return{c,A};}
+DRAW.ion=()=>{const cv=$('cvI'),g=cv.getContext('2d'),{c,A}=iState(),n=A.length;
+  const {W,H}=fit(cv,n===1?.5:.5,320,680);g.clearRect(0,0,W,H);g.fillStyle=C.bg;g.fillRect(0,0,W,H);
+  const fs=Math.round(clamp(W*.022,15,30));
+  // 每顆原子一樣的比例：殼層間距 step、原子核一樣大
+  const top=fs*3.2,bot=fs*2.6,Rmax=Math.min((H-top-bot)/2,W/(n===1?2.6:n*2)*(n===3?.84:.94));
+  const step=(Rmax-8)/(3.25+.95),NRt=step*.95;
+  const st=I.step,u=I.u,tLen=1.5;
+  const shift=st===3&&n>1?clamp(u/1.2,0,1):0;   // 正負離子互相吸引靠近
+  const cx=a=>{const x=a.x*W;if(!shift)return x;const m=W/2;return x+(m-x)*(n===3?.07:.16)*(1-Math.pow(1-shift,3));};
+  const cy=top+(H-top-bot)/2;
+  // 各電子何時飛
+  const fly=k=>st<2?0:st>2?1:clamp((u-k*.55)/tLen,0,1);
+  const ez=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+  const lay=A.map((a,i)=>{const nuc=a.z+(MAINN[a.z]||a.z),nr=NRt/(1.02*Math.sqrt(nuc)+1);
+    const shown=st===3?a.e1:a.e0+a.inn.length;   // 得電子的原子：先把空位算進去
+    const sh=shells(shown),sh0=shells(a.e0),ns=Math.max(sh.length,sh0.length),v=sh0.length-1;
+    const nOut=a.out.length,nIn=a.inn.length,last=sh.length-1;
+    const isOut=(k,i)=>nOut>0&&st<3&&k===v&&i>=sh0[v]-nOut;                 // 要被拿走的那幾顆
+    // 收進來的電子放在「面向送電子那顆原子」的空位
+    const mL=sh[last]||1,slotA=j=>-Math.PI/2+j/mL*TAU+(last%2?Math.PI/mL:0),inSlot=[];
+    a.inn.forEach(k=>{const f=c.tr[k][0],dir=f>=0?Math.atan2(0,c.atoms[f][1]-a.x):-2.5;let best=-1,bd=9;
+      for(let j=0;j<mL;j++){if(inSlot.includes(j))continue;let d=Math.abs(Math.atan2(Math.sin(slotA(j)-dir),Math.cos(slotA(j)-dir)));if(d<bd-1e-6){bd=d;best=j;}}inSlot.push(best);});
+    const isIn=(k,i)=>nIn>0&&k===last&&inSlot.includes(i);
+    const skip=(k,i)=>{if(isOut(k,i))return st>=2&&fly(a.out[i-(sh0[v]-nOut)])>0;
+      if(st<3&&isIn(k,i)){return fly(a.inn[inSlot.indexOf(i)])<1;}return false;};
+    const ecol=(k,i)=>(st>=1&&(isOut(k,i)||isIn(k,i)))?C.accent:C.ec;
+    const o={nr,step,erFix:clamp(step*.17,4,11),t:0,num:false,shells:sh,nShells:ns,skip,ecol,valGlow:false};
+    if(st===1&&!isIn(0,0))o.valGlow=false;
+    return{a,o,sh,sh0,v,isOut,isIn,inSlot,R:NRt+8+step*(ns+.25)};});
+  // 最外層高亮（步驟②）
+  lay.forEach(L=>{if(st!==1)return;const kk=L.sh0.length-1,r=NRt+8+step*(kk+1);g.save();g.strokeStyle=C.accent;g.globalAlpha=.35;g.lineWidth=step*.55;
+    g.beginPath();g.arc(cx(L.a),cy,r,0,TAU);g.stroke();g.restore();});
+  const P=lay.map(L=>drawAtom(g,cx(L.a),cy,L.R,L.a.z,MAINN[L.a.z]||L.a.z,0,L.o));
+  // 還沒收到電子的空位：虛線小圈
+  if(st===1||st===2)lay.forEach((L,ai)=>{const a=L.a;if(!a.inn.length)return;const last=L.sh.length-1;
+    a.inn.forEach((k,j)=>{if(fly(k)>=1)return;const [x,y]=P[ai].pos[last][L.inSlot[j]];
+      g.save();g.setLineDash([3,3]);g.strokeStyle=C.accent;g.lineWidth=2;g.beginPath();g.arc(x,y,L.o.erFix+2,0,TAU);g.stroke();g.restore();});});
+  // 飛行中的電子
+  if(st===2){c.tr.forEach(([f,t],k)=>{const q=fly(k);if(q<=0||q>=1)return;
+    let x0,y0,x1,y1;
+    if(f>=0){const L=lay[f],j=L.a.out.indexOf(k),idx=L.sh0[L.v]-L.a.out.length+j;[x0,y0]=P[f].pos[L.v][idx];}
+    if(t>=0){const L=lay[t],last=L.sh.length-1,j=L.a.inn.indexOf(k);[x1,y1]=P[t].pos[last][L.inSlot[j]];}
+    if(f<0){x0=-20;y0=cy-H*.25+k*40;}if(t<0){x1=W+20;y1=cy-H*.25+k*40;}
+    const e=ez(q),mx=(x0+x1)/2,my=Math.min(y0,y1)-Math.abs(x1-x0)*.28-30;
+    const x=(1-e)*(1-e)*x0+2*(1-e)*e*mx+e*e*x1,y=(1-e)*(1-e)*y0+2*(1-e)*e*my+e*e*y1;
+    g.save();g.setLineDash([5,7]);g.strokeStyle=C.accent;g.globalAlpha=.55;g.lineWidth=2;g.beginPath();g.moveTo(x0,y0);g.quadraticCurveTo(mx,my,x1,y1);g.stroke();g.restore();
+    gball(g,x,y,clamp(step*.2,5,13),C.accent,{glow:1});
+    text(g,'e⁻',x+14,y-10,{col:C.accent,size:fs*.8,bold:true});});}
+  // 文字：上方元素與電荷、下方電子數
+  lay.forEach((L,i)=>{const a=L.a,x=cx(a),el=ELS[a.z],q=a.z-(st===3?a.e1:a.e0),R=L.R;
+    const sym=el[0]+(st===3&&q?'<sup>'+chgStr(q)+'</sup>':''),nm=st===3&&q?el[1]+'離子':el[1]+'原子';
+    const col=st===3&&q>0?C.pc:st===3&&q<0?C.ec:C.ink;
+    g.font='800 '+Math.round(fs*1.5)+'px '+FONT;const sw=g.measureText(el[0]).width;
+    text(g,el[0],x-(st===3&&q?fs*.5:0),cy-R-fs*.55,{col,size:Math.round(fs*1.5),bold:true,align:'center'});
+    if(st===3&&q)text(g,chgStr(q),x-fs*.5+sw/2+4,cy-R-fs*1.25,{col,size:Math.round(fs*1.05),bold:true});
+    text(g,nm,x,cy-R-fs*.55+fs*1.25-fs*2.6,{col:C.muted,size:Math.round(fs*.8),align:'center'});
+    const e=st===3?a.e1:a.e0,sh=shells(e);
+    text(g,'質子 '+a.z+'　電子 '+e,x,cy+R+fs*1.25,{col:C.ink,size:fs,bold:true,align:'center'});
+    text(g,'（'+sh.join('、')+'）'+(st===3?(q?'　帶 '+(q>0?'+':'−')+Math.abs(q):'　不帶電'):''),x,cy+R+fs*2.35,{col:st===3&&q?col:C.muted,size:Math.round(fs*.85),bold:st===3&&q!==0,align:'center'});});
+  // 互相吸引
+  if(st===3&&n>1&&shift>.3){for(let i=0;i<n-1;i++){const a=lay[i],b=lay[i+1],x0=cx(a.a)+a.R*.62,x1=cx(b.a)-b.R*.62;if(x1-x0<30)continue;
+    g.globalAlpha=clamp((shift-.3)/.4,0,1);arrow(g,(x0+x1)/2-4,cy,x0+4,cy,C.accent,3);arrow(g,(x0+x1)/2+4,cy,x1-4,cy,C.accent,3);
+    text(g,'正負相吸',(x0+x1)/2,cy-12,{col:C.accent,size:Math.round(fs*.75),bold:true,align:'center'});g.globalAlpha=1;}}
+};
+window.ATOMDATA={ELS,MAINN,shells,C,get bench(){return bench;}};
+UI.a3d=()=>{window.A3D&&window.A3D.show();};
+UI.ion=()=>{const c=ICASE[I.c];segSet($('iCase1'),c.atoms.length===1?I.c:'');segSet($('iCase2'),c.atoms.length>1?I.c:'');segSet($('iStep'),I.step);
+  $('iAuto').textContent=I.auto?'⏸ 停止':'▶ 自動播放';$('iPrev').disabled=I.step===0;$('iNext').disabled=I.step===3;
+  const {A}=iState(),met=A.filter(a=>a.out.length),non=A.filter(a=>a.inn.length);
+  const nm=z=>ELS[z][1],sh=z=>shells(z).join('、');
+  const lose=a=>nm(a.z)+'最外層只有 '+shells(a.z).slice(-1)[0]+' 個電子',gain=a=>nm(a.z)+'最外層有 '+shells(a.z).slice(-1)[0]+' 個電子，差 '+(8-shells(a.z).slice(-1)[0])+' 個就滿 8 個';
+  const uniq=arr=>arr.filter((a,i)=>arr.findIndex(b=>b.z===a.z)===i);
+  const say=[
+    uniq(A).map(a=>nm(a.z)+'原子有 '+a.z+' 個質子、'+a.z+' 個電子，電子排成（'+sh(a.z)+'），正負電一樣多，<b>不帶電</b>').join('；')+'。',
+    [...uniq(met).map(a=>lose(a)+'，比較容易<b>丟掉</b>（金屬）'),...uniq(non).map(a=>gain(a)+'，比較容易<b>拿進來</b>（非金屬）')].join('；')+'。橘色就是會轉移的電子。',
+    (met.length&&non.length?uniq(met).map(a=>nm(a.z)).join('')+'把最外層的電子<b>交給</b>'+uniq(non).map(a=>nm(a.z)).join('')+'。電子只是換了主人，總數沒有變。'
+      :met.length?nm(met[0].z)+'把最外層的 '+met[0].out.length+' 個電子丟掉（被別的原子拿走）。':nm(non[0].z)+'從別的原子拿到 '+non[0].inn.length+' 個電子，補進最外層。')
+      +'<b>質子數沒有變</b>，所以還是同一種元素。',
+    uniq(A).map(a=>{const q=a.z-a.e1;return nm(a.z)+'：質子 '+a.z+'、電子 '+a.e1+'（'+shells(a.e1).join('、')+'），'+(q>0?'電子比質子少 '+q+' 個 → 帶 '+q+' 個正電，<b>'+ELS[a.z][0]+'<sup>'+chgStr(q)+'</sup></b>（正離子）':'電子比質子多 '+(-q)+' 個 → 帶 '+(-q)+' 個負電，<b>'+ELS[a.z][0]+'<sup>'+chgStr(q)+'</sup></b>（負離子）');}).join('；')
+      +'。最外層都變成 8 個（像鈍氣一樣穩定）'+(A.length>1?'。正負離子互相吸引，結合成<b>'+c.name.split('→')[1].trim()+'</b>（離子化合物），整體正負電抵消、不帶電。':'。')];
+  $('iSay').innerHTML='<b>'+ISTEPS[I.step]+'</b>　'+say[I.step];};
 
 // ======================================================================
 // 2 原子模型：α 粒子散射
@@ -571,39 +828,57 @@ DRAW.model=()=>{const cv=$('cvM'),g=cv.getContext('2d'),{W,H}=fit(cv,.70,300,500
 // ======================================================================
 // 3 週期表
 // ======================================================================
-const T={mode:'kind',sel:11,same:true,name:true,dir:'c2s',ok:0,n:0,cur:null};
+const T={mode:'kind',sel:11,same:true,name:true,zy:true,mass:true,dir:'c2s',ok:0,n:0,cur:null};
 (function(){const box=$('ptable');let h='';
-  for(let gI=1;gI<=18;gI++)h+='<div class="gh" style="grid-row:1;grid-column:'+gI+'">'+gI+'</div>';
-  Object.keys(ELS).forEach(z=>{z=+z;const [p,gI]=ptPos(z),e=ELS[z];
-    h+='<button class="el" data-z="'+z+'" style="grid-row:'+(p+1)+';grid-column:'+gI+'" aria-pressed="false" aria-label="'+e[1]+'"><span class="z">'+(z===57?'57–71':z)+'</span><span class="s">'+e[0]+'</span><span class="c">'+(z===57?'鑭系':e[1])+'</span></button>';});
+  const GH={1:'鹼金屬',2:'鹼土金屬',17:'鹵素',18:'鈍氣'};
+  for(let gI=1;gI<=18;gI++)h+='<div class="gh" style="grid-row:1;grid-column:'+gI+'"><b>'+gI+'</b>'+(GH[gI]?'<small>'+GH[gI]+'</small>':'')+'</div>';
+  h+='<div class="fnote" style="grid-row:7;grid-column:3">57–71<br>鑭系</div><div class="fnote" style="grid-row:8;grid-column:3">89–103<br>錒系</div>';
+  h+='<div class="frow" style="grid-row:10;grid-column:1/3">鑭系</div><div class="frow" style="grid-row:11;grid-column:1/3">錒系</div><div class="fgap" style="grid-row:9;grid-column:1/19"></div>';
+  for(let z=1;z<=118;z++){const [r,c]=gridPos(z),e=ELS[z];
+    h+='<button class="el" data-z="'+z+'" style="grid-row:'+r+';grid-column:'+c+'" aria-pressed="false" aria-label="'+e[1]+'">'
+      +'<span class="hd"><span class="z">'+z+'</span></span><span class="s">'+e[0]+'</span>'
+      +'<span class="c"><span class="cn">'+e[1]+'</span>'+zyHTML(z)+'</span><span class="m">'+MASS[z]+'</span></button>';}
   box.innerHTML=h;
   box.addEventListener('click',ev=>{const b=ev.target.closest('.el');if(!b)return;T.sel=+b.dataset.z;UI.table();});})();
 function tColor(z){const e=ELS[z],[p,gI]=ptPos(z);
-  if(T.mode==='kind')return'var(--'+({m:'metal',n:'nonmetal',s:'semi'})[e[2]]+')';
-  if(T.mode==='state')return'var(--'+({s:'solid',l:'liq',g:'gas'})[e[3]]+')';
+  if(T.mode==='kind')return'var(--'+({m:'metal',n:'nonmetal',s:'semi',u:'solid'})[e[2]]+')';
+  if(T.mode==='state')return'var(--'+({s:'solid',l:'liq',g:'gas','?':'solid'})[e[3]]+')';
+  if(isF(z))return'var(--solid)';
   const k=(gI===1&&z!==1)?'g1':gI===2?'g2':gI===17?'g17':gI===18?'g18':null;return k?'var(--'+k+')':'var(--solid)';}
+/* 格子上方色條：同一類用深一點的顏色 */
+function tHead(z){const e=ELS[z],[p,gI]=ptPos(z);
+  if(T.mode==='kind')return({m:'#5b7fb0',n:'#d9822b',s:'#4f9a4a',u:'#8a929b'})[e[2]];
+  if(T.mode==='state')return({s:'#7d8792',l:'#3b82c4',g:'#d0574f','?':'#a3abb3'})[e[3]];
+  if(isF(z))return'#8a929b';return(gI===1&&z!==1)?'#c0392b':gI===2?'#d68910':gI===17?'#7d3c98':gI===18?'#2e86c1':'#8a929b';}
 UI.table=()=>{segSet($('tMode'),T.mode);const [sp,sg]=ptPos(T.sel);
+  const fSel=isF(T.sel);
   document.querySelectorAll('#ptable .el').forEach(b=>{const z=+b.dataset.z,[p,gI]=ptPos(z);
-    b.style.background=tColor(z);b.setAttribute('aria-pressed',String(z===T.sel));
-    b.classList.toggle('same',T.same&&z!==T.sel&&(p===sp||gI===sg));
-    b.classList.toggle('dim',T.mode==='group'&&!((gI===1&&z!==1)||gI===2||gI===17||gI===18));
-    b.querySelector('.c').style.display=T.name?'':'none';});
+    b.style.background=tColor(z);b.querySelector('.hd').style.background=tHead(z);b.setAttribute('aria-pressed',String(z===T.sel));
+    b.classList.toggle('same',T.same&&z!==T.sel&&(fSel?isF(z)&&Math.abs(z-T.sel)<20:(!isF(z)&&(p===sp||gI===sg))));
+    b.classList.toggle('dim',T.mode==='group'&&(isF(z)||!((gI===1&&z!==1)||gI===2||gI===17||gI===18)));});
+  const pt=$('ptable');pt.classList.toggle('noName',!T.name);pt.classList.toggle('noZy',!T.zy);pt.classList.toggle('noMass',!T.mass);
+  ['tName','tZy','tMass'].forEach((id,i)=>$(id).checked=[T.name,T.zy,T.mass][i]);$('tZy').disabled=!T.name;
   $('tLeg').innerHTML=T.mode==='kind'?'<span><i style="background:var(--metal)"></i>金屬</span><span><i style="background:var(--nonmetal)"></i>非金屬</span><span><i style="background:var(--semi)"></i>類金屬（性質介於兩者之間）</span>'
     :T.mode==='state'?'<span><i style="background:var(--solid)"></i>固體</span><span><i style="background:var(--liq)"></i>液體（只有溴和汞）</span><span><i style="background:var(--gas)"></i>氣體</span>'
     :'<span><i style="background:var(--g1)"></i>第 1 族 鹼金屬（不含氫）</span><span><i style="background:var(--g2)"></i>第 2 族 鹼土金屬</span><span><i style="background:var(--g17)"></i>第 17 族 鹵素</span><span><i style="background:var(--g18)"></i>第 18 族 鈍氣</span>';
   const e=ELS[T.sel],gn=(sg===1&&T.sel===1)?'':GNAME[sg]||'',sh=T.sel<=20?shells(T.sel).join('、'):'';
-  $('tCard').innerHTML='<div class="big" style="background:'+tColor(T.sel)+'"><span class="z">'+T.sel+'</span><span class="s">'+e[0]+'</span><span class="c">'+e[1]+'</span></div>'
-    +'<dl class="fk"><dt>原子序</dt><dd>'+T.sel+(T.sel===57?'（這一格代表 57～71）':'')+'</dd><dt>位置</dt><dd>第 '+sp+' 週期、第 '+sg+' 族'+(gn?'（'+gn+'）':'')+'</dd>'
+  $('tCard').innerHTML='<div class="big" style="background:'+tColor(T.sel)+'"><span class="z">'+T.sel+'</span><span class="s">'+e[0]+'</span><span class="c">'+e[1]+zyHTML(T.sel)+'</span></div>'
+    +'<dl class="fk"><dt>原子序</dt><dd>'+T.sel+'</dd><dt>原子量</dt><dd>'+MASS[T.sel]+(MASS[T.sel][0]==='['?'（放射性元素，寫最穩定同位素的質量數）':'')+'</dd><dt>位置</dt><dd>第 '+sp+' 週期'+(isF(T.sel)?'、'+(T.sel<72?'鑭系':'錒系'):'、第 '+sg+' 族'+(gn?'（'+gn+'）':''))+'</dd>'
     +'<dt>類別</dt><dd>'+KIND[e[2]]+'</dd><dt>常溫下</dt><dd>'+STATE[e[3]]+'</dd>'+(sh?'<dt>電子排列</dt><dd>'+sh+'</dd>':'')
     +(USE[e[0]]?'<dt>認識它</dt><dd style="font-weight:500;text-align:left">'+USE[e[0]]+'</dd>':'')+'</dl>';
   const grp=Object.keys(ELS).map(Number).filter(z=>ptPos(z)[1]===sg&&z!==T.sel).map(z=>ELS[z][1]);
   const per=Object.keys(ELS).map(Number).filter(z=>ptPos(z)[0]===sp&&z!==T.sel).map(z=>ELS[z][1]);
+  if(isF(T.sel)){$('tSay').innerHTML='<b>'+e[1]+'</b>屬於'+(T.sel<72?'<b>鑭系</b>（57～71）':'<b>錒系</b>（89～103）')+'：這 15 個元素本來都擠在第 '+sp+' 週期第 3 族那一格，因為太多放不下，週期表把它們拉出來排在最下面。'+(T.sel>=89?'錒系元素都有放射性，鈾（U）是核能發電的燃料。':'鑭系是「稀土元素」的一部分，用在強力磁鐵、螢幕發光材料。');return;}
   $('tSay').innerHTML='<b>'+e[1]+'</b>在第 '+sp+' 週期、第 '+sg+' 族。<b>同族</b>（同一直行）的有：'+grp.join('、')+' —— 同族元素最外層電子數相同，化學性質相似'
     +(sg===1&&T.sel===1?'（氫雖然排在第 1 族，但它是非金屬氣體，不算鹼金屬）':'')+'。<b>同週期</b>（同一橫列）的有：'+per.slice(0,10).join('、')+(per.length>10?'…':'')+'，由左到右原子序一個一個增加，性質逐漸由金屬變成非金屬。';
 };
 segOn($('tMode'),v=>{T.mode=v;UI.table();});
 $('tSame').addEventListener('change',e=>{T.same=e.target.checked;UI.table();});
 $('tName').addEventListener('change',e=>{T.name=e.target.checked;UI.table();});
+document.addEventListener('fullscreenchange',()=>{$('tFS').textContent=document.fullscreenElement===$('tPanel')?'✕ 離開全螢幕':'⛶ 全螢幕';});
+$('tFS').addEventListener('click',()=>{const pnl=$('tPanel');if(document.fullscreenElement)document.exitFullscreen();else pnl.requestFullscreen&&pnl.requestFullscreen().catch(()=>{});});
+$('tZy').addEventListener('change',e=>{T.zy=e.target.checked;UI.table();});
+$('tMass').addEventListener('change',e=>{T.mass=e.target.checked;UI.table();});
 const QPOOL=['H','He','C','N','O','F','Ne','Na','Mg','Al','Si','P','S','Cl','Ar','K','Ca','Mn','Fe','Co','Ni','Cu','Zn','Br','Ag','Sn','I','Ba','Pt','Au','Hg','Pb'];
 function qNew(){const a=pick(QPOOL.filter(s=>s!==(T.cur&&T.cur.a)));
   let pool=QPOOL.filter(s=>s!==a),near=pool.filter(s=>s[0]===a[0]).sort(()=>Math.random()-.5),far=pool.filter(s=>s[0]!==a[0]).sort(()=>Math.random()-.5);
@@ -851,6 +1126,92 @@ UI.build();UI.model();UI.table();qNew();UI.formula();
 xMake(SUBS.find(q=>q.id===X.sub).mix,MOLS,14);UI.matter();
 setBench(BENCHES.includes(h0)?h0:'build',true);
 })();
+</script>
+
+<script type="importmap">{"imports":{"three":"../vendor/three/three.module.min.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from '../vendor/three/OrbitControls.js';
+const D=window.ATOMDATA,$=id=>document.getElementById(id);
+const cv=$('cv3');
+const S={z:11,play:!matchMedia('(prefers-reduced-motion: reduce)').matches,rings:true,cloud:false,explode:false,t:0};
+const renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(2,devicePixelRatio||1));
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(38,1.6,.1,500);
+cam.position.set(0,0,46);
+const ctl=new OrbitControls(cam,cv);ctl.enableDamping=true;ctl.dampingFactor=.08;ctl.minDistance=12;ctl.maxDistance=120;ctl.enablePan=false;
+scene.add(new THREE.HemisphereLight(0xffffff,0x445566,1.2));
+const dl=new THREE.DirectionalLight(0xffffff,2.2);dl.position.set(-12,16,20);scene.add(dl);
+const dl2=new THREE.DirectionalLight(0x99bbff,.6);dl2.position.set(14,-8,-10);scene.add(dl2);
+let root=null,elecs=[],nucs=[];
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+function mat(col,em=0){return new THREE.MeshPhysicalMaterial({color:new THREE.Color(col),roughness:.28,metalness:.05,clearcoat:.8,clearcoatRoughness:.2,emissive:new THREE.Color(col),emissiveIntensity:em});}
+/* 原子核：用簡單的互斥把 p、n 小球排成一團 */
+function packNucleus(N,r){let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+  const P=[];for(let i=0;i<N;i++){const u=rnd()*2-1,a=rnd()*Math.PI*2,R=Math.cbrt(rnd())*r*Math.cbrt(N)*.9;P.push(new THREE.Vector3(Math.sqrt(1-u*u)*Math.cos(a)*R,Math.sqrt(1-u*u)*Math.sin(a)*R,u*R));}
+  for(let it=0;it<80;it++){for(let i=0;i<N;i++){const f=P[i].clone().multiplyScalar(-.06);
+      for(let j=0;j<N;j++){if(i===j)continue;const d=P[i].clone().sub(P[j]),L=d.length()||1e-3;if(L<2*r)f.add(d.multiplyScalar((2*r-L)/L*.5));}P[i].add(f);}}
+  return P;}
+function build(){if(root){scene.remove(root);root.traverse(o=>{o.geometry&&o.geometry.dispose();});}
+  root=new THREE.Group();scene.add(root);elecs=[];nucs=[];
+  const z=S.z,n=D.MAINN[z]??Math.round(z*1.1),sh=D.shells(z),nr=.62;
+  const pos=packNucleus(z+n,nr),ks=[];let pp=z,nn=n;for(let i=0;i<z+n;i++){if(pp>0&&(pp>=nn||nn===0)){ks.push('p');pp--;}else{ks.push('n');nn--;}}
+  // 讓質子、中子混著排（依離中心遠近交錯）
+  const order=pos.map((v,i)=>i).sort((a,b)=>pos[a].length()-pos[b].length());
+  const sg=new THREE.SphereGeometry(nr,28,20),mp=mat(css('--pc')||'#e03131',.05),mn=mat(css('--nc')||'#868e96',.02);
+  order.forEach((idx,i)=>{const m=new THREE.Mesh(sg,ks[i]==='p'?mp:mn);m.position.copy(pos[idx]);m.userData.home=pos[idx].clone();root.add(m);nucs.push(m);});
+  const ec=css('--ec')||'#1c7ed6',eg=new THREE.SphereGeometry(.4,24,16),me=mat(ec,.35);
+  const ringMat=new THREE.MeshBasicMaterial({color:new THREE.Color(css('--shell')||'#b8c2cc'),transparent:true,opacity:.7});
+  const R0=4.2,dR=3.6;
+  sh.forEach((m,k)=>{const r=R0+dR*k,nOrb=Math.max(1,Math.ceil(m/2));
+    for(let o=0;o<nOrb;o++){const g=new THREE.Group();
+      // 每條軌道一個傾斜方向，讓電子分布在立體空間
+      g.rotation.order='ZXY';g.rotation.z=o/nOrb*Math.PI+k*.5+.3;g.rotation.x=1.15;root.add(g);
+      const ring=new THREE.Mesh(new THREE.TorusGeometry(r,.045,8,160),ringMat);ring.userData.ring=true;g.add(ring);
+      const cnt=Math.min(2,m-o*2);
+      for(let i=0;i<cnt;i++){const e=new THREE.Mesh(eg,me);e.userData={r,ph:i*Math.PI+o*.9,w:1.6/Math.pow(k+1,.8)*(o%2?-1:1)};g.add(e);elecs.push(e);}
+    }
+    // 電子雲：一層霧狀的點
+    const N=900*(m+1),ga=new THREE.BufferGeometry(),arr=new Float32Array(N*3);let seed=k*99+3;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+    for(let i=0;i<N;i++){const u=rnd()*2-1,a=rnd()*Math.PI*2,rr=r+(rnd()+rnd()+rnd()-1.5)*1.1;arr[i*3]=Math.sqrt(1-u*u)*Math.cos(a)*rr;arr[i*3+1]=Math.sqrt(1-u*u)*Math.sin(a)*rr;arr[i*3+2]=u*rr;}
+    ga.setAttribute('position',new THREE.BufferAttribute(arr,3));
+    const cl=new THREE.Points(ga,new THREE.PointsMaterial({color:new THREE.Color(ec),size:.2,transparent:true,opacity:.6,depthWrite:false}));cl.userData.cloud=true;root.add(cl);});
+  apply();place();info();}
+function apply(){root.traverse(o=>{if(o.userData.ring)o.visible=S.rings;if(o.userData.cloud)o.visible=S.cloud;});
+  elecs.forEach(e=>e.visible=!S.cloud);
+  nucs.forEach(m=>m.position.copy(m.userData.home).multiplyScalar(S.explode?1.7:1));
+  $('dPlay').textContent=S.play?'⏸ 暫停':'▶ 播放';
+  ['dRings','dCloud','dExplode'].forEach((id,i)=>$(id).checked=[S.rings,S.cloud,S.explode][i]);
+  document.querySelectorAll('#dPick button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.z===S.z)));}
+function place(){elecs.forEach(e=>{const u=e.userData,a=u.ph+u.w*S.t;e.position.set(u.r*Math.cos(a),u.r*Math.sin(a),0);});}
+function info(){const z=S.z,el=D.ELS[z],n=D.MAINN[z]??Math.round(z*1.1),sh=D.shells(z);
+  $('d3info').innerHTML='<div class="t">'+el[0]+'　'+el[1]+'</div><div class="e">電子 '+z+' 個（'+sh.join('、')+'）</div><div class="p">質子 '+z+' 個</div><div class="n">中子 '+n+' 個</div>';
+  $('dSay').innerHTML='<b>'+el[1]+'（'+el[0]+'）</b>：原子序 '+z+'，原子核裡有 '+z+' 個質子和 '+n+' 個中子（質量數 '+(z+n)+'），外面有 '+z+' 個電子分 '+sh.length+' 層排列（'+sh.join('、')+'），最外層 '+sh[sh.length-1]+' 個。'
+    +(S.explode?'原子核拆開後可以數清楚紅色（質子）和灰色（中子）各幾顆。':'勾「原子核拆開看」可以數裡面的質子和中子。');}
+function size(){const w=Math.max(10,cv.clientWidth);if(!w)return;let h=Math.round(Math.min(Math.max(w*.58,320),640));h=window.FSK?FSK(cv,h):h;
+  cv.style.height=h+'px';renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();
+  const R=4.2+3.6*(D.shells(S.z).length-1)+1.5;  // 讓最外層剛好塞進畫面
+  if(!size.user){const fov=cam.fov*Math.PI/180,need=R/Math.tan(fov/2)/Math.min(1,cam.aspect)*1.12;cam.position.setLength(need*.88);}}
+let last=0,raf=0;
+function loop(now){raf=0;if(D.bench!=='a3d')return;const dt=last?Math.min(.05,(now-last)/1000):0;last=now;
+  if(S.play){S.t+=dt;place();}ctl.update();renderer.render(scene,cam);raf=requestAnimationFrame(loop);}
+function go(){if(!raf){last=0;raf=requestAnimationFrame(loop);}}
+(function(){let h='';for(let z=1;z<=20;z++)h+='<button data-z="'+z+'" aria-pressed="false">'+D.ELS[z][0]+'<small>'+D.ELS[z][1]+'</small></button>';$('dPick').innerHTML=h;})();
+$('dPick').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.z=+b.dataset.z;build();size();go();});
+$('dPlay').addEventListener('click',()=>{S.play=!S.play;apply();});
+$('dRings').addEventListener('change',e=>{S.rings=e.target.checked;apply();});
+$('dCloud').addEventListener('change',e=>{S.cloud=e.target.checked;apply();});
+$('dExplode').addEventListener('change',e=>{S.explode=e.target.checked;apply();info();});
+$('dReset').addEventListener('click',()=>{size.user=false;ctl.reset();cam.position.set(0,0,46);size();});
+ctl.addEventListener('start',()=>{size.user=true;});
+new ResizeObserver(()=>{if(D.bench==='a3d')size();}).observe(cv.parentElement);
+addEventListener('resize',()=>{if(D.bench==='a3d')size();});
+const theme=()=>{if(root)build();};
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',theme);
+new MutationObserver(theme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+window.A3D={show(){requestAnimationFrame(()=>{size();go();});}};
+build();if(D.bench==='a3d')window.A3D.show();
 </script>
 </body>
 </html>
