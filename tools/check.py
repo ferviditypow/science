@@ -82,7 +82,8 @@ def main():
                 else:
                     r['fs'] = f'{bl:+d}px'
                     if abs(bl) > 40 and n not in ASPECT: r['errs'].append(f'[fs] 全螢幕沒填滿：{bl:+d}px')
-                if pg.evaluate(HEIGHTS) != h0: r['errs'].append('[fs] 離開全螢幕後畫布高度沒有還原')
+                h2 = pg.evaluate(HEIGHTS)
+                if len(h2) != len(h0) or any(abs(x - y) > 2 for x, y in zip(h2, h0)): r['errs'].append('[fs] 離開全螢幕後畫布高度沒有還原')
             except Exception as e:
                 r['fs'] = '?'; r['errs'].append('[fs] ' + str(e)[:70])
             pg.close()

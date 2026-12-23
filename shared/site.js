@@ -87,15 +87,18 @@ header .foldbtn{display:none}
   section.bench:fullscreen .panel,div.pane:fullscreen .panel{margin-bottom:8px}
   section.bench:fullscreen .notes{display:none!important}
   :fullscreen .fsAway{display:none!important}
+  .sideStack{grid-template-columns:minmax(0,1fr)!important}
+  .sideStack>.stackMain{order:-1}
   .pm:fullscreen .grid2:has(> .panel.box),:fullscreen .grid2:has(> .fsAway){grid-template-columns:1fr!important}
   .fsMoreBtn{position:fixed;left:10px;bottom:10px;z-index:60;padding:8px 14px;min-height:40px;display:none;
     border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--ink);
     font:600 .9rem/1 var(--f-body);box-shadow:0 2px 10px rgba(0,0,0,.14);cursor:pointer}
   .fsMoreBtn[aria-pressed="true"]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
-  .fsDrawer{position:fixed;top:0;right:0;bottom:0;width:min(600px,48vw);overflow:auto;z-index:59;background:var(--bg);
-    box-shadow:-6px 0 24px rgba(0,0,0,.22);padding:52px 14px 80px;display:flex;flex-direction:column;gap:10px}
-  .fsDrawer .fsDrawerX{position:absolute;top:8px;right:10px;min-height:38px}
-  .fsDrawer>*{flex:none;max-width:100%}
+  .fsDrawer{position:fixed;left:10px;bottom:62px;width:max-content;max-width:min(620px,calc(100vw - 20px));max-height:min(70vh,calc(100vh - 80px));overflow:auto;z-index:59;
+    background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 28px rgba(0,0,0,.22);padding:40px 10px 10px;display:flex;flex-direction:column;gap:8px}
+  .fsDrawer .fsDrawerX{position:absolute;top:6px;right:8px;min-height:30px;padding:2px 10px;font-size:.85rem}
+  .fsDrawer>*{flex:none;max-width:100%;margin:0!important}
+  .fsDrawer .panel{border:0;box-shadow:none;padding:0}
   .fsDrawer [class*=grid],.fsDrawer .cards{grid-template-columns:1fr!important;display:grid}
   @media print{.fsMoreBtn,.fsDrawer{display:none!important}}
   .stepbar{position:fixed;right:10px;bottom:58px;z-index:60;display:flex;gap:6px;align-items:center}
@@ -429,12 +432,16 @@ header .foldbtn{display:none}
           if (c.contains(fe)) walk(c); else if (hasCtl(c)) DR.blocks.push(c); });
         if (host) walk(host);
       }
+      // 圖下方的說明框（sideStack）全螢幕時也收進抽屜，圖才能撐滿
+      fe.querySelectorAll('.sideStack').forEach(gd => { if (gd.closest('.fsAway')) return;
+        [...gd.children].forEach(c => { if (!c.classList.contains('stackMain') && shown(c) && !DR.blocks.includes(c)) { c.classList.add('fsAway'); DR.blocks.push(c); } }); });
       moreBtn.textContent = `⚙ 其他圖表與設定（${DR.blocks.length}）`;
       moreBtn.style.display = DR.blocks.length ? 'block' : 'none';
     }
     document.addEventListener('fullscreenchange', () => {
       const fe = document.fullscreenElement;
       if (DR.el) drawerClose();
+      if (fe && Z.wrap && !fe.contains(Z.wrap)) zUnwrap();   // 全螢幕直接換到另一塊
       if (fe) zWrap(fe); else zUnwrap();
       if (fe) drawerSetup(fe); else moreBtn.style.display = 'none';
       if (!fe) document.querySelectorAll('.fsAway').forEach(e => e.classList.remove('fsAway'));
@@ -704,7 +711,25 @@ header .foldbtn{display:none}
       setTimeout(show, 80); setTimeout(show, 600);
     });
   }
-  function init() { fold(); nav(); touchMode(); zoomRedraw(); fsBtns(); frameStep(); inkLayer(); fab(); benchScroll(); }
+  /* 圖旁邊的說明框（數值、敘述、表格）一律挪到圖的下面，圖用整個寬度 */
+  function sideStack() {
+    const anyCv = !!document.querySelector('canvas.cv');
+    const isMain = el => anyCv ? !!el.querySelector('canvas.cv') : !!el.querySelector('canvas:not([data-nofs])');
+    let n = 0;
+    document.querySelectorAll('.grid2, .grid, .cols, [class*="grid"]').forEach(gd => {
+      if (gd.closest('.fsDrawer') || gd.dataset.keepside !== undefined) return;
+      const kids = [...gd.children].filter(c => c.nodeType === 1 && !c.matches('script,style'));
+      if (kids.length < 2) return;
+      const cs = getComputedStyle(gd); if (cs.display !== 'grid' && !gd.classList.contains('grid2')) return;
+      const mains = kids.filter(isMain); if (mains.length !== 1) return;
+      const rest = kids.filter(k => k !== mains[0]);
+      if (!rest.some(k => (k.textContent || '').trim().length > 20)) return;
+      if (rest.reduce((a, k) => a + k.querySelectorAll('input[type=range]').length, 0) >= 2) return;   // 旁邊是一整排拉桿（操作面板）就留在旁邊
+      gd.classList.add('sideStack'); mains[0].classList.add('stackMain'); n++;
+    });
+    if (n) [0, 120].forEach(t => setTimeout(() => dispatchEvent(new Event('resize')), t));
+  }
+  function init() { sideStack(); fold(); nav(); touchMode(); zoomRedraw(); fsBtns(); frameStep(); inkLayer(); fab(); benchScroll(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
 

@@ -109,9 +109,9 @@ table.cmp td:first-child{white-space:nowrap}
         <span class="tlabel">實驗</span>
         <span class="seg" id="eMode" role="group">
           <button data-v="one" aria-pressed="true">一塊金屬＋記錄</button>
-          <button data-v="wave" aria-pressed="false">波動說 vs 光子說</button>
           <button data-v="two" aria-pressed="false">兩組並排比較</button>
           <button data-v="six" aria-pressed="false">六種金屬一起照</button>
+          <button data-v="wave" aria-pressed="false">波動說 vs 光子說</button>
         </span>
       </div>
     </section>
@@ -404,11 +404,11 @@ table.cmp td:first-child{white-space:nowrap}
         <span class="seg" id="wRate"><button data-v="3" aria-pressed="true">每秒 3 顆</button><button data-v="60" aria-pressed="false">60 顆</button><button data-v="1500" aria-pressed="false">1500 顆</button></span>
         <button class="btn" id="wBurst">＋ 一次 3000 顆</button>
         <button class="btn" id="wClr">⟲ 清空</button>
-        <div class="slider" style="min-width:250px"><span class="tlabel">電子速率</span><input type="range" id="wV" min="0.5" max="4" step="0.1" value="1.5"><output id="wVo"></output></div>
+        <div class="slider" id="wVbox" style="min-width:250px"><span class="tlabel">電子速率</span><input type="range" id="wV" min="0.5" max="4" step="0.1" value="1.5"><output id="wVo"></output></div>
         <label class="tog"><input type="checkbox" id="wTh"> 疊上機率分布曲線</label>
       </div>
       <div class="cbox"><canvas class="cv" id="cvW" aria-label="電子雙狹縫實驗"></canvas></div>
-      <p class="hint">右邊的屏幕上，每一個亮點是<b>一顆電子打到的位置</b>（屏幕被打到才發亮，不是電子自己會發光）。最右邊的長條圖是各位置累積的顆數。</p>
+      <p class="hint">右邊的屏幕上，每一個亮點是<b>一顆<span id="wWho">電子</span>打到的位置</b>（屏幕被打到才發亮，不是電子自己會發光）。最右邊的長條圖是各位置累積的顆數。</p>
     </section>
     <div class="verdict" id="wSay"></div>
     <div class="grid2 even">
@@ -553,7 +553,11 @@ const E=mkRig(1,400,50);E.mode='one';E.gg=null;
 const REC=[];
 
 /* ---- 實驗切換 ---- */
-segOn($('eMode'),v=>{E.mode=v;segSet($('eMode'),v);['one','wave','two','six'].forEach(k=>$('pm-'+k).hidden=k!==v);peUI();kick();});
+segOn($('eMode'),v=>{E.mode=v;segSet($('eMode'),v);
+  /* 全螢幕中換實驗：直接把全螢幕換到新的那一組，不然全螢幕的那塊被藏起來會卡住 */
+  const fe=document.fullscreenElement,swap=fe&&fe.matches('#b-pe .pm');
+  ['one','wave','two','six'].forEach(k=>$('pm-'+k).hidden=k!==v);peUI();kick();
+  if(swap){const nx=$('pm-'+v);if(nx!==fe&&nx.requestFullscreen)nx.requestFullscreen().then(()=>[150,450].forEach(t=>setTimeout(()=>{window.__fsSolve&&window.__fsSolve();dispatchEvent(new Event('resize'));},t))).catch(()=>{});}});
 function peUI(){({one:eUI,wave:wvUI,two:tUI,six:sUI})[E.mode]();}
 
 /* ---- A 一塊金屬 ---- */
@@ -1019,7 +1023,7 @@ function wProb(y){const sp=.19*1.5/Wv.v,env=y*1.15;
 function wSample(){for(let i=0;i<60;i++){const y=rnd(-1,1);if(Math.random()<wProb(y))return y;}return rnd(-.3,.3);}
 function wAdd(k){for(let i=0;i<k&&Wv.n<80000;i++){const y=wSample();Wv.hits[Wv.n*2]=y;Wv.hits[Wv.n*2+1]=Math.random();Wv.n++;Wv.bins[clamp(Math.floor((y+1)/2*120),0,119)]++;}}
 function wClear(){Wv.n=0;Wv.drawn=0;Wv.bins.fill(0);Wv.fly=[];Wv.acc=0;if(Wv.oc)Wv.oc.getContext('2d').clearRect(0,0,Wv.ocw,Wv.och);wUI();}
-segOn($('wKind'),v=>{Wv.kind=v;segSet($('wKind'),v);wClear();kick();});
+segOn($('wKind'),v=>{Wv.kind=v;segSet($('wKind'),v);$('wVbox').hidden=v!=='e';$('wWho').textContent=v==='ball'?'小鋼珠':v==='light'?'光子':'電子';wClear();kick();});
 segOn($('wSlit'),v=>{Wv.slit=+v;segSet($('wSlit'),v);wClear();kick();});
 segOn($('wRate'),v=>{Wv.rate=+v;segSet($('wRate'),v);kick();});
 $('wRun').onclick=()=>{Wv.run=!Wv.run;$('wRun').textContent=Wv.run?'⏸ 暫停':'▶ 開始發射';$('wRun').classList.toggle('primary',!Wv.run);kick();};
@@ -1035,7 +1039,7 @@ function wUI(){const o=OBJ[+$('wObj').value],m=o[1],v=o[2]==null?Wv.v*1e6:o[2],l
     :'波長比原子核（約 10⁻¹⁵ m）還小得多，找不到這麼小的狹縫，所以日常的物體完全看不出波動性。';
   const n=Wv.n;let s;
   if(Wv.kind==='light')s=Wv.slit===2?'光波通過兩條狹縫後互相<b>干涉</b>，屏幕上是明暗相間的條紋。這是波才有的現象。':'只開一條狹縫：光只有繞射，中央一條寬亮帶，沒有等距的干涉條紋。';
-  else if(Wv.kind==='ball')s=`已打出 <b>${n.toLocaleString()}</b> 顆小鋼珠。古典粒子只會打在${Wv.slit===2?'<b>兩條狹縫正後方</b>，累積成兩堆':'那條狹縫的正後方，累積成一堆'}，再多顆也不會出現條紋。`;
+  else if(Wv.kind==='ball')s=`已打出 <b>${n.toLocaleString()}</b> 顆小鋼珠。古典粒子只會打在${Wv.slit===2?'<b>兩條狹縫正後方</b>，累積成兩堆':'那條狹縫的正後方，累積成一堆'}，再多顆也不會出現條紋。<br>小鋼珠其實也有物質波，但它很重：1 g 的鋼珠以 1 m/s 飛，λ＝h/mv≈6.6×10<sup>−31</sup> m，比狹縫（約 10<sup>−3</sup> m）小了 10<sup>28</sup> 倍，條紋擠在一起根本分不出來，所以看起來就是兩堆。`;
   else if(n===0)s='按「開始發射」。電子是<b>一顆一顆</b>射出去的，前一顆打到屏幕之後才射下一顆。先猜猜看：打很多顆以後，屏幕上會是兩堆，還是條紋？';
   else if(n<60)s=`已打出 <b>${n}</b> 顆電子。每一顆都只在屏幕上留下<b>一個點</b>（粒子性），而且落點看起來毫無規律，無法預測下一顆會打在哪裡。`;
   else if(n<1500)s=`已打出 <b>${n.toLocaleString()}</b> 顆。開始看得出有些地方比較密、有些地方幾乎沒有。可以把速度調快，或按「一次 3000 顆」。`;
