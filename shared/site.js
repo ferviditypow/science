@@ -197,6 +197,8 @@ header .foldbtn{display:none}
      全螢幕時回傳 h×倍率，倍率由 fsSolve() 量出來：內容比螢幕矮就放大、比螢幕高就縮小，
      讓「工具列＋畫布＋說明」剛好填滿一個螢幕，不留白也不用捲。 */
   const FS = { k: 1, t: 0 };
+  window.__glCap = 3.7e6;                                  // 3D 畫布最多算這麼多像素（約 2560×1440），見 vendor/three
+  try { if (sessionStorage.getItem('sci-glcap')) window.__glCap = 1.4e6; } catch (e) {}
   window.FSK = function (cv, h) {
     cv._usesFit = true; cv._fsk = true;
     const fe = document.fullscreenElement;
@@ -218,14 +220,43 @@ header .foldbtn{display:none}
     if (R < 60) return;
     const cs = getComputedStyle(fe);
     const avail = fe.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - 10;   // 留一點餘裕，不要剛好卡在會出現捲軸的邊緣
-    const k = Math.min(3.2, Math.max(.42, FS.k * (R + avail - wrap.offsetHeight) / R));
+    const key = innerWidth + 'x' + innerHeight, wh = wrap.offsetHeight, set = cvs.map(c => c.id).join() + key;
+    /* 旁邊那一欄（例如表格）比圖還高時，圖縮小也不會讓整頁變矮，一直縮只會越來越小。
+       偵測到「圖縮了、整頁高度卻沒變」就改成：讓圖的底邊剛好到螢幕底部 */
+    const last = fe._fsLast;
+    if (last && last.id === FS.id && last.set === set && R < last.R - 4 && last.wh - wh < (last.R - R) * .15) fe._fsSide = set;
+    fe._fsLast = { id: FS.id, set, R, wh };
+    const spare = fe._fsSide === set ? fe.getBoundingClientRect().top + fe.clientHeight - parseFloat(cs.paddingBottom) - 22 - bot : avail - wh;
+    const k = Math.min(3.2, Math.max(.42, FS.k * (R + spare) / R));
     /* 只有差得夠多才調整；而且如果這次要調回上上次的值（來回擺盪），就停在比較小的那個 */
     if (Math.abs(k - FS.k) > .02) {
-      if (FS.prev && Math.abs(k - FS.prev) < .02) { FS.k = Math.min(k, FS.k); FS.prev = 0; dispatchEvent(new Event('resize')); return; }
-      FS.prev = FS.k; FS.k = k; dispatchEvent(new Event('resize')); }
-    if ((pass || 0) < 4) { clearTimeout(FS.t); FS.t = setTimeout(() => fsSolve((pass || 0) + 1), 140); }
+      if (FS.prev && Math.abs(k - FS.prev) < .02) { FS.k = Math.min(k, FS.k); FS.prev = 0; fe._fsk0 = [key, FS.k]; dispatchEvent(new Event('resize')); return; }
+      FS.prev = FS.k; FS.k = k; fe._fsk0 = [key, k]; dispatchEvent(new Event('resize')); return true; }
+    fe._fsk0 = [key, FS.k];
   }
-  window.__fsSolve = () => { clearTimeout(FS.t); FS.t = setTimeout(() => fsSolve(0), 120); };
+  /* 一格畫面算一次，算到不再變為止（通常 2～3 格、約 0.05 秒）；
+     後面兩次是保險：有些頁面的內容會晚一點才變高，已經對了就什麼都不做 */
+  function fsSettle() {
+    const raw = window.__rafRaw || requestAnimationFrame, id = FS.id = (FS.id || 0) + 1;
+    let n = 0;
+    const step = () => { if (id !== FS.id) return; if (fsSolve() && ++n < 6) raw(step); };
+    raw(step);
+    clearTimeout(FS.t); clearTimeout(FS.t2);
+    FS.t = setTimeout(() => { if (fsSolve()) raw(() => fsSolve()); }, 260);
+    FS.t2 = setTimeout(() => { if (fsSolve()) raw(() => fsSolve()); }, 620);
+  }
+  window.__fsSolve = fsSettle;
+  /* 3D 畫面在這台機器上太慢（低於約 25 格／秒）時，自動降低 3D 的解析度，之後也記住 */
+  function glWatch(fe) {
+    if (window.__glCap < 1.5e6) return;
+    if (![...fe.querySelectorAll('canvas')].some(c => c.dataset.engine && c.clientHeight > 0)) return;
+    const raw = window.__rafRaw || requestAnimationFrame, t = [];
+    const f = now => { if (document.fullscreenElement !== fe || document.hidden) return; t.push(now);
+      if (t.length < 16) { raw(f); return; }
+      const d = t.slice(1).map((x, i) => x - t[i]).sort((a, b) => a - b)[7];
+      if (d > 40) { window.__glCap = 1.4e6; try { sessionStorage.setItem('sci-glcap', '1'); } catch (e) {} dispatchEvent(new Event('resize')); } };
+    setTimeout(() => raw(f), 700);
+  }
   // 全螢幕裡切換實驗台、勾選項目都可能改變內容高度，重新算一次
   ['click', 'change'].forEach(t => addEventListener(t, () => { if (document.fullscreenElement) window.__fsSolve(); }, true));
   window.FSH = function (cv, maxH) {       // 舊介面，保留給還沒改的頁面
@@ -461,9 +492,10 @@ header .foldbtn{display:none}
       // 全螢幕時只有該元素的子孫會顯示，所以把浮動按鈕搬進去
       const host = fe || document.body;
       document.querySelectorAll('.stepbar,.touchbtn,.fsfix,.fsz11,.fabtog,.fsMoreBtn,#inkCv,#inkGo,#inkBar').forEach(el => host.appendChild(el));
-      FS.k = 1; FS.prev = 0;
-      [0, 60].forEach(d => setTimeout(() => dispatchEvent(new Event('resize')), d));
-      setTimeout(() => fsSolve(0), 200);
+      // 同一塊之前開過就直接用上次的倍率，第一格就是對的大小
+      const m = fe && fe._fsk0; FS.k = m && m[0] === innerWidth + 'x' + innerHeight ? m[1] : 1; FS.prev = 0;
+      dispatchEvent(new Event('resize'));
+      if (fe) { fsSettle(); glWatch(fe); } else { clearTimeout(FS.t); clearTimeout(FS.t2); FS.id = (FS.id || 0) + 1; setTimeout(() => dispatchEvent(new Event('resize')), 60); }
     });
   }
 

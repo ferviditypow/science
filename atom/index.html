@@ -1146,7 +1146,7 @@ const dl=new THREE.DirectionalLight(0xffffff,2.2);dl.position.set(-12,16,20);sce
 const dl2=new THREE.DirectionalLight(0x99bbff,.6);dl2.position.set(14,-8,-10);scene.add(dl2);
 let root=null,elecs=[],nucs=[];
 const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
-function mat(col,em=0){return new THREE.MeshPhysicalMaterial({color:new THREE.Color(col),roughness:.28,metalness:.05,clearcoat:.8,clearcoatRoughness:.2,emissive:new THREE.Color(col),emissiveIntensity:em});}
+function mat(col,em=0){return new THREE.MeshStandardMaterial({color:new THREE.Color(col),roughness:.25,metalness:.08,emissive:new THREE.Color(col),emissiveIntensity:em});}
 /* 原子核：用簡單的互斥把 p、n 小球排成一團 */
 function packNucleus(N,r){let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
   const P=[];for(let i=0;i<N;i++){const u=rnd()*2-1,a=rnd()*Math.PI*2,R=Math.cbrt(rnd())*r*Math.cbrt(N)*.9;P.push(new THREE.Vector3(Math.sqrt(1-u*u)*Math.cos(a)*R,Math.sqrt(1-u*u)*Math.sin(a)*R,u*R));}

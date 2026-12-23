@@ -1317,7 +1317,7 @@ function scrCol(base,v,k=8){const x=k*v,val=(1-Math.exp(-x))/(1-Math.exp(-k)),w=
 const toneStr=(c,k)=>{const t=tone4(c,k);return`rgb(${t.map(v=>Math.round(255*clamp(v,0,1))).join(',')})`;};
 function env4(y,lamnm){const lm=lamnm*1e-6/S4.n,be=Math.PI*S4.a*y/(lm*S4.r*1000);return Math.abs(be)<1e-6?1:(Math.sin(be)/be)**2;}
 const cv4=$('cv4'),g4=cv4.getContext('2d');let W4=800,H4=420;const YMM=30;
-SIZE.young=()=>{if(Y3.ren)resize3Y();if(typeof YC!=='undefined'&&YC.ren)resizeCmp();const w=cv4.clientWidth||cv4.parentElement.clientWidth-20;const r=fit(cv4,w<700?1.05:.5,300,w<700?640:520);W4=r.W;H4=r.H;};
+SIZE.young=()=>{if(typeof drawCmp4==='function'&&document.readyState!=='loading')try{drawCmp4();}catch(e){}if(Y3.ren)resize3Y();if(typeof YC!=='undefined'&&YC.ren)resizeCmp();const w=cv4.clientWidth||cv4.parentElement.clientWidth-20;const r=fit(cv4,w<700?1.05:.5,300,w<700?640:520);W4=r.W;H4=r.H;};
 function lay4(){if(W4>=700)return{sd:{x:0,y:0,w:W4*.6,h:H4},fr:{x:W4*.62,y:0,w:W4*.38,h:H4}};return{sd:{x:0,y:0,w:W4,h:H4*.55},fr:{x:0,y:H4*.57,w:W4,h:H4*.43}};}
 const white4=()=>S4.src==='white';
 function I4(y,lamnm,ph=0){const lm=lamnm*1e-6/S4.n,rm=S4.r*1000,be=Math.PI*S4.a*y/(lm*rm),env=Math.abs(be)<1e-6?1:(Math.sin(be)/be)**2;
@@ -1406,7 +1406,7 @@ UI.young=ui4;
 S4.cmpx='rgb';const cv4x=$('cv4x'),g4x=cv4x.getContext('2d');
 function Ix4(y,lam,type){const lm=lam*1e-6/S4.n,rm=S4.r*1000,be=Math.PI*S4.a*y/(lm*rm),env=Math.abs(be)<1e-6?1:(Math.sin(be)/be)**2;if(type==='single')return env;const al=Math.PI*S4.d*y/(lm*rm);return env*Math.cos(al)**2;}
 function drawCmp4(){if(!cv4x.clientWidth)return;segSet($('cmp4seg'),S4.cmpx);const rgb=S4.cmpx==='rgb',rows=rgb?[[650,'double','紅光 650 nm'],[532,'double','綠光 532 nm'],[450,'double','藍光 450 nm']]:(()=>{const l=white4()?550:S4.lam;return[[l,'double','雙狹縫干涉：亮紋等寬、等間隔'],[l,'single','單狹縫繞射：中央亮紋最寬（約 2 倍）、最亮']];})();
-  const w=cv4x.clientWidth,sh=rgb?44:40,ch=rgb?0:74,rh=sh+ch+26,hh=rows.length*rh+40;cv4x.style.height=hh+'px';const dp=DPR();cv4x.width=Math.round(w*dp);cv4x.height=Math.round(hh*dp);const g=g4x;g.setTransform(dp,0,0,dp,0,0);g.clearRect(0,0,w,hh);
+  const w=cv4x.clientWidth,h0=rows.length*(rgb?70:140)+40,zz=window.FSK?FSK(cv4x,h0):h0,zx=Math.max(.5,(zz-40-rows.length*26)/(rows.length*(rgb?44:114))),sh=Math.round((rgb?44:40)*zx),ch=Math.round((rgb?0:74)*zx),rh=sh+ch+26,hh=rows.length*rh+40;cv4x.style.height=hh+'px';const dp=DPR();cv4x.width=Math.round(w*dp);cv4x.height=Math.round(hh*dp);const g=g4x;g.setTransform(dp,0,0,dp,0,0);g.clearRect(0,0,w,hh);
   const L=8,R=w-8,X=y=>L+(y+YMM)/(2*YMM)*(R-L);
   rows.forEach(([lam,type,label],k)=>{const y0=k*rh;text(g,label+(type==='double'?`　Δy＝${f2(dy4(lam))} mm`:`　中央亮紋寬 ${f1(2*S4.r*lam/S4.n/S4.a*1e-3)} mm`),L,y0+16,{size:13,bold:true,col:rgb?nmCol(lam):C.ink});
     const base=nmRGBa(lam);for(let px=L;px<R;px++){const y=(px+.5-L)/(R-L)*2*YMM-YMM,v=Ix4(y,lam,type);g.fillStyle=toneStr(base.map(c=>c*v));g.fillRect(px,y0+22,1.2,sh);}
