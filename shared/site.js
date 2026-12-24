@@ -86,6 +86,15 @@ header .foldbtn{display:none}
   div.pane:fullscreen,section.bench:fullscreen{background:var(--bg);border:0;border-radius:0;max-width:none;width:100vw;height:100vh;padding:8px 14px 14px}
   section.bench:fullscreen .panel,div.pane:fullscreen .panel{margin-bottom:8px}
   section.bench:fullscreen .notes{display:none!important}
+  /* 全螢幕時字小、圖大：工具列和說明壓扁，空間讓給畫面 */
+  @media (min-width:701px){
+    section.bench:fullscreen .toolbar{padding:5px 10px;gap:5px 9px}
+    section.bench:fullscreen .panel:has(>.toolbar+.toolbar):not(:has(>:not(.toolbar))){display:flex;flex-wrap:wrap;align-items:center}
+    section.bench:fullscreen .panel:has(>.toolbar+.toolbar):not(:has(>:not(.toolbar)))>.toolbar{border-top:0}
+    section.bench:fullscreen .panel:has(>.toolbar+.toolbar):not(:has(>:not(.toolbar)))>.toolbar:has(.slider){flex:1 1 auto}
+    section.bench:fullscreen .toolbar .btn,section.bench:fullscreen .toolbar .seg button,section.bench:fullscreen .toolbar .tog{min-height:35px;font-size:.88rem}
+    section.bench:fullscreen .verdict{font-size:1rem;line-height:1.45;padding-top:6px;padding-bottom:6px;margin-bottom:4px}
+  }
   section.bench:fullscreen iframe{height:calc(100vh - 24px)!important}
   :fullscreen .fsAway{display:none!important}
   .hasMore:fullscreen .verdict{padding-left:215px}   /* 左下角的「其他圖表與設定」不要蓋到字 */

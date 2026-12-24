@@ -154,7 +154,7 @@ function arc(g,o,c,a,b,r,s,cl){a=a.clone().normalize();b=b.clone().normalize();c
 const EL={H:['#f1f3f5',.3],Be:['#94d82d',.42],B:['#ffc9a8',.42],C:['#495057',.42],N:['#4263eb',.4],O:['#e03131',.4],F:['#51cf66',.38],P:['#f76707',.48],S:['#fcc419',.48],Cl:['#2b8a3e',.46],Br:['#a0522d',.5],Xe:['#22b8cf',.54],I:['#862e9c',.54]};
 const atom=(p,e,k=1)=>G3.ball(p,EL[e][1]*k,EL[e][0],1);
 const legend=(g,x,y,L)=>{let X=x;L.forEach(([c,s])=>{g.fillStyle=c;g.beginPath();g.arc(X+FS*.4,y,FS*.4,0,TAU);g.fill();tx(g,s,X+FS*1.05,y,{size:.95});X+=FS*1.6+g.measureText(s).width+FS*.7;});};
-const setFS=(W,H)=>{FS=clamp(Math.min(W/62,H/30),12,30);};
+const setFS=(W,H)=>{FS=clamp(Math.min(W/88,H/42),12,20);};
 
 /* ============ 1 σ／π ============ */
 const O={m:'ss',d:1,r:0,to:null,spin:null};const vO=view('cvO',.26,-.2,2.7);vO.wide=1.75;

@@ -27,7 +27,7 @@
 .list button[aria-current="true"] b{color:var(--accent)}
 .verdict{font-size:1.08rem}
 #mSeg button{font-weight:700}
-.bench:fullscreen .verdict{font-size:1.5rem;line-height:1.5}
+
 @media (max-width:700px),(max-height:520px){.bench,.bench>.fszoom{display:flex;flex-direction:column}.bench .pic{order:2}.bench .verdict{order:3}.bench .ctl2{order:4}.bench .rest{order:5}.bench .ctl1{order:1}.gT{flex-basis:100%}.bench:fullscreen .verdict{font-size:1.05rem}}
 </style>
 <!-- pwa -->
@@ -453,7 +453,7 @@ function update(){if(G.plate.material.map!==plate(S.m)){G.plate.material.map=pla
 
 /* ===================== 疊在上面的文字與小圖 ===================== */
 let FS=15;const tx=(g,s,x,y,o={})=>{const z=(o.size||1)*FS;g.font=(o.bold===false?500:700)+' '+z+'px '+FONT;g.textAlign=o.align||'left';g.textBaseline='middle';const w=g.measureText(s).width;if(o.bg!==0){const px=g.textAlign==='center'?x-w/2:g.textAlign==='right'?x-w:x;g.globalAlpha=o.bga??.86;g.fillStyle=o.bg||C.panel;g.beginPath();g.roundRect(px-z*.38,y-z*.76,w+z*.76,z*1.52,z*.4);g.fill();if(o.ring){g.globalAlpha=1;g.strokeStyle=o.ring;g.lineWidth=1.5;g.stroke();}g.globalAlpha=1;}g.fillStyle=o.col||C.ink;g.fillText(s,x,y+z*.05);return w;};
-function drawHud(){const g=hud.getContext('2d');g.setTransform(A.d,0,0,A.d,0,0);g.clearRect(0,0,A.W,A.H);FS=clamp(Math.min(A.W/62,A.H/36),11.5,28);const m=isM(),e=S.ex,p=S.phi,ia=Ia();
+function drawHud(){const g=hud.getContext('2d');g.setTransform(A.d,0,0,A.d,0,0);g.clearRect(0,0,A.W,A.H);FS=clamp(Math.min(A.W/104,A.H/54),11.5,19);const m=isM(),e=S.ex,p=S.phi,ia=Ia();
   /* a、b 邊 */
   const cm=S.cam&&S.cam.startsWith('comm')&&!S.camT;if(cm&&e<.05){if(split())[[1,'a 片','#d6232f'],[-1,'b 片','#1c6fd1']].forEach(([s,t,c])=>{const q=pj(V(s*(RC+.62),0,5.4),rot),q0=pj(V(s*.7,0,5.42),rot);g.strokeStyle=c;g.lineWidth=2.4;g.beginPath();g.moveTo(...q0.slice(0,2));g.lineTo(...q.slice(0,2));g.stroke();ball(g,q0[0],q0[1],FS*.24,c);tx(g,t,q[0],q[1],{align:'center',col:'#fff',bg:c,bga:.95});});else[[4.25,'接 a 邊','#d6232f'],[5.3,'接 b 邊','#1c6fd1']].forEach(([z,t,c],i)=>{const q=pj(V(i?.5:-.5,RC+.55,z)),q0=pj(V(0,RC,z));g.strokeStyle=c;g.lineWidth=2.4;g.beginPath();g.moveTo(...q0.slice(0,2));g.lineTo(q[0]+(i?FS*2.4:-FS*2.4),q[1]-FS*.6);g.stroke();ball(g,q0[0],q0[1],FS*.24,c);tx(g,t,q[0]+(i?FS*2.4:-FS*2.4),q[1]-FS*.6,{align:'center',col:'#fff',bg:c,bga:.95});});}
   if(e<.6)[['a',R,'#d6232f'],['b',-R,'#1c6fd1']].forEach(([s,x,c])=>{const q=pj(V(x*1.0,hand.visible?.5:0,hand.visible?-L/2+.4:L/2+.1),rot);const w0=rot.localToWorld(V(x,0,L/2)),dr=w0.clone().sub(cam.position),dl=dr.length();ray.set(cam.position,dr.normalize());ray.far=dl-.4;const oc=ray.intersectObjects([split()?G.commS:G.commR,G.axle,...(S.ghost.includes('standF')?[]:[G.standF])],true).length;ray.far=Infinity;if(oc&&!hand.visible)return;const io1=S.show.I&&Math.abs(ia)>.03&&!hand.visible?(SG(ia)*(s==='a'?1:-1)>0?' ⊙':' ⊗'):'';tx(g,s+io1,q[0]+(q[0]>pj(V(0,0,L/2),rot)[0]?1:-1)*FS*(io1?2.1:1.5),q[1]-FS*.4,{align:'center',col:'#fff',bg:c,bga:1,size:1.1});});
