@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>共價鍵與混成軌域</title>
+<meta name="description" content="σ 鍵和 π 鍵轉得動嗎？一步一步看 s、p、d 軌域怎麼混成 sp、sp²、sp³、sp³d、sp³d²，多鍵分子的 σ／π 鍵數，以及 13 種分子形狀、鍵角與極性。">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="自然科模擬動畫">
+<meta property="og:title" content="共價鍵與混成軌域">
+<meta property="og:description" content="σ 鍵、π 鍵、混成過程、多鍵分子、分子形狀與極性，都可以用手轉。">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700;900&display=swap">
+<link rel="stylesheet" href="../shared/ui.css">
+<link rel="stylesheet" href="../shared/kit.css">
+<style>
+:root{--sig:#0ca678;--pi:#9c36b5;--pp:#f08c00;--pn:#3b82f6;--lp:#c2255c}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--sig:#38d9a9;--pi:#da77f2;--pp:#ffa94d;--pn:#74c0fc;--lp:#faa2c1}}
+:root[data-theme="dark"]{--sig:#38d9a9;--pi:#da77f2;--pp:#ffa94d;--pn:#74c0fc;--lp:#faa2c1}
+canvas.d3{touch-action:none;cursor:grab}canvas.d3:active{cursor:grabbing}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.25;margin:0 .25em}.fr>span:first-child{border-bottom:1.6px solid currentColor;padding:0 .3em}
+.calc{font-size:1.08rem;line-height:2.1}
+</style>
+<!-- pwa -->
+<link rel="manifest" href="../manifest.webmanifest">
+<meta name="theme-color" content="#c2410c">
+<link rel="icon" type="image/png" href="../icons/favicon-64.png">
+<link rel="apple-touch-icon" href="../icons/apple-180.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="自然科動畫">
+<script src="../shared/pwa.js" defer></script>
+<!-- /pwa -->
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <div class="eyebrow"><a href="../">自然科模擬動畫</a> · 高2 化學 · <a href="../orbital/">原子軌域</a> · <a href="../structure/">分子與晶體結構</a></div>
+      <h1>共價鍵與混成軌域</h1>
+    </div>
+    <p>用手指或滑鼠拖曳就能轉動模型，滾輪或兩指可以放大縮小。</p>
+  </header>
+  <nav class="panel benchbar" aria-label="實驗台">
+    <span class="tlabel">實驗台</span>
+    <span class="seg" id="benchSeg" role="group">
+      <button data-v="bond" aria-pressed="true"><span class="n">1</span>σ 鍵與 π 鍵</button>
+      <button data-v="hyb" aria-pressed="false"><span class="n">2</span>混成過程</button>
+      <button data-v="multi" aria-pressed="false"><span class="n">3</span>單鍵、雙鍵、參鍵</button>
+      <button data-v="vsepr" aria-pressed="false"><span class="n">4</span>分子形狀與極性</button>
+    </span>
+  </nav>
+
+  <section class="bench" id="b-bond">
+    <section class="panel">
+      <div class="toolbar"><span class="tlabel">軌域</span><span class="seg" id="oM"><button data-v="ss" aria-pressed="true">s 和 s</button><button data-v="sp" aria-pressed="false">s 和 p</button><button data-v="pp" aria-pressed="false">p 和 p 頭對頭</button><button data-v="pi" aria-pressed="false">p 和 p 側對側</button><button data-v="db" aria-pressed="false">雙鍵（σ＋π）</button></span></div>
+      <div class="toolbar"><button class="btn primary" id="oGo">▶ 靠近</button><div class="slider"><span class="tlabel">距離</span><input type="range" id="oD" min="0" max="100" step="1" value="100"></div>
+        <button class="btn" id="oSpin">⟳ 轉右邊的原子</button><div class="slider"><span class="tlabel">轉動</span><input type="range" id="oR" min="0" max="180" step="1" value="0"><output id="oRo">0°</output></div><button class="btn" id="oReset">⟲ 重來</button></div>
+    </section>
+    <section class="panel"><div class="cbox"><canvas class="cv d3" id="cvO" aria-label="軌域重疊形成共價鍵"></canvas></div></section>
+    <div class="verdict" id="oSay"></div>
+    <section class="panel box"><h3>σ 鍵和 π 鍵比一比</h3>
+      <table class="tb"><tr><th></th><th>σ 鍵</th><th>π 鍵</th></tr>
+      <tr><td>重疊方式</td><td>頭對頭</td><td>側對側（肩並肩）</td></tr>
+      <tr><td>電子雲位置</td><td>集中在兩個原子核的連線上</td><td>在連線的上下兩側，連線上是節面</td></tr>
+      <tr><td>重疊程度、強度</td><td>大，較強</td><td>小，通常較弱</td></tr>
+      <tr><td>繞著鍵轉動</td><td>可以，重疊不變</td><td>不行，一轉 π 鍵就斷</td></tr>
+      <tr><td>出現在</td><td>每一個單鍵、雙鍵、參鍵都有 1 個</td><td>雙鍵 1 個、參鍵 2 個</td></tr></table></section>
+  </section>
+
+  <section class="bench" id="b-hyb" hidden>
+    <section class="panel">
+      <div class="toolbar"><span class="tlabel">分子</span><span class="seg" id="hM"><button data-v="BeF2" aria-pressed="false">BeF₂</button><button data-v="BF3" aria-pressed="false">BF₃</button><button data-v="CH4" aria-pressed="true">CH₄</button><button data-v="NH3" aria-pressed="false">NH₃</button><button data-v="H2O" aria-pressed="false">H₂O</button><button data-v="C2H4" aria-pressed="false">C₂H₄</button><button data-v="C2H2" aria-pressed="false">C₂H₂</button><button data-v="PCl5" aria-pressed="false">PCl₅</button><button data-v="SF6" aria-pressed="false">SF₆</button></span></div>
+      <div class="toolbar"><button class="btn" id="hPrev">◀ 上一步</button><button class="btn primary" id="hNext">下一步 ▶</button><span class="seg" id="hS"><button data-v="0" aria-pressed="true">① 基態</button><button data-v="1" aria-pressed="false">② 激發</button><button data-v="2" aria-pressed="false">③ 混成</button><button data-v="3" aria-pressed="false">④ 鍵結</button></span><label class="tog"><input type="checkbox" id="hA" checked> 顯示鍵角</label></div>
+    </section>
+    <section class="panel"><div class="cbox"><canvas class="cv d3" id="cvH" aria-label="混成過程"></canvas></div></section>
+    <div class="verdict" id="hSay"></div>
+    <section class="panel box"><h3>混成軌域整理</h3><div style="overflow-x:auto">
+      <table class="tb"><tr><th>混成</th><th>由誰混成</th><th>混成軌域數</th><th>夾角</th><th>方向</th><th>例子</th></tr>
+      <tr><td>sp</td><td>1 個 s＋1 個 p</td><td>2</td><td>180°</td><td>直線</td><td>BeF₂、CO₂、C₂H₂</td></tr>
+      <tr><td>sp²</td><td>1 個 s＋2 個 p</td><td>3</td><td>120°</td><td>平面三角形</td><td>BF₃、C₂H₄、SO₃</td></tr>
+      <tr><td>sp³</td><td>1 個 s＋3 個 p</td><td>4</td><td>109.5°</td><td>正四面體</td><td>CH₄、NH₃、H₂O</td></tr>
+      <tr><td>sp³d</td><td>1 個 s＋3 個 p＋1 個 d</td><td>5</td><td>90°、120°</td><td>雙三角錐</td><td>PCl₅</td></tr>
+      <tr><td>sp³d²</td><td>1 個 s＋3 個 p＋2 個 d</td><td>6</td><td>90°</td><td>正八面體</td><td>SF₆</td></tr></table></div>
+      <ul style="margin-top:10px"><li>幾個軌域去混成，就得到幾個混成軌域，數目不變。</li><li>s 占的比例越高（sp 50%、sp² 33%、sp³ 25%），混成軌域越靠近原子核，能量越低。</li><li>N 的價殼層是第二層，沒有 2d 軌域，沒辦法接 5 個原子，所以有 PCl₅，沒有 NCl₅。</li><li>用 d 軌域混成是高中教材的說法，好用來判斷形狀；較新的計算認為 d 軌域實際參與很少。</li></ul></section>
+  </section>
+
+  <section class="bench" id="b-multi" hidden>
+    <section class="panel">
+      <div class="toolbar"><span class="tlabel">分子</span><span class="seg" id="mM"><button data-v="C2H6" aria-pressed="false">乙烷</button><button data-v="C2H4" aria-pressed="true">乙烯</button><button data-v="C2H2" aria-pressed="false">乙炔</button><button data-v="C3H4" aria-pressed="false">丙二烯</button><button data-v="C6H6" aria-pressed="false">苯</button><button data-v="N2" aria-pressed="false">N₂</button><button data-v="CO2" aria-pressed="false">CO₂</button><button data-v="HCN" aria-pressed="false">HCN</button></span></div>
+      <div class="toolbar"><label class="tog"><input type="checkbox" id="mS" checked> σ 鍵</label><label class="tog"><input type="checkbox" id="mP" checked> π 鍵</label><label class="tog"><input type="checkbox" id="mO"> 混成前剩下的 p 軌域</label><div class="slider" id="mTw"><span class="tlabel">轉右半邊</span><input type="range" id="mR" min="0" max="180" step="1" value="0"><output id="mRo">0°</output></div></div>
+    </section>
+    <section class="panel"><div class="cbox"><canvas class="cv d3" id="cvN" aria-label="多鍵分子"></canvas></div></section>
+    <div class="verdict" id="mSay"></div>
+    <section class="panel box"><h3>怎麼數</h3><ul><li>單鍵＝1 個 σ；雙鍵＝1 個 σ＋1 個 π；參鍵＝1 個 σ＋2 個 π。</li><li>σ 鍵數＋孤對電子數＝中心原子的混成軌域數。π 鍵用的是沒去混成的 p 軌域，所以不算。</li><li>碳接 4 個原子是 sp³，接 3 個是 sp²，接 2 個是 sp。</li></ul>
+      <table class="tb"><tr><th>碳－碳鍵</th><th>鍵長（pm）</th><th>鍵能（kJ/mol）</th></tr><tr><td>C－C</td><td>154</td><td>約 347</td></tr><tr><td>C＝C</td><td>134</td><td>約 614</td></tr><tr><td>C≡C</td><td>120</td><td>約 839</td></tr></table><p class="mini">雙鍵的鍵能不到單鍵的 2 倍，因為 π 鍵比 σ 鍵弱。</p></section>
+  </section>
+
+  <section class="bench" id="b-vsepr" hidden>
+    <section class="panel">
+      <div class="toolbar"><span class="tlabel">電子對總數</span><span class="seg" id="vT"><button data-v="2" aria-pressed="false">2 對</button><button data-v="3" aria-pressed="false">3 對</button><button data-v="4" aria-pressed="true">4 對</button><button data-v="5" aria-pressed="false">5 對</button><button data-v="6" aria-pressed="false">6 對</button></span><span class="tlabel">其中孤對電子</span><span class="seg" id="vL"><button data-v="0" aria-pressed="true">0</button><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button></span></div>
+      <div class="toolbar"><span class="tlabel">例子</span><span class="seg" id="vX"></span><label class="tog"><input type="checkbox" id="vE" checked> 孤對電子</label><label class="tog"><input type="checkbox" id="vA" checked> 鍵角</label><label class="tog"><input type="checkbox" id="vD"> 極性箭頭</label></div>
+    </section>
+    <section class="panel"><div class="cbox"><canvas class="cv d3" id="cvV" aria-label="分子形狀"></canvas></div></section>
+    <div class="verdict" id="vSay"></div>
+    <section class="panel box"><h3>先算有幾對</h3><div class="calc" id="vCalc"></div></section>
+    <section class="panel box"><h3>13 種形狀</h3><div style="overflow-x:auto"><table class="tb" id="vTb"></table></div>
+      <ul style="margin-top:10px"><li>排斥力大小：孤對－孤對 ＞ 孤對－鍵結 ＞ 鍵結－鍵結，所以孤對越多，鍵角越小。</li><li>5 對電子時，孤對電子先放在<b>赤道</b>位置，那裡比較寬。</li><li>6 對電子時，兩對孤對電子放在<b>相對</b>的兩側。</li></ul></section>
+  </section>
+</div>
+<script src="../shared/site.js"></script>
+<script src="../shared/kit.js"></script>
+<script type="importmap">{"imports":{"three":"../vendor/three/three.module.min.js"}}</script>
+<script type="module">
+/*MAIN*/
+import * as THREE from 'three';
+const {$,C,clamp,TAU,D2R,segOn,segSet,DPR}=KIT;
+const B=KIT.benches(['bond','hyb','multi','vsepr'],['sig','pi','pp','pn','lp']);const {DRAW,TICK,UI,kick}=B;
+const V=(x,y,z)=>new THREE.Vector3(x,y,z),lerp=(a,b,t)=>a+(b-a)*t,sm=t=>{t=clamp(t,0,1);return t*t*(3-2*t);};
+const Y=V(0,1,0),NARROW=()=>innerWidth<620;
+
+/* ===== 立體畫面：全頁共用一個 WebGL，畫完貼到各實驗台的 2D 畫布，文字用 2D 疊上去 ===== */
+const GL=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});GL.setPixelRatio(1);GL.setClearColor(0,0);
+const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(28,1,.1,200),root=new THREE.Group();scene.add(root);
+scene.add(new THREE.HemisphereLight(0xffffff,0x8a8f99,1.7));const sun=new THREE.DirectionalLight(0xffffff,2.1);sun.position.set(4,7,9);scene.add(sun);
+const GEO={ball:new THREE.SphereGeometry(1,40,28),cyl:new THREE.CylinderGeometry(1,1,1,24),cone:new THREE.ConeGeometry(1,1,28),tor:new THREE.TorusGeometry(1,.2,20,64)};
+{const p=[];for(let i=0;i<=30;i++){const u=Math.PI*i/30;p.push(new THREE.Vector2(Math.max(0,Math.sin(u)*Math.pow(Math.sin(u/2),1.25)/.795),(1-Math.cos(u))/2));}GEO.lobe=new THREE.LatheGeometry(p,36);}
+const pool={};let used={};const CC={};const col=c=>CC[c]||(CC[c]=new THREE.Color(c));
+function M(k,c,op=1){const L=pool[k]||(pool[k]=[]),i=used[k]=(used[k]||0)+1;let m=L[i-1];
+  if(!m){m=new THREE.Mesh(GEO[k],new THREE.MeshPhongMaterial({shininess:50,specular:0x333333}));L.push(m);root.add(m);}
+  m.visible=true;m.material.color.copy(col(c));const tr=op<.995;if(m.material.transparent!==tr){m.material.transparent=tr;m.material.needsUpdate=true;}m.material.opacity=op;m.material.depthWrite=!tr;m.quaternion.identity();m.renderOrder=0;return m;}
+const G3={begin(){used={};for(const k in pool)pool[k].forEach(m=>m.visible=false);},
+  ball(p,r,c,op){const m=M('ball',c,op);m.position.copy(p);m.scale.setScalar(r);return m;},
+  egg(p,dir,L,w,c,op){const m=M('ball',c,op);m.position.copy(p);m.quaternion.setFromUnitVectors(Y,dir);m.scale.set(w,L,w);return m;},
+  lobe(p,dir,L,w,c,op){if(L<.02)return;const m=M('lobe',c,op);m.position.copy(p);m.quaternion.setFromUnitVectors(Y,dir);m.scale.set(w,L,w);return m;},
+  stick(a,b,r,c,op){const d=b.clone().sub(a),L=d.length();if(L<.01)return;const m=M('cyl',c,op);m.position.copy(a).addScaledVector(d,.5);m.quaternion.setFromUnitVectors(Y,d.normalize());m.scale.set(r,L,r);return m;},
+  arrow(a,b,r,c){const d=b.clone().sub(a),L=d.length();if(L<.05)return;d.normalize();const h=Math.min(L*.5,r*5);this.stick(a,b.clone().addScaledVector(d,-h),r,c,1);const m=M('cone',c,1);m.position.copy(b).addScaledVector(d,-h/2);m.quaternion.setFromUnitVectors(Y,d);m.scale.set(r*2.6,h,r*2.6);},
+  ring(p,n,R,c,op){const m=M('tor',c,op);m.position.copy(p);m.quaternion.setFromUnitVectors(V(0,0,1),n);m.scale.set(R,R,R*1.5);}};
+/* 視角：每個實驗台一個 */
+function view(id,rx,ry,R){const cv=$(id),o={cv,q:new THREE.Quaternion().setFromEuler(new THREE.Euler(rx,ry,0,'XYZ')),zoom:1,R,box:null};o.q0=o.q.clone();const P=new Map();let pd=0;
+  cv.addEventListener('pointerdown',e=>{P.set(e.pointerId,[e.clientX,e.clientY]);try{cv.setPointerCapture(e.pointerId);}catch(_){}pd=0;});
+  cv.addEventListener('pointermove',e=>{const l=P.get(e.pointerId);if(!l)return;const dx=e.clientX-l[0],dy=e.clientY-l[1];P.set(e.pointerId,[e.clientX,e.clientY]);
+    if(P.size===1){const k=.009;o.q.premultiply(new THREE.Quaternion().setFromAxisAngle(V(0,1,0),dx*k)).premultiply(new THREE.Quaternion().setFromAxisAngle(V(1,0,0),dy*k)).normalize();}
+    else{const a=[...P.values()],d=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]);if(pd)o.zoom=clamp(o.zoom*d/pd,.5,3);pd=d;}kick();});
+  const up=e=>{P.delete(e.pointerId);pd=0;};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+  cv.addEventListener('wheel',e=>{e.preventDefault();o.zoom=clamp(o.zoom*Math.exp(-e.deltaY*.0012),.5,3);kick();},{passive:false});cv.addEventListener('dblclick',()=>{o.q.copy(o.q0);o.zoom=1;kick();});return o;}
+function render(o,g,x,y,w,h){const d=DPR(),cap=Math.min(1,Math.sqrt((window.__glCap||3.7e6)/(w*h*d*d))),pw=Math.round(w*d*cap),ph=Math.round(h*d*cap);if(GL.domElement.width!==pw||GL.domElement.height!==ph)GL.setSize(pw,ph,false);
+  const asp=w/h;cam.aspect=asp;const f=Math.tan(14*D2R);cam.position.set(0,0,o.R/(f*Math.min(1,asp/(o.wide||1)))/o.zoom+0);cam.updateProjectionMatrix();cam.lookAt(0,0,0);cam.updateMatrixWorld();root.quaternion.copy(o.q);root.updateMatrixWorld(true);GL.render(scene,cam);g.drawImage(GL.domElement,x,y,w,h);o.box=[x,y,w,h];
+  o.pj=p=>{const v=p.clone().applyQuaternion(o.q).project(cam);return[x+(v.x+1)/2*w,y+(1-v.y)/2*h];};}
+let FS=16;const tx=(g,s,x,y,o={})=>{const z=Math.max(10.5,(o.size||1)*FS);g.font=(o.bold===false?500:700)+' '+z+'px '+KIT.FONT;g.textAlign=o.align||'left';g.textBaseline='middle';if(o.bg){const w=g.measureText(s).width,px=g.textAlign==='center'?x-w/2:g.textAlign==='right'?x-w:x;g.globalAlpha=o.bga||.82;g.fillStyle=o.bg;g.beginPath();g.roundRect(px-z*.35,y-z*.72,w+z*.7,z*1.44,z*.35);g.fill();g.globalAlpha=1;}g.fillStyle=o.col||C.ink;g.fillText(s,x,y);};
+const lab=(g,o,p,s,opt={})=>{const q=o.pj(p);tx(g,s,q[0],q[1],{align:'center',...opt});};
+/* 鍵角弧線 */
+function arc(g,o,c,a,b,r,s,cl){a=a.clone().normalize();b=b.clone().normalize();const th=a.angleTo(b);if(th<.05)return;g.strokeStyle=cl||C.accent;g.lineWidth=Math.max(2,FS*.16);g.beginPath();const n=24,pt=t=>{let v;if(Math.abs(Math.PI-th)<.01){const ax=Math.abs(a.y)<.8?V(0,1,0):V(0,0,1);v=a.clone().applyAxisAngle(ax.cross(a).normalize(),t*Math.PI);}else v=a.clone().multiplyScalar(Math.sin((1-t)*th)).addScaledVector(b,Math.sin(t*th)).divideScalar(Math.sin(th));return c.clone().addScaledVector(v,r);};
+  for(let i=0;i<=n;i++){const q=o.pj(pt(i/n));i?g.lineTo(...q):g.moveTo(...q);}g.stroke();const m=pt(.5),q=o.pj(c.clone().add(m.sub(c).multiplyScalar(1.45)));tx(g,s,q[0],q[1],{align:'center',col:cl||C.accent,bg:C.panel,size:1.15});}
+const EL={H:['#f1f3f5',.3],Be:['#94d82d',.42],B:['#ffc9a8',.42],C:['#495057',.42],N:['#4263eb',.4],O:['#e03131',.4],F:['#51cf66',.38],P:['#f76707',.48],S:['#fcc419',.48],Cl:['#2b8a3e',.46],Br:['#a0522d',.5],Xe:['#22b8cf',.54],I:['#862e9c',.54]};
+const atom=(p,e,k=1)=>G3.ball(p,EL[e][1]*k,EL[e][0],1);
+const legend=(g,x,y,L)=>{let X=x;L.forEach(([c,s])=>{g.fillStyle=c;g.beginPath();g.arc(X+FS*.4,y,FS*.4,0,TAU);g.fill();tx(g,s,X+FS*1.05,y,{size:.95});X+=FS*1.6+g.measureText(s).width+FS*.7;});};
+const setFS=(W,H)=>{FS=clamp(Math.min(W/62,H/30),12,30);};
+
+/* ============ 1 σ／π ============ */
+const O={m:'ss',d:1,r:0,to:null,spin:null};const vO=view('cvO',.26,-.2,2.7);vO.wide=1.75;
+const DIST={ss:[3.1,.95],sp:[3.8,1.55],pp:[4.6,2.05],pi:[4.2,1.5],db:[4.2,1.5]};
+const cs=()=>{const x=1-O.d;return sm(clamp((x-.15)/.85,0,1));};
+segOn($('oM'),v=>{O.m=v;O.d=1;O.r=0;O.to=null;O.spin=null;oUI();kick();});$('oGo').onclick=()=>{O.to=O.d>.5?0:1;oUI();kick();};$('oD').oninput=e=>{O.d=e.target.value/100;O.to=null;oUI();kick();};$('oR').oninput=e=>{O.r=+e.target.value;O.spin=null;oUI();kick();};
+$('oSpin').onclick=()=>{O.spin=O.r>=179?0:O.r<89?90:180;kick();};$('oReset').onclick=()=>{O.d=1;O.r=0;O.to=O.spin=null;vO.q.copy(vO.q0);vO.zoom=1;oUI();kick();};
+const sg=()=>O.m==='pi'?0:cs(),pq=()=>O.m==='pi'||O.m==='db'?cs()*Math.abs(Math.cos(O.r*D2R)):0;
+function oUI(){segSet($('oM'),O.m);$('oD').value=O.d*100;$('oR').value=O.r;$('oRo').textContent=Math.round(O.r)+'°';$('oGo').textContent=O.d>.5?'▶ 靠近':'◀ 拉開';const far=O.d>.6,tw=Math.abs(Math.cos(O.r*D2R))<.6;const nm={ss:'兩個 1s 軌域，例如 <b>H₂</b>',sp:'1s 和 2p 軌域，例如 <b>HF</b>',pp:'兩個 2p 軌域頭對頭，例如 <b>F₂</b>',pi:'兩個平行的 2p 軌域側對側',db:'先頭對頭形成 <b>σ 鍵</b>，剩下的 p 軌域再側對側形成 <b>π 鍵</b>，例如 <b>C＝C</b>'}[O.m];
+  $('oSay').innerHTML=far?`${nm}。按「靠近」讓軌域重疊。`:O.m==='pi'?(tw?'轉開之後兩個 p 軌域不再平行，<b>重疊消失，π 鍵斷了</b>。':'電子雲在兩核連線的<b>上方和下方</b>，連線上沒有電子，這是 <b>π 鍵</b>。試試看轉右邊的原子。'):O.m==='db'?(tw?'<b>σ 鍵還在，π 鍵斷了</b>。要轉動雙鍵得先花能量打斷 π 鍵，所以雙鍵不能自由旋轉，才會有順反異構物。':'雙鍵＝<b>1 個 σ 鍵＋1 個 π 鍵</b>。轉轉看右邊的原子，哪一個會斷？'):`電子雲集中在<b>兩核連線上</b>，這是 <b>σ 鍵</b>。${O.r>5?'怎麼轉，重疊都<b>一樣多</b>，所以單鍵可以自由旋轉。':'轉轉看右邊的原子，重疊會變嗎？'}`;}
+UI.bond=oUI;TICK.bond=dt=>{let go=false;if(O.to!=null){const s=Math.sign(O.to-O.d);O.d+=s*dt*.5;if((O.to-O.d)*s<=0){O.d=O.to;O.to=null;}else go=true;oUI();}if(O.spin!=null){const s=Math.sign(O.spin-O.r)||1;O.r+=s*dt*60;if((O.spin-O.r)*s<=0){O.r=O.spin;O.spin=null;}else go=true;oUI();}return go;};
+DRAW.bond=()=>{const {g,W,H}=KIT.fit($('cvO'),.52,280,640);setFS(W,H);G3.begin();const [a,b]=DIST[O.m],D=lerp(b,a,O.d),A=V(-D/2,0,0),Bp=V(D/2,0,0),X=V(1,0,0),x=V(-1,0,0),r=O.r*D2R,up=V(0,1,0),ur=V(0,Math.cos(r),Math.sin(r)),k=sg(),q=pq(),op=lerp(.62,.3,cs());
+  const nuc=p=>G3.ball(p,.1,C.dark?'#f8f9fa':'#343a40',1);nuc(A);nuc(Bp);
+  if(O.m==='ss'){G3.ball(A,.95,C.pp,op);G3.ball(Bp,.95,C.pp,op);}
+  if(O.m==='sp'){G3.ball(A,.9,C.pp,op);G3.lobe(Bp,x,1.5,.55,C.pp,op);G3.lobe(Bp,X,1.5,.55,C.pn,op);}
+  if(O.m==='pp'){G3.lobe(A,X,1.5,.55,C.pp,op);G3.lobe(A,x,1.5,.55,C.pn,op);G3.lobe(Bp,x,1.5,.55,C.pp,op);G3.lobe(Bp,X,1.5,.55,C.pn,op);}
+  if(O.m==='db'){G3.lobe(A,X,1.25,.42,C.sig,op*.8);G3.lobe(Bp,x,1.25,.42,C.sig,op*.8);}
+  if(O.m==='pi'||O.m==='db'){[[A,up],[Bp,ur]].forEach(([p,n])=>{G3.lobe(p,n,1.5,.55,C.pp,op+.1);G3.lobe(p,n.clone().negate(),1.5,.55,C.pn,op+.1);});}
+  if(O.r>2){const tk=ur.clone().multiplyScalar(.34);G3.stick(Bp.clone().sub(tk),Bp.clone().add(tk),.03,C.accent,1);}
+  if(k>.05)G3.egg(V(0,0,0),X,D*.42+.25,.34+.12*k,C.sig,.78*k);
+  if(q>.05){const mid=up.clone().add(Math.cos(r)>=0?ur:ur.clone().negate()).normalize();[1,-1].forEach(s=>G3.egg(mid.clone().multiplyScalar(s*.86),X,D*.5+.32,.36,C.pi,.72*q));}
+  vO.R=lerp(O.m==='pi'||O.m==='db'?2.1:1.85,O.m==='ss'?2:2.5,O.d);render(vO,g,0,0,W,H);
+  const bar=(i,s,v,c)=>{const y=FS*1.6+i*FS*2,bw=Math.min(W*.26,FS*13);tx(g,s,FS,y,{col:c});g.fillStyle=C.line;g.beginPath();g.roundRect(FS*6.6,y-FS*.45,bw,FS*.9,FS*.45);g.fill();if(v>.02){g.fillStyle=c;g.beginPath();g.roundRect(FS*6.6,y-FS*.45,bw*v,FS*.9,FS*.45);g.fill();}};
+  let i=0;if(O.m!=='pi')bar(i++,'σ 重疊程度',k,C.sig);if(O.m==='pi'||O.m==='db')bar(i++,'π 重疊程度',q*.6,C.pi);
+  if(k>.6)lab(g,vO,V(0,O.m==='db'?-.05:-1.35,0),'σ 鍵',{col:C.sig,bg:C.panel,size:1.2});if(q>.5)lab(g,vO,V(0,1.55,0),'π 鍵',{col:C.pi,bg:C.panel,size:1.2});
+  legend(g,FS,H-FS*1.2,O.m==='ss'?[[C.pp,'s 軌域']]:[[C.pp,'相位＋'],[C.pn,'相位－']]);};
+
+/* ============ 2 混成 ============ */
+const T3=109.47*D2R,tri=(s,z,ph=0)=>[0,1,2].map(i=>V(s*Math.cos(i*TAU/3+ph),s*Math.sin(i*TAU/3+ph),z));
+function dirs(m,n,real=1){const a=(x)=>x*D2R;if(m+n===2)return{b:[V(1,0,0),V(-1,0,0)].slice(0,m),l:[]};
+  if(m+n===3){if(n===0)return{b:tri(1,0),l:[]};const h=a(lerp(120,119,real))/2;return{b:[V(Math.sin(h),-Math.cos(h),0),V(-Math.sin(h),-Math.cos(h),0)],l:[V(0,1,0)]};}
+  if(m+n===4){if(n===0){return{b:[V(0,1,0),...tri(Math.sin(T3),0).map(v=>V(v.x,Math.cos(T3),v.y))],l:[]};}
+    if(n===1){const th=a(lerp(109.47,107.5,real)),s=Math.sqrt((1-Math.cos(th))/1.5),c=Math.sqrt(1-s*s);return{b:tri(s,0).map(v=>V(v.x,-c,v.y)),l:[V(0,1,0)]};}
+    const h=a(lerp(109.47,104.5,real))/2,k=a(lerp(109.47,115,real))/2;return{b:[V(Math.sin(h),-Math.cos(h),0),V(-Math.sin(h),-Math.cos(h),0)],l:[V(0,Math.cos(k),Math.sin(k)),V(0,Math.cos(k),-Math.sin(k))]};}
+  if(m+n===5){const E=ph=>V(Math.cos(a(ph)),0,Math.sin(a(ph)));if(n===0)return{b:[V(0,1,0),V(0,-1,0),E(0),E(120),E(240)],l:[]};
+    if(n===1){const t=a(3.5);return{b:[V(-Math.sin(t),Math.cos(t),0),V(-Math.sin(t),-Math.cos(t),0),E(180-51),E(180+51)],l:[E(0)]};}
+    if(n===2){const t=a(2.5);return{b:[V(-Math.sin(t),Math.cos(t),0),V(-Math.sin(t),-Math.cos(t),0),E(180)],l:[E(60),E(-60)]};}return{b:[V(0,1,0),V(0,-1,0)],l:[E(0),E(120),E(240)]};}
+  const S=[V(1,0,0),V(0,0,1),V(-1,0,0),V(0,0,-1)];if(n===0)return{b:[V(0,1,0),V(0,-1,0),...S],l:[]};if(n===1){const t=a(5);return{b:[V(0,1,0),...S.map(v=>V(v.x*Math.cos(t),Math.sin(t),v.z*Math.cos(t)))],l:[V(0,-1,0)]};}return{b:S,l:[V(0,1,0),V(0,-1,0)]};}
+/* e0/e1：[s,p,p,p,(d×5)] 的電子數；h：幾個軌域去混成 */
+const HY={BeF2:{f:'BeF₂',c:'Be',n:2,L:'F',m:2,e0:[2,0,0,0],e1:[1,1,0,0],h:2,sp:'sp',an:'180°'},BF3:{f:'BF₃',c:'B',n:2,L:'F',m:3,e0:[2,1,0,0],e1:[1,1,1,0],h:3,sp:'sp²',an:'120°'},CH4:{f:'CH₄',c:'C',n:2,L:'H',m:4,e0:[2,1,1,0],e1:[1,1,1,1],h:4,sp:'sp³',an:'109.5°'},
+  NH3:{f:'NH₃',c:'N',n:2,L:'H',m:3,lp:1,e0:[2,1,1,1],h:4,sp:'sp³',an:'107.5°'},H2O:{f:'H₂O',c:'O',n:2,L:'H',m:2,lp:2,e0:[2,2,1,1],h:4,sp:'sp³',an:'104.5°'},
+  C2H4:{f:'C₂H₄',c:'C',n:2,L:'H',m:3,e0:[2,1,1,0],e1:[1,1,1,1],h:3,sp:'sp²',an:'約 120°',cc:2},C2H2:{f:'C₂H₂',c:'C',n:2,L:'H',m:2,e0:[2,1,1,0],e1:[1,1,1,1],h:2,sp:'sp',an:'180°',cc:3},
+  PCl5:{f:'PCl₅',c:'P',n:3,L:'Cl',m:5,e0:[2,1,1,1,0,0,0,0,0],e1:[1,1,1,1,1,0,0,0,0],h:5,sp:'sp³d',an:'90°、120°'},SF6:{f:'SF₆',c:'S',n:3,L:'F',m:6,e0:[2,2,1,1,0,0,0,0,0],e1:[1,1,1,1,1,1,0,0,0],h:6,sp:'sp³d²',an:'90°'}};
+const Hy={k:'CH4',st:0,p:0,a:true};const vH=view('cvH',.34,.36,2.75);
+segOn($('hM'),v=>{Hy.k=v;Hy.st=0;Hy.p=0;hUI();kick();});segOn($('hS'),v=>{Hy.st=+v;hUI();kick();});$('hPrev').onclick=()=>{Hy.st=Math.max(0,Hy.st-1);hUI();kick();};$('hNext').onclick=()=>{Hy.st=Hy.st>=3?0:Hy.st+1;hUI();kick();};$('hA').onchange=e=>{Hy.a=e.target.checked;kick();};
+const CN={Be:'Be',B:'B',C:'C',N:'N',O:'O',P:'P',S:'S'};
+function hUI(){const h=HY[Hy.k],lp=h.lp||0;segSet($('hM'),Hy.k);segSet($('hS'),Hy.st);$('hPrev').disabled=Hy.st===0;$('hNext').textContent=Hy.st>=3?'⟲ 從頭':'下一步 ▶';const n=h.n,pe=h.e0.slice(1,4).reduce((a,b)=>a+b,0),un=h.e0.filter(x=>x===1).length,left=h.e1?h.e1.slice(h.h,4).filter(x=>x===1).length:0;
+  const g2=`${n}s²${pe?` ${n}p${['','¹','²','³','⁴'][pe]}`:''}`;
+  $('hSay').innerHTML=[`<b>${h.c} 的基態價電子：${g2}</b>。不成對電子只有 ${un} 個，${h.e1?`照理只能接 ${un} 個原子，和實際的 ${h.f} 對不起來。`:`剛好可以接 ${un} 個原子，但是 p 軌域互相垂直，鍵角應該是 90°，和實際的 ${h.an} 不合。`}`,
+    h.e1?`把 ${h.k==='SF6'?'s 和 p 各一個電子':'一個 s 電子'}<b>激發</b>到空的${h.n===3?' 3d':' 2p'} 軌域，不成對電子變成 <b>${h.e1.filter(x=>x===1).length} 個</b>。需要的能量，形成更多鍵時會補回來。`:`不成對電子數已經夠了，<b>不需要激發</b>，直接混成。`,
+    `<b>${h.h} 個軌域混成 ${h.h} 個 ${h.sp} 軌域</b>，能量、形狀都一樣，彼此離越遠越好。${left?`還有 ${left} 個 p 軌域<b>沒有參加</b>，留著形成 π 鍵。`:lp?`其中 ${lp} 個已經有一對電子（孤對電子）。`:h.h<4?`剩下的 p 軌域是空的。`:''}`,
+    h.cc?`${h.sp} 軌域頭對頭形成 <b>σ 鍵</b>，剩下的 p 軌域側對側形成 <b>${left} 個 π 鍵</b>。碳和碳之間是${h.cc===2?'雙鍵（1σ＋1π）':'參鍵（1σ＋2π）'}，鍵角${h.an}。`:`${h.m} 個混成軌域和 ${h.L} 的${h.L==='H'?' 1s':h.L==='Cl'?' 3p':' 2p'} 軌域重疊，形成 <b>${h.m} 個 σ 鍵</b>，鍵角 <b>${h.an}</b>。${lp?`孤對電子比較胖，把鍵結電子對推近，所以比 109.5° 小。`:''}`][Hy.st];}
+UI.hyb=hUI;TICK.hyb=dt=>{const d=Hy.st-Hy.p;if(Math.abs(d)<.004){Hy.p=Hy.st;return false;}Hy.p+=clamp(d,-dt*.75*Math.max(1,Math.abs(d)),dt*.75*Math.max(1,Math.abs(d)));return true;};
+DRAW.hyb=()=>{const nar=($('cvH').clientWidth||900)<620,{g,W,H}=KIT.fit($('cvH'),nar?1.32:.54,300,660);const st=W<H*1.15;setFS(st?W*1.35:W,H);const h=HY[Hy.k],p=Hy.p,k1=sm(p),k2=sm(p-1),k3=sm(p-2),O0=V(0,0,0),lp=h.lp||0;
+  /* 3D */
+  G3.begin();const E=h.e1||h.e0,tot=h.h,dr=dirs(tot-lp,lp,k3),ax=tot===2?[V(1,0,0),V(0,1,0),V(0,0,1)]:tot===3?[V(1,0,0),V(0,1,0),V(0,0,1)]:[V(1,0,0),V(0,1,0),V(0,0,1)];
+  const nat=1-k2,eN=k1<.5?h.e0:E,occ=i=>eN[i]>0?1:.4;atom(O0,h.c,.62);if(nat>.02){G3.ball(O0,.62,C.sig,.4*nat*occ(0));}
+  ax.forEach((a,i)=>{const hy=i+1<tot,q=hy?nat:1,o=(hy?nat:lerp(1,.75,k3))*.52*occ(i+1);if(q>.02&&o>.02){G3.lobe(O0,a,1.55*lerp(.6,1,q),.46,C.pp,o);G3.lobe(O0,a.clone().negate(),1.55*lerp(.6,1,q),.46,C.pn,o);}});
+  const all=[...dr.l.map(v=>[v,1]),...dr.b.map(v=>[v,0])];
+  if(k2>.02)all.forEach(([v,l])=>{const o=lerp(.75,l?.75:.34,k3);G3.lobe(O0,v,(l?1.25:1.5)*k2,(l?.56:.46)*k2,l?C.lp:C.sig,o);if(!l)G3.lobe(O0,v.clone().negate(),.42*k2,.2*k2,C.pn,o*.6);});
+  if(k3>.01){const bl=h.n===3?2.05:1.75;dr.b.forEach((v,i)=>{const cc=h.cc&&i===0,L=lerp(4.6,cc?1.95:h.L==='H'?1.55:bl,k3),P=v.clone().multiplyScalar(L);if(cc){atom(P,'C',.9);const back=dirs(tot,0).b.slice(1).map(u=>V(-u.x,u.y,u.z));back.forEach(u=>{const Q=P.clone().addScaledVector(u,1.3);atom(Q,'H');G3.egg(P.clone().addScaledVector(u,.72),u,.62,.24,C.sig,.7*k3);});
+        ax.slice(tot-1).forEach(a=>{G3.lobe(P,a,1.55,.46,C.pp,.36);G3.lobe(P,a.clone().negate(),1.55,.46,C.pn,.36);const pk=clamp(k3*3-2,0,1);[1,-1].forEach(s=>G3.egg(P.clone().multiplyScalar(.5).addScaledVector(a,s*.95),V(1,0,0),1.25,.3,C.pi,.62*pk));});}
+      else atom(P,h.L,.95);const s=clamp(k3*3-2,0,1);G3.egg(P.clone().multiplyScalar(.52),v,L*.42,.27,C.sig,.72*s);});}
+  const VW=st?W:W*.56,VH=st?H*.56:H,off=h.cc?k3:0;vH.R=lerp(st?2.3:2.5,h.cc?3.6:h.n===3?3.0:2.6,k3);
+  render(vH,g,-off*VW*.12,0,VW,VH);
+  if(Hy.a&&(p>1.6)){const b=dr.b,hyb=(i,j,s)=>arc(g,vH,O0,b[i],b[j],.8,s);if(tot===5){hyb(0,2,'90°');hyb(2,3,'120°');}else if(tot===6)hyb(0,2,'90°');else if(p>2.5||!lp)hyb(b.length>2&&h.cc?1:0,b.length>2&&h.cc?2:1,p>2.5?h.an:h.sp==='sp³'?'109.5°':h.sp==='sp²'?'120°':'180°');}
+  if(lp&&p>1.7)dr.l.forEach(v=>lab(g,vH,v.clone().multiplyScalar(1.5),'孤對電子',{col:C.lp,bg:C.panel,size:.95}));
+  if(h.cc&&p>2.8){lab(g,vH,V(.98,1.45,0).applyAxisAngle(V(1,0,0),tot===3?Math.PI/2:0),'π 鍵',{col:C.pi,bg:C.panel});lab(g,vH,V(.98,-.02,0),'σ 鍵',{col:C.sig,bg:C.panel});}
+  tx(g,p>2.5?h.f:h.c+' 原子',FS,FS*1.4,{size:1.6});
+  /* 能階方格 */
+  const X0=st?FS*2.6:W*.575+FS*2.4,Yt=st?H*.6:H*.1,Hh=st?H*.38:H*.76,Ww=(st?W-FS*3.4:W*.425-FS*3.4),has=h.n===3,bs=Math.min(Ww/(has?6.6:5.6),Hh/(has?6.4:5)),n=h.n;const lv={s:.86,p:has?.5:.32,d:.1},hy={sp:.66,'sp²':.62,'sp³':.58,'sp³d':.5,'sp³d²':.46}[h.sp];
+  KIT.arrow(g,X0-FS*1.4,Yt+Hh,X0-FS*1.4,Yt-FS*.2,C.muted,2);tx(g,'能量',X0-FS*1.7,Yt-FS*1.1,{size:.9,col:C.muted});
+  const nx=i=>i===0?0:i<4?1.35+(i-1)*1.06:(i-4)*1.06,ny=i=>i===0?lv.s:i<4?lv.p:lv.d,pos=i=>{const a=[nx(i),ny(i)];if(i<tot)return[lerp(a[0],i*1.06,k2),lerp(a[1],hy,k2)];if(i<4&&k2>0)return[lerp(a[0],Math.max(a[0],tot*1.06-(tot===3?.4:.8)),k2),a[1]];return a;};
+  const cc=i=>i<tot&&k2>.5?C.sig:i===0?C.sig:i<4?C.pp:C.pi,box=i=>{const q=pos(i);return[X0+q[0]*bs,Yt+q[1]*Hh-bs/2];};
+  const tw=i=>{const q=box(i);g.fillStyle=C.panel;g.fillRect(q[0],q[1],bs,bs);g.strokeStyle=cc(i);g.lineWidth=Math.max(2,bs*.05);g.strokeRect(q[0],q[1],bs,bs);};for(let i=0;i<h.e0.length;i++)tw(i);
+  const el=(x,y,up,c,o=1)=>{g.globalAlpha=o;const L=bs*.62;const w=Math.max(2.2,bs*.06),k=up?-1:1,t=y+k*L/2,hd=bs*.2;g.strokeStyle=g.fillStyle=c;g.lineWidth=w;g.lineCap='butt';g.beginPath();g.moveTo(x,y-k*L/2);g.lineTo(x,t-k*hd*.8);g.stroke();g.beginPath();g.moveTo(x,t);g.lineTo(x-bs*.1,t-k*hd);g.lineTo(x+bs*.1,t-k*hd);g.closePath();g.fill();g.globalAlpha=1;};
+  /* 電子：先列出不動的，再列出被激發的 */
+  const src=h.e0.slice(),dst=E.slice(),mv=[];if(h.e1)for(let i=0;i<src.length;i++)while(src[i]>dst[i]){src[i]--;const j=dst.findIndex((v,q)=>v>src[q]&&!mv.some(m=>m[1]===q));mv.push([i,j]);}
+  src.forEach((c,i)=>{const q=box(i),cx=q[0]+bs/2,cy=q[1]+bs/2;const lone=c+mv.filter(m=>m[0]===i).length*(1-k1)>1.5;if(c>=1)el(cx-(c===2||lone?bs*.17:bs*.17*(1-k1)*(h.e0[i]===2?1:0)),cy,true,C.ink);if(c===2)el(cx+bs*.17,cy,false,C.ink);});
+  mv.forEach(([a,b])=>{const A=box(a),Z=box(b),x=lerp(A[0]+bs*.67,Z[0]+bs*.5,k1),y=lerp(A[1],Z[1],k1)+bs/2-Math.sin(k1*Math.PI)*bs*.7;el(x,y,k1>.5,C.accent);});
+  if(k3>.02)E.forEach((c,i)=>{if(c===1){const q=box(i),pi=i>=tot;el(lerp(W+20,q[0]+bs*.74,k3),q[1]+bs/2,false,pi?C.pi:C.blue);}});
+  const nm=(i,s,c)=>{const q=box(i);tx(g,s,q[0],q[1]+bs+FS*.85,{col:c,size:1.05});};if(k2<.5){nm(0,n+'s',C.sig);nm(1,n+'p',C.pp);if(has)nm(4,n+'d',C.pi);}else{nm(0,h.sp+'（'+tot+' 個）',C.sig);if(tot<4)nm(tot,'剩下的 '+n+'p',C.pp);if(has)nm(tot,'剩下的 '+n+'d',C.pi);}
+  if(k3>.9){const q=box(0);tx(g,'藍色：其他原子來的電子',X0,Math.min(q[1]+bs+FS*2.4,(st?H:H)-FS*.8),{size:.9,col:C.blue});}};
+
+/* ============ 3 多鍵 ============ */
+const ch=(x,s,a,L=1.09,ph=0)=>V(x+s*L*Math.cos(a*D2R),L*Math.sin(a*D2R)*Math.cos(ph*D2R),L*Math.sin(a*D2R)*Math.sin(ph*D2R));
+const MO={C2H6:{n:'乙烷 C₂H₆',s:7,p:0,hy:'sp³',tw:1,A:[['C',V(-.77,0,0)],['C',V(.77,0,0)],...[0,120,240].map(p=>['H',ch(-.77,-1,69,1.09,p)]),...[60,180,300].map(p=>['H',ch(.77,1,69,1.09,p)])],b:[[0,1],[0,2],[0,3],[0,4],[1,5],[1,6],[1,7]],R:[1,5,6,7],pi:[],t:'每個碳接 4 個原子，都是 <b>sp³</b>。碳碳之間只有 σ 鍵，所以可以自由旋轉。'},
+ C2H4:{n:'乙烯 C₂H₄',s:5,p:1,hy:'sp²',tw:1,A:[['C',V(-.67,0,0)],['C',V(.67,0,0)],['H',ch(-.67,-1,60)],['H',ch(-.67,-1,-60)],['H',ch(.67,1,60)],['H',ch(.67,1,-60)]],b:[[0,1],[0,2],[0,3],[1,4],[1,5]],R:[1,4,5],pi:[[0,1,V(0,0,1)]],t:'每個碳接 3 個原子，都是 <b>sp²</b>，6 個原子<b>共平面</b>。'},
+ C2H2:{n:'乙炔 C₂H₂',s:3,p:2,hy:'sp',A:[['C',V(-.6,0,0)],['C',V(.6,0,0)],['H',V(-1.66,0,0)],['H',V(1.66,0,0)]],b:[[0,1],[0,2],[1,3]],pi:[[0,1,V(0,0,1)],[0,1,V(0,1,0)]],t:'每個碳接 2 個原子，都是 <b>sp</b>，4 個原子在一直線上。兩個 π 鍵互相垂直。'},
+ C3H4:{n:'丙二烯 C₃H₄',s:6,p:2,hy:'sp²、sp、sp²',A:[['C',V(-1.31,0,0)],['C',V(0,0,0)],['C',V(1.31,0,0)],['H',ch(-1.31,-1,60)],['H',ch(-1.31,-1,-60)],['H',ch(1.31,1,60,1.09,90)],['H',ch(1.31,1,-60,1.09,90)]],b:[[0,1],[1,2],[0,3],[0,4],[2,5],[2,6]],pi:[[0,1,V(0,0,1)],[1,2,V(0,1,0)]],t:'中間的碳是 <b>sp</b>，兩邊是 <b>sp²</b>。兩個 π 鍵互相垂直，所以左右兩個 CH₂ 也互相垂直，全部原子<b>不共平面</b>。'},
+ C6H6:{n:'苯 C₆H₆',s:12,p:3,hy:'sp²',ring:1,R0:3.2,A:[...Array(6)].flatMap((_,i)=>[['C',V(1.39*Math.cos(i*TAU/6),1.39*Math.sin(i*TAU/6),0)],['H',V(2.48*Math.cos(i*TAU/6),2.48*Math.sin(i*TAU/6),0)]]),b:[...Array(6)].flatMap((_,i)=>[[2*i,2*i+1],[2*i,(2*i+2)%12]]),pi:[],t:'每個碳都是 <b>sp²</b>，12 個原子共平面。6 個 p 軌域連成一圈，π 電子在整個環上移動，6 個碳碳鍵<b>一樣長</b>（139 pm，介於單鍵和雙鍵之間）。'},
+ N2:{n:'氮氣 N₂',s:1,p:2,hy:'sp',A:[['N',V(-.55,0,0)],['N',V(.55,0,0)]],b:[[0,1]],pi:[[0,1,V(0,0,1)],[0,1,V(0,1,0)]],lp:[[0,V(-1,0,0)],[1,V(1,0,0)]],t:'參鍵很難打斷（約 945 kJ/mol），所以氮氣很安定。兩端各有一對孤對電子。'},
+ CO2:{n:'二氧化碳 CO₂',s:2,p:2,hy:'碳 sp',A:[['O',V(-1.16,0,0)],['C',V(0,0,0)],['O',V(1.16,0,0)]],b:[[0,1],[1,2]],pi:[[0,1,V(0,0,1)],[1,2,V(0,1,0)]],t:'碳接 2 個原子是 <b>sp</b>，直線形。碳剩下的兩個 p 軌域互相垂直，各和一邊的氧形成 π 鍵。'},
+ HCN:{n:'氰化氫 HCN',s:2,p:2,hy:'碳 sp',A:[['H',V(-1.57,0,0)],['C',V(-.5,0,0)],['N',V(.66,0,0)]],b:[[0,1],[1,2]],pi:[[1,2,V(0,0,1)],[1,2,V(0,1,0)]],lp:[[2,V(1,0,0)]],t:'H－C 是單鍵，C≡N 是參鍵。碳是 <b>sp</b>，直線形。'}};
+const N={k:'C2H4',r:0,s:true,p:true,o:false};const vN=view('cvN',-.95,-.35,2.3);vN.wide=1.6;
+segOn($('mM'),v=>{N.k=v;N.r=0;mUI();kick();});$('mR').oninput=e=>{N.r=+e.target.value;mUI();kick();};[['mS','s'],['mP','p'],['mO','o']].forEach(([i,k])=>$(i).onchange=e=>{N[k]=e.target.checked;kick();});
+function mUI(){const m=MO[N.k];segSet($('mM'),N.k);$('mTw').hidden=!m.tw;$('mR').value=N.r;$('mRo').textContent=N.r+'°';const br=m.p&&m.tw&&Math.abs(Math.cos(N.r*D2R))<.6;$('mSay').innerHTML=`<b>${m.n}：${m.s} 個 σ 鍵${m.p?`、${m.p} 個 π 鍵`:'，沒有 π 鍵'}</b>。`+(br?'轉開後兩個 p 軌域不平行，<b>π 鍵斷了</b>，只剩 σ 鍵。平常溫度下能量不夠，所以雙鍵轉不動。':m.t);}
+UI.multi=mUI;
+DRAW.multi=()=>{const {g,W,H}=KIT.fit($('cvN'),.52,290,640);setFS(W,H);const m=MO[N.k],K=1.35;G3.begin();const r=N.r*D2R,X=V(1,0,0),P=m.A.map(([e,p],i)=>{const q=p.clone();if(m.tw&&m.R.includes(i))q.applyAxisAngle(X,r);return q.multiplyScalar(K);});
+  m.A.forEach(([e],i)=>atom(P[i],e,e==='H'?.85:.8));m.b.forEach(([a,b])=>{const d=P[b].clone().sub(P[a]),L=d.length();G3.stick(P[a],P[b],.05,C.dark?'#adb5bd':'#868e96',1);if(N.s)G3.egg(P[a].clone().addScaledVector(d,.5),d.clone().normalize(),L*.5,.25,C.sig,.55);});
+  const Pp=(p,n,o)=>{G3.lobe(p,n,1.15,.36,C.pp,o);G3.lobe(p,n.clone().negate(),1.15,.36,C.pn,o);},ps=[];
+  m.pi.forEach(([a,b,n])=>{const nb=m.tw?n.clone().applyAxisAngle(X,r):n,q=m.tw?Math.abs(Math.cos(r)):1,L=P[a].distanceTo(P[b]);ps.push([P[a],n],[P[b],nb]);if(N.p&&q>.12){const av=n.clone().add(Math.cos(r)>=0||!m.tw?nb:nb.clone().negate()).normalize();[1,-1].forEach(s=>G3.egg(P[a].clone().add(P[b]).multiplyScalar(.5).addScaledVector(av,s*.68),X,L*.5+.28,.27,C.pi,.6*q));}});
+  if(m.ring){if(N.p)[1,-1].forEach(s=>G3.ring(V(0,0,s*.68),V(0,0,1),1.39*K,C.pi,.55));for(let i=0;i<12;i+=2)ps.push([P[i],V(0,0,1)]);}
+  const br=m.tw&&m.p&&Math.abs(Math.cos(r))<.6;if(N.o||br)ps.forEach(([p,n])=>Pp(p,n,br?.6:.42));
+  (m.lp||[]).forEach(([i,v])=>G3.lobe(P[i],v,1.0,.42,C.lp,.6));
+  vN.R={C6H6:3.3,C2H6:2.45,C3H4:2.75,C2H4:2.2,C2H2:2.05}[N.k]||1.9;render(vN,g,0,0,W,H);
+  tx(g,m.n,FS,FS*1.5,{size:1.5});tx(g,`σ ${m.s} 個`,FS,FS*3.6,{size:1.25,col:C.sig});tx(g,`π ${br?0:m.p} 個`,FS*6.4,FS*3.6,{size:1.25,col:C.pi});tx(g,'混成：'+m.hy,FS,FS*5.5,{size:1.05,col:C.muted});
+  legend(g,FS,H-FS*1.2,[[C.sig,'σ 鍵'],...(m.p?[[C.pi,'π 鍵']]:[]),...(m.lp?[[C.lp,'孤對電子']]:[]),...(N.o||br?[[C.pp,'p 軌域＋'],[C.pn,'－']]:[])]);};
+
+/* ============ 4 形狀 ============ */
+const EN={H:2.1,Be:1.5,B:2,C:2.5,N:3,O:3.5,F:4,P:2.1,S:2.5,Cl:3,Br:2.8,I:2.5,Xe:2.6},VE={H:7,Be:2,B:3,C:4,N:5,O:6,F:7,P:5,S:6,Cl:7,Br:7,I:7,Xe:8};
+const SH={'2,0':['直線','sp','180°',[[0,1,'180°']]],'3,0':['平面三角形','sp²','120°',[[0,1,'120°']]],'2,1':['彎曲形','sp²','略小於 120°',[[0,1,'＜120°']]],'4,0':['正四面體','sp³','109.5°',[[0,1,'109.5°']]],'3,1':['三角錐','sp³','約 107.5°',[[0,1,'107.5°']]],'2,2':['彎曲形','sp³','約 104.5°',[[0,1,'104.5°']]],
+ '5,0':['雙三角錐','sp³d','90°、120°',[[0,2,'90°'],[2,3,'120°']]],'4,1':['翹翹板形','sp³d','＜90°、＜120°',[[0,2,'＜90°'],[2,3,'＜120°']]],'3,2':['T 字形','sp³d','＜90°',[[0,2,'＜90°']]],'2,3':['直線','sp³d','180°',[[0,1,'180°']]],'6,0':['正八面體','sp³d²','90°',[[0,2,'90°']]],'5,1':['四角錐','sp³d²','＜90°',[[0,1,'＜90°']]],'4,2':['平面四邊形','sp³d²','90°',[[0,1,'90°']]]};
+/* [顯示, 中心, 接的原子, 電荷] */
+const EX={'2,0':[['BeF₂','Be','F F'],['CO₂','C','O O']],'3,0':[['BF₃','B','F F F'],['SO₃','S','O O O'],['NO₃⁻','N','O O O',-1],['CO₃²⁻','C','O O O',-2]],'2,1':[['SO₂','S','O O'],['NO₂⁻','N','O O',-1]],'4,0':[['CH₄','C','H H H H'],['CCl₄','C','Cl Cl Cl Cl'],['CHCl₃','C','H Cl Cl Cl'],['NH₄⁺','N','H H H H',1]],'3,1':[['NH₃','N','H H H'],['PCl₃','P','Cl Cl Cl'],['H₃O⁺','O','H H H',1]],'2,2':[['H₂O','O','H H'],['OF₂','O','F F']],
+ '5,0':[['PCl₅','P','Cl Cl Cl Cl Cl']],'4,1':[['SF₄','S','F F F F']],'3,2':[['ClF₃','Cl','F F F'],['BrF₃','Br','F F F']],'2,3':[['XeF₂','Xe','F F'],['I₃⁻','I','I I',-1]],'6,0':[['SF₆','S','F F F F F F']],'5,1':[['BrF₅','Br','F F F F F'],['ClF₅','Cl','F F F F F']],'4,2':[['XeF₄','Xe','F F F F']]};
+const Z={t:4,l:0,x:0,e:true,a:true,d:false,u:1};const vV=view('cvV',.32,.36,2.55);
+const key=()=>(Z.t-Z.l)+','+Z.l,ex=()=>{const e=EX[key()][Z.x];return{f:e[0],c:e[1],L:e[2].split(' '),q:e[3]||0};};
+segOn($('vT'),v=>{Z.t=+v;Z.l=Math.min(Z.l,Z.t-2,3,Z.t===6?2:9);Z.x=0;Z.u=0;vUI();kick();});segOn($('vL'),v=>{Z.l=+v;Z.x=0;Z.u=0;vUI();kick();});segOn($('vX'),v=>{Z.x=+v;Z.u=0;vUI();kick();});[['vE','e'],['vA','a'],['vD','d']].forEach(([i,k])=>$(i).onchange=e=>{Z[k]=e.target.checked;vUI();kick();});
+function dip(){const e=ex(),b=dirs(Z.t-Z.l,Z.l,1).b,s=V(0,0,0);b.forEach((v,i)=>s.addScaledVector(v,EN[e.L[i]]-EN[e.c]));return s;}
+function vUI(){segSet($('vT'),Z.t);segSet($('vL'),Z.l);$('vL').querySelectorAll('button').forEach(b=>b.disabled=!SH[(Z.t-b.dataset.v)+','+b.dataset.v]);$('vX').innerHTML=EX[key()].map((e,i)=>`<button data-v="${i}" aria-pressed="${i===Z.x}">${e[0]}</button>`).join('');
+  const e=ex(),s=SH[key()],m=Z.t-Z.l,s0=dip().length(),pol=e.q?null:s0>.05;$('vSay').innerHTML=`<b>${e.f}：${s[0]}</b>，${s[1]} 混成，鍵角${s[2]}。${m} 對鍵結電子${Z.l?`＋${Z.l} 對孤對電子`:''}。`+(e.q?'它是離子，不討論極性分子或非極性分子。':pol?`鍵的極性<b>不能</b>互相抵消，是<b>極性分子</b>。`:`鍵有極性，但方向對稱、<b>互相抵消</b>，是<b>非極性分子</b>。`);
+  const cnt={};e.L.forEach(x=>cnt[x]=(cnt[x]||0)+1);const sum=VE[e.c]+e.L.reduce((a,x)=>a+(x==='O'?6:x==='H'?7:7),0)-e.q;const fr=(a,b)=>`<span class="fr"><span>${a}</span><span>${b}</span></span>`,terms=[`${VE[e.c]}`,...Object.entries(cnt).map(([x,n])=>`${VE[x]}×${n}`)].join('＋')+(e.q?(e.q<0?`＋${-e.q}`:`－${e.q}`):''),rem=sum%8;
+  $('vCalc').innerHTML=`價電子總數＝${terms}＝<b>${sum}</b>${cnt.H||e.c==='H'?'　<span class="mini">（H 當成 7 來算，因為它只差 1 個電子就滿）</span>':''}<br>鍵結電子對：${fr(sum,8)}＝<b>${Math.floor(sum/8)}</b> 餘 ${rem}<br>孤對電子對：${fr(rem,2)}＝<b>${rem/2}</b><br>一共 ${m}＋${Z.l}＝<b>${Z.t}</b> 對 → <b>${s[1]}</b> 混成`;
+  $('vTb').innerHTML='<tr><th>總對數</th><th>混成</th><th>孤對 0</th><th>孤對 1</th><th>孤對 2</th><th>孤對 3</th></tr>'+[2,3,4,5,6].map(t=>`<tr class="${t===Z.t?'on':''}"><td>${t}</td><td>${SH[t+',0'][1]}</td>${[0,1,2,3].map(l=>{const k=(t-l)+','+l;return `<td>${SH[k]?`${SH[k][0]}<br><span class="mini">${EX[k][0][0]}</span>`:''}</td>`;}).join('')}</tr>`).join('');}
+UI.vsepr=vUI;TICK.vsepr=dt=>{if(Z.u>=1)return false;Z.u=Math.min(1,Z.u+dt*1.3);return true;};
+DRAW.vsepr=()=>{const {g,W,H}=KIT.fit($('cvV'),.54,300,660);setFS(W,H);const e=ex(),u=sm(Z.u),d=dirs(Z.t-Z.l,Z.l,u),O0=V(0,0,0),L=1.85;G3.begin();atom(O0,e.c,1.05);
+  const P=d.b.map((v,i)=>v.clone().multiplyScalar(e.L[i]==='H'?1.5:L));P.forEach((p,i)=>{const n=v=>v.clone().normalize();atom(p,e.L[i],1);const dbl=(e.L[i]==='O'&&(e.f==='CO₂'||e.f==='SO₂'||e.f==='SO₃'));if(dbl){let s=n(p).cross(V(0,0,1));if(s.length()<.1)s=V(0,1,0);s.normalize().multiplyScalar(.13);[1,-1].forEach(k=>G3.stick(s.clone().multiplyScalar(k),p.clone().addScaledVector(s,k),.055,C.dark?'#ced4da':'#868e96',1));}else G3.stick(O0,p,.085,C.dark?'#ced4da':'#868e96',1);});
+  if(Z.e)d.l.forEach(v=>{G3.lobe(O0,v,1.45*lerp(.5,1,u),.62*lerp(.5,1,u),C.lp,.5);const s=v.clone().cross(Math.abs(v.y)<.9?V(0,1,0):V(1,0,0)).normalize().multiplyScalar(.14);[1,-1].forEach(k=>G3.ball(v.clone().multiplyScalar(1.02).addScaledVector(s,k),.075,C.lp,1));});
+  if(Z.d&&!e.q){P.forEach((p,i)=>{const dl=EN[e.L[i]]-EN[e.c];if(Math.abs(dl)<.05)return;const n=p.clone().normalize();let s=n.clone().cross(V(0,0,1));if(s.length()<.1)s=V(1,0,0);s.normalize().multiplyScalar(.36);const a=n.clone().multiplyScalar(.45).add(s),b=n.clone().multiplyScalar(p.length()-.2).add(s);dl>0?G3.arrow(a,b,.04,C.blue):G3.arrow(b,a,.04,C.blue);});const s=dip();if(s.length()>.05){const n=s.clone().normalize().multiplyScalar(1.3);G3.arrow(n.clone().multiplyScalar(-.55),n.clone().multiplyScalar(1.15),.085,C.red);}}
+  vV.R=2.55;render(vV,g,0,0,W,H);
+  P.forEach((p,i)=>lab(g,vV,p,e.L[i],{col:e.L[i]==='H'?'#343a40':'#fff',size:1.05}));lab(g,vV,O0,e.c,{col:['S','Be','B'].includes(e.c)?'#343a40':'#fff',size:1.15});
+  if(Z.a&&u>.8)SH[key()][3].forEach(([i,j,s])=>arc(g,vV,O0,d.b[i],d.b[j],.92,s));
+  tx(g,e.f,FS,FS*1.6,{size:1.9});tx(g,SH[key()][0],FS,FS*4,{size:1.35,col:C.accent});tx(g,SH[key()][1]+' 混成',FS,FS*6,{size:1.05,col:C.muted});
+  if(Z.d)legend(g,FS,H-FS*1.2,e.q?[[C.muted,'離子不談分子極性']]:[[C.blue,'鍵的極性（指向搶電子的一邊）'],...(dip().length()>.05?[[C.red,'合起來']]:[[C.muted,'合起來＝0']])]);};
+B.start();
+
+</script>
+</body>
+</html>
