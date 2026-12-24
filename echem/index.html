@@ -48,6 +48,7 @@ table.pn td:first-child{white-space:nowrap}
       <button data-v="cu" aria-pressed="false"><span class="n">3</span>電解硫酸銅與電鍍</button>
       <button data-v="pb" aria-pressed="false"><span class="n">4</span>鉛蓄電池</button>
     </span>
+    <label class="tog"><input type="checkbox" id="eFlow"> 顯示電子流和電流</label>
   </nav>
 
   <!-- ============ 1 鋅銅電池 ============ -->
@@ -60,13 +61,12 @@ table.pn td:first-child{white-space:nowrap}
       </div>
       <div class="toolbar">
         <label class="tog" id="cBrL"><input type="checkbox" id="cBr" checked> 放上鹽橋</label>
-        <label class="tog"><input type="checkbox" id="cE" checked> 畫出電子</label>
         <label class="tog"><input type="checkbox" id="cIon" checked> 畫出離子的移動</label>
       </div>
     </section>
     <div class="grid2 wide">
       <section class="panel"><div class="cbox"><canvas class="cv" id="cvC" aria-label="化學電池"></canvas></div>
-        <p class="hint">黃色小點是導線裡的<b>電子</b>；<b>電流</b>的方向和電子流動的方向相反。鹽橋裡裝的是不會參加反應的電解質（例如硝酸鉀），讓兩杯溶液保持電中性。</p></section>
+        <p class="hint">勾選上方「顯示電子流和電流」，黃色小點就是導線裡的<b>電子</b>；<b>電流</b>的方向和電子流動的方向相反。鹽橋裡裝的是不會參加反應的電解質（例如硝酸鉀），讓兩杯溶液保持電中性。</p></section>
       <section class="panel box"><h3 id="cTitle">—</h3>
         <table class="tb pn" id="cTab"></table>
         <dl class="fk" style="margin-top:8px">
@@ -237,7 +237,8 @@ const {$,clamp,TAU,C,fit,segSet,segOn,text,line,arrow,ball,rrect,nf,rnd}=KIT;
 const B=KIT.benches(['cell','water','cu','pb'],['wire','ec','pos','neg','water','cu','zn','carbon']);
 const {DRAW,TICK,UI,kick}=B,slider=KIT.slider,tog=KIT.tog;
 const f2=x=>(+x).toFixed(2);
-function dotsOn(g,pts,phase,gap,col,r=3){let L=0;const seg=[];for(let i=0;i<pts.length-1;i++){const d=Math.hypot(pts[i+1][0]-pts[i][0],pts[i+1][1]-pts[i][1]);seg.push(d);L+=d;}
+let showE=false;   // 導線上的電子流、電流預設不顯示，實驗台列右邊可以打開
+function dotsOn(g,pts,phase,gap,col,r=3){if(!showE)return;let L=0;const seg=[];for(let i=0;i<pts.length-1;i++){const d=Math.hypot(pts[i+1][0]-pts[i][0],pts[i+1][1]-pts[i][1]);seg.push(d);L+=d;}
   for(let s=((phase%gap)+gap)%gap;s<L;s+=gap){let a=s,i=0;while(i<seg.length-1&&a>seg[i]){a-=seg[i];i++;}const t=seg[i]?a/seg[i]:0;ball(g,pts[i][0]+(pts[i+1][0]-pts[i][0])*t,pts[i][1]+(pts[i+1][1]-pts[i][1])*t,r,col,'rgba(0,0,0,.5)',.6);}}
 function poly(g,pts,col,w){g.strokeStyle=col;g.lineWidth=w;g.lineJoin='round';g.setLineDash([]);g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.stroke();}
 function beaker(g,x0,x1,y0,y1,col,a=1){g.fillStyle=C.water;g.fillRect(x0+2,y0+14,x1-x0-4,y1-y0-16);if(col){g.globalAlpha=a;g.fillStyle=col;g.fillRect(x0+2,y0+14,x1-x0-4,y1-y0-16);g.globalAlpha=1;}
@@ -256,7 +257,7 @@ const colOf=c=>c.startsWith('--')?C[c.slice(2)]:c;
 segOn($('cKind'),v=>{Ce.k=v;segSet($('cKind'),v);cReset();});
 function cReset(){Ce.t=0;Ce.q=0;Ce.I=1;Ce.bub=[];Ce.run=true;$('cRun').textContent='⏸ 暫停';$('cRun').classList.add('primary');$('cBrL').hidden=Ce.k==='volta';cUI();kick();}
 $('cRun').onclick=()=>{Ce.run=!Ce.run;$('cRun').textContent=Ce.run?'⏸ 暫停':'▶ 繼續';$('cRun').classList.toggle('primary',Ce.run);kick();};$('cReset').onclick=cReset;
-tog('cBr',v=>{Ce.br=v;cUI();});tog('cE',v=>{Ce.e=v;});tog('cIon',v=>{Ce.ion=v;});
+tog('cBr',v=>{Ce.br=v;cUI();});tog('eFlow',v=>{showE=v;kick();});tog('cIon',v=>{Ce.ion=v;});
 function cUI(){const k=CK[Ce.k],v=Ce.k==='volta',on=v||Ce.br;$('cTitle').textContent=k.n;
   $('cTab').innerHTML=`<tr><th></th><th style="color:var(--neg)">負極</th><th style="color:var(--pos)">正極</th></tr><tr><td>電極</td><td>${k.neg[1]}片（活性大）</td><td>${k.pos[1]}片（活性小）</td></tr>`
     +`<tr><td>發生的事</td><td>${k.neg[0]} 丟掉電子變成 ${k.ni}（氧化）</td><td>${v?'H⁺ 拿到電子變成氫氣（還原）':k.pi+' 拿到電子變成 '+k.pos[0]+'（還原）'}</td></tr>`
@@ -296,10 +297,10 @@ DRAW.cell=()=>{const {g,W,H}=fit($('cvC'),.58,300,560),k=CK[Ce.k],v=Ce.k==='volt
   if(v&&Ce.bub.length)text(g,'H₂',xp+ew/2+16,by0+6,{size:12,col:C.muted});
   /* 導線、燈泡、電子 */
   const wp=[[xn,ey0],[xn,wy],[mid-20*s,wy]],wp2=[[mid+20*s,wy],[xp,wy],[xp,ey0]];poly(g,wp,C.wire,2.5);poly(g,wp2,C.wire,2.5);bulb(g,mid,wy,16*s,on?Ce.I:0);
-  if(on&&Ce.e){dotsOn(g,wp,Ce.ph,26,C.ec,3.2);dotsOn(g,wp2,Ce.ph,26,C.ec,3.2);}
-  if(on){arrow(g,xn+18,wy-14*s,xn+70*s,wy-14*s,C.ec,2.5);text(g,'電子 e⁻',xn+18,wy-22*s,{size:12,bold:true,col:C.ec});
+  if(on){dotsOn(g,wp,Ce.ph,26,C.ec,3.2);dotsOn(g,wp2,Ce.ph,26,C.ec,3.2);}
+  if(on&&showE){arrow(g,xn+18,wy-14*s,xn+70*s,wy-14*s,C.ec,2.5);text(g,'電子 e⁻',xn+18,wy-22*s,{size:12,bold:true,col:C.ec});
     arrow(g,xp-18,wy+16*s,xp-70*s,wy+16*s,C.pos,2.5);text(g,'電流',xp-18,wy+33*s,{size:12,bold:true,col:C.pos,align:'right'});}
-  else text(g,v?'':'沒有電流',mid,wy+40*s,{size:14,bold:true,col:C.red,align:'center'});
+  else if(!on)text(g,v?'':'沒有電流',mid,wy+40*s,{size:14,bold:true,col:C.red,align:'center'});
 };
 UI.cell=cUI;
 
@@ -408,10 +409,10 @@ DRAW.pb=()=>{const {g,W,H}=fit($('cvP'),.6,300,560),s=Math.min(W/600,H/370),bx0=
     text(g,f,x,ey0-22,{size:15,bold:true,align:'center'});text(g,nm,x,ey0-7,{size:11,col:C.muted,align:'center'});tagPN(g,x,ey1+16*s>by1?by1-12:ey1+14*s,pos);});
   /* 上方：燈泡或充電器 */
   const mid=(xn+xp)/2,on=Pb.run&&!(Pb.mode==='chg'&&Pb.wrong),wn=[[xn,ey0-34],[xn,wy],[mid-24*s,wy]],wp=[[mid+24*s,wy],[xp,wy],[xp,ey0-34]];poly(g,wn,C.wire,2.5);poly(g,wp,C.wire,2.5);
-  if(Pb.mode==='dis'){bulb(g,mid,wy,17*s,on?.3+.7*Pb.soc:0);if(on){dotsOn(g,wn,Pb.ph,24,C.ec,3.2);dotsOn(g,wp,Pb.ph,24,C.ec,3.2);arrow(g,xn+10,wy-16*s,xn+60*s,wy-16*s,C.ec,2.5);text(g,'e⁻',xn+10,wy-24*s,{size:12,bold:true,col:C.ec});}}
+  if(Pb.mode==='dis'){bulb(g,mid,wy,17*s,on?.3+.7*Pb.soc:0);if(on){dotsOn(g,wn,Pb.ph,24,C.ec,3.2);dotsOn(g,wp,Pb.ph,24,C.ec,3.2);}if(on&&showE){arrow(g,xn+10,wy-16*s,xn+60*s,wy-16*s,C.ec,2.5);text(g,'e⁻',xn+10,wy-24*s,{size:12,bold:true,col:C.ec});}}
   else{rrect(g,mid-30*s,wy-18*s,60*s,36*s,6,C.panel,C.ink,2);text(g,'充電器',mid,wy+4,{size:12,bold:true,align:'center'});const l=Pb.wrong?'＋':'－',r=Pb.wrong?'－':'＋';
     text(g,l,mid-40*s,wy-12*s,{size:14,bold:true,align:'center',col:Pb.wrong?C.pos:C.neg});text(g,r,mid+40*s,wy-12*s,{size:14,bold:true,align:'center',col:Pb.wrong?C.neg:C.pos});
-    if(on){dotsOn(g,wn.slice().reverse(),Pb.ph,24,C.ec,3.2);dotsOn(g,wp.slice().reverse(),Pb.ph,24,C.ec,3.2);arrow(g,xn+60*s,wy-26*s,xn+10,wy-26*s,C.ec,2.5);text(g,'e⁻',xn+62*s,wy-30*s,{size:12,bold:true,col:C.ec});}
+    if(on){dotsOn(g,wn.slice().reverse(),Pb.ph,24,C.ec,3.2);dotsOn(g,wp.slice().reverse(),Pb.ph,24,C.ec,3.2);}if(on&&showE){arrow(g,xn+60*s,wy-26*s,xn+10,wy-26*s,C.ec,2.5);text(g,'e⁻',xn+62*s,wy-30*s,{size:12,bold:true,col:C.ec});}
     if(Pb.wrong)text(g,'接反了！',mid,wy+40*s,{size:14,bold:true,col:C.red,align:'center'});}
   /* 比重計 */
   const hx=W*.84,ht=H*.3,hb=H*.9,dn=1.10+.18*Pb.soc;g.fillStyle=C.water;g.fillRect(hx-22*s,ht+30,44*s,hb-ht-30);g.globalAlpha=.08+.22*Pb.soc;g.fillStyle='rgb(250,176,5)';g.fillRect(hx-22*s,ht+30,44*s,hb-ht-30);g.globalAlpha=1;
