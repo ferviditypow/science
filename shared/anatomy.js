@@ -81,7 +81,7 @@ export const spark=(col,s=1,ov=true)=>{const p=new THREE.Sprite(new THREE.Sprite
 
 /* ---------- 舞台 ---------- */
 export class Stage{
-  constructor(cv,hud,kick,o={}){this.cv=cv;this.hud=hud;this.kick=kick;this.o=Object.assign({fov:26,ratio:.58,min:380,max:820,nar:1.25},o);
+  constructor(cv,hud,kick,o={}){this.cv=cv;cv._aq=true;this.hud=hud;this.kick=kick;this.o=Object.assign({fov:26,ratio:.58,min:380,max:820,nar:1.25},o);
     const r=this.ren=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});r.outputColorSpace=THREE.SRGBColorSpace;r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=o.exposure||1.1;if(o.shadow){r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFSoftShadowMap;}
     this.scene=new THREE.Scene();this.cam=new THREE.PerspectiveCamera(this.o.fov,1,.3,400);this.root=new THREE.Group();this.scene.add(this.root,this.cam);
     {const s=new THREE.Scene(),bg=new THREE.BoxGeometry(40,24,40),bc=new Float32Array(bg.attributes.position.count*3);for(let i=0;i<bg.attributes.position.count;i++){const k=bg.attributes.position.getY(i)>0?.5:.16;bc.set([k*.92,k*.98,k*1.08],i*3);}bg.setAttribute('color',new THREE.BufferAttribute(bc,3));s.add(new THREE.Mesh(bg,new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.BackSide})));
@@ -96,9 +96,11 @@ export class Stage{
   side(v){const p=this.tgt,a=this.yaw,c=Math.cos(a),s=Math.sin(a),x=v.x-p.x,z=v.z-p.z;return V(p.x+x*c+z*s,v.y,p.z-x*s+z*c);}
   tick(dt){let go=false;if(this.tw){const c=this.tw;c.u=Math.min(1,c.u+dt/1.25);const t=ease(c.u);this.ctl.q.slerpQuaternions(c.q0,c.q,t);this.ctl.d=lerp(c.d0,c.d,t);this.ctl.px=lerp(c.x0,c.x,t);this.ctl.py=lerp(c.y0,c.y,t);this.tgt.lerpVectors(c.t0,c.t,t);if(c.u>=1)this.tw=null;go=true;}
     if(Math.abs(this.off-this.offT)>.002){this.off+=(this.offT-this.off)*Math.min(1,dt*4);go=true;}else this.off=this.offT;return go;}
+  /* 自動調整解析度：先用最清楚的；連續 24 格的中位數真的慢才降一級，之後夠快就再調回來。剛載入、剛換畫面的卡頓不算 */
+  pace(t){const d=t-this.qt;this.qt=t;if(d>700||d<1){this.qw=t+1500;this.qd=[];return;}if(t<(this.qw||0))return;const L=this.qd||(this.qd=[]);L.push(d);if(L.length<24)return;const m=L.sort((a,b)=>a-b)[12];this.qd=[];if(m>38&&this.ql<4){if(t-(this.qu||-1e9)<9000)this.qh=t+90000;this.ql++;this.qw=t+400;}else if(m<20&&this.ql>0&&t>(this.qh||0)){this.ql--;this.qu=t;this.qh=t+7000;this.qw=t+400;}}
   size(){const p=this.cv.parentElement,w=p.clientWidth;if(!w)return false;const nar=w<700,full=document.fullscreenElement===p;let h=full?innerHeight:Math.round(clamp(w*(nar?this.o.nar:this.o.ratio),this.o.min,this.o.max));if(!full&&window.FSK)h=FSK(this.cv,h);
-    const t=performance.now(),d=t-this.qt;this.qt=t;if(d<1800&&d>1){const m=d>150?4:1;this.qn+=m;this.qs+=d*m;if(this.qn>=14){if(this.qs/this.qn>44&&this.ql<3)this.ql++;this.qn=this.qs=0;}}else this.qn=this.qs=0;
-    const d0=Math.min(2,devicePixelRatio||1),pr=d0*Math.min(1,Math.sqrt((window.__glCap||3.7e6)/(w*h*d0*d0)))*[1,.8,.62,.46][this.ql],A=this.A;if(A.W!==w||A.H!==h||A.pr!==pr){const f=A.W===1;this.A={W:w,H:h,pr,d:d0,nar};this.ren.setPixelRatio(pr);this.ren.setSize(w,h,false);this.cv.style.height=this.hud.style.height=h+'px';this.hud.width=Math.round(w*d0);this.hud.height=Math.round(h*d0);this.cam.aspect=w/h;if(f&&this.last)this.go(this.last,true);}return true;}
+    this.pace(performance.now());
+    const d0=Math.min(2,devicePixelRatio||1),pr=d0*Math.min(1,Math.sqrt(9e6/(w*h*d0*d0)))*[1,.85,.72,.6,.5][this.ql],A=this.A;if(A.W!==w||A.H!==h||A.pr!==pr){const f=A.W===1;this.A={W:w,H:h,pr,d:d0,nar};this.ren.setDrawingBufferSize(w,h,pr);this.cv.style.height=this.hud.style.height=h+'px';this.hud.width=Math.round(w*d0);this.hud.height=Math.round(h*d0);this.cam.aspect=w/h;if(f&&this.last)this.go(this.last,true);}return true;}
   draw(cb){if(!this.size())return null;const A=this.A,c=this.ctl;c.q.normalize();this.cam.quaternion.copy(c.q);this.cam.position.set(c.px,c.py,c.d).applyQuaternion(c.q);this.cam.setViewOffset(A.W,A.H,-this.off*A.W,0,A.W,A.H);this.root.position.copy(this.tgt).negate();this.cam.updateMatrixWorld();this.root.updateMatrixWorld(true);if(cb)cb();this.ren.render(this.scene,this.cam);const g=this.hud.getContext('2d');g.setTransform(A.d,0,0,A.d,0,0);g.clearRect(0,0,A.W,A.H);return g;}
   pj(p,o){const v=p.clone();(o||this.root).localToWorld(v);v.project(this.cam);return[(v.x+1)/2*this.A.W,(1-v.y)/2*this.A.H];}
 }

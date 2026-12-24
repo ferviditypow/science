@@ -209,8 +209,8 @@ header .foldbtn{display:none}
      全螢幕時回傳 h×倍率，倍率由 fsSolve() 量出來：內容比螢幕矮就放大、比螢幕高就縮小，
      讓「工具列＋畫布＋說明」剛好填滿一個螢幕，不留白也不用捲。 */
   const FS = { k: 1, t: 0 };
-  window.__glCap = 3.7e6;                                  // 3D 畫布最多算這麼多像素（約 2560×1440），見 vendor/three
-  try { if (sessionStorage.getItem('sci-glcap')) window.__glCap = 1.4e6; } catch (e) {}
+  window.__glCap = 6e6;                                    // 3D 畫布最多算這麼多像素，見 vendor/three
+  try { const c = +sessionStorage.getItem('sci-glcap3'); if (c) window.__glCap = c; } catch (e) {}
   window.FSK = function (cv, h) {
     cv._usesFit = true; cv._fsk = true;
     const fe = document.fullscreenElement;
@@ -258,16 +258,17 @@ header .foldbtn{display:none}
     FS.t2 = setTimeout(() => { if (fsSolve()) raw(() => fsSolve()); }, 620);
   }
   window.__fsSolve = fsSettle;
-  /* 3D 畫面在這台機器上太慢（低於約 25 格／秒）時，自動降低 3D 的解析度，之後也記住 */
+  /* 3D 畫面在這台機器上真的太慢（低於約 22 格／秒）時，一級一級降低 3D 的解析度，之後也記住。
+     anatomy.js 的 Stage 自己會調（還會調回來），這裡不管它（_aq） */
   function glWatch(fe) {
     if (window.__glCap < 1.5e6) return;
-    if (![...fe.querySelectorAll('canvas')].some(c => c.dataset.engine && c.clientHeight > 0)) return;
+    if (![...fe.querySelectorAll('canvas')].some(c => c.dataset.engine && !c._aq && c.clientHeight > 0)) return;
     const raw = window.__rafRaw || requestAnimationFrame, t = [];
     const f = now => { if (document.fullscreenElement !== fe || document.hidden) return; t.push(now);
-      if (t.length < 16) { raw(f); return; }
-      const d = t.slice(1).map((x, i) => x - t[i]).sort((a, b) => a - b)[7];
-      if (d > 40) { window.__glCap = 1.4e6; try { sessionStorage.setItem('sci-glcap', '1'); } catch (e) {} dispatchEvent(new Event('resize')); } };
-    setTimeout(() => raw(f), 700);
+      if (t.length < 31) { raw(f); return; }
+      const d = t.slice(1).map((x, i) => x - t[i]).sort((a, b) => a - b)[15];
+      if (d > 45) { window.__glCap = window.__glCap > 3.8e6 ? 3.7e6 : window.__glCap > 2.5e6 ? 2.4e6 : 1.4e6; try { sessionStorage.setItem('sci-glcap3', window.__glCap); } catch (e) {} dispatchEvent(new Event('resize')); t.length = 0; if (window.__glCap > 1.5e6) setTimeout(() => raw(f), 900); } };
+    setTimeout(() => raw(f), 2200);
   }
   // 全螢幕裡切換實驗台、勾選項目都可能改變內容高度，重新算一次
   ['click', 'change'].forEach(t => addEventListener(t, () => { if (document.fullscreenElement) window.__fsSolve(); }, true));
