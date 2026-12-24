@@ -10,7 +10,7 @@ export const lead=(g,x1,y1,x2,y2,c)=>{g.strokeStyle=c;g.globalAlpha=.85;g.lineWi
 
 export function labels(g,st,L,xl,xr,top=6.6){for(const sd of[0,1]){const it=L.filter(o=>o.sd===sd).map(o=>({...o,q:st.pj(o.p,o.o)})).sort((a,b)=>a.q[1]-b.q[1]);const gp=FS*2.15;let y=sd?-99:FS*top-gp;it.forEach(o=>{o.y=Math.max(y+gp,o.q[1]+(o.dy||0)*FS);y=o.y;});let lim=st.A.H-FS*2;for(let i=it.length-1;i>=0;i--){it[i].y=Math.min(it[i].y,lim);lim=it[i].y-gp;}it.forEach(o=>{const x=sd?xr:xl;lead(g,x+(sd?-FS*.6:FS*.6),o.y,o.q[0],o.q[1],o.c);tx(g,o.t,x,o.y,{align:sd?'left':'right',col:o.c,size:o.on?1.25:1.05});});}}
 
-export const loading=(g,st)=>{tx(g,'正在載入人體模型…',st.A.W/2,st.A.H/2,{align:'center',size:1.3,col:SUB});};
+export const loading=(g,st,s='正在載入人體模型…')=>{tx(g,s,st.A.W/2,st.A.H/2,{align:'center',size:1.3,col:SUB});};
 
 export const std=(o)=>new THREE.MeshPhysicalMaterial(Object.assign({roughness:.5,envMapIntensity:.8},o));
 export const msh=(g,m,x=0,y=0,z=0)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);return o;};
@@ -80,3 +80,23 @@ export class Flow{constructor(n,size=.2,col=0xffffff){const g=new THREE.BufferGe
   end(){const g=this.m.geometry;g.setDrawRange(0,this.i);g.attributes.position.needsUpdate=g.attributes.color.needsUpdate=true;this.m.visible=this.i>0;}}
 export const curve=(L,k)=>{const c=new THREE.CatmullRomCurve3(L.map(p=>p.isVector3?p:P(p)),false,'centripetal');c.len=c.getLength();return c;};
 let busy=0;export const busyOn=()=>{busy++;document.body.dataset.busy=1;},ready=()=>{if(--busy<=0)delete document.body.dataset.busy;if(document.fullscreenElement&&window.__fsSolve)setTimeout(window.__fsSolve,300);};
+/* ---------- 直接用手拖的東西 ----------
+   list() 回傳 [{p:Vector3（root 座標） 或 xy:[px,px], r:半徑px, move(點 或 [x,y]), start, end}] */
+export function grab(st,list){const cv=st.cv,rc=new THREE.Raycaster(),pl=new THREE.Plane();let cur=null;
+  const pos=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*st.A.W/r.width,(e.clientY-r.top)*st.A.H/r.height];};
+  const at=(x,y,p)=>{const w=st.root.localToWorld(p.clone());rc.setFromCamera(new THREE.Vector2(x/st.A.W*2-1,1-y/st.A.H*2),st.cam);const v=V(0,0,0);pl.setFromNormalAndCoplanarPoint(st.cam.getWorldDirection(V(0,0,0)),w);return rc.ray.intersectPlane(pl,v)?st.root.worldToLocal(v):p.clone();};
+  const pick=(x,y,t)=>{let b=null,bd=1e9;for(const h of list()){const q=h.xy||st.pj(h.p),d=h.hit?h.hit(x,y):Math.hypot(q[0]-x,q[1]-y);if(d<(h.r||(t?38:26))&&d<bd){bd=d;b=h;}}return b;};
+  st.ctl.lock=e=>{if(cur)return true;if(e.button===2)return false;const[x,y]=pos(e),h=pick(x,y,e.pointerType!=='mouse');if(!h)return false;const o=h.xy?[h.xy[0]-x,h.xy[1]-y]:h.p.clone().sub(at(x,y,h.p));cur={h,o,id:e.pointerId,p:h.p&&h.p.clone()};h.start&&h.start();try{cv.setPointerCapture(e.pointerId);}catch(_){}st.kick();return true;};
+  cv.addEventListener('pointermove',e=>{const[x,y]=pos(e);if(!cur){if(e.pointerType==='mouse')cv.style.cursor=pick(x,y)?'grab':'';return;}if(e.pointerId!==cur.id)return;cur.h.xy?cur.h.move([x+cur.o[0],y+cur.o[1]]):cur.h.move(at(x,y,cur.p).add(cur.o));st.kick();});
+  const up=e=>{if(cur&&e.pointerId===cur.id){const h=cur.h;cur=null;h.end&&h.end();st.kick();}};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);return{get on(){return!!cur;}};}
+/* 橘色把手：dir 是可以拖的方向 */
+export const knob=(g,x,y,dir='v',s=1)=>{const r=FS*.95*s;g.save();g.shadowColor='#ff9a3c';g.shadowBlur=r*1.1;g.fillStyle='#ff8a2a';g.strokeStyle='rgba(255,255,255,.92)';g.lineWidth=Math.max(1.6,r*.14);g.beginPath();g.arc(x,y,r,0,TAU);g.fill();g.shadowBlur=0;g.stroke();g.fillStyle='#fff';g.translate(x,y);if(dir==='h')g.rotate(Math.PI/2);if(dir==='r'){g.strokeStyle='#fff';g.lineWidth=r*.17;g.beginPath();g.arc(0,0,r*.45,.5,TAU-.9);g.stroke();g.beginPath();g.moveTo(r*.62,-r*.62);g.lineTo(r*.62,-r*.02);g.lineTo(r*.08,-r*.2);g.fill();}else for(const k of[-1,1]){g.beginPath();g.moveTo(0,k*r*.68);g.lineTo(-r*.34,k*r*.2);g.lineTo(r*.34,k*r*.2);g.fill();}g.restore();};
+/* 直式分數；回傳寬度 */
+export const frac=(g,a,b,x,y,o={})=>{const z=FS*(o.size||1);g.font=(o.w||600)+' '+z+'px '+FONT;const w=Math.max(g.measureText(a).width,g.measureText(b).width)+z*.5;const p={...o,align:'center'};tx(g,a,x+w/2,y-z*.68,p);tx(g,b,x+w/2,y+z*.74,p);g.strokeStyle=o.col||INK;g.lineWidth=Math.max(1.3,z*.08);g.beginPath();g.moveTo(x,y);g.lineTo(x+w,y);g.stroke();return w;};
+/* 一行混排：字串照印，[分子,分母] 印成直式分數；回傳總寬 */
+export const row=(g,L,x,y,o={})=>{const z=FS*(o.size||1);let X=x;for(const s of L){if(Array.isArray(s)){X+=frac(g,s[0],s[1],X+z*.12,y,o)+z*.24;}else if(typeof s==='object'){X+=tx(g,s.t,X,y,{...o,...s});}else X+=tx(g,s,X,y,o);}return X-x;};
+/* 氣體分子：圓柱（軸在 y，0～L，半徑 R）裡做完全彈性碰撞 */
+export class Gas{constructor(n,r=.07,col=0x7fd0ff){this.n=n;this.r=r;this.p=new Float32Array(n*3);this.v=new Float32Array(n*3);this.hit=[];const G=()=>{let s=0;for(let i=0;i<6;i++)s+=Math.random();return(s-3)/.707;};for(let i=0;i<n;i++){const a=Math.random()*TAU,q=Math.sqrt(Math.random());this.p.set([q*Math.cos(a),Math.random(),q*Math.sin(a)],i*3);this.v.set([G(),G(),G()],i*3);}this.u=true;this.sw=new Swarm(new THREE.SphereGeometry(1,16,12),new THREE.MeshPhysicalMaterial({color:col,roughness:.25,clearcoat:.8,emissive:col,emissiveIntensity:.35}),n);this.m=this.sw.m;}
+  step(dt,R,L,s=1,n=this.n){const p=this.p,v=this.v,r=this.r,Ri=Math.max(.02,R-r),Lo=r,Hi=Math.max(r+.01,L-r);if(this.u){for(let i=0;i<this.n;i++){p[i*3]*=Ri;p[i*3+2]*=Ri;p[i*3+1]=lerp(Lo,Hi,p[i*3+1]);}this.u=false;}
+    for(let i=0;i<n;i++){const a=i*3;let x=p[a]+v[a]*dt*s,y=p[a+1]+v[a+1]*dt*s,z=p[a+2]+v[a+2]*dt*s;const q=x*x+z*z;if(q>Ri*Ri){const d=Math.sqrt(q),nx=x/d,nz=z/d,vn=v[a]*nx+v[a+2]*nz;if(vn>0){v[a]-=2*vn*nx;v[a+2]-=2*vn*nz;}x=nx*Ri;z=nz*Ri;this.hit.push([x,y,z,1]);}if(y<Lo){y=Lo;v[a+1]=Math.abs(v[a+1]);}if(y>Hi){y=Hi;v[a+1]=-Math.abs(v[a+1]);this.hit.push([x,y,z,2]);}p[a]=x;p[a+1]=y;p[a+2]=z;}if(this.hit.length>60)this.hit.splice(0,this.hit.length-60);}
+  show(n=this.n,f){const s=this.sw.begin(),p=this.p;for(let i=0;i<n;i++)s.add(p[i*3],p[i*3+1],p[i*3+2],this.r);s.end();}}

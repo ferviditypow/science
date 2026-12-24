@@ -14,31 +14,37 @@ export function makeView(cv,kick){const ren=new THREE.WebGLRenderer({canvas:cv,a
   v.ctl=freeCtl(cam,cv,()=>kick(),()=>{v.touched=true;});
   v.render=bg=>{root.updateMatrixWorld();placeLabels(v);ren.setClearColor(bg||KIT.C.panel);ren.render(scene,cam);};
   return v;}
-export function freeCtl(cam,cv,onChange,onStart){const st={q:new THREE.Quaternion(),d:40,px:0,py:0,lock:null};
+export function freeCtl(cam,cv,onChange,onStart){const st={q:new THREE.Quaternion(),d:40,px:0,py:0,lock:null,up:false,lim:null};
   const tq=new THREE.Quaternion(),te=new THREE.Euler(),P=new Map();let G=null;
   const apply=()=>{st.q.normalize();cam.quaternion.copy(st.q);cam.position.set(st.px,st.py,st.d).applyQuaternion(st.q);cam.updateMatrixWorld();onChange();};
   const upp=()=>2*st.d*Math.tan(cam.fov*Math.PI/360)/Math.max(1,cv.clientHeight);
   const turn=(rx,ry,rz)=>{te.set(rx,ry,rz,'YXZ');st.q.multiply(tq.setFromEuler(te));};
   st.setView=(dir,up,dist)=>{const m=new THREE.Matrix4().lookAt(new THREE.Vector3(...dir),new THREE.Vector3(0,0,0),new THREE.Vector3(...up));
     st.q.setFromRotationMatrix(m);st.d=dist;st.px=0;st.py=0;apply();};
-  const anchor=()=>{G=[...P.values()].map(p=>p.slice());};
+  const anchor=()=>{G=[...P.values()].map(p=>p.slice());D=null;};
+  /* up＝true：直立轉盤。左右拖只繞直立軸轉，上下拖只調俯仰（有上下限），不會歪掉；先往哪邊拖就以那邊為主，另一邊要拖超過 36px 才算 */
+  let D=null;const dz=(v,z)=>Math.sign(v)*Math.max(0,Math.abs(v)-z);
+  const table=(yaw,pit)=>{const f=te.setFromQuaternion(st.q,'YXZ'),e=clamp(f.x+pit,-1.35,.42);let y=f.y+yaw;if(st.yl){y=st.yl[0]+clamp(Math.atan2(Math.sin(y-st.yl[0]),Math.cos(y-st.yl[0])),-st.yl[1],st.yl[1]);}st.q.setFromEuler(te.set(e,y,0,'YXZ'));};
+  const zoom=f=>{const d=st.lim?clamp(st.d*f,st.lim[0],st.lim[1]):clamp(st.d*f,.4,900);if(st.up){const r=d/st.d;st.px*=r;st.py*=r;}st.d=d;};
   cv.addEventListener('pointerdown',e=>{if(st.lock&&st.lock(e))return;try{cv.setPointerCapture(e.pointerId);}catch(_){}
     P.set(e.pointerId,[e.clientX,e.clientY,e.button===2||e.ctrlKey]);anchor();onStart&&onStart();e.preventDefault();});
   cv.addEventListener('pointermove',e=>{const p0=P.get(e.pointerId);if(!p0||!G)return;
     P.set(e.pointerId,[e.clientX,e.clientY,p0[2]]);const a=[...P.values()];
     const k=Math.PI*1.15/Math.max(120,Math.min(cv.clientWidth,cv.clientHeight));
     if(a.length===1){const dx=a[0][0]-G[0][0],dy=a[0][1]-G[0][1];
-      if(a[0][2]){const u=upp();st.px-=dx*u;st.py+=dy*u;}else turn(-dy*k,-dx*k,0);}
+      if(a[0][2]){const u=upp();st.px-=dx*u;st.py+=dy*u;}
+      else if(st.up){D=D||{x:0,y:0,ex:0,ey:0,m:''};D.x+=dx;D.y+=dy;if(!D.m&&Math.hypot(D.x,D.y)>6)D.m=Math.abs(D.x)>=Math.abs(D.y)*.8?'x':'y';const ex=dz(D.x,D.m==='y'?36:0),ey=dz(D.y,D.m==='y'?0:36);table(-(ex-D.ex)*k*.8,-(ey-D.ey)*k*.6);D.ex=ex;D.ey=ey;G=a.map(p=>p.slice());apply();e.preventDefault();return;}
+      else turn(-dy*k,-dx*k,0);}
     else if(G.length>=2){const[g0,g1]=G,[a0,a1]=a;
       const d0=Math.hypot(g1[0]-g0[0],g1[1]-g0[1])||1,d1=Math.hypot(a1[0]-a0[0],a1[1]-a0[1])||1;
       const ph=Math.atan2(a1[1]-a0[1],a1[0]-a0[0])-Math.atan2(g1[1]-g0[1],g1[0]-g0[0]);
-      st.d=clamp(st.d*d0/d1,.4,900);turn(0,0,ph);
+      zoom(d0/d1);if(!st.up)turn(0,0,ph);
       const u=upp();st.px-=((a0[0]+a1[0])-(g0[0]+g1[0]))/2*u;st.py+=((a0[1]+a1[1])-(g0[1]+g1[1]))/2*u;}
     anchor();apply();e.preventDefault();});
   const up=e=>{if(P.delete(e.pointerId))anchor();};
   cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
   cv.addEventListener('wheel',e=>{e.preventDefault();const px=e.deltaMode===1?e.deltaY*33:e.deltaMode===2?e.deltaY*300:e.deltaY;
-    st.d=clamp(st.d*Math.exp(clamp(px/100,-1,1)*.09),.4,900);onStart&&onStart();apply();},{passive:false});
+    zoom(Math.exp(clamp(px/100,-1,1)*.09));onStart&&onStart();apply();},{passive:false});
   cv.addEventListener('contextmenu',e=>e.preventDefault());
   return st;}
 export function sizeView(v,ratio,minH,maxH){const w=v.cv.parentElement.clientWidth;if(!w)return false;
