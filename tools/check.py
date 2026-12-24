@@ -21,7 +21,7 @@ import functools, glob, http.server, os, sys, threading
 from playwright.sync_api import sync_playwright
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SKIP = {'lens3d', 'mirror', 'fitness', 'tools', 'shared', 'vendor', '_src'}
+SKIP = {'note', 'lens3d', 'mirror', 'fitness', 'tools', 'shared', 'vendor', '_src'}
 PAGE_MODE = {'lens', 'pinhole', 'wave', 'wavetype', 'ripple'}       # 整頁進全螢幕
 CANVAS_ONLY = {'moon3d', 'seasons3d', 'universe3d', 'wave3d'}       # 3D：只放大畫布
 ASPECT = {'combustion'}                                              # 裝置圖是固定比例的 SVG，寬度已經用滿，高度填不滿是正常的

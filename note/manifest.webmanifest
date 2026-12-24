@@ -1,0 +1,20 @@
+{
+  "id": "/science/note/",
+  "name": "上課筆記",
+  "short_name": "上課筆記",
+  "description": "投影講義、邊講邊寫，筆記自動存進自己的 OneDrive。",
+  "lang": "zh-Hant",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#dfe3e8",
+  "theme_color": "#ffffff",
+  "launch_handler": { "client_mode": "focus-existing" },
+  "file_handlers": [{ "action": "./", "accept": { "application/pdf": [".pdf"] } }],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

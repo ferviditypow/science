@@ -8,7 +8,7 @@
 import hashlib, json, os, re, subprocess, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SKIP_DIR = ('_src/', 'tools/', '.github/')
+SKIP_DIR = ('_src/', 'tools/', '.github/', 'note/')      # note/ 是老師自己的筆記程式，自成一套（見 tools/note.py）
 SKIP_FILE = {'sw.js', 'shared/sw.template.js'}
 REDIRECT = {'lens3d', 'mirror'}          # 只是轉址的舊網址，不加安裝標籤
 MARK0, MARK1 = '<!-- pwa -->', '<!-- /pwa -->'
@@ -40,7 +40,7 @@ def pages():
     ps = ['index.html']
     for d in sorted(os.listdir(ROOT)):
         f = os.path.join(d, 'index.html')
-        if d not in REDIRECT and not d.startswith(('_', '.')) and d not in ('tools', 'shared', 'vendor', 'icons') and os.path.isfile(os.path.join(ROOT, f)):
+        if d not in REDIRECT and not d.startswith(('_', '.')) and d not in ('tools', 'shared', 'vendor', 'icons', 'note') and os.path.isfile(os.path.join(ROOT, f)):
             ps.append(f)
     return ps
 
