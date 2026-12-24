@@ -226,6 +226,7 @@
 <script src="../shared/site.js"></script>
 <script src="../shared/kit.js"></script>
 <script>
+/*MAIN*/
 (()=>{
 const {$,clamp,TAU,C,fit,segSet,segOn,text,line,arrow,ball,rrect,nf,rnd}=KIT;
 const B=KIT.benches(['col','area','temp','cat','eq'],['pa','pb','pp','water','gas','s']);
@@ -380,7 +381,7 @@ function eUI(){if(Eq.kind==='water'){const n=Eq.vap.length,ev=eEv(),cd=n*EC,eqN=
   else{const x=Eq.acid;$('eHint').textContent='鉻酸根 CrO₄²⁻ 是黃色，二鉻酸根 Cr₂O₇²⁻ 是橘色。';$('eHint2').textContent='兩種離子的相對含量。';
     $('eSay').innerHTML='<b style="font-family:var(--f-mono)">2CrO₄²⁻（黃）＋ 2H⁺ ⇌ Cr₂O₇²⁻（橘）＋ H₂O</b><br>'+(Eq.tgt>.6?'加酸 → H⁺ 變多 → 反應往<b>右</b>多進行一些，橘色的 Cr₂O₇²⁻ 變多，溶液偏<b>橘</b>。':Eq.tgt<.4?'加鹼 → OH⁻ 把 H⁺ 中和掉、H⁺ 變少 → 反應往<b>左</b>進行，黃色的 CrO₄²⁻ 變多，溶液偏<b>黃</b>。':'現在兩種離子差不多，溶液是黃橘之間的顏色。試著加酸或加鹼。')
       +'　加酸、加鹼可以來回變色好幾次，表示這是<b>可逆反應</b>。';}}
-TICK.eq=dt=>{Eq.t+=dt;if(Eq.kind==='water'){Eq.acc=(Eq.acc||0)+eEv()*dt;while(Eq.acc>=1&&Eq.liq>.05){Eq.acc-=1;Eq.vap.push({x:rnd(.08,.92),y:1,vx:rnd(-.2,.2),vy:-rnd(.2,.5),born:Eq.t});Eq.liq-=.0006;}
+TICK.eq=dt=>{if(Eq.kind==='water'&&!KIT.mol.on)return false;Eq.t+=dt;if(Eq.kind==='water'){Eq.acc=(Eq.acc||0)+eEv()*dt;while(Eq.acc>=1&&Eq.liq>.05){Eq.acc-=1;Eq.vap.push({x:rnd(.08,.92),y:1,vx:rnd(-.2,.2),vy:-rnd(.2,.5),born:Eq.t});Eq.liq-=.0006;}
     Eq.vap.forEach(p=>{p.vx+=rnd(-1,1)*dt;p.vy+=rnd(-1,1)*dt;const v=Math.hypot(p.vx,p.vy);if(v>.5&&!p.sink){p.vx*=.5/v;p.vy*=.5/v;}p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.x<.04||p.x>.96){p.vx*=-1;p.x=clamp(p.x,.04,.96);}
       if(p.y<.03){if(Eq.lid){p.vy=Math.abs(p.vy);p.y=.03;}else p.dead=1;}if(!p.sink&&Eq.t-p.born>.5&&Math.random()<EC*dt)p.sink=1;if(p.sink){p.vy=.55;p.vx*=.9;}if(p.y>1){if(p.sink){p.dead=1;Eq.liq+=.0006;}else{p.vy=-Math.abs(p.vy);p.y=1;}}});
     Eq.vap=Eq.vap.filter(p=>!p.dead);if(!Eq.hist.length||Eq.t-Eq.hist[Eq.hist.length-1][0]>.25){Eq.hist.push([Eq.t,eEv(),Eq.vap.length*EC]);if(Eq.hist.length>240)Eq.hist.shift();eUI();}}
@@ -406,8 +407,10 @@ DRAW.eq=()=>{const {g,W,H}=fit($('cvE'),.72,280,520);const gg=fit($('cvEG'),.72,
     line(h,x0-10,y1,x1+10,y1,C.ink,1.5);arrow(h,gg.W*.42,y0+10,gg.W*.58,y0+10,C.red,2.5);text(h,'加酸',gg.W*.5,y0+2,{size:12,col:C.red,bold:true,align:'center'});arrow(h,gg.W*.58,y0+34,gg.W*.42,y0+34,C.blue,2.5);text(h,'加鹼',gg.W*.5,y0+52,{size:12,col:C.blue,bold:true,align:'center'});}
 };
 UI.eq=eUI;
+KIT.motion(['eq'],kick,{slow:false,label:'分子',at:'#eBarW'});
 B.start();
 })();
+
 </script>
 </body>
 </html>

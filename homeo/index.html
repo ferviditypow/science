@@ -184,7 +184,7 @@ segOn($('bM'),v=>{S1.m=v;cam1(true);bUI();kick();});$('bPlay').onclick=()=>{S1.a
 $('bIn').onclick=()=>{S1.auto=false;S1.to=1;bUI();kick();};$('bOut').onclick=()=>{S1.auto=false;S1.to=0;bUI();kick();};$('bS').oninput=e=>{S1.auto=false;S1.to=null;const n=e.target.value/100;hand1(n);};$('bL').onchange=e=>{S1.lab=e.target.checked;kick();};
 /* 直接拖手或滑桿：u＝0 往上推到底、1 往下拉到底 */const hand1=n=>{n=clamp(n,0,1);S1.auto=false;S1.to=null;const d=Math.sign(n-S1.u);if(d){S1.mv=.35;S1.dir=d;}S1.u=n;bUI();kick();};
 segOn($('bRun'),v=>{S1.run=+v;bUI();kick();});$('bRegR').onclick=()=>{S1.co=40;S1.rt=16;S1.hc=[];S1.hr=[];S1.run=0;bUI();kick();};
-function bUI(){segSet($('bM'),S1.m);segSet($('bRun'),S1.run);$('bT1').hidden=S1.m!=='chest';$('bT2').hidden=S1.m!=='reg';$('bPlay').textContent=S1.auto?'⏸ 停住':'▶ 一直呼吸';
+function bUI(){segSet($('bM'),S1.m);segSet($('bRun'),S1.run);$('bT1').hidden=S1.m!=='chest';$('bT2').hidden=S1.m!=='reg';{const w=document.querySelector('#b-breath .molw');if(w)w.style.display=S1.m==='alv'?'inline-flex':'none';}$('bPlay').textContent=S1.auto?'⏸ 停住':'▶ 一直呼吸';
   $('bSay').innerHTML=S1.m==='chest'?(S1.dir>0?'<b>吸氣</b>：肋骨<b>上升</b>、橫膈<b>下降</b> → 胸腔變大 → 肺內壓力<b>變小</b> → 外面的空氣流<b>進來</b>。':S1.dir<0?'<b>呼氣</b>：肋骨<b>下降</b>、橫膈<b>上升</b> → 胸腔變小 → 肺內壓力<b>變大</b> → 肺裡的空氣流<b>出去</b>。':'用手指上下拖<b>寶特瓶下面那隻手</b>，或按「吸氣」「呼氣」。左邊是人，右邊是寶特瓶模型，兩邊同步。')
    :S1.m==='alv'?'肺泡和微血管的壁都只有<b>一層細胞</b>。氧氣從濃度高的肺泡<b>擴散</b>到血液，二氧化碳從血液擴散到肺泡，再呼出去。血液離開時含氧多，變成鮮紅色。'
    :S1.run?'跑步時細胞呼吸作用旺盛，血液中的<b>二氧化碳增加</b> → 刺激<b>腦幹</b> → 呼吸加快，把多的二氧化碳排掉。讓呼吸變快的主要訊號是二氧化碳太多，不是氧氣太少。':'休息時大約每分鐘呼吸 15～18 次。按「跑步」看二氧化碳濃度和呼吸次數怎麼變。';}
@@ -215,7 +215,7 @@ function init1b(M,g){const wall=glass({rim:0xffd4d4,body:0xf08a90,a0:.2,a1:.95,p
   M.rb=new Swarm(rbcG(.36),std({color:0xffffff,roughness:.42,clearcoat:.5}),30);g.add(M.rb.m);const at=new THREE.SphereGeometry(1,20,16);M.mo=new Swarm(at,std({color:0x36b2ff,roughness:.25,clearcoat:.8,emissive:0x0a5fae,emissiveIntensity:.35}),90);M.mc=new Swarm(at,std({color:0xffffff,roughness:.3,clearcoat:.7,emissive:0x5a2f10,emissiveIntensity:.35}),130);g.add(M.mo.m,M.mc.m);[M.mo.m,M.mc.m].forEach(o=>o.renderOrder=14);}
 UI.breath=()=>{init1();bUI();};
 TICK.breath=dt=>{if(!M1||!M1.ok)return false;S1.T+=dt;let go=st1.tick(dt);if(S1.m==='chest'){let d=0;if(S1.auto){S1.ph+=dt*1.35;const n=(1-Math.cos(S1.ph))/2;d=Math.sign(n-S1.u);S1.u=n;}else if(S1.to!=null){d=S1.to>S1.u?1:S1.to<S1.u?-1:0;S1.u=S1.to>S1.u?Math.min(S1.to,S1.u+dt*.6):Math.max(S1.to,S1.u-dt*.6);if(S1.u===S1.to)S1.to=null;}if(d&&d!==S1.dir){S1.dir=d;bUI();}if(S1.mv>0){S1.mv-=dt;go=true;}$('bS').value=S1.u*100;return go||S1.auto||S1.to!=null;}
-  if(S1.m==='alv'){S1.p2+=dt;return true;}
+  if(S1.m==='alv'){S1.p2+=dt*KIT.mol.k;return true;}
   S1.acc+=dt;while(S1.acc>.05){S1.acc-=.05;const prod=S1.run?1.0:.32,out=.32*(S1.rt/16)*(S1.co/40);S1.co+=(prod-out)*.05*9;const tr=clamp(16+(S1.co-40)*3.1,10,44);S1.rt+=(tr-S1.rt)*.05*.8;S1.hc.push(S1.co);S1.hr.push(S1.rt);if(S1.hc.length>400){S1.hc.shift();S1.hr.shift();}}
   S1.ph+=dt*TAU*S1.rt/60*1.5;S1.u=(1-Math.cos(S1.ph))/2;return true;};
 const Y1=u=>lerp(1.0,-1.2,u),PKN=()=>{const a=st1.pj(V(0,-.35,0),M1.pinch),f=fs();return[a[0]+f*3.4,a[1]+f*1.3];};
@@ -237,6 +237,7 @@ function alv(M){const t=S1.p2,q=new THREE.Quaternion(),e=new THREE.Euler();M.al.
   const O=M.mo.begin(),C=M.mc.begin(),d=(x,y,z,k,sc=1)=>{const a=k*3.1+t*1.6,ux=Math.cos(a),uy=Math.sin(a)*.8;if(sc<=.02)return;O.add(x-ux*.075,y-uy*.075,z,.105*sc);O.add(x+ux*.075,y+uy*.075,z,.105*sc);},co=(x,y,z,k,sc=1)=>{const a=k*2.3+t*1.3,ux=Math.cos(a),uy=Math.sin(a)*.8;if(sc<=.02)return;C.add(x-ux*.15,y-uy*.15,z,.085*sc);C.col(0xffa765);C.add(x,y,z,.1*sc);C.col(0x7a5236);C.add(x+ux*.15,y+uy*.15,z,.085*sc);C.col(0xffa765);};
   for(let i=0;i<22;i++){const f=(t*.10+h01(i,1))%1,x0=(h01(i,2)-.5)*2.2,y0=1.2-(h01(i,3))*1.2,z0=(h01(i,4)-.5)*1.6,x1=(h01(i,5)-.4)*2.0,y1=-1.25,z1=.85;if(f<.5){const k=f/.5;const w=.12*Math.sin(t*2+i);d(lerp(x0,x1,k)+w,lerp(y0+(f<.12?(1-f/.12)*3:0),y1,k*k),lerp(z0,z1,k),i,Math.min(1,f*9));}else{const k=(f-.5)/.5;const p=M.vc.getPointAt(clamp(.5+x1*.075+k*.42,0,1));d(p.x,lerp(y1,p.y,Math.min(1,k*5))+(h01(i,6)-.5)*.5,p.z+(h01(i,7)-.5)*.5,i,Math.min(1,(1-k)*6));}}
   for(let i=0;i<20;i++){const f=(t*.10+h01(i,8))%1,x1=(h01(i,9)-.6)*2.0;if(f<.45){const k=f/.45,p=M.vc.getPointAt(clamp(lerp(.03,.5+x1*.075,k),0,1));co(p.x,p.y+(h01(i,10)-.5)*.6,p.z+(h01(i,11)-.5)*.5,i,Math.min(1,k*6));}else{const k=(f-.45)/.55;co(lerp(x1,(h01(i,12)-.5)*.5,k)+.12*Math.sin(t*2+i),lerp(-1.3,4.2,k*k*.7+k*.3),lerp(.85,0,k),i,Math.min(1,(1-k)*6));}}O.end();C.end();}
+KIT.motion(['breath'],kick);
 
 /* ============ 2 呼吸作用 ============ */
 const E={m:'seed',st:0,u:0,tp:25,b:0,go:false,T:0};const rate=t=>({5:.18,25:.8,35:1.15}[t]);let M2=null,st2=null;const CAM2={seed:[[-.05,.16,1],[-.85,2.45,0],17,1.85],man:[[-.05,.2,1],[-.95,1.75,0],16.4,1.85]};const cam2=now=>st2&&st2.go(CAM2[E.m],now);

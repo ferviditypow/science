@@ -69,5 +69,11 @@ KIT.benches=function(list,extraColors){(extraColors||[]).forEach(k=>CKEYS.includ
     el.addEventListener('input',()=>{fn(+el.value);up();kick();});up();return v=>{el.value=v;up();};};
   KIT.tog=function(id,fn){const el=$(id);el.addEventListener('change',()=>{fn(el.checked);kick();});return el;};
   return api;};
+/* 分子運動：停住／慢／正常。整頁共用，選過的會記住（下次開還是一樣）。
+   KIT.motion(['a','b'],kick) 在這些實驗台的第一條工具列加上切換；畫的時候把 dt 乘上 KIT.mol.k（0、.35、1）。
+   slow:false＝只有「停住／動」（KIT.mol.on 為 0 或 1）。 */
+KIT.mol={k:.35,on:1};try{const v=localStorage.getItem('sci-mol');if(v!=null&&['0','.35','1'].includes(v))KIT.mol.k=+v;}catch(e){}KIT.mol.on=KIT.mol.k>0?1:0;
+KIT.motion=function(ids,kick,{slow=true,label='分子',at=null}={}){const sync=()=>document.querySelectorAll('.molseg').forEach(s=>s.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(s.dataset.slow==='1'?+b.dataset.v===KIT.mol.k:(+b.dataset.v>0)===(KIT.mol.k>0)))));
+  ids.forEach(id=>{const t=at?document.querySelector(at):document.querySelector('#b-'+id+' .toolbar');if(!t)return;const w=document.createElement('span');w.className='molw';w.style.cssText='display:inline-flex;align-items:center;gap:8px';w.innerHTML='<span class="tlabel">'+label+'</span><span class="seg molseg" role="group" data-slow="'+(slow?1:0)+'">'+(slow?[['0','⏸ 停住'],['.35','慢'],['1','正常']]:[['0','⏸ 停住'],['1','動']]).map(q=>'<button type="button" data-v="'+q[0]+'">'+q[1]+'</button>').join('')+'</span>';t.appendChild(w);segOn(w.lastChild,v=>{KIT.mol.k=!slow&&+v>0&&KIT.mol.k>0?KIT.mol.k:+v;KIT.mol.on=KIT.mol.k>0?1:0;try{localStorage.setItem('sci-mol',v==='1'?'1':v);}catch(e){}sync();kick();});});sync();};
 window.KIT=KIT;
 })();
