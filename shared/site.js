@@ -88,6 +88,8 @@ header .foldbtn{display:none}
   section.bench:fullscreen .notes{display:none!important}
   section.bench:fullscreen iframe{height:calc(100vh - 24px)!important}
   :fullscreen .fsAway{display:none!important}
+  .hasMore:fullscreen .verdict{padding-left:215px}   /* 左下角的「其他圖表與設定」不要蓋到字 */
+  @media (max-width:700px){.hasMore:fullscreen .verdict{padding-left:14px;padding-bottom:58px}}
   .sideStack{grid-template-columns:minmax(0,1fr)!important}
   .sideStack>.stackMain{order:-1}
   .pm:fullscreen .grid2:has(> .panel.box),:fullscreen .grid2:has(> .fsAway){grid-template-columns:1fr!important}
@@ -472,6 +474,7 @@ header .foldbtn{display:none}
         [...gd.children].forEach(c => { if (!c.classList.contains('stackMain') && shown(c) && !DR.blocks.includes(c)) { c.classList.add('fsAway'); DR.blocks.push(c); } }); });
       moreBtn.textContent = `⚙ 其他圖表與設定（${DR.blocks.length}）`;
       moreBtn.style.display = DR.blocks.length ? 'block' : 'none';
+      fe.classList.toggle('hasMore', DR.blocks.length > 0);
     }
     document.addEventListener('fullscreenchange', () => {
       const fe = document.fullscreenElement;

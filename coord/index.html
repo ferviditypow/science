@@ -1,0 +1,436 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>協調作用：神經、內分泌與植物的感應</title>
+<meta name="description" content="五個實驗台：親眼試後像與感覺疲勞；看訊息從受器走到動器、分辨反射與意識行為，還能設定哪裡受傷；接尺測自己的反應時間；內分泌腺在哪裡、激素太多太少會怎樣；植物的向性與含羞草。">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="自然科模擬動畫">
+<meta property="og:title" content="協調作用：神經、內分泌與植物的感應">
+<meta property="og:description" content="神經傳導路徑、反射、反應時間、內分泌、向性。">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700;900&display=swap">
+<link rel="stylesheet" href="../shared/ui.css">
+<link rel="stylesheet" href="../shared/kit.css">
+<style>
+:root{--sen:#1971c2;--mot:#e03131;--cns:#7048e8;--leaf:#2f9e44}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--sen:#74c0fc;--mot:#ff8787;--cns:#b197fc;--leaf:#69db7c}}
+:root[data-theme="dark"]{--sen:#74c0fc;--mot:#ff8787;--cns:#b197fc;--leaf:#69db7c}
+.chain{display:flex;flex-wrap:wrap;gap:6px 4px;align-items:center;margin:0 0 8px}
+.chain span{border:2px solid var(--line);border-radius:10px;padding:5px 12px;font-weight:700;font-size:1.08rem;background:var(--panel);opacity:.45;transition:opacity .2s}
+.chain span.on{opacity:1}.chain span.now{box-shadow:0 0 0 3px var(--accent-soft)}
+.chain span.sen{border-color:var(--sen);color:var(--sen)}.chain span.mot{border-color:var(--mot);color:var(--mot)}.chain span.cns{border-color:var(--cns);color:var(--cns)}
+.chain span.dead{border-style:dashed;opacity:.3;text-decoration:line-through}
+.chain i{font-style:normal;color:var(--muted);font-weight:700}
+.gl button{min-height:44px}
+.rtb td,.rtb th{font-size:1rem}
+</style>
+<!-- pwa -->
+<link rel="manifest" href="../manifest.webmanifest">
+<meta name="theme-color" content="#c2410c">
+<link rel="icon" type="image/png" href="../icons/favicon-64.png">
+<link rel="apple-touch-icon" href="../icons/apple-180.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="自然科動畫">
+<script src="../shared/pwa.js" defer></script>
+<!-- /pwa -->
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <div class="eyebrow"><a href="../">自然科模擬動畫</a> · 國1 第 5 章 · <a href="../homeo/">恆定性</a></div>
+      <h1>協調作用：神經、內分泌與植物</h1>
+    </div>
+    <p>身體怎麼知道外面發生什麼事、又怎麼做出反應。五個實驗台：感覺、神經傳導路徑、反應時間、內分泌，以及沒有神經的植物怎麼感應。</p>
+  </header>
+  <nav class="panel benchbar" aria-label="實驗台">
+    <span class="tlabel">實驗台</span>
+    <span class="seg" id="benchSeg" role="group">
+      <button data-v="path" aria-pressed="true"><span class="n">1</span>神經傳導路徑</button>
+      <button data-v="ruler" aria-pressed="false"><span class="n">2</span>接尺反應時間</button>
+      <button data-v="sense" aria-pressed="false"><span class="n">3</span>感覺與後像</button>
+      <button data-v="gland" aria-pressed="false"><span class="n">4</span>內分泌</button>
+      <button data-v="plant" aria-pressed="false"><span class="n">5</span>植物的感應</button>
+    </span>
+  </nav>
+
+  <!-- 1 -->
+  <section class="bench" id="b-path">
+    <section class="panel">
+      <div class="toolbar"><span class="tlabel">反射</span><span class="seg" id="pA"></span></div>
+      <div class="toolbar"><span class="tlabel">意識行為</span><span class="seg" id="pB"></span></div>
+      <div class="toolbar">
+        <button class="btn primary" id="pPlay">▶ 播放</button><button class="btn" id="pPrev">◀ 上一步</button><button class="btn" id="pNext">下一步 ▶</button>
+        <span class="tlabel">速度</span><span class="seg" id="pSp"><button data-v="0.35">很慢</button><button data-v="0.7" aria-pressed="true">慢</button><button data-v="1.6">快</button></span>
+        <label class="tog"><input type="checkbox" id="pLab" checked> 顯示名稱</label>
+      </div>
+      <div class="toolbar"><span class="tlabel">假設受傷的地方</span><span class="seg" id="pHurt"><button data-v="" aria-pressed="true">沒受傷</button><button data-v="brain">大腦</button><button data-v="stem">腦幹</button><button data-v="neck">脊髓上段（脖子）</button><button data-v="sen">感覺神經</button><button data-v="mot">運動神經</button></span></div>
+    </section>
+    <section class="panel"><div class="cbox"><canvas class="cv" id="cvP" aria-label="神經傳導路徑"></canvas></div></section>
+    <div class="verdict" id="pSay"></div>
+    <div class="grid2 even">
+      <section class="panel box"><h3>怎麼判斷路徑</h3><ul>
+        <li>固定的順序：<b>受器 → 感覺神經元 → 中樞 → 運動神經元 → 動器</b>（動器是肌肉或腺體）。</li>
+        <li>所有的<b>感覺都在大腦產生</b>。眼睛、皮膚只是接受刺激的受器，自己不會「覺得」。</li>
+        <li>受器和動器都在頭部（看見後微笑、瞳孔縮小）：<b>不經過脊髓</b>。只要用到脖子以下，就會經過脊髓。</li></ul></section>
+      <section class="panel box"><h3>反射和意識行為差在哪</h3>
+        <table class="tb"><tr><th></th><th>反射作用</th><th>意識行為</th></tr><tr><td>中樞</td><td>腦幹（頭部）、脊髓（軀幹四肢）</td><td>大腦</td></tr><tr><td>快慢</td><td>快</td><td>較慢</td></tr><tr><td>練習</td><td>練習也不會變快</td><td>練習可以縮短時間</td></tr><tr><td>好處</td><td>馬上避開危險</td><td>可以判斷、思考</td></tr></table></section>
+    </div>
+  </section>
+
+  <!-- 2 -->
+  <section class="bench" id="b-ruler" hidden>
+    <section class="panel"><div class="toolbar">
+      <button class="btn primary" id="rGo" style="min-width:11em">準備接尺</button><button class="btn" id="rClr">清除紀錄</button>
+      <span class="hint">按「準備」後，尺會在 1～4 秒內突然掉下來。一看到它動，就點畫面（或按空白鍵）夾住。</span></div></section>
+    <section class="panel"><div class="cbox"><canvas class="cv" id="cvR" aria-label="接尺實驗" style="touch-action:manipulation;cursor:pointer"></canvas></div></section>
+    <div class="verdict" id="rSay"></div>
+    <div class="grid2 even">
+      <section class="panel box"><h3>你的紀錄</h3><table class="tb rtb" id="rTab"></table></section>
+      <section class="panel box"><h3>想一想</h3><ul>
+        <li>尺滑落的距離越<b>短</b>，反應時間越<b>短</b>。</li>
+        <li>接尺是<b>意識行為</b>：眼睛 → 感覺神經元 → 大腦 → 脊髓 → 運動神經元 → 手部肌肉。</li>
+        <li>多練幾次會變快，但不可能變成反射，也不可能變成 0。</li>
+        <li>螢幕與滑鼠、觸控本身也會慢一點點，所以這裡測到的時間會比真的接尺長一些。</li></ul></section>
+    </div>
+  </section>
+
+  <!-- 3 -->
+  <section class="bench" id="b-sense" hidden>
+    <section class="panel">
+      <div class="toolbar"><span class="tlabel">活動</span><span class="seg" id="sMode"><button data-v="after" aria-pressed="true">負片後像</button><button data-v="cage">正片後像（視覺暫留）</button><button data-v="water">三盆水（感覺疲勞）</button></span></div>
+      <div class="toolbar" id="sAfter"><button class="btn primary" id="sGo">▶ 開始：盯著黑點 20 秒</button><span class="tlabel">圖案</span><span class="seg" id="sPic"><button data-v="apple" aria-pressed="true">蘋果</button><button data-v="flag">三色條</button><button data-v="heart">愛心</button></span></div>
+      <div class="toolbar" id="sCage" hidden><button class="btn primary" id="sSpin">⏸ 停住</button><div class="slider"><span class="tlabel">每秒換幾張圖</span><input type="range" id="sF" min="1" max="30" step="1" value="2"><output id="sFo"></output></div></div>
+      <div class="toolbar" id="sWater" hidden><button class="btn" id="wPrev">◀ 上一步</button><button class="btn primary" id="wNext">下一步 ▶</button><span class="seg" id="wStep"><button data-v="0">① 放進去</button><button data-v="1">② 泡一分鐘</button><button data-v="2">③ 一起放進乙盆</button></span></div>
+    </section>
+    <section class="panel"><div class="cbox"><canvas class="cv" id="cvS" aria-label="感覺實驗"></canvas></div></section>
+    <div class="verdict" id="sSay"></div>
+  </section>
+
+  <!-- 4 -->
+  <section class="bench" id="b-gland" hidden>
+    <section class="panel">
+      <div class="toolbar gl"><span class="tlabel">內分泌腺</span><span class="seg" id="gSel"></span></div>
+      <div class="toolbar"><span class="tlabel">分泌量</span><span class="seg" id="gAmt"><button data-v="-1">太少</button><button data-v="0" aria-pressed="true">正常</button><button data-v="1">太多</button></span>
+        <button class="btn primary" id="gGo">▶ 分泌激素</button><button class="btn" id="gRace">⚡ 和神經比快</button>
+        <label class="tog"><input type="checkbox" id="gLab" checked> 顯示名稱</label></div>
+    </section>
+    <section class="panel"><div class="cbox"><canvas class="cv" id="cvG" aria-label="內分泌腺的位置"></canvas></div></section>
+    <div class="verdict" id="gSay"></div>
+    <div class="grid2 even">
+      <section class="panel box"><h3>各腺體一覽</h3><table class="tb" id="gTab"></table></section>
+      <section class="panel box"><h3>神經和內分泌</h3>
+        <table class="tb"><tr><th></th><th>神經系統</th><th>內分泌系統</th></tr><tr><td>靠什麼傳</td><td>神經元</td><td>血液運送激素</td></tr><tr><td>快慢</td><td>快</td><td>慢</td></tr><tr><td>效果</td><td>短暫</td><td>持久</td></tr><tr><td>範圍</td><td>局部</td><td>較廣</td></tr></table>
+        <h3 style="margin-top:12px">內分泌腺和外分泌腺</h3><ul><li>內分泌腺<b>沒有導管</b>，激素直接進入血液。</li><li>外分泌腺<b>有導管</b>，例如唾腺、汗腺。</li><li>胰臟兩種都有：胰液走導管到小腸；<b>胰島</b>的激素走血液。</li></ul></section>
+    </div>
+  </section>
+
+  <!-- 5 -->
+  <section class="bench" id="b-plant" hidden>
+    <section class="panel">
+      <div class="toolbar"><span class="tlabel">看什麼</span><span class="seg" id="tMode"><button data-v="trop" aria-pressed="true">向光性、向地性</button><button data-v="touch">向觸性</button><button data-v="mimosa">含羞草</button><button data-v="fly">捕蠅草</button><button data-v="sleep">酢漿草（睡眠運動）</button></span></div>
+      <div class="toolbar" id="tTrop"><span class="tlabel">光從哪裡來</span><span class="seg" id="tL"><button data-v="top" aria-pressed="true">上方</button><button data-v="left">左邊</button><button data-v="right">右邊</button><button data-v="none">沒有光</button></span>
+        <span class="tlabel">花盆</span><span class="seg" id="tP"><button data-v="0" aria-pressed="true">直立</button><button data-v="90">橫放</button><button data-v="180">倒掛</button><button data-v="spin">橫放並一直旋轉</button></span></div>
+      <div class="toolbar"><button class="btn primary" id="tGo">▶ 開始長</button><button class="btn" id="tReset">⟲ 重來</button><label class="tog" id="tAuxL"><input type="checkbox" id="tAux" checked> 顯示生長素</label></div>
+    </section>
+    <section class="panel"><div class="cbox"><canvas class="cv" id="cvT" aria-label="植物的感應"></canvas></div></section>
+    <div class="verdict" id="tSay"></div>
+    <div class="grid2 even">
+      <section class="panel box"><h3>向性：慢，靠生長</h3><ul>
+        <li>和刺激的<b>方向有關</b>，要長一段時間才看得到，長彎了就回不去。</li>
+        <li>莖：<b>向光、背地</b>。根：<b>向地</b>。卷鬚：<b>向觸</b>。</li>
+        <li>光從一邊照時，生長素集中到<b>背光側</b>，那一側的細胞長得比較長，莖就彎向光。</li></ul></section>
+      <section class="panel box"><h3>快速的感應：靠細胞裡的水</h3><ul>
+        <li>含羞草（觸發運動）、捕蠅草（捕蟲運動）、酢漿草（睡眠運動）。</li>
+        <li>細胞裡的水進出、<b>膨壓改變</b>造成的，和生長素無關，所以<b>可以恢復</b>原狀。</li>
+        <li>植物沒有神經系統；動物朝向或遠離刺激<b>移動</b>叫「趨性」，植物是彎曲生長，叫「向性」。</li></ul></section>
+    </div>
+  </section>
+</div>
+<script src="../shared/site.js"></script>
+<script src="../shared/kit.js"></script>
+<script src="../shared/human.js"></script>
+<script>
+/*MAIN*/
+const {$,C,clamp,TAU,segOn,segSet,rnd,DPR}=KIT,{SK,T,P,poly,smooth,stroke,front,pos}=HUMAN;
+const B=KIT.benches(['path','ruler','sense','gland','plant'],['sen','mot','cns','leaf']);const {DRAW,TICK,UI,kick}=B;
+const lerp=(a,b,t)=>a+(b-a)*t,ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+const emo=(g,s,x,y,z)=>{g.font=z+'px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillStyle='#000';g.fillText(s,x,y);};
+
+/* ============ 1 神經傳導路徑 ============ */
+const BODY='M176 152 C146 124 146 58 190 34 C232 12 286 28 293 78 L297 98 C298 106 312 120 314 130 C314 136 305 136 301 138 C301 143 307 146 305 151 C303 154 301 154 300 156 C305 160 304 167 298 169 C298 178 300 186 290 190 C278 195 262 189 253 191 C250 206 255 222 264 232 C292 246 303 272 303 304 C304 342 298 366 300 388 L418 390 C450 390 464 408 461 432 L300 470 C240 474 190 470 172 456 C152 440 150 414 155 386 C160 344 148 304 150 272 C152 238 172 218 178 202 C182 184 182 168 176 152 Z';
+const BRAIN='M284 92 C287 54 244 37 210 45 C174 53 161 84 169 107 C176 120 198 121 212 118 C232 124 262 122 275 114 C283 107 284 100 284 92 Z';
+const N={cord:[176,288],cordK:[177,398],brain:[232,82],stem:[217,140]};
+const up=()=>[N.cord,[180,240],[204,196],[214,160],N.stem,N.brain],
+ armGeo=r=>{const h=[lerp(452,418,r),lerp(332,282,r)],e=[lerp(262,250,r),lerp(366,358,r)];return{s:[214,268],e,h};};
+const SIT=[
+ {k:'hot',a:1,n:'碰到熱杯子縮手',rec:'手部皮膚',cs:['cord'],eff:'手部肌肉',in:'hand',out:'arm',obj:'☕',ox:0,feel:'body',aft:1,t:'縮手的命令由<b>脊髓</b>直接發出，不必等大腦。訊息之後才傳到大腦，所以是<b>先縮手，才覺得燙</b>。'},
+ {k:'knee',a:1,n:'敲膝蓋小腿踢起',rec:'膝蓋下方的受器',cs:['cordK'],eff:'大腿肌肉',in:'knee',out:'leg',obj:'🔨',feel:'leg',aft:1,t:'膝跳反射的中樞是<b>脊髓</b>。醫生用它檢查脊髓和周圍神經有沒有問題。'},
+ {k:'pupil',a:1,n:'強光下瞳孔縮小',rec:'眼睛',cs:['stem'],eff:'控制瞳孔的肌肉',in:'eyeS',out:'eyeM',obj:'🔦',feel:'head',t:'頭部的反射中樞是<b>腦幹</b>，不經過大腦，也不經過脊髓。'},
+ {k:'sneeze',a:1,n:'聞到胡椒打噴嚏',rec:'鼻子',cs:['stem'],eff:'呼吸的肌肉',in:'nose',out:'chest',obj:'🌶️',feel:'head',t:'打噴嚏、咳嗽、眨眼、吞嚥都是<b>腦幹</b>控制的反射。'},
+ {k:'drool',a:1,n:'聞到香味流口水',rec:'鼻子',cs:['stem'],eff:'唾腺',in:'nose',out:'gland',obj:'🍞',feel:'head',t:'動器除了肌肉，也可以是<b>腺體</b>。流口水是腦幹控制的反射；「覺得好香」則是大腦的感覺。'},
+ {k:'itch',a:0,n:'手被叮，揮手趕走',rec:'手部皮膚',cs:['cord','brain','cord'],eff:'手部肌肉',in:'hand',out:'arm',obj:'🦟',feel:'body',t:'「覺得癢」「決定要揮手」都在<b>大腦</b>。手在脖子以下，訊息上去、命令下來都要經過<b>脊髓</b>。'},
+ {k:'ball',a:0,n:'看到球伸手接',rec:'眼睛',cs:['brain','cord'],eff:'手部肌肉',in:'eye',out:'arm',obj:'🏀',feel:'head',t:'眼睛的訊息直接進大腦；大腦的命令要經過<b>脊髓</b>才到得了手。接尺實驗也是這一條路。'},
+ {k:'smile',a:0,n:'看到小狗微笑',rec:'眼睛',cs:['brain'],eff:'臉部肌肉',in:'eye',out:'face',obj:'🐶',feel:'head',t:'受器和動器都在頭上，全程<b>不經過脊髓</b>。'},
+ {k:'answer',a:0,n:'聽到問題開口回答',rec:'耳朵',cs:['brain'],eff:'嘴部肌肉',in:'ear',out:'face',obj:'💬',feel:'head',t:'聽和說都在頭部，<b>不經過脊髓</b>。換成「聽了寫下來」就要經過脊髓。'},
+ {k:'write',a:0,n:'聽老師說話寫筆記',rec:'耳朵',cs:['brain','cord'],eff:'手部肌肉',in:'ear',out:'arm',obj:'📝',feel:'head',t:'寫字用到手，大腦的命令要經過<b>脊髓</b>。'}];
+const CN={cord:'脊髓',cordK:'脊髓',brain:'大腦',stem:'腦幹'};
+const S1={k:'hot',p:0,play:false,sp:.7,lab:true,hurt:'',r:0};
+const cur=()=>SIT.find(s=>s.k===S1.k);
+function legs(){const s=cur(),A=armGeo(s.out==='arm'?ease(S1.r):0),mix=(a,b,t)=>[lerp(a[0],b[0],t),lerp(a[1],b[1],t)],out=[];
+  const inn={hand:[A.h,mix(A.e,A.h,.5),A.e,[232,320],[208,276],N.cord],knee:[[444,414],[340,430],[230,432],N.cordK],eye:[[286,103],[262,98],N.brain],eyeS:[[286,103],[256,112],N.stem],nose:[[308,130],[272,126],s.cs[0]==='stem'?N.stem:N.brain],ear:[[246,140],[238,112],N.brain]}[s.in];
+  out.push({k:'sen',pts:smooth(inn)});
+  for(let i=1;i<s.cs.length;i++){const u=smooth(up());out.push({k:'cns',tag:['neck','stem'],pts:s.cs[i]==='brain'?u:u.slice().reverse()});}
+  const last=N[s.cs[s.cs.length-1]];
+  const o={arm:[N.cord,[206,284],[228,326],[A.e[0]+4,A.e[1]-8],mix(A.e,A.h,.42)],leg:[N.cordK,[222,444],[320,448],[372,420]],eyeM:[N.stem,[250,124],[284,108]],chest:[N.stem,[212,176],[236,232],[258,300]],gland:[N.stem,[244,152],[266,168]],face:[N.brain,[236,120],[262,148],[286,158]]}[s.out];
+  out.push({k:'mot',pts:smooth(o)});return out;}
+const nLegs=()=>cur().cs.length+1;
+/* 受傷時走到哪裡停：回傳 {stop:進度, at:[x,y]} */
+function block(L){const s=cur(),h=S1.hurt;if(!h)return null;const mid=(i,f)=>({stop:i+f,at:poly(L[i].pts).at(f)});
+  if(h==='sen')return mid(0,.55);
+  for(let i=0;i<s.cs.length;i++){const c=s.cs[i];if(i>0){if(h==='neck')return mid(i,.42);if(h==='stem')return mid(i,s.cs[i]==='brain'?.72:.28);}
+    if(h===c)return{stop:i+1,at:N[c]};}
+  if(h==='mot')return mid(L.length-1,.5);return null;}
+const canFeel=()=>{const s=cur(),h=S1.hurt;if(h==='sen'||h==='brain')return false;if((s.feel==='body'||s.feel==='leg')&&(h==='neck'||h==='stem'))return false;return true;};
+['pA','pB'].forEach((id,i)=>{$(id).innerHTML=SIT.filter(s=>s.a===1-i).map(s=>`<button data-v="${s.k}">${s.n}</button>`).join('');segOn($(id),v=>{S1.k=v;S1.p=0;S1.r=0;S1.play=true;pUI();kick();});});
+segOn($('pSp'),v=>{S1.sp=+v;segSet($('pSp'),v);});
+segOn($('pHurt'),v=>{S1.hurt=v;segSet($('pHurt'),v);S1.p=0;S1.r=0;S1.play=true;pUI();kick();});
+$('pLab').onchange=e=>{S1.lab=e.target.checked;kick();};
+$('pPlay').onclick=()=>{const end=pEnd();if(S1.p>=end){S1.p=0;S1.r=0;S1.play=true;}else S1.play=!S1.play;pUI();kick();};
+$('pNext').onclick=()=>{S1.play=false;S1.p=Math.min(pEnd(),Math.floor(S1.p+1e-6)+1);pUI();kick();};
+$('pPrev').onclick=()=>{S1.play=false;S1.p=Math.max(0,Math.ceil(S1.p-1e-6)-1);S1.r=0;pUI();kick();};
+function pEnd(){const L=legs(),b=block(L);return b?b.stop:L.length;}
+function pUI(){const s=cur();segSet($('pA'),S1.k);segSet($('pB'),S1.k);const L=legs(),b=block(L),end=b?b.stop:L.length,done=S1.p>=end-1e-6;
+  $('pPlay').textContent=done?'⟲ 重播':S1.play?'⏸ 暫停':'▶ 播放';$('pPrev').disabled=S1.p<=0;$('pNext').disabled=done;
+  const nodes=[{t:s.rec,c:'sen',at:0},{t:'感覺神經元',c:'sen',at:.02}];s.cs.forEach((c,i)=>nodes.push({t:CN[c],c:'cns',at:i+1}));nodes.push({t:'運動神經元',c:'mot',at:s.cs.length+.02},{t:s.eff,c:'mot',at:L.length});
+  let now=0;nodes.forEach((n,i)=>{if(S1.p>=n.at-1e-6)now=i;});
+  const chain='<div class="chain">'+nodes.map((n,i)=>`${i?'<i>→</i>':''}<span class="${n.c} ${i<=now?'on':''} ${i===now&&!done?'now':''} ${b&&n.at>b.stop+1e-6?'dead':''}">${n.t}</span>`).join('')+'</div>';
+  let t=`<b>${s.a?'反射作用':'意識行為'}</b>：`;
+  if(b){const nm={brain:'大腦',stem:'腦幹',neck:'脊髓上段',sen:'感覺神經',mot:'運動神經'}[S1.hurt];t+=`${nm}受傷，訊息在這裡斷掉。 <span class="${canFeel()?'ok':'no'}">${canFeel()?'✓ 感覺得到':'✗ 沒有感覺'}</span>　<span class="no">✗ 不會動</span>`+(S1.hurt==='stem'?'。腦幹控制呼吸和心跳，嚴重受傷會有生命危險。':'');}
+  else if(S1.hurt)t+=`這條路沒有經過受傷的地方，反應照樣出現。 <span class="${canFeel()?'ok':'no'}">${canFeel()?'✓ 感覺得到':'✗ 沒有感覺'}</span>　<span class="ok">✓ 會動</span>`;
+  else t+=s.t;
+  $('pSay').innerHTML=chain+t;}
+UI.path=pUI;let pLast=-1;
+TICK.path=dt=>{const end=pEnd();let m=false;if(S1.play){const L=legs(),i=Math.min(L.length-1,Math.floor(S1.p)),len=poly(L[i].pts).L;S1.p=Math.min(end,S1.p+dt*S1.sp*260/Math.max(90,len));if(S1.p>=end)S1.play=false;m=true;}
+  const full=S1.p>=legs().length-1e-6;if(full&&S1.r<1){S1.r=Math.min(1,S1.r+dt*(cur().a?3.5:1.8));m=true;}if(!full&&S1.r>0)S1.r=0;
+  const q=Math.floor(S1.p*50)+(S1.play?.5:0);if(q!==pLast){pLast=q;pUI();}return m;};
+function person(g,o={}){const r=ease(S1.r),s=cur(),armR=s.out==='arm'?r:0,A=armGeo(armR),kk=s.out==='leg'?r:0;
+  /* 椅子、桌子 */
+  g.fillStyle='#c9a77c';g.fillRect(120,470,330,16);g.fillRect(134,486,14,60);g.fillRect(392,486,14,60);g.fillRect(118,300,14,180);
+  /* 小腿 */
+  g.save();g.translate(430,424);g.rotate(-kk*.75);P(g,'M-28 -8 C-22 -34 28 -34 30 0 C32 40 18 90 14 128 L46 132 C54 140 52 148 44 148 L-16 148 L-18 122 C-22 80 -34 34 -28 -8 Z',SK.fill,SK.edge,2.2);g.restore();
+  P(g,BODY,SK.fill,SK.edge,2.4);P(g,'M176 152 C146 124 146 58 190 34 C232 12 286 28 293 78 C270 52 246 60 236 78 C222 70 206 84 212 104 C214 126 204 146 190 160 Z','rgba(90,67,52,.30)');
+  g.save();g.clip(new Path2D(BODY));P(g,'M150 276 C152 240 172 220 180 204 L255 204 C258 220 262 228 266 233 C292 246 303 272 303 304 C304 342 298 366 300 390 L418 391 L420 460 L300 472 C240 476 190 472 172 458 C152 440 150 414 155 386 C160 344 148 304 150 276 Z','#a5d8ff');g.restore();g.strokeStyle=SK.edge;g.lineWidth=2.4;g.stroke(new Path2D(BODY));
+  /* 腦 */
+  P(g,'M208 116 C204 138 204 158 208 172 L224 172 C226 156 232 138 238 120 Z','#ffd8a8','#d9822b',2);
+  P(g,'M170 116 C162 128 172 146 192 146 C206 146 212 134 210 120 Z','#ffc9de','#c2557e',2);g.strokeStyle='#c2557e';g.lineWidth=1.2;for(let i=0;i<3;i++){g.beginPath();g.moveTo(174+i*2,123+i*7);g.quadraticCurveTo(192,120+i*8,208,124+i*6);g.stroke();}
+  P(g,BRAIN,'#ffd9e2','#c2557e',2.2);g.strokeStyle='rgba(194,85,126,.55)';g.lineWidth=1.8;['M184 70 C196 60 206 74 218 64','M178 94 C192 84 204 100 220 90','M226 54 C236 64 246 52 258 62','M230 84 C244 74 254 90 272 78','M214 110 C230 100 246 112 266 102','M240 98 C250 92 258 98 264 92'].forEach(d=>g.stroke(new Path2D(d)));
+  /* 脊髓 */
+  stroke(g,smooth([[215,168],[204,200],[180,242],[172,300],[176,360],[178,420]]),'#d9822b',15);stroke(g,smooth([[215,168],[204,200],[180,242],[172,300],[176,360],[178,420]]),'#ffe8cc',10);
+  /* 臉 */
+  const pup=s.k==='pupil'?lerp(3.6,1.6,r):2.8;g.fillStyle='#fff';g.beginPath();g.ellipse(287,102,7,5.4,0,0,TAU);g.fill();g.strokeStyle=SK.edge;g.lineWidth=1.4;g.stroke();g.fillStyle='#333';g.beginPath();g.arc(289,102,pup,0,TAU);g.fill();
+  g.strokeStyle='#a2543f';g.lineWidth=2.2;g.beginPath();const sm=s.out==='face'?r:0;g.moveTo(302,155);g.quadraticCurveTo(290,156+sm*4,284,155-sm*9);g.stroke();
+  g.strokeStyle=SK.edge;g.lineWidth=2;g.beginPath();g.arc(246,142,8,-.4*Math.PI,.8*Math.PI);g.stroke();
+  /* 手臂 */
+  const arm=(w,c)=>stroke(g,smooth([A.s,[lerp(A.s[0],A.e[0],.5)+6,lerp(A.s[1],A.e[1],.5)],A.e,[lerp(A.e[0],A.h[0],.5),lerp(A.e[1],A.h[1],.5)],A.h]),c,w);
+  arm(42,SK.edge);arm(37.5,SK.fill);const [hx,hy]=A.h;g.save();g.translate(hx,hy);g.rotate(-armR*.4);
+  P(g,'M-10 -19 C8 -22 22 -20 34 -14 C46 -12 58 -10 60 -5 C60 0 50 0 44 0 C56 2 58 8 52 10 C44 14 24 18 4 19 C-4 20 -12 19 -14 18',SK.fill,SK.edge,2.2);g.strokeStyle=SK.edge;g.lineWidth=1.5;g.beginPath();g.moveTo(44,0);g.lineTo(24,0);g.stroke();P(g,'M2 -17 C8 -32 22 -38 34 -34 C38 -30 34 -24 26 -22 C22 -18 20 -16 18 -14',SK.fill,SK.edge,2.2);g.restore();
+  if(!o.noObj){const O={hot:[536,352,58],itch:[lerp(478,560,r),lerp(300,220,r),40],ball:[lerp(560,470,clamp(S1.p/3,0,1)),lerp(150,262,clamp(S1.p/3,0,1)),54],smile:[540,440,70],pupil:[410,94,56],sneeze:[372,140,44],drool:[388,146,56],knee:[lerp(512,482,S1.p>0?1:0),398,56],answer:[80,110,60],write:[530,344,56]}[s.k];
+    if(s.k==='hot'||s.k==='write'){g.fillStyle='#c9a77c';g.fillRect(440,378,180,12);g.fillRect(604,390,12,156);}
+    if(s.k==='pupil'){g.save();g.globalAlpha=.35;g.fillStyle='#ffd43b';g.beginPath();g.moveTo(388,92);g.lineTo(296,86);g.lineTo(296,116);g.closePath();g.fill();g.restore();}
+    emo(g,s.obj,...O);}
+  if(s.k==='sneeze'&&r>.1){g.strokeStyle='#4dabf7';g.lineWidth=3;[-.25,0,.25,.5].forEach(a=>{g.beginPath();g.moveTo(318+8*Math.cos(a),152+8*Math.sin(a));g.lineTo(318+50*r*Math.cos(a),152+50*r*Math.sin(a));g.stroke();});}
+  if(s.k==='drool'&&r>.1){g.fillStyle='#4dabf7';for(let i=0;i<3;i++){g.beginPath();g.arc(276+i*7,170+r*4*(i%2),3.4*r,0,TAU);g.fill();}}
+  if(s.k==='pupil'){g.save();g.beginPath();g.arc(420,190,52,0,TAU);g.fillStyle='#fff';g.fill();g.strokeStyle=C.line;g.lineWidth=2;g.stroke();g.fillStyle='#8d6748';g.beginPath();g.arc(420,190,34,0,TAU);g.fill();g.fillStyle='#111';g.beginPath();g.arc(420,190,lerp(24,9,r),0,TAU);g.fill();g.restore();T(g,'瞳孔',420,256,{align:'center',size:15});}}
+DRAW.path=()=>{const v=HUMAN.view($('cvP'),700,560,.62,360,620),g=v.g,L=legs(),b=block(L),s=cur();person(g);
+  const col={sen:C.sen,cns:C.cns,mot:C.mot};
+  L.forEach(l=>stroke(g,l.pts,col[l.k],6,null,.28));
+  L.forEach((l,i)=>{const f=clamp(S1.p-i,0,1);if(f<=0)return;const q=poly(l.pts),n=40,a=[];for(let k=0;k<=n;k++)a.push(q.at(f*k/n));stroke(g,a,col[l.k],6.5);});
+  const i=Math.min(L.length-1,Math.floor(S1.p)),pt=poly(L[i].pts).at(S1.p-i);if(S1.p<L.length){g.fillStyle=col[L[i].k];g.globalAlpha=.25;g.beginPath();g.arc(pt[0],pt[1],19,0,TAU);g.fill();g.globalAlpha=1;g.beginPath();g.arc(pt[0],pt[1],9.5,0,TAU);g.fill();g.strokeStyle='#fff';g.lineWidth=2.5;g.stroke();}
+  if(s.aft&&S1.r>.5&&canFeel()){const a=smooth(s.cs[0]==='cordK'?[N.cordK,[176,340],...up()]:up());stroke(g,a,C.cns,4,[7,7],.8);T(g,'之後大腦才有感覺',N.brain[0]+10,14,{align:'center',size:15,col:C.cns,bg:C.panel});}
+  const h={brain:N.brain,stem:N.stem,neck:[200,204],sen:null,mot:null}[S1.hurt]||(b&&b.at);if(h){g.strokeStyle='#e03131';g.lineWidth=7;g.beginPath();g.moveTo(h[0]-13,h[1]-13);g.lineTo(h[0]+13,h[1]+13);g.moveTo(h[0]+13,h[1]-13);g.lineTo(h[0]-13,h[1]+13);g.stroke();}
+  if(S1.lab){const l=(t,x,y,tx,ty,c,al)=>{g.strokeStyle=c;g.lineWidth=1.5;g.beginPath();g.moveTo(x,y);g.lineTo(tx,ty);g.stroke();T(g,t,x,y,{col:c,size:18,align:al,bg:C.panel});};
+    l('大腦',128,46,176,72,'#c2557e','right');l('小腦',120,112,172,128,'#c2557e','right');l('腦幹',128,172,206,156,'#d9822b','right');l('脊髓',108,238,170,268,'#d9822b','right');
+    T(g,'感覺神經元',686,24,{col:C.sen,size:16,align:'right'});T(g,'中樞神經裡的傳遞',686,48,{col:C.cns,size:16,align:'right'});T(g,'運動神經元',686,72,{col:C.mot,size:16,align:'right'});}
+  g.restore();};
+
+/* ============ 2 接尺 ============ */
+const R={st:'idle',t0:0,d:0,rec:[],to:0,msg:''};const GR=980;
+function rArm(){if(R.st==='drop'){rCatch();return;}if(R.st==='wait'){clearTimeout(R.to);R.st='foul';rUI();kick();return;}R.st='wait';R.d=0;rUI();kick();R.to=setTimeout(()=>{R.st='drop';R.t0=performance.now();rUI();kick();},1000+Math.random()*3000);}
+function rCatch(){const t=(performance.now()-R.t0)/1000;R.d=.5*GR*t*t;if(R.d>60){R.d=60;R.st='miss';}else{R.st='got';R.rec.push(R.d);if(R.rec.length>10)R.rec.shift();}rUI();kick();}
+$('rGo').addEventListener('pointerdown',e=>{e.preventDefault();rArm();});$('rGo').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();rArm();}});
+$('cvR').addEventListener('pointerdown',e=>{e.preventDefault();rArm();});
+addEventListener('keydown',e=>{if(e.code==='Space'&&B.cur==='ruler'){e.preventDefault();if(!e.repeat)rArm();}});
+$('rClr').onclick=()=>{R.rec=[];R.st='idle';R.d=0;clearTimeout(R.to);rUI();kick();};
+const tOf=d=>Math.sqrt(2*d/GR);
+function rUI(){$('rGo').textContent=R.st==='wait'?'注意看尺…':R.st==='drop'?'夾住！':R.rec.length?'再來一次':'準備接尺';
+  const n=R.rec.length,av=n?R.rec.reduce((a,b)=>a+b,0)/n:0,mt=n?R.rec.reduce((a,b)=>a+tOf(b),0)/n:0;
+  $('rTab').innerHTML='<tr><th>次數</th><th>滑落距離（公分）</th><th>反應時間（秒）</th></tr>'+(n?R.rec.map((d,i)=>`<tr><td>${i+1}</td><td>${d.toFixed(1)}</td><td>${tOf(d).toFixed(2)}</td></tr>`).join('')+`<tr class="on"><td>平均</td><td>${av.toFixed(1)}</td><td>${mt.toFixed(2)}</td></tr>`:'<tr><td colspan="3" style="font-weight:400">還沒有紀錄，做 5 次再看平均。</td></tr>');
+  $('rSay').innerHTML={idle:'點「準備接尺」或直接點畫面開始。',wait:'<b>盯著尺……</b>還不能夾。',drop:'<b>夾住！</b>',foul:'<span class="no">太早夾了</span>：尺還沒掉你就動手，這叫「猜」，不算反應時間。再來一次。',miss:'<span class="no">沒接到</span>：尺已經掉超過 60 公分。',got:`滑落 <b>${R.d.toFixed(1)} 公分</b>，反應時間約 <b>${tOf(R.d).toFixed(2)} 秒</b>。${n>=5?`${n} 次平均約 ${mt.toFixed(2)} 秒。`:`再做 ${5-n} 次就能算平均。`}`}[R.st];}
+UI.ruler=()=>{rUI();};TICK.ruler=()=>{if(R.st==='drop'){const t=(performance.now()-R.t0)/1000;R.d=Math.min(60,.5*GR*t*t);if(R.d>=60){R.st='miss';rUI();}return true;}return false;};
+DRAW.ruler=()=>{const v=HUMAN.view($('cvR'),760,460,.5,320,600),g=v.g,k=7,y0=300,cx=300,top=y0-60*k+R.d*k,grab=R.st==='got';
+  g.save();g.beginPath();g.rect(v.L,v.T,v.R-v.L,v.B-v.T);g.clip();
+  const gx=grab?0:14;P(g,`M430 268 C404 246 372 244 344 254 C320 258 ${292-gx} 258 ${284-gx} 270 C${282-gx} 284 ${296-gx} 288 316 288 C340 290 360 296 380 304 Z`,SK.shade,SK.edge,2.6);
+  g.fillStyle='#ffe066';g.strokeStyle='#e0a800';g.lineWidth=2;g.beginPath();g.roundRect(cx-24,top-14,50,60*k+28,5);g.fill();g.stroke();
+  for(let c=0;c<=60;c++){const y=top+(60-c)*k,L=c%10===0?22:c%5===0?15:8;g.strokeStyle='#6b5200';g.lineWidth=c%10===0?2:1;g.beginPath();g.moveTo(cx-24,y);g.lineTo(cx-24+L,y);g.stroke();if(c%10===0)T(g,String(c),cx+22,y,{align:'right',size:14,col:'#6b5200'});}
+  P(g,'M570 262 C520 262 470 262 436 262 C410 256 384 270 378 300 C376 330 390 348 420 346 C450 344 480 338 570 338 Z',SK.fill,SK.edge,2.6);
+  [[0,300-gx],[22,322],[42,334]].forEach(([dy,x0],i)=>{P(g,`M400 ${286+dy} L${x0+4} ${286+dy} C${x0-14} ${286+dy} ${x0-14} ${310+dy} ${x0+4} ${310+dy} L400 ${312+dy} Z`,SK.fill,SK.edge,2.4);});
+  g.fillStyle=SK.fill;g.fillRect(392,284,30,66);
+  g.fillStyle='#4dabf7';g.beginPath();g.roundRect(548,250,320,100,10);g.fill();
+  if(R.st==='got'||R.st==='miss'){g.strokeStyle=C.accent;g.lineWidth=2.5;g.setLineDash([7,5]);g.beginPath();g.moveTo(150,y0);g.lineTo(cx-28,y0);g.stroke();g.setLineDash([]);}
+  g.restore();
+  if(R.st==='got'){T(g,R.d.toFixed(1)+' 公分',150,y0-50,{size:34,align:'center',col:C.accent});T(g,'約 '+tOf(R.d).toFixed(2)+' 秒',150,y0+40,{size:28,align:'center'});}
+  else T(g,{idle:'點畫面開始',wait:'盯著尺…',drop:'夾住！',foul:'太早了！',miss:'沒接到'}[R.st],150,y0-20,{size:30,align:'center',col:R.st==='drop'||R.st==='foul'||R.st==='miss'?C.red:C.ink});
+  if(R.st==='idle'||R.st==='wait')T(g,'尺的 0 對準手指',150,y0+20,{size:16,col:C.muted,align:'center'});
+  g.restore();};
+
+/* ============ 3 感覺 ============ */
+const S3={m:'after',st:0,t:0,pic:'apple',f:2,ph:0,spin:true,w:0,wu:0};
+segOn($('sMode'),v=>{S3.m=v;S3.st=0;S3.t=0;sUI();kick();});segOn($('sPic'),v=>{S3.pic=v;S3.st=0;S3.t=0;sUI();kick();});
+$('sGo').onclick=()=>{S3.st=S3.st===0?1:0;S3.t=0;sUI();kick();};$('sSpin').onclick=()=>{S3.spin=!S3.spin;sUI();kick();};
+KIT.slider('sF',v=>{S3.f=v;sUI();},v=>v+' 張');segOn($('wStep'),v=>{S3.w=+v;S3.wu=0;sUI();kick();});$('wPrev').onclick=()=>{S3.w=Math.max(0,S3.w-1);S3.wu=0;sUI();kick();};$('wNext').onclick=()=>{S3.w=Math.min(2,S3.w+1);S3.wu=0;sUI();kick();};
+function sUI(){segSet($('sMode'),S3.m);segSet($('sPic'),S3.pic);$('sAfter').hidden=S3.m!=='after';$('sCage').hidden=S3.m!=='cage';$('sWater').hidden=S3.m!=='water';segSet($('wStep'),S3.w);$('wPrev').disabled=S3.w===0;$('wNext').disabled=S3.w===2;
+  $('sGo').textContent=S3.st===0?'▶ 開始：盯著黑點 20 秒':'⟲ 重新開始';$('sSpin').textContent=S3.spin?'⏸ 停住':'▶ 轉動';
+  $('sSay').innerHTML=S3.m==='after'?(S3.st===2?'白色的畫面上看到了嗎？形狀一樣，<b>顏色變成互補色</b>（綠變成紫紅、紅變成藍綠）。盯太久，負責那個顏色的受器<b>疲勞</b>了，看白光時就只剩其他顏色。這叫<b>負片後像</b>，是視覺疲勞。':S3.st===1?'<b>眼睛盯住中間的黑點，不要移開。</b>':'按開始後盯著黑點 20 秒，畫面變白時繼續盯著黑點。')
+   :S3.m==='cage'?(S3.f>=12?'<b>鳥跑進籠子裡了。</b>前一張圖的影像還留在眼睛裡，下一張就來了，兩張疊在一起。這叫<b>視覺暫留</b>（正片後像）：顏色和形狀都不變。電影、卡通、煙火拖出的線都是這個原理。':'一張是鳥、一張是籠子。慢慢加快換圖的速度，看什麼時候鳥會跑進籠子。')
+   :['右手放進 <b>40 ℃</b> 覺得熱，左手放進 <b>10 ℃</b> 覺得冷。','泡了一分鐘，受器連續受刺激，敏感度降低：右手覺得<b>沒那麼熱</b>，左手覺得<b>沒那麼冷</b>。這就是<b>感覺疲勞</b>。','兩手放進<b>同一盆 25 ℃</b> 的水：右手覺得<b>冷</b>，左手覺得<b>熱</b>。受器只能比出「比剛才冷或熱」，<b>不能當溫度計用</b>。'][S3.w];}
+UI.sense=sUI;
+TICK.sense=dt=>{if(S3.m==='after'&&S3.st>0){const p=S3.st;S3.t+=dt;if(S3.st===1&&S3.t>=20){S3.st=2;S3.t=0;}if(p!==S3.st)sUI();return S3.st===1||S3.t<1;}
+  if(S3.m==='cage'){if(!S3.spin)return false;S3.ph+=dt*S3.f;return true;}
+  if(S3.m==='water'){if(S3.wu<1){S3.wu=Math.min(1,S3.wu+dt*1.1);return true;}}return false;};
+DRAW.sense=()=>{const v=HUMAN.view($('cvS'),900,470,.52,300,600),g=v.g;
+  if(S3.m!=='water'){g.fillStyle='#fff';g.fillRect(v.L,v.T,v.R-v.L,v.B-v.T);}
+  if(S3.m==='after'){g.save();g.translate(450,235);if(S3.st<2){
+      if(S3.pic==='apple'){P(g,'M0 -84 C-50 -124 -138 -96 -138 6 C-138 104 -70 170 -34 164 C-14 160 14 160 34 164 C70 170 138 104 138 6 C138 -96 50 -124 0 -84 Z','#12b886');P(g,'M4 -92 C0 -130 14 -160 30 -172 L42 -160 C24 -140 18 -120 18 -92 Z','#7a4a12');P(g,'M36 -128 C60 -178 112 -172 130 -158 C112 -122 70 -108 36 -128 Z','#e03131');}
+      else if(S3.pic==='flag'){[['#00b8d4'],['#d500f9'],['#ffd600']].forEach((c,i)=>{g.fillStyle=c[0];g.fillRect(-210+i*140,-140,140,280);});}
+      else P(g,'M0 150 C-190 20 -150 -140 -60 -130 C-20 -126 0 -90 0 -76 C0 -90 20 -126 60 -130 C150 -140 190 20 0 150 Z','#00a3e0');}
+    g.fillStyle='#000';g.beginPath();g.arc(0,20,7,0,TAU);g.fill();g.restore();
+    if(S3.st===1){const n=Math.ceil(20-S3.t);T(g,String(n),v.L+60,60,{size:54,col:'#e8590c',align:'center'});g.strokeStyle='#e8590c';g.lineWidth=6;g.beginPath();g.arc(v.L+60,60,46,-Math.PI/2,-Math.PI/2+TAU*(1-S3.t/20));g.stroke();}
+    if(S3.st===2&&S3.t<1)T(g,'繼續盯著黑點',450,440,{size:20,col:'#666',align:'center'});}
+  else if(S3.m==='cage'){const a=Math.floor(S3.ph)%2;g.save();g.translate(450,235);
+    if(a===0||!S3.spin&&false){P(g,'M-70 20 C-70 -30 -20 -50 20 -36 C24 -66 66 -72 80 -44 L104 -34 L82 -24 C84 20 50 62 0 62 C-30 62 -58 50 -70 34 L-130 58 L-112 22 Z','#4dabf7','#1864ab',4);P(g,'M-40 10 C-20 -10 20 -6 30 16 C10 40 -24 40 -40 10 Z','#74c0fc','#1864ab',3);g.fillStyle='#111';g.beginPath();g.arc(58,-42,5,0,TAU);g.fill();}
+    else{g.strokeStyle='#5c3a10';g.lineWidth=5;g.beginPath();g.moveTo(-170,150);g.lineTo(-170,-40);g.bezierCurveTo(-170,-190,170,-190,170,-40);g.lineTo(170,150);g.closePath();g.stroke();for(let x=-119;x<170;x+=51){g.beginPath();g.moveTo(x,150);g.lineTo(x,-150+Math.abs(x)*.32);g.stroke();}g.lineWidth=9;g.beginPath();g.moveTo(-180,150);g.lineTo(180,150);g.moveTo(-170,20);g.lineTo(170,20);g.stroke();g.beginPath();g.arc(0,-172,14,0,TAU);g.stroke();}
+    g.restore();}
+  else{const w=S3.w,u=ease(S3.wu),X=[170,450,730],nm=['甲　40 ℃','乙　25 ℃','丙　10 ℃'],col=['#ff922b','#74c0fc','#228be6'];
+    const hx=[w===2?lerp(X[0],X[1]-52,u):X[0],w===2?lerp(X[2],X[1]+52,u):X[2]],hy=w===0?lerp(40,150,u):w===2?150-Math.sin(u*Math.PI)*110:150;
+    const hand=(x,y,m)=>{g.save();g.translate(x,y);g.scale(m,1);P(g,'M-24 -240 L-22 -20 C-40 0 -44 30 -40 46 C-34 54 -28 46 -26 26 L-22 24 L-20 92 C-18 104 -8 104 -7 92 L-6 98 C-4 112 8 112 9 98 L10 92 C12 104 22 102 23 90 L24 60 C28 74 36 70 36 58 C36 30 30 0 24 -20 L24 -240 Z',SK.fill,SK.edge,2.6);g.restore();};
+    X.forEach((x,i)=>{g.fillStyle=C.dark?'#2b3440':'#eef2f6';g.strokeStyle='#8a949e';g.lineWidth=3;P(g,`M${x-126} 210 L${x-106} 372 C${x-104} 386 ${x+104} 386 ${x+106} 372 L${x+126} 210 Z`,C.dark?'#2b3440':'#eef2f6','#8a949e',3);});
+    hand(hx[0],hy+90,1);hand(hx[1],hy+90,-1);
+    X.forEach((x,i)=>{g.save();g.globalAlpha=.55;P(g,`M${x-121} 246 L${x-106} 370 C${x-104} 384 ${x+104} 384 ${x+106} 370 L${x+121} 246 Z`,col[i]);g.restore();T(g,nm[i],x,418,{size:22,align:'center'});});
+    const f=[['覺得熱','覺得冷'],['沒那麼熱了','沒那麼冷了'],['覺得冷！','覺得熱！']][w],cc=[['#e8590c','#1971c2'],['#e8a05c','#74a9cf'],['#1971c2','#e8590c']][w];
+    if(u>.7){T(g,'右手：'+f[0],w===2?hx[0]-100:hx[0]-44,60,{size:22,align:w===2?'right':'right',col:cc[0],bg:C.panel});T(g,'左手：'+f[1],w===2?hx[1]+100:hx[1]+44,60,{size:22,align:'left',col:cc[1],bg:C.panel});}}
+  g.restore();};
+
+/* ============ 4 內分泌 ============ */
+const GL=[
+ {k:'pit',n:'腦垂腺',h:'生長激素等多種激素',at:[[100,29]],m:[['成長期的身高',1]],lo:'成長期分泌太少：<b>侏儒症</b>。',hi:'成長期分泌太多：<b>巨人症</b>。',ok:'在大腦下方。除了生長激素，還會分泌多種激素去<b>控制其他內分泌腺</b>。'},
+ {k:'thy',n:'甲狀腺',h:'甲狀腺素',at:[[100,72]],m:[['代謝快慢',1],['心跳',1],['體重',-1]],lo:'代謝變慢、容易疲倦、體重增加；<b>幼年</b>不足會影響身高和智力發育（呆小症）。',hi:'代謝太旺盛：心跳快、容易緊張、吃得多卻變瘦。',ok:'在喉部氣管兩旁，<b>促進細胞代謝</b>。'},
+ {k:'par',n:'副甲狀腺',h:'副甲狀腺素',at:[[94,72],[106,72],[95,77],[105,77]],m:[['血液中的鈣',1],['骨骼中的鈣',-1]],lo:'血鈣太低：<b>肌肉抽搐</b>。',hi:'把骨骼裡的鈣搬到血液：血鈣太高，<b>骨質疏鬆</b>、容易骨折。',ok:'四顆小豆子，在甲狀腺的<b>背面</b>，調節血液中的鈣。'},
+ {k:'ins',n:'胰島：胰島素',h:'胰島素',at:[[106,163]],m:[['血糖',-1],['儲存的肝糖',1]],lo:'血糖進不了細胞，太高從尿液排出：<b>糖尿病</b>（吃多、喝多、尿多、變瘦）。',hi:'血糖太低：頭暈，嚴重會昏迷。',ok:'<b>唯一</b>讓血糖<b>下降</b>的激素：促進細胞利用葡萄糖，並把多的變成<b>肝糖</b>存起來。'},
+ {k:'glu',n:'胰島：升糖素',h:'升糖素',at:[[106,163]],m:[['血糖',1],['儲存的肝糖',-1]],lo:'肚子餓時血糖不容易回升。',hi:'肝糖一直被分解，血糖偏高。',ok:'肚子餓、血糖低時分泌，把<b>肝糖分解</b>成葡萄糖，血糖上升。'},
+ {k:'adr',n:'腎上腺',h:'腎上腺素',at:[[82,157],[118,157]],m:[['血糖',1],['心跳、血壓',1],['肌肉的力量',1],['腸胃蠕動',-1]],lo:'遇到緊急狀況時反應不夠。',hi:'心跳快、血壓高、血糖高：就是緊張、害怕、生氣時的感覺。',ok:'在<b>腎臟上方</b>。遇到緊急狀況大量分泌，讓身體準備好「打或逃」。'},
+ {k:'gon',n:'性腺',h:'雄性激素（睪丸）、雌性激素（卵巢）',at:[[89,218],[111,218]],m:[['第二性徵',1]],lo:'第二性徵不明顯。',hi:'第二性徵提早出現。',ok:'睪丸讓男生長鬍鬚、聲音低沉；卵巢讓女生乳房發育。睪丸製造精子，卵巢製造卵。'}];
+const S4={k:'pit',a:0,lab:true,go:0,dots:[],lv:{},race:0};
+$('gSel').innerHTML=GL.map(x=>`<button data-v="${x.k}">${x.n}</button>`).join('');segOn($('gSel'),v=>{S4.k=v;S4.race=0;S4.dots=[];S4.go=0;gUI();kick();});segOn($('gAmt'),v=>{S4.a=+v;S4.race=0;gUI();gEmit();});
+$('gGo').onclick=()=>{S4.race=0;gUI();gEmit();};$('gRace').onclick=()=>{S4.race=.001;S4.dots=[];gUI();kick();};$('gLab').onchange=e=>{S4.lab=e.target.checked;kick();};
+$('gTab').innerHTML='<tr><th>腺體</th><th>激素</th><th>太少</th><th>太多</th></tr>'+[['腦垂腺','生長激素','侏儒症','巨人症'],['甲狀腺','甲狀腺素','代謝慢、呆小症','代謝快、變瘦'],['副甲狀腺','副甲狀腺素','肌肉抽搐','骨質疏鬆'],['胰島','胰島素','糖尿病','血糖過低'],['胰島','升糖素','血糖低','血糖高'],['腎上腺','腎上腺素','—','心跳快、血糖高'],['性腺','性激素','性徵不明顯','性徵提早']].map(r=>'<tr>'+r.map(c=>`<td>${c}</td>`).join('')+'</tr>').join('');
+const gc=()=>GL.find(x=>x.k===S4.k);
+function gUI(){const x=gc();segSet($('gSel'),S4.k);segSet($('gAmt'),S4.a);$('gSay').innerHTML=S4.race?'<b>神經</b>：訊息沿神經纖維直達，馬上有反應，但很快就結束。<b>激素</b>：要靠血液送，比較慢，但效果<b>久</b>、範圍<b>廣</b>。':`<b>${x.n}</b>分泌${x.h}。${S4.a<0?x.lo:S4.a>0?x.hi:x.ok}`;}
+UI.gland=gUI;
+/* 血液路線（身體 200×250 座標） */
+const VES=[[[100,96],[100,72],[92,44]],[[100,96],[100,72],[108,44]],[[100,96],[66,98],[48,118],[36,188]],[[100,96],[134,98],[152,118],[164,188]],[[100,96],[98,160],[84,200],[80,244]],[[100,96],[102,160],[116,200],[120,244]],[[100,96],[112,130],[122,150]],[[100,96],[88,130],[80,150]]].map(p=>smooth(p,8));
+function gEmit(){const x=gc(),n={'-1':10,0:36,1:90}[S4.a];S4.dots=[];for(let i=0;i<n;i++){const a=x.at[i%x.at.length],v=VES[i%VES.length];S4.dots.push({d:-i*(3/n),p:poly([a,[100,Math.max(96,Math.min(a[1],150))],...v]),j:[rnd(-3,3),rnd(-3,3)],e:.72+Math.random()*.28});}kick();}
+TICK.gland=dt=>{let m=false;S4.dots.forEach(d=>{if(d.d<d.e){d.d=Math.min(d.e,d.d+dt*.34);m=true;}});gc().m.forEach(([n,s])=>{const t=.5+.36*S4.a*s,c=S4.lv[n]??.5;if(Math.abs(t-c)>.002){S4.lv[n]=c+(t-c)*Math.min(1,dt*1.6);m=true;}});if(S4.race){if(S4.race<1){S4.race=Math.min(1,S4.race+dt/7);m=true;}}return m;};
+function organs(g){P(g,'M97 96 C82 96 72 120 74 146 C82 146 94 142 97 134 Z','#ffc9c9','#e8a0a0',1);P(g,'M103 96 C118 96 128 120 126 146 C118 146 106 142 103 134 Z','#ffc9c9','#e8a0a0',1);
+  P(g,'M98 60 L98 94 M102 60 L102 94',null,'#a5b4c0',1.5);P(g,'M78 160 C70 160 68 180 76 184 C82 186 85 178 82 172 C81 168 84 162 78 160 Z','#c0675f','#8f423c',1);P(g,'M122 160 C130 160 132 180 124 184 C118 186 115 178 118 172 C119 168 116 162 122 160 Z','#c0675f','#8f423c',1);
+  P(g,'M90 160 C96 154 108 156 116 160 C124 160 128 164 124 168 C116 172 104 168 92 168 Z','#ffe066','#d9a400',1);P(g,'M82 14 C96 6 116 10 119 26 C118 34 100 36 92 34 C80 34 78 22 82 14 Z','#ffd9e2','#c2557e',1);}
+DRAW.gland=()=>{const v=HUMAN.view($('cvG'),900,540,.6,340,620),g=v.g,x=gc(),k=2.14,bx=60,by=4,W2=p=>[bx+p[0]*k,by+p[1]*k];
+  front(g,bx,by,k,{face:false,inside(g){organs(g);VES.forEach(p=>stroke(g,p,'#e8590c',2.2,null,.22));
+    const mark=(k2,a,c,sel)=>{g.fillStyle=c;a.forEach(p=>{if(sel){g.globalAlpha=.3;g.beginPath();g.arc(p[0],p[1],9,0,TAU);g.fill();g.globalAlpha=1;}
+      if(k2==='thy'){P(g,'M99 69 C94 64 90 68 91 75 C92 80 97 79 99 75 L101 75 C103 79 108 80 109 75 C110 68 106 64 101 69 Z',c,'#7a2e10',.8);}
+      else if(k2==='adr'){g.beginPath();g.moveTo(p[0]-6,p[1]+4);g.quadraticCurveTo(p[0],p[1]-7,p[0]+6,p[1]+4);g.closePath();g.fill();}
+      else{g.beginPath();g.arc(p[0],p[1],{pit:3.4,par:1.5,ins:2.6,glu:2.6,gon:4.6}[k2],0,TAU);g.fill();}});};
+    GL.forEach(q=>{if(q.k!==x.k&&!(q.k==='par')&&!(x.k==='ins'&&q.k==='glu')&&!(x.k==='glu'&&q.k==='ins'))mark(q.k,q.at,'#b08a78');});if(x.k==='par')mark('thy',[[100,72]],'#e0a890');mark(x.k,x.at,'#e8590c',true);
+    S4.dots.forEach(d=>{if(d.d<=0)return;const p=d.p.at(d.d);g.fillStyle='#e8590c';g.beginPath();g.arc(p[0]+d.j[0],p[1]+d.j[1],1.9,0,TAU);g.fill();});}});
+  if(S4.lab){const seen={};GL.forEach(q=>{const nm=q.n.split('：')[0];if(seen[nm])return;seen[nm]=1;const p=W2(q.at[q.at.length-1]),on=x.n.startsWith(nm),y={pit:62,thy:130,par:178,ins:330,adr:286,gon:470}[q.k];g.strokeStyle=on?'#e8590c':C.muted;g.lineWidth=on?2.5:1.3;g.beginPath();g.moveTo(p[0]+6,p[1]);g.lineTo(440,y);g.stroke();T(g,nm,446,y,{size:on?22:17,col:on?'#e8590c':C.muted,bg:C.panel});});}
+  const X=600,Wd=270;
+  if(S4.race){const u=S4.race,x0=X-20,y0=440,h=300,w=Wd+20;g.strokeStyle=C.ink;g.lineWidth=2;g.beginPath();g.moveTo(x0,y0-h);g.lineTo(x0,y0);g.lineTo(x0+w,y0);g.stroke();T(g,'反應的強度',x0,y0-h-18,{size:16});T(g,'時間 →',x0+w,y0+22,{size:16,align:'right'});
+    const c=(f,col)=>{g.strokeStyle=col;g.lineWidth=5;g.beginPath();for(let i=0;i<=100*u;i++){const t=i/100;g[i?'lineTo':'moveTo'](x0+t*w,y0-f(t)*h*.8);}g.stroke();};c(t=>Math.exp(-Math.pow((t-.1)/.035,2)),C.sen);c(t=>t<.18?0:(1-Math.exp(-(t-.18)*7))*Math.exp(-Math.max(0,t-.55)*2.1)*.85,'#e8590c');
+    T(g,'神經：快、短',x0+44,y0-h+10,{size:18,col:C.sen});if(u>.5)T(g,'激素：慢、久',x0+130,y0-h*.86,{size:18,col:'#e8590c'});}
+  else{T(g,x.h.length>9?x.n.split('：')[0]+'的激素':x.h,X,60,{size:24,col:'#e8590c'});T(g,{'-1':'分泌太少',0:'分泌正常',1:'分泌太多'}[S4.a],X,96,{size:19,col:S4.a?C.red:C.green});
+    if(x.k==='pit'){const f=clamp(1+((S4.lv['成長期的身高']??.5)-.5)*1.25,.5,1.6);const kk=.86;g.save();[[X+30,1,'#cfd6dd'],[X+170,f,null]].forEach(([px,q,c])=>{const hh=250*q*kk;front(g,px-100*q*kk*.7,470-hh,q*kk*.98,c?{fill:c,edge:'#9aa4ae',face:false}:{});});g.restore();T(g,'一般',X+20,500,{size:17,align:'center',col:C.muted});T(g,S4.a<0?'侏儒症':S4.a>0?'巨人症':'正常',X+170,500,{size:19,align:'center',col:S4.a?C.red:C.green});}
+    else x.m.forEach(([n],i)=>{const y=160+i*88,l=S4.lv[n]??.5;T(g,n,X,y,{size:19});g.fillStyle=C.line;g.beginPath();g.roundRect(X,y+18,Wd,24,12);g.fill();g.fillStyle='rgba(47,158,68,.35)';g.fillRect(X+Wd*.4,y+18,Wd*.2,24);const bad=Math.abs(l-.5)>.12;g.fillStyle=bad?C.red:C.green;g.beginPath();g.arc(X+Wd*l,y+30,17,0,TAU);g.fill();T(g,l>.62?'偏高':l<.38?'偏低':'正常',X+Wd,y,{size:17,align:'right',col:bad?C.red:C.green});});}
+  g.restore();};
+
+/* ============ 5 植物 ============ */
+const S5={m:'trop',l:'top',p:'0',go:false,t:0,st:[],ro:[],aux:true,u:0,dir:0,rot:0};const SEG=9;
+const base=()=>S5.p==='spin'?90:+S5.p;
+function tInit(){const a=-Math.PI/2+base()*Math.PI/180;S5.st=Array(12).fill(a);S5.ro=Array(7).fill(a+Math.PI);S5.t=0;S5.acc=0;S5.u=0;S5.dir=0;S5.go=false;}
+tInit();
+segOn($('tMode'),v=>{S5.m=v;tInit();tUI();kick();});segOn($('tL'),v=>{S5.l=v;tInit();tUI();kick();});segOn($('tP'),v=>{S5.p=v;tInit();tUI();kick();});
+$('tGo').onclick=()=>{if(S5.m==='trop'){if(S5.t>=1)tInit();S5.go=!S5.go;}else if(S5.m==='touch'){if(S5.u>=1)S5.u=0;S5.dir=1;}else S5.dir=S5.u>.5?-1:1;tUI();kick();};
+$('tReset').onclick=()=>{tInit();tUI();kick();};$('tAux').onchange=e=>{S5.aux=e.target.checked;kick();};
+const tgt=()=>{if(S5.p==='spin')return 0;let x=0,y=-.75;if(S5.l==='left')x=-1;if(S5.l==='right')x=1;if(S5.l==='top')y=-1.5;return Math.atan2(y,x);};
+const adf=(a,b)=>Math.atan2(Math.sin(a-b),Math.cos(a-b));
+function tUI(){segSet($('tMode'),S5.m);segSet($('tL'),S5.l);segSet($('tP'),S5.p);$('tTrop').hidden=S5.m!=='trop';$('tAuxL').hidden=S5.m!=='trop';
+  $('tGo').textContent=S5.m==='trop'?(S5.t>=1?'⟲ 再長一次':S5.go?'⏸ 暫停':'▶ 開始長'):S5.m==='touch'?'▶ 碰到支柱':S5.u>.5||S5.dir>0?{mimosa:'慢慢恢復',fly:'重新打開',sleep:'☀️ 變白天'}[S5.m]:{mimosa:'👆 碰一下葉子',fly:'🪰 蒼蠅停上去',sleep:'🌙 變晚上'}[S5.m];
+  const h=S5.p==='90',iv=S5.p==='180',side=S5.l==='left'||S5.l==='right';
+  $('tSay').innerHTML=S5.m==='trop'?(S5.p==='spin'?'一直旋轉，地球引力的方向相對植物一直在變，平均起來沒有特定方向，所以莖和根都<b>沿水平方向長</b>，看不出向地性。':(side?`光從${S5.l==='left'?'左':'右'}邊來，生長素集中到<b>背光側</b>，那側長得快，莖彎向光（<b>向光性</b>）。`:S5.l==='none'?'沒有光時沒有向光性，莖仍然往上長：這是<b>背地性</b>，受地球引力影響。':'光從上方均勻照下來，莖直直往上長。')+(h||iv?`花盆${h?'橫放':'倒掛'}後，莖轉向<b>上</b>（背地性），根轉向<b>下</b>（向地性）。`:'根往下長（<b>向地性</b>），可以固定植物並吸水。'))
+   :S5.m==='touch'?'卷鬚碰到支柱後，<b>沒碰到的那一側長得比較快</b>，就一圈一圈纏上去。小黃瓜、葡萄、豌豆都這樣，可以攀高得到更多陽光。這也是生長造成的向性。'
+   :S5.m==='mimosa'?'葉柄基部的細胞<b>失水、膨壓下降</b>，小葉就閉合、葉柄下垂。過一陣子水回來就<b>恢復</b>。這是<b>觸發運動</b>，和生長素無關。'
+   :S5.m==='fly'?'蟲碰到葉片裡的<b>感覺毛</b>，葉片很快合起來，再分泌消化液。這是<b>捕蟲運動</b>，靠細胞的水分變化，不是向性。'
+   :'酢漿草的小葉白天平展、晚上下垂閉合，隔天再打開。這是<b>睡眠運動</b>，跟光照的變化有關，也是靠細胞裡的水。';}
+UI.plant=tUI;
+TICK.plant=dt=>{let m=false;if(S5.m==='trop'){if(S5.p==='spin'&&S5.go){S5.rot+=dt*2;}if(S5.go){S5.t=Math.min(1,S5.t+dt/9);S5.acc+=dt*3.2;while(S5.acc>1){S5.acc--;const a=S5.st[S5.st.length-1];if(S5.st.length<(S5.p==='spin'?28:36))S5.st.push(a+clamp(adf(tgt(),a),-.17,.17));for(let i=S5.st.length-4;i>S5.st.length-9&&i>5;i--)S5.st[i]+=clamp(adf(tgt(),S5.st[i]),-.02,.02);
+        const r=S5.ro[S5.ro.length-1];if(S5.ro.length<15)S5.ro.push(r+(S5.p==='spin'?0:clamp(adf(Math.PI/2,r),-.24,.24)));}
+      if(S5.t>=1){S5.go=false;tUI();}m=true;}}
+  else if(S5.dir){const sp=S5.m==='touch'?.16:S5.m==='fly'?(S5.dir>0?4:.5):S5.m==='mimosa'?(S5.dir>0?1.3:.22):.45;S5.u=clamp(S5.u+S5.dir*dt*sp,0,1);if(dt>0&&(S5.u===0||S5.u===1)){S5.dir=0;tUI();}m=true;}return m;};
+const chain=(o,A,L)=>{const p=[o.slice()];A.forEach(a=>{const q=p[p.length-1];p.push([q[0]+Math.cos(a)*L,q[1]+Math.sin(a)*L]);});return p;};
+const leaf=(g,x,y,a,L,w,c='#40a84b')=>{g.save();g.translate(x,y);g.rotate(a);P(g,`M0 0 C${L*.25} ${-w} ${L*.75} ${-w} ${L} 0 C${L*.75} ${w} ${L*.25} ${w} 0 0 Z`,c,'#2b7a35',1.8);g.strokeStyle='#2b7a35';g.lineWidth=1.2;g.beginPath();g.moveTo(0,0);g.lineTo(L*.88,0);g.stroke();g.restore();};
+function cellBox(g,x,y,w,h,f,lab,col){g.fillStyle=C.dark?'#1d3a24':'#e6f7e6';g.strokeStyle='#2b7a35';g.lineWidth=3;g.beginPath();g.roundRect(x-w/2,y-h/2,w,h,10);g.fill();g.stroke();const ww=(w-14)*lerp(.55,1,f),hh=(h-14)*lerp(.55,1,f);g.fillStyle='#74c0fc';g.beginPath();g.roundRect(x-ww/2,y-hh/2,ww,hh,8);g.fill();T(g,lab,x,y+h/2+22,{size:17,align:'center',col:col||C.ink});}
+DRAW.plant=()=>{const v=HUMAN.view($('cvT'),900,520,.58,340,620),g=v.g,u=ease(S5.u);
+  if(S5.m==='trop'){const b=base()*Math.PI/180,o=[320,S5.p==='180'?200:S5.p==='0'?330:270];
+    g.fillStyle=S5.l==='none'?(C.dark?'#0d1117':'#c9d0d8'):(C.dark?'#1b2430':'#f3f9ff');g.fillRect(v.L,v.T,640-v.L,v.B-v.T);
+    const Lx={left:[70,200,0],right:[580,200,Math.PI],top:[320,46,Math.PI/2]}[S5.l];if(Lx){g.save();g.translate(Lx[0],Lx[1]);g.rotate(Lx[2]);const gr=g.createLinearGradient(0,0,420,0);gr.addColorStop(0,'rgba(255,212,59,.42)');gr.addColorStop(1,'rgba(255,212,59,0)');g.fillStyle=gr;g.beginPath();g.moveTo(0,-14);g.lineTo(440,-190);g.lineTo(440,190);g.lineTo(0,14);g.fill();g.restore();emo(g,'☀️',Lx[0],Lx[1],58);}
+    const st=chain(o,S5.st,SEG),off=[o[0]-Math.cos(-Math.PI/2+b)*6,o[1]-Math.sin(-Math.PI/2+b)*6],ro=chain(off,S5.ro,SEG);
+    /* 透明花盆 */
+    g.save();g.translate(o[0],o[1]);g.rotate(b);g.fillStyle='rgba(134,142,150,.12)';g.strokeStyle='#868e96';g.lineWidth=3;P(g,'M-92 -10 L-78 150 L78 150 L92 -10 Z','rgba(151,109,66,.30)','#868e96',3);g.fillStyle='rgba(120,82,45,.35)';for(let i=0;i<46;i++){g.beginPath();g.arc(-76+(i*37)%152,8+(i*53)%134,2.4,0,TAU);g.fill();}g.restore();
+    if(S5.p==='spin'){g.strokeStyle=C.accent;g.lineWidth=4;g.beginPath();g.ellipse(200,270,18,60,0,-1.2+S5.rot%TAU,1.8+S5.rot%TAU);g.stroke();T(g,'一直旋轉',200,360,{size:18,align:'center',col:C.accent,bg:C.panel});}
+    stroke(g,ro,'#e8d3a8',10);stroke(g,ro,'#fff4dc',5);for(let i=3;i<ro.length-3;i+=2){const a=S5.ro[Math.min(i,S5.ro.length-1)];[-1,1].forEach(s=>{const l=12+4*Math.sin(i);stroke(g,[ro[i],[ro[i][0]+Math.cos(a+s*1.1)*l,ro[i][1]+Math.sin(a+s*1.1)*l]],'#f1e2bf',2.4);});}
+    stroke(g,st,'#2f7d3a',14);stroke(g,st,'#69b96f',9);
+    const n=st.length;[.42,.64].forEach((f,i)=>{const j=Math.floor(n*f),a=S5.st[Math.min(j,n-2)];leaf(g,st[j][0],st[j][1],a-1.05,58,15);leaf(g,st[j][0],st[j][1],a+1.05,58,15);});const e=st[n-1],ea=S5.st[n-2];leaf(g,e[0],e[1],ea-.45,40,11);leaf(g,e[0],e[1],ea+.45,40,11);
+    /* 生長素：集中在外彎側 */
+    const d=S5.p==='spin'?0:adf(tgt(),S5.st[Math.max(0,n-7)]),tot=S5.p==='spin'?0:adf(tgt(),S5.st[2]),sd=Math.abs(tot)<.08?0:tot>0?-1:1;
+    if(S5.aux){for(let i=0;i<22;i++){const j=n-2-(i%8),p=st[j],a=S5.st[Math.min(j,n-2)],s=sd===0?(i%2?1:-1):(i%6===0?-sd:sd),r=2+(i%3)*1.7;g.fillStyle='#e64980';g.beginPath();g.arc(p[0]+Math.cos(a+Math.PI/2)*s*r,p[1]+Math.sin(a+Math.PI/2)*s*r,2.6,0,TAU);g.fill();}}
+    /* 放大 */
+    const gx=770,gy=230;T(g,'莖放大看',gx,20,{size:19,align:'center'});const hA=sd===0?46:sd>0?34:62,hB=sd===0?46:sd>0?62:34;
+    [[gx-52,hA,-1],[gx+52,hB,1]].forEach(([x,h,s])=>{let y=gy+130;while(y-h>gy-150){g.fillStyle=C.dark?'#21402a':'#d3f0d0';g.strokeStyle='#2b7a35';g.lineWidth=2.4;g.beginPath();g.roundRect(x-40,y-h+3,80,h-6,8);g.fill();g.stroke();y-=h;}
+      if(S5.aux){const k=sd===0?9:sd===s?16:3;for(let i=0;i<k;i++){g.fillStyle='#e64980';g.beginPath();g.arc(x-30+(i*23)%60,gy-108+(i*71)%222,4.4,0,TAU);g.fill();}}
+      T(g,sd===0?'一樣長':sd===s?'長得快':'長得慢',x,gy+158,{size:17,align:'center',col:sd===s?'#e64980':C.muted});});
+    if(sd!==0){const nm=(S5.l==='left'||S5.l==='right')&&S5.p==='0'?['向光側','背光側']:S5.p==='90'?['上側','下側']:['內側','外側'];T(g,sd>0?nm[0]:nm[1],gx-52,gy-176,{size:16,align:'center',col:C.muted});T(g,sd>0?nm[1]:nm[0],gx+52,gy-176,{size:16,align:'center',col:C.muted});}
+    if(S5.aux){g.fillStyle='#e64980';g.beginPath();g.arc(gx-46,gy+196,5,0,TAU);g.fill();T(g,'生長素',gx-32,gy+196,{size:16});}
+    g.strokeStyle=C.muted;g.lineWidth=3;KIT.arrow(g,40,440,40,494,C.muted,3);T(g,'地球引力',56,470,{size:15,col:C.muted});}
+  else if(S5.m==='touch'){g.fillStyle='#b08968';g.fillRect(430,30,26,460);const pts=[],y0=470;for(let i=0;i<=30;i++){const t=i/30;pts.push([200+t*190,y0-t*150-Math.sin(t*3)*20]);}
+    const turns=5*S5.u,back=[],fr=[];const N2=Math.round(turns*40);let last=pts[30];for(let i=0;i<=N2;i++){const a=i/40*TAU,y=320-i/40*46,x=443-Math.cos(a)*24,p=[x,y];(Math.sin(a)>=0?fr:back).push([last,p]);last=p;}
+    back.forEach(q=>stroke(g,q,'#2f7d3a',8,null,.9));g.fillStyle='#b08968';g.fillRect(430,30,26,460);stroke(g,pts,'#2f7d3a',9);fr.forEach(q=>stroke(g,q,'#69b96f',9));if(S5.u<.02)stroke(g,[[390,320],[424,296]],'#2f7d3a',8);
+    leaf(g,260,430,-2.1,90,30);leaf(g,320,395,.5,80,26);T(g,'支柱',480,60,{size:20});T(g,'卷鬚',330,340,{size:20,align:'right'});
+    T(g,'沒碰到的一側',730,130,{size:18,align:'center'});for(let i=0;i<3;i++){g.fillStyle='#d3f0d0';g.strokeStyle='#2b7a35';g.lineWidth=2.4;g.beginPath();g.roundRect(640+i*62,154,58,40,8);g.fill();g.stroke();}T(g,'長得快',730,216,{size:17,align:'center',col:'#e64980'});for(let i=0;i<5;i++){g.fillStyle='#d3f0d0';g.beginPath();g.roundRect(655+i*31,262,28,40,6);g.fill();g.stroke();}T(g,'碰到的一側：長得慢',730,326,{size:17,align:'center',col:C.muted});}
+  else if(S5.m==='mimosa'){const droop=u*.75;g.save();g.translate(150,470);stroke(g,smooth([[0,0],[14,-100],[50,-190]]),'#8c5a3c',14);g.translate(50,-190);g.rotate(-.35+droop);stroke(g,[[0,0],[130,-10]],'#b0705a',9);g.fillStyle='#e8590c';g.beginPath();g.arc(8,0,11,0,TAU);g.fill();g.translate(130,-10);
+    [-.62,-.2,.2,.62].forEach((a,q)=>{g.save();g.rotate(a*(1-u*.7));stroke(g,[[0,0],[230,0]],'#7d9a4a',4);for(let i=0;i<13;i++){const d=clamp(u*1.8-i*.05,0,1);[-1,1].forEach(s=>leaf(g,24+i*16,0,s*lerp(1.35,.22,d),30,6,'#51a34f'));}g.restore();});g.restore();
+    T(g,'葉柄基部的細胞',760,90,{size:19,align:'center'});cellBox(g,760,210,150,150,1-u,u>.5?'水跑出去：膨壓下降':'水很飽：膨壓大',u>.5?C.red:C.green);if(u>.05&&u<1)for(let i=0;i<5;i++)KIT.arrow(g,760+Math.cos(i*1.256)*84,210+Math.sin(i*1.256)*84,760+Math.cos(i*1.256)*112,210+Math.sin(i*1.256)*112,'#4dabf7',3);}
+  else if(S5.m==='fly'){g.save();g.translate(330,360);stroke(g,[[0,130],[0,10]],'#51a34f',24);const op=lerp(1.02,.1,u);[-1,1].forEach(s=>{g.save();g.scale(s,1);g.rotate(op);P(g,'M0 8 C36 4 58 -60 44 -150 C30 -214 -6 -210 -8 -160 C-10 -100 -8 -30 0 8 Z','#e8707a','#3c8a3f',6);g.strokeStyle='#3c8a3f';g.lineWidth=5;for(let i=0;i<9;i++){const t=i/8,x=lerp(47,-7,t),y=-152-50*Math.sin(Math.PI*(.12+t*.8));g.beginPath();g.moveTo(x,y);g.lineTo(x+(x-19)*.45,y-30);g.stroke();}g.strokeStyle='#7a2e10';g.lineWidth=3;[[8,-60],[14,-95],[6,-120]].forEach(p=>{g.beginPath();g.moveTo(p[0],p[1]);g.lineTo(p[0]-18,p[1]-8);g.stroke();});g.restore();});
+    if(u<.9)emo(g,'🪰',lerp(120,0,S5.dir>0||u>0?1:0),lerp(-230,-50,S5.dir>0||u>0?1:0),46);g.restore();if(u<.1){T(g,'感覺毛',500,170,{size:19,col:'#a0522d'});g.strokeStyle='#a0522d';g.lineWidth=1.6;g.beginPath();g.moveTo(496,176);g.lineTo(410,280);g.stroke();}
+    cellBox(g,760,220,150,130,1-u*.8,u>.5?'水分重新分配':'葉片打開時');}
+  else{const nt=u;g.save();g.globalAlpha=nt*.72;g.fillStyle='#10203a';g.fillRect(v.L,v.T,v.R-v.L,v.B-v.T);g.restore();emo(g,nt>.5?'🌙':'☀️',90,80,72);
+    [[250,470,250,250],[430,470,440,180],[600,470,620,270]].forEach(([x,y,x2,y2])=>{stroke(g,smooth([[x,y],[(x+x2)/2-8,(y+y2)/2],[x2,y2]]),'#c98a94',6);[-.5,1.6,3.7].forEach(a=>{g.save();g.translate(x2,y2);const a2=a-Math.PI/2+.5;const q=lerp(0,1,u);g.rotate(a2*(1-q)+(Math.PI/2+(a-1.6)*.17)*q);g.scale(1,lerp(1,.42,q));P(g,'M0 0 C24 -44 74 -56 84 -26 C88 -12 78 -4 72 0 C78 4 88 12 84 26 C74 56 24 44 0 0 Z','#4fae58','#2b7a35',2.4);g.beginPath();g.moveTo(0,0);g.lineTo(68,0);g.stroke();g.restore();});});
+    cellBox(g,800,220,130,130,1-u,nt>.5?'水變少':'水很飽',nt>.5?'#ffa8a8':C.ink);T(g,nt>.5?'晚上：小葉下垂':'白天：小葉平展',450,40,{size:24,align:'center',col:nt>.5?'#fff':C.ink});}
+  g.restore();};
+$('cvT').addEventListener('pointerdown',()=>{if(S5.m!=='trop')$('tGo').click();});
+$('cvG').addEventListener('pointerdown',ev=>{const [x,y]=pos($('cvG'),ev),a=[(x-60)/2.14,(y-4)/2.14];let best=null,bd=14;GL.forEach(q=>q.at.forEach(p=>{const d=Math.hypot(p[0]-a[0],p[1]-a[1]);if(d<bd){bd=d;best=q;}}));if(best){S4.k=best.k;S4.race=0;gUI();gEmit();}});
+B.start();
+
+</script>
+</body>
+</html>

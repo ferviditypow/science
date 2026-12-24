@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>恆定性：呼吸、排泄、水分、體溫、血糖</title>
+<meta name="description" content="六個實驗台：肋骨和橫膈怎麼讓空氣進出肺；用石灰水和氯化亞鈷試紙檢驗呼吸作用；跟著尿素從肝臟走到膀胱；水分、體溫、血糖太高太低時身體怎麼調回來。">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="自然科模擬動畫">
+<meta property="og:title" content="恆定性：呼吸、排泄、水分、體溫、血糖">
+<meta property="og:description" content="呼吸運動、呼吸作用、排泄、水分、體溫、血糖的恆定。">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700;900&display=swap">
+<link rel="stylesheet" href="../shared/ui.css">
+<link rel="stylesheet" href="../shared/kit.css">
+<style>
+:root{--o2:#e03131;--co2:#495057;--ins:#1971c2;--glu:#2f9e44;--adr:#e8590c;--urea:#b08900}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--o2:#ff8787;--co2:#ced4da;--ins:#74c0fc;--glu:#69db7c;--adr:#ffa94d;--urea:#ffd43b}}
+:root[data-theme="dark"]{--o2:#ff8787;--co2:#ced4da;--ins:#74c0fc;--glu:#69db7c;--adr:#ffa94d;--urea:#ffd43b}
+</style>
+<!-- pwa -->
+<link rel="manifest" href="../manifest.webmanifest">
+<meta name="theme-color" content="#c2410c">
+<link rel="icon" type="image/png" href="../icons/favicon-64.png">
+<link rel="apple-touch-icon" href="../icons/apple-180.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="自然科動畫">
+<script src="../shared/pwa.js" defer></script>
+<!-- /pwa -->
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <div class="eyebrow"><a href="../">自然科模擬動畫</a> · 國1 第 6 章 · <a href="../coord/">協調作用</a></div>
+      <h1>恆定性：身體怎麼維持穩定</h1>
+    </div>
+    <p>氣體、廢物、水分、體溫、血糖都要保持在一定範圍。六個實驗台，把它們推高或推低，看身體怎麼調回來。</p>
+  </header>
+  <nav class="panel benchbar" aria-label="實驗台">
+    <span class="tlabel">實驗台</span>
+    <span class="seg" id="benchSeg" role="group">
+      <button data-v="breath" aria-pressed="true"><span class="n">1</span>呼吸運動</button>
+      <button data-v="resp" aria-pressed="false"><span class="n">2</span>呼吸作用實驗</button>
+      <button data-v="exc" aria-pressed="false"><span class="n">3</span>排泄</button>
+      <button data-v="water" aria-pressed="false"><span class="n">4</span>水分</button>
+      <button data-v="temp" aria-pressed="false"><span class="n">5</span>體溫</button>
+      <button data-v="sugar" aria-pressed="false"><span class="n">6</span>血糖</button>
+    </span>
+  </nav>
+
+  <section class="bench" id="b-breath">
+    <section class="panel">
+      <div class="toolbar"><span class="tlabel">看什麼</span><span class="seg" id="bM"><button data-v="chest" aria-pressed="true">胸腔和模型</button><button data-v="alv">肺泡的氣體交換</button><button data-v="reg">運動時為什麼會喘</button></span></div>
+      <div class="toolbar" id="bT1"><button class="btn primary" id="bPlay">▶ 一直呼吸</button><button class="btn" id="bIn">吸氣</button><button class="btn" id="bOut">呼氣</button>
+        <div class="slider"><span class="tlabel">手動</span><input type="range" id="bS" min="0" max="100" step="1" value="0"></div><label class="tog"><input type="checkbox" id="bL" checked> 顯示名稱</label></div>
+      <div class="toolbar" id="bT2" hidden><span class="seg" id="bRun"><button data-v="0" aria-pressed="true">休息</button><button data-v="1">跑步</button></span><button class="btn" id="bRegR">⟲ 重來</button></div>
+    </section>
+    <section class="panel"><div class="cbox"><canvas class="cv" id="cvB" aria-label="呼吸運動"></canvas></div></section>
+    <div class="verdict" id="bSay"></div>
+    <div class="grid2 even">
+      <section class="panel box"><h3>吸氣和呼氣</h3><table class="tb"><tr><th></th><th>吸氣</th><th>呼氣</th></tr><tr><td>肋骨</td><td>上升</td><td>下降</td></tr><tr><td>橫膈</td><td>下降</td><td>上升</td></tr><tr><td>胸腔</td><td>變大</td><td>變小</td></tr><tr><td>肺內壓力</td><td>變小（比外面小）</td><td>變大（比外面大）</td></tr><tr><td>空氣</td><td>進入肺</td><td>離開肺</td></tr></table></section>
+      <section class="panel box"><h3>容易弄錯的地方</h3><ul><li>肺<b>沒有肌肉</b>，不會自己動。是肋骨和橫膈改變胸腔大小，空氣才進出。</li><li>先胸腔變大、壓力變小，空氣<b>才</b>進來；不是空氣進來把胸腔撐大。</li><li><b>呼吸運動</b>是吸氣和呼氣；<b>呼吸作用</b>是細胞分解養分產生能量，兩個不一樣。</li><li>模型裡：寶特瓶＝胸腔，瓶內氣球＝肺，底部的氣球膜＝橫膈。模型沒有肋骨，所以做不出肋骨的升降。</li></ul></section>
+    </div>
+  </section>
+
+  <section class="bench" id="b-resp" hidden>
+    <section class="panel">
+      <div class="toolbar"><span class="tlabel">實驗</span><span class="seg" id="rM"><button data-v="seed" aria-pressed="true">種子的呼吸作用</button><button data-v="man">人呼出的氣體</button></span></div>
+      <div class="toolbar" id="rT1"><button class="btn" id="rPrev">◀ 上一步</button><button class="btn primary" id="rNext">下一步 ▶</button><span class="seg" id="rSt"><button data-v="0">① 裝好</button><button data-v="1">② 放 30 分鐘</button><button data-v="2">③ 倒水，把氣體趕出來</button></span>
+        <span class="tlabel">溫度</span><span class="seg" id="rTp"><button data-v="5">5 ℃</button><button data-v="25" aria-pressed="true">25 ℃</button><button data-v="35">35 ℃</button></span></div>
+      <div class="toolbar" id="rT2" hidden><button class="btn primary" id="rBlow">▶ 吹氣／打氣</button><button class="btn" id="rRe">⟲ 重來</button></div>
+    </section>
+    <section class="panel"><div class="cbox"><canvas class="cv" id="cvE" aria-label="呼吸作用實驗"></canvas></div></section>
+    <div class="verdict" id="rSay"></div>
+    <div class="grid2 even">
+      <section class="panel box"><h3>呼吸作用</h3><p><b>養分（葡萄糖）＋氧氣 → 二氧化碳＋水＋能量</b></p><ul><li>在細胞的<b>粒線體</b>進行，活的細胞<b>一天 24 小時</b>都在做。</li><li>植物有光時光合作用和呼吸作用<b>同時</b>進行；沒有光時只有呼吸作用。</li><li>萌發的種子正在長大，需要很多能量，呼吸作用最旺盛。</li></ul></section>
+      <section class="panel box"><h3>怎麼檢驗</h3><table class="tb"><tr><th>檢驗什麼</th><th>用什麼</th><th>變化</th></tr><tr><td>二氧化碳</td><td>澄清石灰水</td><td>變混濁</td></tr><tr><td>水</td><td>氯化亞鈷試紙</td><td>藍色 → 粉紅色</td></tr></table><p class="mini">空氣裡本來就有一點二氧化碳，所以一定要有對照組，才能說明是「比較多」。</p></section>
+    </div>
+  </section>
+
+  <section class="bench" id="b-exc" hidden>
+    <section class="panel">
+      <div class="toolbar"><span class="tlabel">看什麼</span><span class="seg" id="xM"><button data-v="trip" aria-pressed="true">尿素的旅行</button><button data-v="ves">血液進出器官比一比</button><button data-v="ani">不同動物怎麼排</button></span></div>
+      <div class="toolbar" id="xT1"><button class="btn primary" id="xPlay">▶ 播放</button><button class="btn" id="xPrev">◀ 上一步</button><button class="btn" id="xNext">下一步 ▶</button><label class="tog"><input type="checkbox" id="xL" checked> 顯示名稱</label></div>
+      <div class="toolbar" id="xT2" hidden><span class="tlabel">器官</span><span class="seg" id="xO"><button data-v="kid" aria-pressed="true">腎臟</button><button data-v="liv">肝臟</button><button data-v="lung">肺</button><button data-v="gut">小腸（飯後）</button></span></div>
+    </section>
+    <section class="panel"><div class="cbox"><canvas class="cv" id="cvX" aria-label="排泄"></canvas></div></section>
+    <div class="verdict" id="xSay"></div>
+    <div class="grid2 even">
+      <section class="panel box"><h3>排泄器官</h3><table class="tb"><tr><th></th><th>水</th><th>二氧化碳</th><th>含氮廢物</th></tr><tr><td>肺</td><td>✓</td><td><b>✓ 主要</b></td><td></td></tr><tr><td>腎臟</td><td><b>✓ 主要</b></td><td></td><td><b>✓ 主要</b></td></tr><tr><td>皮膚（汗腺）</td><td>✓</td><td></td><td>✓ 少量</td></tr></table></section>
+      <section class="panel box"><h3>容易弄錯的地方</h3><ul><li>製造尿素的是<b>肝臟</b>，過濾排出尿素的是<b>腎臟</b>。</li><li>只有<b>蛋白質</b>分解會產生含氮廢物，糖類和脂質只產生二氧化碳和水。</li><li>糞便是沒有消化的食物殘渣，不是細胞代謝的廢物，所以排便是<b>排遺</b>，不是排泄。</li></ul></section>
+    </div>
+  </section>
+
+  <section class="bench" id="b-water" hidden>
+    <section class="panel"><div class="toolbar"><button class="btn primary" id="wDrink">🥤 喝一大瓶水</button><button class="btn" id="wSweat">🏃 流很多汗</button><button class="btn" id="wSalt">🍟 吃很鹹</button><label class="tog"><input type="checkbox" id="wThirst" checked> 口渴時去喝水</label><button class="btn" id="wReset">⟲ 重來</button></div></section>
+    <section class="panel"><div class="cbox"><canvas class="cv" id="cvW" aria-label="水分的恆定"></canvas></div></section>
+    <div class="verdict" id="wSay"></div>
+    <div class="grid2 even">
+      <section class="panel box"><h3>人的水分</h3><table class="tb"><tr><th>每天排出</th><th>約（毫升）</th><th>每天得到</th><th>約（毫升）</th></tr><tr><td>排尿</td><td>1400</td><td>喝水</td><td>1500</td></tr><tr><td>流汗</td><td>450</td><td>食物裡的水</td><td>700</td></tr><tr><td>呼氣</td><td>350</td><td>體內代謝產生</td><td>200</td></tr><tr><td>排便</td><td>200</td><td></td><td></td></tr></table></section>
+      <section class="panel box"><h3>其他生物</h3><ul><li>陸生植物：水從<b>根</b>吸收，大多從<b>氣孔</b>散失；晚上氣孔關閉而水太多時，會從<b>葉緣</b>排出小水珠。</li><li>防止水分散失：植物的角質層、樹皮；昆蟲的外骨骼、爬蟲類的鱗片或骨板、人皮膚的角質層。</li><li>青蛙、山椒魚皮膚薄又濕潤，<b>不能</b>防止水分散失，要住在潮濕的地方。</li></ul></section>
+    </div>
+  </section>
+
+  <section class="bench" id="b-temp" hidden>
+    <section class="panel">
+      <div class="toolbar"><span class="tlabel">看什麼</span><span class="seg" id="tM"><button data-v="man" aria-pressed="true">人怎麼調節體溫</button><button data-v="cmp">內溫動物和外溫動物</button></span></div>
+      <div class="toolbar"><div class="slider" style="min-width:300px"><span class="tlabel">環境溫度</span><input type="range" id="tE" min="0" max="42" step="1" value="25"><output id="tEo"></output></div><label class="tog" id="tRL"><input type="checkbox" id="tR"> 正在跑步</label><button class="btn" id="tClr" hidden>清除圖上的點</button></div>
+    </section>
+    <section class="panel"><div class="cbox"><canvas class="cv" id="cvM" aria-label="體溫的恆定"></canvas></div></section>
+    <div class="verdict" id="tSay"></div>
+    <div class="grid2 even">
+      <section class="panel box"><h3>冷的時候、熱的時候</h3><table class="tb"><tr><th></th><th>冷</th><th>熱、運動後</th></tr><tr><td>體表血管</td><td>收縮，少散熱</td><td>擴張，多散熱</td></tr><tr><td>汗腺</td><td>不太流汗</td><td>流汗，蒸發帶走熱</td></tr><tr><td>肌肉</td><td>顫抖，多產熱</td><td>活動力降低</td></tr><tr><td>食慾</td><td>上升</td><td>下降</td></tr></table></section>
+      <section class="panel box"><h3>內溫和外溫</h3><ul><li><b>內溫動物</b>（鳥類、哺乳類）：靠自己代謝產生的熱維持體溫。羽毛、毛髮、皮下脂肪可以保溫。</li><li><b>外溫動物</b>（魚類、兩生類、爬蟲類、無脊椎動物）：體溫跟著環境改變，靠曬太陽、躲陰涼處調節。</li><li>血管只會變粗、變細，不會「移到」皮膚表面。</li></ul></section>
+    </div>
+  </section>
+
+  <section class="bench" id="b-sugar" hidden>
+    <section class="panel">
+      <div class="toolbar"><button class="btn primary" id="gEat">🍚 吃飯</button><button class="btn" id="gRun">🏃 運動</button><button class="btn" id="gScare">🐕 被狗追（緊急）</button><button class="btn" id="gPlay">⏸ 暫停</button><button class="btn" id="gReset">⟲ 重來</button>
+        <span class="tlabel">速度</span><span class="seg" id="gSp"><button data-v="4">慢</button><button data-v="9" aria-pressed="true">中</button><button data-v="20">快</button></span></div>
+      <div class="toolbar"><span class="tlabel">狀況</span><span class="seg" id="gD"><button data-v="0" aria-pressed="true">健康的人</button><button data-v="1">糖尿病（胰島素不足）</button></span></div>
+    </section>
+    <section class="panel"><div class="cbox"><canvas class="cv" id="cvG" aria-label="血糖的恆定"></canvas></div></section>
+    <div class="verdict" id="gSay"></div>
+    <div class="grid2 even">
+      <section class="panel box"><h3>三種激素</h3><table class="tb"><tr><th>激素</th><th>什麼時候</th><th>血糖</th><th>做什麼</th></tr><tr><td>胰島素</td><td>飯後血糖高</td><td>下降</td><td>細胞利用葡萄糖、存成肝糖</td></tr><tr><td>升糖素</td><td>餓了血糖低</td><td>上升</td><td>肝糖分解成葡萄糖</td></tr><tr><td>腎上腺素</td><td>緊急、運動</td><td>上升</td><td>肝糖分解成葡萄糖</td></tr></table></section>
+      <section class="panel box"><h3>想成錢包和銀行</h3><ul><li>血糖＝身上的<b>現金</b>，肝糖＝銀行的<b>存款</b>。</li><li>吃飯＝領薪水。現金太多就<b>存款</b>（胰島素）。</li><li>現金不夠就<b>提款</b>（升糖素、腎上腺素）。</li><li>血糖太高時，腎臟來不及收回葡萄糖，就從尿液排出，所以<b>驗尿</b>（本氏液加熱變色）也看得出糖尿病。</li></ul></section>
+    </div>
+  </section>
+</div>
+<script src="../shared/site.js"></script>
+<script src="../shared/kit.js"></script>
+<script src="../shared/human.js"></script>
+<script>
+/*MAIN*/
+const {$,C,clamp,TAU,segOn,segSet,rnd}=KIT,{SK,T,P,poly,smooth,stroke,front}=HUMAN;
+const B=KIT.benches(['breath','resp','exc','water','temp','sugar'],['o2','co2','ins','glu','adr','urea']);const {DRAW,TICK,UI,kick}=B;
+const lerp=(a,b,t)=>a+(b-a)*t,ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2,J=(i,k=1)=>{const x=Math.sin(i*127.1*k+k*311.7)*43758.5453;return x-Math.floor(x);};
+const emo=(g,s,x,y,z)=>{g.font=z+'px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillStyle='#000';g.fillText(s,x,y);};
+const arw=(g,a,b,c,d,col,w=4)=>{const L=Math.hypot(c-a,d-b)||1,ux=(c-a)/L,uy=(d-b)/L,h=Math.min(L*.6,w*2.6+3),q=w*1.5+2;g.strokeStyle=g.fillStyle=col;g.lineWidth=w;g.lineCap='butt';g.beginPath();g.moveTo(a,b);g.lineTo(c-ux*h*.9,d-uy*h*.9);g.stroke();g.beginPath();g.moveTo(c,d);g.lineTo(c-ux*h-uy*q,d-uy*h+ux*q);g.lineTo(c-ux*h+uy*q,d-uy*h-ux*q);g.closePath();g.fill();};
+/* 折線圖：數值有上下限與正常範圍 */
+function graph(g,x,y,w,h,o){g.save();g.fillStyle=C.panel;g.fillRect(x,y,w,h);const Y=v=>y+h-(v-o.min)/(o.max-o.min)*h;
+  if(o.band){g.fillStyle='rgba(47,158,68,.16)';g.fillRect(x,Y(o.band[1]),w,Y(o.band[0])-Y(o.band[1]));T(g,'正常範圍',x+w-6,Y(o.band[1])+13,{size:14,align:'right',col:'#2b8a3e'});}
+  g.strokeStyle=C.ink;g.lineWidth=2;g.beginPath();g.moveTo(x,y);g.lineTo(x,y+h);g.lineTo(x+w,y+h);g.stroke();T(g,o.yl,x,y-16,{size:16});if(o.xl)T(g,o.xl,x+w,y+h+20,{size:15,align:'right',col:C.muted});
+  (o.ticks||[]).forEach(v=>{T(g,String(v),x-8,Y(v),{size:14,align:'right',col:C.muted});g.strokeStyle=C.line;g.lineWidth=1;g.beginPath();g.moveTo(x,Y(v));g.lineTo(x+w,Y(v));g.stroke();});
+  g.beginPath();g.rect(x,y-6,w+4,h+12);g.clip();(o.s||[]).forEach(q=>{g.strokeStyle=q.c;g.lineWidth=q.w||4;g.beginPath();q.d.forEach((v,i)=>{const px=x+(i/(o.n-1))*w;i?g.lineTo(px,Y(v)):g.moveTo(px,Y(v));});g.stroke();if(q.d.length){const i=q.d.length-1;g.fillStyle=q.c;g.beginPath();g.arc(x+(i/(o.n-1))*w,Y(q.d[i]),7,0,TAU);g.fill();}});
+  (o.marks||[]).forEach(m=>{const px=x+m.i/(o.n-1)*w;if(px<x)return;g.strokeStyle=C.muted;g.lineWidth=1.5;g.setLineDash([5,5]);g.beginPath();g.moveTo(px,y+28);g.lineTo(px,y+h);g.stroke();g.setLineDash([]);emo(g,m.t,px,y+14,24);});g.restore();}
+const swt=(i,t)=>{const f=(J(i,3)+t)%1;return i%4===0?[86+J(i,2)*28,26+f*26]:[74+J(i,2)*52,88+f*130];};
+const chip=(g,s,x,y,on,col)=>{T(g,s,x,y,{size:18,col:on?'#fff':C.muted,bg:on?col:C.panel,bga:1,ring:on?col:C.line,bold:on});};
+
+/* ============ 1 呼吸 ============ */
+const A={m:'chest',u:0,to:null,auto:false,ph:0,lab:true,run:0,co:40,rt:16,hc:[],hr:[],acc:0,p2:0,dir:0};
+segOn($('bM'),v=>{A.m=v;bUI();kick();});$('bPlay').onclick=()=>{A.auto=!A.auto;A.to=null;if(A.auto)A.ph=Math.acos(1-2*A.u);bUI();kick();};
+$('bIn').onclick=()=>{A.auto=false;A.to=1;bUI();kick();};$('bOut').onclick=()=>{A.auto=false;A.to=0;bUI();kick();};$('bS').oninput=e=>{A.auto=false;A.to=null;const n=e.target.value/100;A.dir=Math.sign(n-A.u)||A.dir;A.u=n;bUI();kick();};$('bL').onchange=e=>{A.lab=e.target.checked;kick();};
+segOn($('bRun'),v=>{A.run=+v;bUI();kick();});$('bRegR').onclick=()=>{A.co=40;A.rt=16;A.hc=[];A.hr=[];A.run=0;bUI();kick();};
+function bUI(){segSet($('bM'),A.m);segSet($('bRun'),A.run);$('bT1').hidden=A.m!=='chest';$('bT2').hidden=A.m!=='reg';$('bPlay').textContent=A.auto?'⏸ 停住':'▶ 一直呼吸';
+  $('bSay').innerHTML=A.m==='chest'?(A.dir>0?'<b>吸氣</b>：肋骨<b>上升</b>、橫膈<b>下降</b> → 胸腔變大 → 肺內壓力<b>變小</b> → 外面的空氣流<b>進來</b>。':A.dir<0?'<b>呼氣</b>：肋骨<b>下降</b>、橫膈<b>上升</b> → 胸腔變小 → 肺內壓力<b>變大</b> → 肺裡的空氣流<b>出去</b>。':'按「吸氣」「呼氣」，或拖「手動」慢慢看。左邊是人，右邊是寶特瓶模型，兩邊同步。')
+   :A.m==='alv'?'肺泡和微血管的壁都只有<b>一層細胞</b>。氧氣從濃度高的肺泡<b>擴散</b>到血液，二氧化碳從血液擴散到肺泡，再呼出去。血液離開時含氧多，變成鮮紅色。'
+   :A.run?'跑步時細胞呼吸作用旺盛，血液中的<b>二氧化碳增加</b> → 刺激<b>腦幹</b> → 呼吸加快，把多的二氧化碳排掉。讓呼吸變快的主要訊號是二氧化碳太多，不是氧氣太少。':'休息時大約每分鐘呼吸 15～18 次。按「跑步」看二氧化碳濃度和呼吸次數怎麼變。';}
+UI.breath=bUI;
+TICK.breath=dt=>{if(A.m==='chest'){let d=0;if(A.auto){A.ph+=dt*1.35;const n=(1-Math.cos(A.ph))/2;d=Math.sign(n-A.u);A.u=n;}else if(A.to!=null){d=A.to>A.u?1:A.to<A.u?-1:0;A.u=A.to>A.u?Math.min(A.to,A.u+dt*.6):Math.max(A.to,A.u-dt*.6);if(A.u===A.to)A.to=null;}
+    if(d&&d!==A.dir){A.dir=d;bUI();}$('bS').value=A.u*100;return A.auto||A.to!=null;}
+  if(A.m==='alv'){A.p2+=dt;return true;}
+  A.acc+=dt;while(A.acc>.05){A.acc-=.05;const prod=A.run?1.0:.32,out=.32*(A.rt/16)*(A.co/40);A.co+=(prod-out)*.05*9;const tr=clamp(16+(A.co-40)*3.1,10,44);A.rt+=(tr-A.rt)*.05*.8;A.hc.push(A.co);A.hr.push(A.rt);if(A.hc.length>400){A.hc.shift();A.hr.shift();}}
+  A.ph+=dt*TAU*A.rt/60*1.5;A.u=(1-Math.cos(A.ph))/2;return true;};
+function chest(g,u,o={}){const w=lerp(1,1.13,u),up=lerp(0,-9,u),dy=lerp(0,30,u);   /* 局部座標：中心 (0,0)，高約 300 */
+  /* 肺 */
+  [-1,1].forEach(s=>{g.save();g.scale(s*w,1);P(g,`M14 ${-92+up} C40 ${-150+up} 82 ${-96+up} 100 ${-20} C110 ${30+dy*.6} 108 ${66+dy*1.4} 96 ${80+dy*1.4} C70 ${58+dy*1.5} 40 ${54+dy*1.6} 16 ${70+dy*1.5} C10 ${20} 10 ${-40} 14 ${-92+up} Z`,'#ffb3b8','#d6707a',2.4);g.strokeStyle='#e58a92';g.lineWidth=3.4;const y0=-60+up;[[52,-60],[74,-6],[66,50]].forEach(p=>{g.beginPath();g.moveTo(8,y0+8);g.quadraticCurveTo(26,p[1]*.4-10,p[0],p[1]+dy*.5);g.stroke();});g.restore();});
+  stroke(g,[[0,-196],[0,-66+up]],'#7f9aad',17);stroke(g,[[0,-196],[0,-66+up]],'#dbe7ee',11);[-1,1].forEach(s=>{stroke(g,smooth([[0,-66+up],[s*14,-50+up],[s*30,-34+up]]),'#7f9aad',11);stroke(g,smooth([[0,-66+up],[s*14,-50+up],[s*30,-34+up]]),'#dbe7ee',6);});
+  /* 肋骨 */
+  for(let i=0;i<6;i++){const y=-92+i*32+up*(1.5-i*.1),W=(70+[0,18,30,36,38,34][i])*w,sag=lerp(30,14,u);[-1,1].forEach(s=>{const pt=smooth([[s*10,y+sag*.6],[s*W*.5,y+sag],[s*W*.94,y+sag*.3],[s*W,y-10]]);stroke(g,pt,'#b9a27c',10);stroke(g,pt,'#fbf3df',6.5);});}
+  P(g,`M-8 ${-96+up} L8 ${-96+up} L6 ${52+up} L0 ${66+up} L-6 ${52+up} Z`,'#fbf3df','#b9a27c',2);
+  /* 橫膈 */
+  const e=118*w,dm=`M${-e} ${120+dy*.55} C${-e*.72} ${lerp(52,122,u)} ${-e*.28} ${lerp(48,120,u)} 0 ${lerp(76,122,u)} C${e*.28} ${lerp(48,120,u)} ${e*.72} ${lerp(52,122,u)} ${e} ${120+dy*.55}`;P(g,dm,null,'#8f3a2c',15);P(g,dm,null,'#d9705c',10);return{w,up,dy};}
+DRAW.breath=()=>{const u=A.u;if(A.m==='chest'){const v=HUMAN.view($('cvB'),1000,592,.6,235,650),g=v.g;const on=A.dir!==0&&(A.auto||A.to!=null||(u>.02&&u<.98));
+    g.save();g.translate(290,290);const w=lerp(1,1.09,u);
+    P(g,`M-44 -290 L-40 -212 C-60 -184 -120 -178 ${-168*w} -140 C${-186*w} -120 ${-190*w} -60 ${-190*w} 40 L${-184*w} 270 L${184*w} 270 L${190*w} 40 C${190*w} -60 ${186*w} -120 ${168*w} -140 C120 -178 60 -184 40 -212 L44 -290 Z`,SK.fill,SK.edge,2.6);
+    chest(g,u);g.restore();
+    if(on){const col='#1c7ed6';A.dir>0?arw(g,290,14,290,72,col,7):arw(g,290,72,290,14,col,7);[-1,1].forEach(s=>{const x=290+s*(150*w),y=250;A.dir>0?arw(g,x,y+26,x+s*16,y-26,'#e8590c',6):arw(g,x+s*16,y-26,x,y+26,'#e8590c',6);});A.dir>0?arw(g,290,452,290,512,'#d9480f',7):arw(g,290,512,290,452,'#d9480f',7);}
+    if(A.lab){T(g,'肋骨',70,190,{size:20,align:'right',col:'#8a7343',bg:C.panel});g.strokeStyle='#8a7343';g.lineWidth=1.6;g.beginPath();g.moveTo(74,190);g.lineTo(196,250);g.stroke();T(g,'橫膈',70,430,{size:20,align:'right',col:'#c0392b',bg:C.panel});g.strokeStyle='#c0392b';g.beginPath();g.moveTo(74,430);g.lineTo(196,lerp(384,402,u));g.stroke();T(g,'肺',70,310,{size:20,align:'right',col:'#c2557e',bg:C.panel});g.strokeStyle='#c2557e';g.beginPath();g.moveTo(74,310);g.lineTo(216,330);g.stroke();T(g,'氣管',372,60,{size:20,col:'#5f7f95',bg:C.panel});g.strokeStyle='#5f7f95';g.beginPath();g.moveTo(368,62);g.lineTo(298,116);g.stroke();}
+    /* 寶特瓶模型 */
+    g.save();g.translate(720,290);const py=lerp(188,240,u),r=lerp(44,82,u);P(g,'M-24 -214 L-24 -170 C-30 -140 -128 -128 -128 -80 L-128 180 L128 180 L128 -80 C128 -128 30 -140 24 -170 L24 -214 Z','rgba(116,192,252,.14)','#74a9cf',3.4);
+    g.fillStyle='#868e96';g.fillRect(-30,-222,60,26);stroke(g,[[0,-262],[0,-110]],'#adb5bd',13);stroke(g,[[0,-262],[0,-110]],'#f1f3f5',7);
+    g.fillStyle='#ff8787';g.strokeStyle='#c92a2a';g.lineWidth=2.6;g.beginPath();g.moveTo(-6,-112);g.bezierCurveTo(-r*1.3,-100+r*.3,-r*1.25,-108+r*2.3,0,-108+r*2.3);g.bezierCurveTo(r*1.25,-108+r*2.3,r*1.3,-100+r*.3,6,-112);g.closePath();g.fill();g.stroke();
+    const mem=`M-128 176 C-80 ${lerp(150,196,u)} -34 ${py-lerp(46,10,u)} 0 ${py-lerp(40,-4,u)} C34 ${py-lerp(46,10,u)} 80 ${lerp(150,196,u)} 128 176`;P(g,mem,null,'#e8590c',9);const hy=py-lerp(40,-4,u);stroke(g,[[0,hy],[0,hy+26]],'#e8590c',6);P(g,`M-30 ${hy+20} C-10 ${hy+14} 22 ${hy+14} 30 ${hy+22} C34 ${hy+44} -10 ${hy+50} -34 ${hy+42} Z`,SK.fill,SK.edge,2.2);g.restore();
+    if(on){A.dir>0?arw(g,752,16,752,66,'#1c7ed6',6):arw(g,752,66,752,16,'#1c7ed6',6);}
+    const nar=v.s<.48;if(A.lab&&nar){T(g,'氣球＝肺',860,220,{size:18,col:'#c92a2a'});T(g,'瓶＝胸腔',860,320,{size:18,col:'#4a7fa7'});T(g,'膜＝橫膈',860,450,{size:18,col:'#d9480f'});}else if(A.lab){T(g,'瓶內氣球 ＝ 肺',860,220,{size:18,col:'#c92a2a',bg:C.panel});T(g,'瓶子 ＝ 胸腔',860,320,{size:18,col:'#4a7fa7',bg:C.panel});T(g,'氣球膜 ＝ 橫膈',860,450,{size:18,col:'#d9480f',bg:C.panel});}
+    const pr=on?(A.dir>0?'肺內壓力 ＜ 外面':'肺內壓力 ＞ 外面'):'肺內壓力 ＝ 外面';T(g,pr,505,536,{size:21,align:'center',col:on?'#1c7ed6':C.muted,bg:C.panel,ring:C.line});g.restore();}
+  else if(A.m==='alv'){const v=HUMAN.view($('cvB'),960,540,.56,235,620),g=v.g,t=A.p2,br=1+.03*Math.sin(t*1.4),cx=470,cy=230,R=165*br;
+    const ves=smooth([[90,470],[250,440],[330,400],[400,412],[480,424],[560,410],[640,390],[720,430],[880,470]],14),vp=poly(ves);
+    stroke(g,ves,'#a06a6a',92);const n=ves.length;for(let i=1;i<n;i++){const f=i/n,c=clamp((f-.32)/.36,0,1);g.strokeStyle=`rgb(${lerp(142,235,c)},${lerp(84,80,c)},${lerp(130,84,c)})`;g.lineWidth=82;g.beginPath();g.moveTo(...ves[i-1]);g.lineTo(...ves[i]);g.stroke();}
+    g.fillStyle='#ffe3e3';g.strokeStyle='#d6707a';g.lineWidth=9;g.beginPath();g.arc(cx,cy,R,-Math.PI/2+.22,-Math.PI/2-.22+TAU);g.stroke();g.beginPath();g.arc(cx,cy,R-3,0,TAU);g.fill();g.fillRect(cx-34,20,68,60);g.strokeStyle='#d6707a';g.lineWidth=6;g.beginPath();g.moveTo(cx-36,8);g.lineTo(cx-36,74);g.moveTo(cx+36,8);g.lineTo(cx+36,74);g.stroke();
+    for(let i=0;i<9;i++){const f=((i/9)+t*.05)%1,p=vp.at(f),c=clamp((f-.32)/.36,0,1);g.save();g.translate(p[0],p[1]+Math.sin(i*2)*12);P(g,'M-30 0 C-30 -18 -12 -14 0 -12 C12 -14 30 -18 30 0 C30 18 12 14 0 12 C-12 14 -30 18 -30 0 Z',c>.5?'#e03131':'#8e4585','rgba(0,0,0,.25)',1.5);g.restore();}
+    const mol=(x,y,co)=>{g.fillStyle=co?C.co2:'#1c7ed6';(co?[[-9,0,6],[0,0,7.5],[9,0,6]]:[[-5.5,0,7],[5.5,0,7]]).forEach(q=>{g.beginPath();g.arc(x+q[0],y+q[1],q[2],0,TAU);g.fill();});};
+    for(let i=0;i<16;i++){const f=(t*.11+J(i,1))%1,x0=cx+(J(i,2)-.5)*210,y0=cy+(J(i,3)-.6)*170;if(f<.55){mol(lerp(x0,cx+(J(i,4)-.5)*150,f/.55),lerp(y0,cy+R-12,f/.55),0);}else{const q=(f-.55)/.45;mol(cx+(J(i,4)-.5)*150+q*250,lerp(cy+R-6,425,Math.min(1,q*2)),0);}}
+    for(let i=0;i<13;i++){const f=(t*.11+J(i,5))%1;if(f<.45){const q=f/.45;mol(lerp(130,cx+(J(i,6)-.5)*170,q),lerp(455,418,q),1);}else{const q=(f-.45)/.55;mol(lerp(cx+(J(i,6)-.5)*170,cx+(J(i,7)-.5)*50,q),lerp(415,24,q),1);}}
+    mol(700,70,0);T(g,'氧氣',724,70,{size:20,col:'#1c7ed6'});mol(700,108,1);T(g,'二氧化碳',724,108,{size:20,col:C.co2});T(g,'肺泡',cx,cy-40,{size:24,align:'center',col:'#c2557e'});T(g,'微血管',860,392,{size:20,align:'center',col:'#c92a2a'});T(g,'含氧少的血',110,398,{size:18,align:'center',col:'#8e4585'});g.restore();}
+  else{const v=HUMAN.view($('cvB'),960,540,.56,235,620),g=v.g;g.save();g.translate(200,270);g.scale(.82,.82);P(g,'M-44 -290 L-40 -212 C-60 -184 -120 -178 -178 -140 C-194 -120 -196 -60 -196 40 L-190 300 L190 300 L196 40 C196 -60 194 -120 178 -140 C120 -178 60 -184 40 -212 L44 -290 Z',SK.fill,SK.edge,2.6);chest(g,u);g.restore();
+    emo(g,A.run?'🏃':'🧍',70,60,64);graph(g,470,56,440,180,{min:36,max:54,n:400,band:[38,42.5],yl:'血液中的二氧化碳',s:[{c:'#e8590c',d:A.hc}]});graph(g,470,310,440,180,{min:0,max:45,n:400,ticks:[15,30,45],yl:'每分鐘呼吸次數',xl:'時間 →',s:[{c:'#1c7ed6',d:A.hr}]});
+    T(g,Math.round(A.rt)+' 次',910,292,{size:22,align:'right',col:'#1c7ed6'});g.restore();}};
+
+/* ============ 2 呼吸作用 ============ */
+const E={m:'seed',st:0,u:0,tp:25,b:0,go:false};const rate=t=>({5:.18,25:.8,35:1.15}[t]);
+segOn($('rM'),v=>{E.m=v;E.st=0;E.u=0;E.b=0;E.go=false;eUI();kick();});segOn($('rSt'),v=>{E.st=+v;E.u=0;eUI();kick();});segOn($('rTp'),v=>{E.tp=+v;E.st=0;E.u=0;eUI();kick();});
+$('rPrev').onclick=()=>{E.st=Math.max(0,E.st-1);E.u=0;eUI();kick();};$('rNext').onclick=()=>{E.st=Math.min(2,E.st+1);E.u=0;eUI();kick();};$('rBlow').onclick=()=>{if(E.b>=1)E.b=0;E.go=true;kick();eUI();};$('rRe').onclick=()=>{E.b=0;E.go=false;eUI();kick();};
+function eUI(){segSet($('rM'),E.m);segSet($('rSt'),E.st);segSet($('rTp'),E.tp);$('rT1').hidden=E.m!=='seed';$('rT2').hidden=E.m!=='man';$('rPrev').disabled=E.st===0;$('rNext').disabled=E.st===2;
+  $('rSay').innerHTML=E.m==='seed'?['甲放<b>乾燥</b>的種子，乙放<b>萌發</b>（發芽中）的種子，數量相同。塞緊瓶塞，不讓氣體跑掉。',`等 30 分鐘。萌發的種子呼吸作用旺盛，一直放出二氧化碳；乾燥的種子幾乎沒有。${E.tp===5?'溫度低，酵素活性低，放得比較慢。':E.tp===35?'溫度高一點，放得更快。':''}`,`水從漏斗倒進去，把瓶裡的氣體<b>擠</b>到石灰水。${E.u>=1?(E.tp===5?'乙只有一點點混濁：溫度低，呼吸作用慢。':'<b>乙變混濁</b>，表示萌發的種子放出較多二氧化碳；甲幾乎不變。'):''}倒水只是為了趕出氣體。`][E.st]
+   :(E.b>=1?'<b>人呼出的氣體</b>讓石灰水明顯變混濁、試紙變<b>粉紅色</b>：呼出的氣體有比較多的二氧化碳，也有水。打氣筒打的空氣幾乎沒有變化，當作<b>對照組</b>。':'丙袋裝人呼出的氣體，丁袋用打氣筒裝一般空氣。擠進石灰水比一比；旁邊的藍色氯化亞鈷試紙用來檢驗水。');}
+UI.resp=eUI;TICK.resp=dt=>{if(E.m==='seed'){if(E.u<1){const o=E.u;E.u=Math.min(1,E.u+dt/(E.st===2?4.5:E.st===1?4:1));if(E.u>=1)eUI();return true;}return false;}if(E.go){E.b=Math.min(1,E.b+dt/4);if(E.b>=1){E.go=false;eUI();}return true;}return false;};
+const lime=k=>`rgb(${lerp(206,250,k)},${lerp(232,250,k)},${lerp(250,248,k)})`;
+function tube(g,x,y,k,lab){g.save();g.translate(x,y);P(g,'M-30 -90 L-30 60 C-30 100 30 100 30 60 L30 -90','rgba(255,255,255,.25)','#74889a',3.4);g.save();g.beginPath();g.clip(new Path2D('M-28 -30 L-28 60 C-28 97 28 97 28 60 L28 -30 Z'));g.fillStyle=lime(k);g.fillRect(-30,-30,60,140);if(k>.05){for(let i=0;i<70*k;i++){g.fillStyle='rgba(150,150,140,.55)';g.beginPath();g.arc(-26+J(i,2)*52,-26+J(i,3)*110,2.4+J(i,4)*2,0,TAU);g.fill();}}g.restore();T(g,lab,0,120,{size:18,align:'center'});T(g,k>.6?'混濁':k>.12?'有一點混濁':'澄清',0,152,{size:18,align:'center',col:k>.12?C.red:C.muted});g.restore();}
+DRAW.resp=()=>{const v=HUMAN.view($('cvE'),960,560,.58,235,640),g=v.g;
+  if(E.m==='seed'){const w=E.st===2?E.u:0,gas=E.st===0?0:E.st===1?E.u:1;[[170,0,'甲：乾燥種子',.05],[650,1,'乙：萌發種子',rate(E.tp)]].forEach(([x,k,nm,r],q)=>{
+      const cl='M-34 -110 L-34 -40 C-36 0 -120 110 -124 160 C-124 186 124 186 124 160 C120 110 36 0 34 -40 L34 -110 Z';g.save();g.translate(x,310);P(g,cl,'rgba(255,255,255,.2)','#74889a',4);g.save();g.clip(new Path2D(cl));if(w){g.fillStyle='rgba(116,192,252,.55)';g.fillRect(-130,180-w*150,260,200);}
+      const nG=Math.round(26*Math.min(1,r)*gas*(1-w*.85));for(let i=0;i<nG;i++){const yy=lerp(-90,110,J(i,3)),lim=lerp(26,100,clamp((yy+40)/160,0,1));g.fillStyle=C.co2;g.globalAlpha=.75;const X2=(J(i,2)-.5)*2*lim,Y2=Math.min(yy,176-w*150-8);[[-7,4],[0,5.5],[7,4]].forEach(a=>{g.beginPath();g.arc(X2+a[0],Y2,a[1],0,TAU);g.fill();});g.globalAlpha=1;}
+      for(let i=0;i<34;i++){const sx=-104+(i%12)*19+(i>=12?8:0)+(i>=24?10:0),sy=166-Math.floor(i/12)*17;g.save();g.translate(sx,sy);g.rotate(J(i,5)*3);g.fillStyle=k?'#7aa93c':'#8d8b3a';g.strokeStyle='#4f5a1c';g.lineWidth=1.4;g.beginPath();g.ellipse(0,0,k?12:9.5,k?9.5:7.5,0,0,TAU);g.fill();g.stroke();if(k){stroke(g,smooth([[8,0],[18,-6],[24,4]]),'#fdfbe8',4.5);}g.restore();}g.restore();
+      g.fillStyle='#a47148';g.beginPath();g.roundRect(-40,-138,80,38,6);g.fill();stroke(g,[[-16,-196],[-16,60]],'#74889a',9);stroke(g,[[-16,-196],[-16,60]],'#eef4f8',5);P(g,'M-60 -262 L28 -262 L-8 -196 L-24 -196 Z',w>0&&w<1?'rgba(116,192,252,.6)':'rgba(255,255,255,.35)','#74889a',3.4);
+      if(w>0&&w<1){stroke(g,smooth([[-120,-300],[-80,-296],[-30,-262]]),'#4dabf7',10);}
+      const tb=smooth([[18,-100],[18,-190],[60,-226],[140,-226],[196,-190],[196,60]],10);stroke(g,tb,'#c99a6b',13);stroke(g,tb,'#f0d9bd',7);g.restore();
+      const kk=clamp(r*w,0,1);tube(g,x+196,336,kk,'石灰水');if(w>.05&&w<1)for(let i=0;i<5;i++){g.strokeStyle='#4dabf7';g.lineWidth=2;g.beginPath();g.arc(x+196+Math.sin(i*3)*10,386-((w*9+i/5)%1)*70,5,0,TAU);g.stroke();}
+      T(g,nm,x,528,{size:22,align:'center'});});
+    if(E.st===1){T(g,'⏱ '+Math.round(E.u*30)+' 分鐘',480,40,{size:26,align:'center',col:C.accent});}T(g,E.tp+' ℃',480,E.st===1?78:40,{size:20,align:'center',col:C.muted});}
+  else{const b=E.b;[[60,'丙：人呼出的氣體',.95,1],[520,'丁：打氣筒的空氣',.06,0]].forEach(([x,nm,r,k])=>{const s=1-b*.55;g.save();g.translate(x+100,250);if(k)emo(g,'😮‍💨',0,-196,64);else{g.fillStyle='#4dabf7';g.strokeStyle='#1864ab';g.lineWidth=2.5;g.beginPath();g.roundRect(-13,-212,26,66,5);g.fill();g.stroke();stroke(g,[[0,-236],[0,-212]],'#868e96',6);stroke(g,[[-26,-238],[26,-238]],'#343a40',9);T(g,'打氣筒',30,-180,{size:17,col:C.muted});}g.save();g.scale(1,s);P(g,'M-84 40 C-100 -40 -60 -100 -14 -112 L-14 -130 L14 -130 L14 -112 C60 -100 100 -40 84 40 C70 76 -70 76 -84 40 Z','rgba(173,181,189,.32)','#868e96',3);g.restore();for(let i=0;i<(k?18:3);i++){if(J(i,7)<b*.75)continue;g.fillStyle=C.co2;[[-7,4],[0,5.5],[7,4]].forEach(a=>{g.beginPath();g.arc((J(i,2)-.5)*140+a[0],(-90+J(i,3)*140)*s,a[1],0,TAU);g.fill();});}
+      const tb=smooth([[84,30],[130,30],[180,20],[220,-20],[250,-20],[262,20],[262,150]],8);stroke(g,tb,'#c99a6b',11);stroke(g,tb,'#f0d9bd',6);T(g,nm,20,128,{size:21,align:'center'});g.restore();tube(g,x+362,330,r*b,'石灰水');
+      if(b>0&&b<1)for(let i=0;i<5;i++){g.strokeStyle='#4dabf7';g.lineWidth=2;g.beginPath();g.arc(x+362+Math.sin(i*3)*10,390-((b*9+i/5)%1)*70,5,0,TAU);g.stroke();}
+      const q=k?clamp(b*1.6,0,1):0;g.save();g.translate(x+100,455);g.rotate(-.06);g.fillStyle=`rgb(${lerp(66,244,q)},${lerp(133,143,q)},${lerp(212,177,q)})`;g.beginPath();g.roundRect(-80,-15,160,30,4);g.fill();g.strokeStyle='rgba(0,0,0,.25)';g.stroke();g.restore();T(g,(v.s<.48?'試紙：':'氯化亞鈷試紙：')+(q>.6?'粉紅色（有水）':'藍色'),x+100,500,{size:18,align:'center',col:q>.6?'#c2255c':'#1864ab'});});}
+  g.restore();};
+
+/* ============ 3 排泄 ============ */
+const XS=[{n:'吃下蛋白質',t:'吃肉、蛋、豆類，裡面的<b>蛋白質</b>消化成<b>胺基酸</b>，由小腸吸收進血液。'},{n:'細胞產生氨',t:'細胞分解胺基酸，產生<b>氨</b>。氨的<b>毒性很強</b>，不能留在身體裡。'},{n:'肝臟變成尿素',t:'血液把氨送到<b>肝臟</b>，肝臟把它轉變成毒性較小的<b>尿素</b>。'},{n:'血液送到腎臟',t:'尿素進入血液，經過心臟，送到<b>腎臟</b>。'},{n:'腎臟過濾',t:'<b>腎臟</b>過濾血液，把有用的葡萄糖和大部分的水收回血液，尿素和多餘的水形成<b>尿液</b>。'},{n:'輸尿管到膀胱',t:'尿液經<b>輸尿管</b>送到<b>膀胱</b>暫時儲存。膀胱滿了會有尿意。'},{n:'尿道排出',t:'最後由<b>尿道</b>排出體外。順序：腎臟 → 輸尿管 → 膀胱 → 尿道。'}];
+const X3={m:'trip',p:0,play:false,lab:true,o:'kid',t:0};
+segOn($('xM'),v=>{X3.m=v;xUI();kick();});segOn($('xO'),v=>{X3.o=v;xUI();kick();});$('xL').onchange=e=>{X3.lab=e.target.checked;kick();};
+$('xPlay').onclick=()=>{if(X3.p>=6.99){X3.p=0;X3.play=true;}else X3.play=!X3.play;xUI();kick();};$('xNext').onclick=()=>{X3.play=false;X3.p=Math.min(6.999,Math.floor(X3.p)+1);X3.lock=1;xUI();kick();};$('xPrev').onclick=()=>{X3.play=false;X3.p=Math.max(0,Math.ceil(X3.p)-1);xUI();kick();};
+const ORG={kid:{n:'腎臟',c:[['尿素',.85,.25],['葡萄糖',.55,.53],['氧氣',.85,.45],['二氧化碳',.4,.75]],t:'<b>尿素</b>離開腎臟後<b>變少</b>，因為被過濾到尿液裡了。葡萄糖幾乎一樣多，因為腎臟會把它收回。流出的血不會直接接到膀胱，接到膀胱的是輸尿管。'},liv:{n:'肝臟',c:[['尿素',.3,.85],['氨',.7,.12],['氧氣',.85,.45],['二氧化碳',.4,.75]],t:'<b>尿素</b>離開肝臟後<b>變多</b>，因為尿素是肝臟製造的；同時<b>氨變少</b>。'},lung:{n:'肺',c:[['氧氣',.35,.9],['二氧化碳',.85,.35],['尿素',.5,.5],['葡萄糖',.55,.54]],t:'血液流過肺，<b>氧氣變多、二氧化碳變少</b>。只有肺是這樣，其他器官都相反。'},gut:{n:'小腸（飯後）',c:[['葡萄糖',.4,.92],['尿素',.5,.51],['氧氣',.85,.45],['二氧化碳',.4,.75]],t:'飯後小腸吸收養分，流出的血<b>葡萄糖變多</b>，接著先送到肝臟。'}};
+function xUI(){segSet($('xM'),X3.m);segSet($('xO'),X3.o);$('xT1').hidden=X3.m!=='trip';$('xT2').hidden=X3.m!=='ves';const i=Math.min(6,Math.floor(X3.p+1e-6));$('xPlay').textContent=X3.p>=6.99?'⟲ 重播':X3.play?'⏸ 暫停':'▶ 播放';$('xPrev').disabled=X3.p<=0;$('xNext').disabled=i>=6;
+  $('xSay').innerHTML=X3.m==='trip'?`<b>${i+1}／7　${XS[i].n}</b>　${XS[i].t}`:X3.m==='ves'?ORG[X3.o].t:'含氮廢物的毒性：<b>氨 ＞ 尿素 ＞ 尿酸</b>；需要的水：<b>氨最多、尿酸最少</b>。住在水裡的可以直接排氨，水不容易得到的就排尿酸。';}
+UI.exc=xUI;let xl=-1;TICK.exc=dt=>{X3.t+=dt;if(X3.m==='trip'&&X3.play){X3.p=Math.min(6.999,X3.p+dt/3.2);if(X3.p>=6.99)X3.play=false;const i=Math.floor(X3.p);if(i!==xl||!X3.play){xl=i;xUI();}return true;}return X3.m!=='ani';};
+const LIV='M66 146 C80 138 108 138 122 146 C122 156 108 160 100 168 C88 178 68 180 64 168 C62 160 62 150 66 146 Z';
+DRAW.exc=()=>{const v=HUMAN.view($('cvX'),960,560,.58,235,640),g=v.g,t=X3.t;
+  if(X3.m==='trip'){const k=3.05,ox=60,oy=-170,W=(x,y)=>[ox+x*k,oy+y*k],st=Math.min(6,Math.floor(X3.p+1e-6)),f=X3.p-st;g.save();g.beginPath();g.rect(v.L,v.T,v.R-v.L,v.B-v.T);g.clip();
+    front(g,ox,oy,k,{face:false,inside(g){
+      g.globalAlpha=.9;P(g,'M97 78 C82 78 72 104 74 134 C84 132 94 130 97 122 Z','#ffd6d9','#e8a0a0',.8);P(g,'M103 78 C118 78 128 104 126 134 C116 132 106 130 103 122 Z','#ffd6d9','#e8a0a0',.8);g.globalAlpha=1;
+      stroke(g,[[103,112],[103,206]],'#e03131',4.4);stroke(g,[[97,112],[97,206]],'#3b5bdb',4.4);
+      P(g,'M92 104 C86 112 92 126 102 130 C112 126 116 112 108 104 C104 100 98 100 92 104 Z','#c92a2a','#7a1414',.9);
+      [[84,186,1],[116,186,-1]].forEach(([x,y,s])=>{stroke(g,[[100+(-s)*3,y-2],[x+s*3,y-2]],'#e03131',2.6);stroke(g,[[100+(-s)*3,y+3],[x+s*3,y+3]],'#3b5bdb',2.6);stroke(g,smooth([[x+s*2,y+6],[x+s*4,y+20],[100-s*7,y+40]]),'#e0b100',2.6);
+        g.save();g.translate(x,y);g.scale(-s,1);P(g,'M2 -16 C12 -16 15 -4 14 4 C13 14 4 18 -1 14 C-4 10 3 6 1 0 C-2 -5 -4 -14 2 -16 Z',st===4?'#e8590c':'#b5483f','#6b1f18',1);g.restore();});
+      P(g,'M90 222 C86 232 90 244 100 246 C110 244 114 232 110 222 C104 218 96 218 90 222 Z',st>=5?'#ffd43b':'#ffe8a3','#c79100',1.1);
+      P(g,LIV,st===2?'#e8590c':'#a8503f','#6b2a1c',1);
+      if(st<2){g.globalAlpha=.95;P(g,'M88 196 C80 190 84 178 100 180 C118 178 122 190 114 198 C122 208 108 216 100 210 C90 216 80 206 88 196 Z',st===0?'#ffb3b8':'#f3c6c8','#c97b80',1);g.globalAlpha=1;}}});
+    /* 分子的路 */
+    const R=[[[100,200],[100,186],[97,160],[92,152]],[[164,150],[150,120],[126,96],[108,108]],[[97,150],[92,152],[84,158],[80,160]],[[84,158],[97,146],[99,118],[103,120],[103,184],[116,184]],[[103,184],[116,184],[118,192]],[[118,192],[120,206],[108,226]],[[100,234],[100,246],[100,262]]][st],q=poly(smooth(R)),kind=[0,1,st===2&&f>.5?2:1,2,2,2,2][st],cc=['#7950f2','#e03131','#b08900'][kind],nn=['胺基酸','氨','尿素'][kind];
+    for(let i=0;i<9;i++){const ff=clamp(f*1.5-i*.05,0,1),p=q.at(ff),z=W(...p);g.fillStyle=cc;g.beginPath();g.arc(z[0]+(J(i,2)-.5)*18,z[1]+(J(i,3)-.5)*18,7,0,TAU);g.fill();g.strokeStyle='#fff';g.lineWidth=1.5;g.stroke();}
+    const p=W(...q.at(clamp(f*1.4,0,1)));T(g,nn,p[0]+(p[0]>560?-22:22),p[1]-26,{size:22,col:'#fff',bg:cc,bga:1,align:p[0]>560?'right':'left'});
+    if(X3.lab){const L=(s,a,b,x,y,on)=>{const z=W(a,b);g.strokeStyle=on?'#e8590c':C.muted;g.lineWidth=on?2.4:1.4;g.beginPath();g.moveTo(z[0],z[1]);g.lineTo(x,y);g.stroke();T(g,s,x,y,{size:on?23:18,align:'right',col:on?'#e8590c':C.muted,bg:C.panel});};L('肝臟',70,162,150,300,st===2);L('腎臟',72,186,150,400,st===4);L('輸尿管',88,210,190,478,st===5);L('膀胱',91,234,230,532,st===5);}
+    /* 右側步驟 */
+    XS.forEach((s,i)=>{const y=58+i*70,on=i===st;if(i)arw(g,640,y-46,640,y-26,C.muted,2.4);T(g,(i+1)+'　'+s.n,660,y,{size:on?23:19,col:on?'#fff':i<st?C.ink:C.muted,bg:on?'#e8590c':null,bga:1});});g.restore();}
+  else if(X3.m==='ves'){const o=ORG[X3.o];const ves=[[40,150],[330,150]],v2=[[630,150],[920,150]];stroke(g,ves,'#c92a2a',56);stroke(g,v2,X3.o==='lung'?'#e03131':'#3b5bdb',56);if(X3.o==='lung')stroke(g,ves,'#3b5bdb',56);if(X3.o==='gut'||X3.o==='kid'||X3.o==='liv');
+    g.strokeStyle=X3.o==='lung'?'#c77':'#a05a8a';g.lineWidth=5;for(let i=-3;i<=3;i++){g.beginPath();g.moveTo(330,150);g.bezierCurveTo(400,150+i*30,560,150+i*30,630,150);g.stroke();}
+    const em={kid:'M430 60 C540 40 590 110 560 190 C540 244 460 250 430 220 C410 196 452 176 446 146 C440 116 396 76 430 60 Z',liv:'M352 90 C430 50 560 60 610 96 C612 130 550 150 510 200 C470 240 380 240 356 200 C346 160 344 120 352 90 Z',lung:'M400 80 C440 20 540 30 570 90 C596 150 590 210 560 236 C500 214 450 214 400 236 C376 200 376 130 400 80 Z',gut:'M390 90 C420 50 560 50 580 90 C600 126 540 130 560 160 C590 200 540 244 480 232 C420 246 370 210 400 170 C420 140 372 126 390 90 Z'}[X3.o];
+    g.save();g.globalAlpha=.82;P(g,em,{kid:'#c0675f',liv:'#a8503f',lung:'#ffb3b8',gut:'#f3b6ba'}[X3.o],'#6b2a1c',3);g.restore();T(g,o.n,482,150,{size:28,align:'center',col:X3.o==='lung'||X3.o==='gut'?'#7a1f28':'#fff'});T(g,'流進去 →',180,92,{size:21,align:'center'});T(g,'→ 流出來',780,92,{size:21,align:'center'});
+    for(let i=0;i<6;i++){const a=((i/6)+t*.12)%1;[[40,330],[630,920]].forEach(z=>{g.fillStyle='rgba(255,255,255,.55)';g.beginPath();g.ellipse(lerp(z[0],z[1],a),150+(i%2?9:-9),12,8,0,0,TAU);g.fill();});}
+    if(X3.o==='kid'){const u=smooth([[470,232],[480,270],[470,300]]);stroke(g,u,'#e0b100',14);T(g,'輸尿管 → 膀胱',494,288,{size:17,col:'#b08900'});}
+    o.c.forEach(([n,a,b],i)=>{const y=346+i*52,big=Math.abs(a-b)>.3;T(g,n,482,y,{size:21,align:'center',col:big?'#e8590c':C.ink});const w=290;g.fillStyle=C.line;g.beginPath();g.roundRect(385-w,y-13,w,26,8);g.fill();g.beginPath();g.roundRect(579,y-13,w,26,8);g.fill();g.fillStyle=big?'#e8590c':'#adb5bd';g.beginPath();g.roundRect(385-w*a,y-13,w*a,26,8);g.fill();g.beginPath();g.roundRect(579,y-13,w*b,26,8);g.fill();});}
+  else{[['氨','🐟','魚類、單細胞生物','蝌蚪',.95,.95,'#e03131'],['尿素','🧍','人、哺乳類、青蛙','鯊魚',.45,.55,'#f08c00'],['尿酸','🐦','鳥類、爬蟲類、昆蟲','（白色糊狀）',.15,.1,'#2f9e44']].forEach(([n,e,a,a2,tx,wt,c],i)=>{const x=170+i*310;g.fillStyle=C.panel;g.strokeStyle=c;g.lineWidth=4;g.beginPath();g.roundRect(x-140,24,280,512,18);g.fill();g.stroke();T(g,n,x,70,{size:38,align:'center',col:c});emo(g,e,x,170,104);T(g,a,x,262,{size:20,align:'center'});T(g,a2,x,292,{size:18,align:'center',col:C.muted});
+      T(g,'毒性',x-112,344,{size:19});T(g,['強','中','弱'][i],x+112,344,{size:19,align:'right',col:c});g.fillStyle=C.line;g.beginPath();g.roundRect(x-112,362,224,20,10);g.fill();g.fillStyle=c;g.beginPath();g.roundRect(x-112,362,224*tx,20,10);g.fill();T(g,v.s<.48?'需要的水':'排除時需要的水',x-112,424,{size:19});T(g,['多','中','少'][i],x+112,424,{size:19,align:'right',col:'#1c7ed6'});g.fillStyle=C.line;g.beginPath();g.roundRect(x-112,442,224,20,10);g.fill();g.fillStyle='#4dabf7';g.beginPath();g.roundRect(x-112,442,224*wt,20,10);g.fill();});}
+  g.restore();};
+
+/* ============ 4 水分 ============ */
+const W4={w:0,s:0,gut:0,ur:1,bl:.3,h:[],acc:0,th:true,mk:[],n:0,sw:0,msg:''};
+const conc=()=>W4.s-W4.w;
+$('wDrink').onclick=()=>{W4.gut+=3.2;wm('🥤');};$('wSweat').onclick=()=>{W4.sw=1;wm('🏃');};$('wSalt').onclick=()=>{W4.s+=2.0;wm('🍟');};$('wThirst').onchange=e=>{W4.th=e.target.checked;kick();};$('wReset').onclick=()=>{Object.assign(W4,{w:0,s:0,gut:0,ur:1,bl:.3,h:[],mk:[],sw:0});wUI();kick();};
+const wm=t=>{W4.mk.push({i:W4.h.length,t});kick();};let wk='';
+function wUI(){const c=conc();$('wSay').innerHTML=c>.6?'血液中水分<b>太少</b>、濃度<b>變高</b> → 刺激腦部 → 覺得<b>口渴</b>想喝水，腎臟形成的尿液<b>變少</b>（顏色深）。':c<-.6?'血液中水分<b>太多</b>、濃度<b>變低</b> → 刺激腦部 → 腎臟形成的尿液<b>變多</b>（顏色淡），把多餘的水排掉。':'血液濃度在正常範圍。喝水、流汗或吃鹹，看身體怎麼調回來。';}
+UI.water=()=>{wUI();kick();};
+TICK.water=dt=>{W4.n+=dt;W4.acc+=dt;while(W4.acc>.05){W4.acc-=.05;const d=.05,a=Math.min(W4.gut,d*1.1);W4.gut-=a;W4.w+=a;if(W4.sw>0){W4.sw=Math.max(0,W4.sw-d*.4);W4.w-=d*1.15;}const c=conc();W4.ur+=(clamp(1-c*1.0,.12,4)-W4.ur)*d*1.2;W4.w-=d*.18*(W4.ur-1);W4.s-=Math.max(0,W4.s)*d*.05;if(W4.th&&c>1.3&&W4.gut<=0){W4.gut+=1.2;wm('🥤');}
+    W4.bl+=d*.045*W4.ur;if(W4.bl>1)W4.bl=.1;W4.h.push(conc());if(W4.h.length>420){W4.h.shift();W4.mk.forEach(m=>m.i--);W4.mk=W4.mk.filter(m=>m.i>=0);}}const k=conc()>.6?'h':conc()<-.6?'l':'n';if(k!==wk){wk=k;wUI();}return true;};
+DRAW.water=()=>{const v=HUMAN.view($('cvW'),960,540,.56,235,620),g=v.g,c=conc(),st=c>.6?1:c<-.6?-1:0;
+  front(g,30,10,2.08,{inside(g){P(g,'M82 14 C96 6 116 10 119 26 C118 34 100 36 92 34 C80 34 78 22 82 14 Z',st?'#ffa94d':'#ffd9e2','#c2557e',1);[[84,176,1],[116,176,-1]].forEach(([x,y,s])=>{const q=clamp(W4.ur/2.2,.3,1.6);stroke(g,smooth([[x+s*2,y+6],[x+s*4,y+20],[100-s*7,y+38]]),`rgba(224,177,0,${.5+.3*q})`,1.4+q*1.6);g.save();g.translate(x,y);g.scale(-s,1);P(g,'M2 -16 C12 -16 15 -4 14 4 C13 14 4 18 -1 14 C-4 10 3 6 1 0 C-2 -5 -4 -14 2 -16 Z','#b5483f','#6b1f18',1);g.restore();});
+    const bd='M88 212 C84 224 88 238 100 240 C112 238 116 224 112 212 C104 206 96 206 88 212 Z';P(g,bd,'#fff6d6','#c79100',1.2);g.save();g.clip(new Path2D(bd));const cl=clamp(1.2-W4.ur*.4,0,1);g.fillStyle=`rgb(${lerp(255,232,cl)},${lerp(243,170,cl)},${lerp(160,20,cl)})`;g.fillRect(80,240-W4.bl*32,40,34);g.restore();
+    if(W4.sw>0)for(let i=0;i<14;i++){g.fillStyle='#4dabf7';g.beginPath();g.arc(...swt(i,W4.n*.25),2.3,0,TAU);g.fill();}}});
+  if(st>0)emo(g,'💭',372,40,60),emo(g,'💧',374,34,26);
+  T(g,'腎臟',392,372,{size:18,col:C.muted});T(g,'膀胱',392,480,{size:18,col:C.muted});g.strokeStyle=C.muted;g.lineWidth=1.3;g.beginPath();g.moveTo(388,372);g.lineTo(290,376);g.moveTo(388,480);g.lineTo(262,480);g.stroke();
+  graph(g,520,56,400,220,{min:-4,max:4,n:420,band:[-.6,.6],yl:v.s<.48?'血液的濃度':'血液的濃度（越上面水分越少）',xl:'時間 →',s:[{c:'#e8590c',d:W4.h}],marks:W4.mk});
+  T(g,'尿液形成的速度',520,336,{size:19});g.fillStyle=C.line;g.beginPath();g.roundRect(520,354,400,26,13);g.fill();const uq=clamp(W4.ur/3.4,.05,1);g.fillStyle=st>0?'#e8a800':st<0?'#ffe066':'#fcc419';g.beginPath();g.roundRect(520,354,400*uq,26,13);g.fill();T(g,W4.ur>1.4?'變多':W4.ur<.7?'變少':'正常',920,336,{size:19,align:'right',col:W4.ur>1.4||W4.ur<.7?C.accent:C.green});
+  chip(g,'覺得口渴',532,430,st>0,'#e8590c');chip(g,'尿少、顏色深',700,430,st>0,'#b08900');chip(g,'尿多、顏色淡',532,484,st<0,'#1c7ed6');chip(g,'剛剛好',716,484,st===0,'#2f9e44');g.restore();};
+
+/* ============ 5 體溫 ============ */
+const M={m:'man',e:25,r:false,b:36.8,n:0,pt:[],liz:25};
+segOn($('tM'),v=>{M.m=v;mUI();kick();});KIT.slider('tE',v=>{M.e=v;mUI();},v=>v+' ℃');$('tR').onchange=e=>{M.r=e.target.checked;mUI();kick();};$('tClr').onclick=()=>{M.pt=[];kick();};
+const need=()=>(M.e-22)/16+(M.r?1.15:0);
+function mUI(){segSet($('tM'),M.m);$('tRL').hidden=M.m!=='man';$('tClr').hidden=M.m!=='cmp';const q=need();$('tSay').innerHTML=M.m==='man'?(q<-.35?'<b>冷</b>：腦部的體溫調節中樞讓體表<b>血管收縮</b>（少散熱）、肌肉<b>顫抖</b>（多產熱）、食慾上升。':q>.35?'<b>熱</b>：體表<b>血管擴張</b>，把熱帶到皮膚散掉；<b>流汗</b>，汗蒸發時帶走熱。食慾下降、比較不想動。':'溫度舒適，產生的熱和散失的熱差不多。')+'體溫一直維持在 37 ℃ 左右。':'拖「環境溫度」，圖上會留下點。<b>狐狸</b>（內溫）的體溫幾乎是水平線；<b>蜥蜴</b>（外溫）的體溫跟著環境走。';}
+UI.temp=mUI;TICK.temp=dt=>{M.n+=dt;const q=need();M.b+=(36.8+clamp(q,-1.4,2.4)*.28-M.b)*dt*.8;M.liz+=(M.e-M.liz)*dt*1.6;if(M.m==='cmp'){const l=M.pt[M.pt.length-1];if(!l||Math.abs(l[0]-M.liz)>1){M.pt.push([M.liz,38+(M.e-20)*.012]);if(M.pt.length>160)M.pt.shift();}}return true;};
+DRAW.temp=()=>{const v=HUMAN.view($('cvM'),960,540,.56,235,620),g=v.g;
+  if(M.m==='man'){const q=clamp(need(),-1.4,2.2),cold=clamp(-q,0,1),hot=clamp(q,0,1);g.fillStyle=cold>.1?`rgba(77,171,247,${cold*.14})`:`rgba(255,146,43,${hot*.14})`;g.fillRect(v.L,v.T,v.R-v.L,v.B-v.T);const sh=cold>.3?Math.sin(M.n*46)*2.6*cold:0,mixc=(a,b,t)=>`rgb(${a.map((x,i)=>Math.round(lerp(x,b[i],t))).join(',')})`;
+    front(g,30+sh,10,2.08,{fill:cold>0?mixc([247,220,198],[222,214,226],cold):mixc([247,220,198],[255,176,150],hot),inside(g){if(hot>.3)for(let i=0;i<22*hot;i++){g.fillStyle='#4dabf7';g.beginPath();g.arc(...swt(i,M.n*.1),2.3,0,TAU);g.fill();}}});
+    T(g,'體溫 '+M.b.toFixed(1)+' ℃',238,512,{size:27,align:'center',col:C.ink,bg:C.panel,ring:C.line});if(cold>.3)T(g,'顫抖',420,150,{size:22,col:'#1c7ed6',bg:C.panel});
+    /* 皮膚切面 */
+    const x=500,w=420,y=70;T(g,'皮膚放大看',x,36,{size:20});g.save();g.beginPath();g.roundRect(x,y,w,270,14);g.clip();g.fillStyle='#fbe3d0';g.fillRect(x,y,w,270);g.fillStyle='#f3c9a9';g.fillRect(x,y,w,48);g.fillStyle='#ffe9b8';g.fillRect(x,y+210,w,60);
+      const lw=lerp(lerp(15,34,hot),5,cold);const pt=smooth([[x-20,y+176],[x+60,y+170],[x+120,y+96],[x+200,y+84],[x+290,y+92],[x+350,y+168],[x+450,y+176]],10);stroke(g,pt,'#a61e1e',lw+6);stroke(g,pt,'#e03131',lw);const pp=poly(pt);const nb=Math.round(lerp(lerp(9,18,hot),4,cold));for(let i=0;i<nb;i++){const p=pp.at((i/nb+M.n*lerp(.09,.2,hot))%1);g.fillStyle='#ffc9c9';g.beginPath();g.arc(p[0],p[1],Math.min(6,lw*.32),0,TAU);g.fill();}
+      const s=smooth([[x+90,y],[x+86,y+60],[x+94,y+110],[x+88,y+150]]);stroke(g,s,'#7c9cb8',7);g.strokeStyle='#7c9cb8';g.lineWidth=8;g.beginPath();for(let i=0;i<60;i++){const a=i*.42;g.lineTo(x+88+Math.cos(a)*(20-i*.12),y+178+Math.sin(a)*(20-i*.12));}g.stroke();g.restore();g.strokeStyle='#b88663';g.lineWidth=3;g.beginPath();g.roundRect(x,y,w,270,14);g.stroke();
+      if(hot>.3){for(let i=0;i<3;i++){g.fillStyle='#4dabf7';g.beginPath();g.arc(x+90+(i-1)*13,y-6-(i===1?6:0),8*hot,0,TAU);g.fill();}for(let i=0;i<4;i++){const px=x+170+i*62;arw(g,px,y-4,px,y-4-34*hot,'#e8590c',5);}T(g,'散熱',x+w,36,{size:20,align:'right',col:'#e8590c'});}
+      T(g,'汗腺',x+120,y+196,{size:17,col:'#4a6b85',bg:'#fbe3d0'});T(g,'微血管',x+205,y+132,{size:17,align:'center',col:'#a61e1e',bg:'#fbe3d0'});
+    chip(g,'血管收縮',500,390,cold>.3,'#1c7ed6');chip(g,'肌肉顫抖',650,390,cold>.3,'#1c7ed6');chip(g,'食慾上升',800,390,cold>.3,'#1c7ed6');chip(g,'血管擴張',500,444,hot>.3,'#e8590c');chip(g,'流汗',650,444,hot>.3,'#e8590c');chip(g,'食慾下降',800,444,hot>.3,'#e8590c');chip(g,'剛剛好',500,498,cold<=.3&&hot<=.3,'#2f9e44');}
+  else{const x=430,y=50,w=480,h=420,X2=e=>x+e/45*w,Y2=b=>y+h-b/45*h;g.fillStyle=C.panel;g.strokeStyle=C.ink;g.lineWidth=2.4;g.beginPath();g.moveTo(x,y);g.lineTo(x,y+h);g.lineTo(x+w,y+h);g.stroke();for(let k=10;k<=40;k+=10){g.strokeStyle=C.line;g.lineWidth=1;g.beginPath();g.moveTo(x,Y2(k));g.lineTo(x+w,Y2(k));g.moveTo(X2(k),y);g.lineTo(X2(k),y+h);g.stroke();T(g,String(k),x-10,Y2(k),{size:15,align:'right',col:C.muted});T(g,String(k),X2(k),y+h+18,{size:15,align:'center',col:C.muted});}T(g,'體溫（℃）',x,y-20,{size:18});T(g,'環境溫度（℃）',x+w,y+h+44,{size:18,align:'right'});
+    M.pt.forEach(p=>{g.fillStyle='rgba(232,89,12,.5)';g.beginPath();g.arc(X2(p[0]),Y2(p[1]),5,0,TAU);g.fill();g.fillStyle='rgba(47,158,68,.5)';g.beginPath();g.arc(X2(p[0]),Y2(p[0]),5,0,TAU);g.fill();});
+    g.fillStyle='#e8590c';g.beginPath();g.arc(X2(M.liz),Y2(38+(M.e-20)*.012),11,0,TAU);g.fill();g.fillStyle='#2f9e44';g.beginPath();g.arc(X2(M.liz),Y2(M.liz),11,0,TAU);g.fill();
+    emo(g,'🦊',190,130,150);T(g,'狐狸（內溫動物）',190,232,{size:21,align:'center'});T(g,'體溫 '+(38+(M.e-20)*.012).toFixed(1)+' ℃',190,264,{size:23,align:'center',col:'#e8590c'});emo(g,'🦎',190,380,130);T(g,'蜥蜴（外溫動物）',190,470,{size:21,align:'center'});T(g,'體溫 '+M.liz.toFixed(1)+' ℃',190,502,{size:23,align:'center',col:'#2f9e44'});}
+  g.restore();};
+
+/* ============ 6 血糖 ============ */
+const G={g:88,f:0,i:.1,u:.1,a:0,l:.7,run:0,d:0,sp:9,play:true,h:[],mk:[],acc:0,n:0,ur:0};
+const gm=t=>{G.mk.push({i:G.h.length,t});G.play=true;gUI();kick();};
+$('gEat').onclick=()=>{G.f+=150;gm('🍚');};$('gRun').onclick=()=>{G.run=40;G.a=Math.max(G.a,.75);gm('🏃');};$('gScare').onclick=()=>{G.a=1.3;gm('🐕');};$('gPlay').onclick=()=>{G.play=!G.play;gUI();kick();};$('gReset').onclick=()=>{Object.assign(G,{g:G.d?150:88,f:0,i:.1,u:.1,a:0,l:.7,run:0,h:[],mk:[],ur:0});gUI();kick();};segOn($('gSp'),v=>{G.sp=+v;segSet($('gSp'),v);});segOn($('gD'),v=>{G.d=+v;Object.assign(G,{g:G.d?150:88,f:0,a:0,run:0,l:.7,h:[],mk:[]});gUI();kick();});
+let gk='';const gst=()=>G.a>.3?'a':G.d&&G.g>180?'u':G.i>.22&&!G.d?'i':G.u>.32?'g':G.d&&G.f>5?'d':'n';
+function gUI(){segSet($('gD'),G.d);$('gPlay').textContent=G.play?'⏸ 暫停':'▶ 繼續';$('gSay').innerHTML={a:'<b>腎上腺素</b>增加：肝糖快速分解成葡萄糖，血糖<b>上升</b>，讓肌肉有足夠的能量應付運動或緊急狀況。',u:'血糖太高，腎臟來不及收回，葡萄糖從<b>尿液</b>排出，也帶走很多水：吃多、喝多、尿多、體重減輕。',i:'飯後血糖上升 → <b>胰島素</b>增加 → 細胞多利用葡萄糖，多的變成<b>肝糖</b>存起來 → 血糖<b>下降</b>。',g:'好一陣子沒吃，血糖偏低 → <b>升糖素</b>增加 → <b>肝糖分解</b>成葡萄糖 → 血糖<b>回升</b>。同時會覺得餓。',d:'胰島素不足，血液裡的葡萄糖進不了細胞，血糖降不下來。',n:'血糖就是血液中的葡萄糖。按「吃飯」「運動」「被狗追」看激素怎麼調節。放著不吃也可以看。'}[gst()];}
+UI.sugar=()=>{gUI();kick();};
+TICK.sugar=dt=>{if(!G.play)return false;G.n+=dt;G.acc+=dt*G.sp;while(G.acc>.5){G.acc-=.5;const d=.5;const ab=G.f*.032*d;G.f-=ab;const it=G.d?.04:clamp((G.g-96)/42,0,1.8),ut=clamp((93-G.g)/20,0,1.4);G.i+=(it-G.i)*d*.11;G.u+=(ut-G.u)*d*.11;G.a*=Math.exp(-d/22);if(G.run>0){G.run-=d;G.a=Math.max(G.a,.6);}
+    const rel=(G.u*1.25+G.a*3.1)*d*clamp(G.l*4,0,1),up=G.i*2.6*d,use=(.36+(G.run>0?1.35:0))*d*(G.d?.75:1),lo=G.g>180?(G.g-180)*.02*d:0;G.g+=ab+rel-up-use-lo;G.g=Math.max(48,G.g);G.ur=lo/d;G.l=clamp(G.l+(up*.6-rel*.75)*.0065,.05,1);
+    G.sk=(G.sk||0)+1;if(G.sk%2===0){G.h.push(G.g);if(G.h.length>360){G.h.shift();G.mk.forEach(m=>m.i--);G.mk=G.mk.filter(m=>m.i>=0);}}}const k=gst();if(k!==gk){gk=k;gUI();}return true;};
+const hexa=(g,x,y,r,c)=>{g.beginPath();for(let i=0;i<6;i++)g.lineTo(x+r*Math.cos(i*TAU/6),y+r*Math.sin(i*TAU/6));g.closePath();g.fillStyle=c;g.fill();g.strokeStyle='rgba(0,0,0,.3)';g.lineWidth=1.2;g.stroke();};
+DRAW.sugar=()=>{const v=HUMAN.view($('cvG'),960,580,.6,235,650),g=v.g,s=gst();
+  graph(g,70,44,850,210,{min:40,max:260,n:360,band:[70,120],ticks:[70,120,180,240],yl:'血糖濃度（毫克／100 毫升）',xl:'時間 →',s:[{c:s==='a'?'#e8590c':s==='i'?'#1971c2':s==='g'?'#2f9e44':C.ink,d:G.h,w:5}],marks:G.mk});T(g,Math.round(G.g)+'',v.s<.48?800:920,24,{size:28,align:'right',col:G.g>125||G.g<70?C.red:C.green});
+  /* 血管 */
+  const y=350;g.fillStyle='#ffd6d6';g.strokeStyle='#c92a2a';g.lineWidth=4;g.beginPath();g.roundRect(250,y-46,400,92,46);g.fill();g.stroke();const n=Math.round(clamp(G.g/5.2,6,50));for(let i=0;i<n;i++){const f=(J(i,2)+G.n*.05)%1;hexa(g,278+f*344,y-32+J(i,3)*64,8,'#ffa94d');}T(g,'血液中的葡萄糖（血糖）',450,y-66,{size:18,align:'center',col:'#c92a2a'});
+  /* 肝臟與肝糖 */
+  g.save();g.translate(110,y);P(g,'M-86 -56 C-40 -80 60 -76 90 -40 C92 0 40 20 10 54 C-30 76 -86 60 -94 14 C-98 -20 -98 -40 -86 -56 Z','#b5654f','#6b2a1c',3);const m=Math.round(G.l*22);for(let i=0;i<m;i++)hexa(g,-66+(i%6)*21+(Math.floor(i/6)%2)*10,-40+Math.floor(i/6)*19,8.5,'#ffd8a8');g.restore();T(g,'肝糖（存款）',110,y+86,{size:18,align:'center'});
+  const st=(G.i>.22&&!G.d),br=(G.u>.32||G.a>.3);if(st){arw(g,246,y+14,204,y+14,'#1971c2',7);}if(br){arw(g,204,y-16,246,y-16,s==='a'?'#e8590c':'#2f9e44',7);}
+  /* 細胞 */
+  g.save();g.translate(800,y);P(g,'M-80 -40 C-60 -74 50 -76 82 -40 C104 -6 92 52 44 60 C0 74 -70 66 -88 26 C-94 0 -92 -20 -80 -40 Z',C.dark?'#24435a':'#d0ebff','#4a90c2',3);P(g,'M18 -8 C30 -26 58 -22 60 -4 C60 14 34 22 22 12 C14 6 12 0 18 -8 Z','#9775fa','#5f3dc4',2);const cn=G.d?2:Math.round(3+G.i*7+(G.run>0?6:0));for(let i=0;i<cn;i++)hexa(g,-58+(i%4)*20,-24+Math.floor(i/4)*20,8,'#ffa94d');g.restore();T(g,G.d?'細胞（用不到葡萄糖）':'細胞（用來產生能量）',800,y+86,{size:18,align:'center'});const cw=G.d?2:clamp(3+G.i*7+(G.run>0?4:0),3,12);arw(g,658,y,702,y,G.d?C.muted:'#1971c2',cw);
+  /* 激素 */
+  [['胰島素',G.d?.04:G.i/1.3,'#1971c2','胰島'],['升糖素',G.u,'#2f9e44','胰島'],['腎上腺素',G.a/1.3,'#e8590c','腎上腺']].forEach(([nm,q,c,o],i)=>{const x=120+i*280;T(g,nm,x,490,{size:20,col:c});if(v.s>.48)T(g,'（'+o+'）',x+220,490,{size:15,align:'right',col:C.muted});g.fillStyle=C.line;g.beginPath();g.roundRect(x,508,220,24,12);g.fill();g.fillStyle=c;g.beginPath();g.roundRect(x,508,220*clamp(q,.05,1),24,12);g.fill();});
+  if(G.ur>.05){T(g,'💧 尿液裡有葡萄糖',450,y+76,{size:20,align:'center',col:'#fff',bg:'#c92a2a',bga:1});}
+  g.restore();};
+B.start();
+
+</script>
+</body>
+</html>
