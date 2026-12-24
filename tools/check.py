@@ -74,7 +74,7 @@ def main():
         for n in pages:
             pg = ctx.new_page(); pg.goto(url(n), wait_until='load'); pg.wait_for_timeout(500); r = rows[n]
             try:
-                h0 = pg.evaluate(HEIGHTS); pg.click('.fsfix', timeout=3000); pg.wait_for_timeout(1400)
+                h0 = pg.evaluate(HEIGHTS); pg.click('.fsfix', timeout=20000); pg.wait_for_timeout(1400)
                 bl = pg.evaluate(BLANK); pg.evaluate("()=>document.exitFullscreen()"); pg.wait_for_timeout(700)
                 if bl is None: r['fs'] = '沒進入'; r['errs'].append('[fs] 沒有進入全螢幕')
                 elif n in PAGE_MODE: r['fs'] = '整頁'

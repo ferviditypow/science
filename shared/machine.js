@@ -20,6 +20,7 @@ export function mountMachine(sec,O){const P=O.prefix,id=s=>P+s,motor=O.role==='m
       <span class="tlabel">程度</span>
       <span class="seg" id="${id('Lv')}"><button data-v="jh" aria-pressed="true">國3</button><button data-v="sh" aria-pressed="false">高1（加公式與數值）</button></span>
       ${O.other?`<a class="btn" href="${O.other.href}">${O.other.label}</a>`:''}
+      <a class="btn" href="../motor/#${motor?'dcm':'dcg'}-1">新版精細模型（可用手轉）→</a>
     </div>
     <div class="toolbar">
       <button class="btn primary" id="${id('Run')}">▶ ${motor?'通電轉動':'開始搖'}</button>
