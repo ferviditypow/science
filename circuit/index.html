@@ -153,7 +153,7 @@ kbd{font-family:var(--f-mono);font-size:.72rem;border:1px solid var(--line);bord
   <section class="bench" id="b-flow">
     <div class="panel">
       <div class="toolbar"><span class="tlabel">電池</span><span class="seg" id="flN"><button data-v="1">1 個</button><button data-v="2">2 個</button><button data-v="3">3 個</button><button data-v="4">4 個</button><button data-v="6">6 個（9 V）</button></span>
-        <span class="tlabel">顯示</span><span class="seg" id="flMode"><button data-v="e">電子流</button><button data-v="c">電流方向</button></span></div>
+        <span class="tlabel">顯示</span><span class="seg" id="flMode"><button data-v="off">不顯示</button><button data-v="c">電流方向</button><button data-v="e">電子流</button></span></div>
       <div class="toolbar"><span class="tlabel">夾子之間</span><span class="seg" id="flMat"><button data-v="cu">銅線</button><button data-v="fe">鐵釘</button><button data-v="al">鋁箔</button><button data-v="pen">鉛筆芯</button><button data-v="salt">鹽水</button><button data-v="water">純水</button><button data-v="eraser">橡皮擦</button><button data-v="plastic">塑膠尺</button><button data-v="glass">玻璃棒</button><button data-v="wood">木筷</button><button data-v="air">什麼都不夾</button></span></div>
       <div class="toolbar"><label class="tog"><input type="checkbox" id="flSw">開關接通</label><label class="tog"><input type="checkbox" id="flJL">導線跨接燈泡</label><label class="tog"><input type="checkbox" id="flJB">導線直接接電池兩端</label>
         <label class="tog"><input type="checkbox" id="flV">用顏色顯示電位高低</label><label class="tog"><input type="checkbox" id="flEn">顯示每個電荷帶的能量</label></div>
@@ -193,7 +193,7 @@ kbd{font-family:var(--f-mono);font-size:.72rem;border:1px solid var(--line);bord
   <section class="bench" id="b-meter" hidden>
     <div class="panel">
       <div class="toolbar"><span class="tlabel">電表</span><span class="seg" id="mtMode"><button data-v="amm">安培計</button><button data-v="vm">伏特計</button></span>
-        <span class="tlabel">電池</span><span class="seg" id="mtN"><button data-v="1">1 個</button><button data-v="2">2 個</button><button data-v="3">3 個</button><button data-v="4">4 個</button></span><label class="tog"><input type="checkbox" id="mtSw">開關接通</label></div>
+        <span class="tlabel">電池</span><span class="seg" id="mtN"><button data-v="1">1 個</button><button data-v="2">2 個</button><button data-v="3">3 個</button><button data-v="4">4 個</button></span><label class="tog"><input type="checkbox" id="mtSw">開關接通</label><span class="tlabel">顯示</span><span class="seg" id="mtFlow"><button data-v="off">不顯示</button><button data-v="c">電流方向</button><button data-v="e">電子流</button></span></div>
       <div class="toolbar"><span class="tlabel">接法</span><span class="seg" id="mtConn"></span></div>
       <div class="toolbar"><span class="tlabel">＋端子</span><span class="seg" id="mtTerm"></span><button class="btn primary" id="mtPrac">🎯 讀刻度練習</button><button class="btn" id="mtAns">看答案</button><button class="btn" id="mtExit">結束練習</button></div>
       <div class="duo"><div><div class="cbox"><canvas id="cvMc" aria-label="電表接線電路"></canvas></div></div><div><div class="cbox"><canvas id="cvMd" aria-label="電表刻度"></canvas></div></div></div>
@@ -214,7 +214,7 @@ kbd{font-family:var(--f-mono);font-size:.72rem;border:1px solid var(--line);bord
       <div class="toolbar"><span class="tlabel">電池</span><span class="seg" id="ohN"><button data-v="1">1 個</button><button data-v="2">2 個</button><button data-v="3">3 個</button><button data-v="4">4 個</button></span>
         <button class="btn primary" id="ohRec">＋ 記錄這一點</button><button class="btn" id="ohAll">1～4 個電池都量</button><button class="btn" id="ohClr">清除圖表</button></div>
       <div class="toolbar"><span class="tlabel">圖</span><span class="seg" id="ohAx"><button data-v="VI">V–I 圖（縱軸電壓）</button><button data-v="IV">I–V 圖（縱軸電流）</button></span>
-        <span class="tlabel">電表</span><span class="seg" id="ohMt"><button data-v="ideal">理想電表</button><button data-v="out">安培計外接</button><button data-v="in">安培計內接</button></span></div>
+        <span class="tlabel">電表</span><span class="seg" id="ohMt"><button data-v="ideal">理想電表</button><button data-v="out">安培計外接</button><button data-v="in">安培計內接</button></span><span class="tlabel">顯示</span><span class="seg" id="ohFlow"><button data-v="off">不顯示</button><button data-v="c">電流方向</button><button data-v="e">電子流</button></span></div>
       <div class="duo"><div><div class="cbox"><canvas id="cvOg" aria-label="V–I 圖"></canvas></div></div><div><div class="cbox"><canvas id="cvOc" aria-label="測量電路"></canvas></div>
         <div style="padding:0 12px 10px"><p class="gcap" id="ohTabT"></p><table class="otab" id="ohTab"></table></div></div></div>
     </div>
@@ -475,7 +475,7 @@ function drawHandle(g,p,col,lab){g.fillStyle=col;g.beginPath();g.arc(p[0],p[1],9
 const MATS={cu:{n:'銅線',R:1e-3,cls:'metal',col:'#c8794a'},fe:{n:'鐵釘',R:5e-3,cls:'metal',col:'#8a9099'},al:{n:'鋁箔',R:2e-3,cls:'metal',col:'#cfd5db'},
   pen:{n:'鉛筆芯',R:3,cls:'graphite',col:'#4a4a4a'},salt:{n:'鹽水',R:40,cls:'ion',col:'#9cc9e8'},water:{n:'純水',R:2e5,cls:'water',col:'#d5ecf7'},
   eraser:{n:'橡皮擦',cls:'ins',col:'#f2c4cf'},plastic:{n:'塑膠尺',cls:'ins',col:'#7fb4d8'},glass:{n:'玻璃棒',cls:'ins',col:'#d9eef0'},wood:{n:'木筷',cls:'ins',col:'#d7b98a'},air:{n:'什麼都不夾',cls:'air'}};
-const FL={n:1,mat:'cu',sw:true,jL:false,jB:false,mode:'e',showV:false,energy:false,zoom:'mat',Q:0,tm:0,c:null,parts:[]};let WF=600,HF=340,WZ=400,HZ=300;
+const FL={n:1,mat:'cu',sw:true,jL:false,jB:false,mode:'off',showV:false,energy:false,zoom:'mat',Q:0,tm:0,c:null,parts:[]};let WF=600,HF=340,WZ=400,HZ=300;
 const sup=n=>String(n).replace(/-/g,'⁻').replace(/\d/g,d=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[d]);
 const sci=(x,dp=2)=>{if(x===0)return '0';const e=Math.floor(Math.log10(Math.abs(x))),m=x/10**e;return Math.abs(e)<3?nf(x,dp):nf(m,dp)+'×10'+sup(e);};
 function flBuild(){const M=MATS[FL.mat];const c=mkC({A:[0,0],B:[1.5,0],C:[3,0],D:[3,2],E:[1.5,2],F:[0,2]},[
@@ -493,7 +493,7 @@ function flUI(){segSet($('flN'),FL.n);segSet($('flMat'),FL.mat);segSet($('flMode
     '電壓：電池讓每 1 庫侖電荷得到的能量。1.5 V 的電池給每庫侖 1.5 焦耳；電荷通過燈泡時把能量轉成光和熱。勾「顯示每個電荷帶的能量」看黃色的「貨物」。']);}
 segOn($('flN'),v=>{FL.n=+v;hideStory();flBuild();flUI();kick();});
 segOn($('flMat'),v=>{FL.mat=v;hideStory();flBuild();flUI();kick();});
-segOn($('flMode'),v=>{FL.mode=v;if(v==='e')FL.energy=false;flUI();kick();});
+segOn($('flMode'),v=>{FL.mode=v;if(v!=='c')FL.energy=false;flUI();kick();});
 segOn($('flZoom'),v=>{FL.zoom=v;flParts();flUI();kick();});
 [['flSw','sw'],['flJL','jL'],['flJB','jB']].forEach(([id,k])=>$(id).addEventListener('change',()=>{FL[k]=$(id).checked;flBuild();kick();}));
 $('flV').addEventListener('change',()=>{FL.showV=$('flV').checked;kick();});
@@ -501,10 +501,10 @@ $('flEn').addEventListener('change',()=>{FL.energy=$('flEn').checked;if(FL.energ
 circPointer($('cvFl'),()=>FL.c,()=>[],e=>{if(!e)return;if(e.t==='sw'){FL.sw=!FL.sw;}else if(e.t==='jump'){if(e.a==='B')FL.jL=!FL.jL;else FL.jB=!FL.jB;}else if(e.t==='mat'){FL.zoom='mat';flParts();}else if(e.t==='wire'){FL.zoom='wire';flParts();}else return;flBuild();flUI();},()=>kick());
 function flState(){const c=FL.c,bat=c.E[0],I=Math.abs(bat.I),Vt=Math.abs(c.V.A-c.V.F);const Rext=I>1e-9?Vt/I:1e12;
   return {c,I,Rext,short:I>1e-6&&Rext<.05,open:I<1e-7,lamp:c.E[2],amm:c.E[4],mat:c.E[3]};}
-function drawFlow(g,W,H){g.fillStyle=C.panel;g.fillRect(0,0,W,H);const c=FL.c;lay(c,W,H,52,190);drawCirc(g,c,{mode:FL.mode,showV:FL.showV,energy:FL.energy});
+function drawFlow(g,W,H){g.fillStyle=C.panel;g.fillRect(0,0,W,H);const c=FL.c;lay(c,W,H,80,190);drawCirc(g,c,{mode:FL.mode,noDots:FL.mode==='off',showV:FL.showV,energy:FL.energy});
   const S=flState();if(S.short)text(g,'短路！電流非常大',W/2,H-10,{size:14,bold:true,col:CC.pos,align:'center',bg:C.panel});
   else if(S.open)text(g,'斷路：沒有電流',W/2,H-10,{size:14,bold:true,col:C.muted,align:'center',bg:C.panel});
-  text(g,FL.mode==='e'?'藍點：電子（帶負電）':'紅色箭頭：電流方向',10,18,{size:12,col:FL.mode==='e'?CC.neg:CC.pos,bold:true});}
+  if(FL.mode!=='off')text(g,FL.mode==='e'?'藍點：電子（帶負電）':'紅色箭頭：電流方向',10,18,{size:12,col:FL.mode==='e'?CC.neg:CC.pos,bold:true});}
 function drawZoom(g,W,H,dt){g.fillStyle=C.panel;g.fillRect(0,0,W,H);const S=flState(),M=MATS[FL.mat];const z=FL.zcls;
   const e=FL.zoom==='wire'?FL.c.E[5]:S.mat;const I=e.off?0:e.I;const x0=12,y0=38,w=W-24,h=H-84;
   g.fillStyle=z==='ion'||z==='water'?(CC.dark?'#1d3a4f':'#e3f2fb'):z==='ins'?(CC.dark?'#3a3340':'#f6eef2'):z==='air'?C.panel:(CC.dark?'#3a3128':'#f5ead9');g.strokeStyle=C.line;g.lineWidth=1;g.fillRect(x0,y0,w,h);g.strokeRect(x0,y0,w,h);
@@ -531,7 +531,7 @@ function flResults(){const S=flState(),M=MATS[FL.mat],b=bright(S.lamp,.6);let bi
   else if(S.open)big=!FL.sw?'斷路：開關打開，電路沒有接通':M.cls==='ins'||M.cls==='air'?`斷路：${M.n==='什麼都不夾'?'夾子之間沒有東西':M.n+'是絕緣體'}，沒有電流`:'斷路';
   else if(b<.03)big=`通路，但電流很小（${fI(S.amm.I)}），燈泡幾乎不亮`;else big=`通路：燈泡發亮，電流 ${fI(S.amm.I)}`;
   const I=Math.abs(S.amm.I);f=`安培計讀數 I ＝ ${fI(I)}`+(I>1e-6?`<br>每秒通過 ${sci(I)} 庫侖 ≈ ${sci(I*6.25e18)} 個電子<br>計時 ${nf(FL.tm,1)} 秒：Q ＝ I × t ≈ ${sci(FL.Q)} 庫侖`:'');
-  ck.push(['info',FL.mode==='e'?'藍點是電子：從電池負極出發，經外電路流回正極。':'電流方向：從電池正極經外電路流回負極（和電子流相反）。']);
+  if(FL.mode!=='off')ck.push(['info',FL.mode==='e'?'藍點是電子：從電池負極出發，經外電路流回正極。':'電流方向：從電池正極經外電路流回負極（和電子流相反）。']);
   ck.push({metal:['ok',M.n+'是金屬，有自由電子 → 導體。'],graphite:['ok','鉛筆芯（石墨）不是金屬，但也能導電。'],ion:['ok','鹽水（電解質水溶液）靠正、負離子移動導電；電流小，燈泡可能不亮，但安培計有讀數。'],water:['no','純水的離子極少，幾乎不導電。'],ins:['no',M.n+'是絕緣體：沒有可以自由移動的電荷。'],air:['no','夾子之間是空氣：斷路。']}[M.cls]);
   if(S.short)ck.push(['no','短路時電阻極小、電流很大，導線與電池發熱，可能造成危險。']);
   if(FL.jL&&!FL.jB&&!S.open&&!S.short)ck.push(['info','燈泡被導線跨接：電流走電阻較小的導線，燈泡不亮。']);
@@ -761,14 +761,29 @@ function pasteClip(){const cl=SP.clip;if(!cl||!cl.E.length)return;pushHist();
   cleanup();edSolve();if(cl.E.length>1)edFit();edPanel();kick();}
 function edFit(){const ns=Object.values(SP.N);if(!ns.length){SP.z=54;SP.ox=WS/2;SP.oy=HS/2;return;}const c=Math.cos(SP.rot||0),sn=Math.sin(SP.rot||0);let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
   ns.forEach(n=>{const X=n.x*c-n.y*sn,Y=n.x*sn+n.y*c;x0=Math.min(x0,X);x1=Math.max(x1,X);y0=Math.min(y0,Y);y1=Math.max(y1,Y);});
-  SP.z=clamp(Math.min((WS-150)/Math.max(2,x1-x0),(HS-130)/Math.max(2,y1-y0)),22,document.fullscreenElement?120:66);SP.ox=WS/2-SP.z*(x0+x1)/2;SP.oy=HS/2-SP.z*(y0+y1)/2+6;}
+  SP.z=clamp(Math.min((WS-150)/Math.max(2,x1-x0),(HS-(SP.lf>1.4?190:150))/Math.max(1.2,y1-y0)),22,document.fullscreenElement?120:66);SP.ox=WS/2-SP.z*(x0+x1)/2;SP.oy=HS/2-SP.z*(y0+y1)/2+6;}
 function zoomAt(f,x,y){const [wx,wy]=wxy(x,y);SP.z=clamp(SP.z*f,16,110);setAnchor(wx,wy,x,y);kick();}
 function rotView(d,x=WS/2,y=HS/2){const [wx,wy]=wxy(x,y);SP.rot=(SP.rot||0)+d;SP.rot=Math.atan2(Math.sin(SP.rot),Math.cos(SP.rot));setAnchor(wx,wy,x,y);kick();}
 // ---------- 指標操作 ----------
 const cvS=$('cvSp');cvS.tabIndex=0;cvS.style.touchAction='none';let drg=null,hov=null;
 const posS=ev=>{const r=cvS.getBoundingClientRect();return[ev.clientX-r.left,ev.clientY-r.top];};
 const probeH=()=>SP.vm?[{k:'vp',col:CC.pos,lab:'+',off:[9,-9]},{k:'vn',col:CC.dark?'#9aa3ad':'#333',lab:'−',off:[-9,9]}]:[];
-const probePos=h=>h.drag||(SP[h.k]&&SP.N[SP[h.k]]?[scr(SP[h.k])[0]+h.off[0],scr(SP[h.k])[1]+h.off[1]]:null);
+const probePos=h=>{if(h.drag)return h.drag;if(!SP[h.k]||!SP.N[SP[h.k]])return null;const p=scr(SP[h.k]),o=(SP._po&&SP._po[h.k])||[0,-20];return[p[0]+o[0],p[1]+o[1]];};
+/* 伏特計的位置：和要量的兩點平行，放在旁邊的空白處，引線走直角（課本的並聯畫法） */
+function vmPlace(c,A,B,W,H){const hor=Math.abs(B[0]-A[0])>=Math.abs(B[1]-A[1]),mid=[(A[0]+B[0])/2,(A[1]+B[1])/2],segs=[],obs=[];
+  SP.E.forEach(e=>{const a=c.P[e.a],b=c.P[e.b];if(!a||!b)return;segs.push([a,b]);if(e.t!=='wire'){if(e.lbox)obs.push(e.lbox);const m=e.M||[(a[0]+b[0])/2,(a[1]+b[1])/2],r=(c.s||14)+6;obs.push([m[0]-r,m[1]-r,m[0]+r,m[1]+r]);}});
+  const cr=(p,q,a,b)=>{const o=(u,v,w)=>(v[0]-u[0])*(w[1]-u[1])-(v[1]-u[1])*(w[0]-u[0]);const d1=o(p,q,a),d2=o(p,q,b),d3=o(a,b,p),d4=o(a,b,q);return d1*d2<-1&&d3*d4<-1;};
+  const ds=(p,[a,b])=>{const dx=b[0]-a[0],dy=b[1]-a[1],t=clamp(((p[0]-a[0])*dx+(p[1]-a[1])*dy)/(dx*dx+dy*dy||1),0,1);return Math.hypot(p[0]-a[0]-t*dx,p[1]-a[1]-t*dy);};
+  /* 引線會和原本的導線疊在一起時，往內縮、改成斜斜拉出來 */
+  const over=(p,q)=>segs.some(([a,b])=>[.25,.6,.95].filter(t=>ds([lerp(p[0],q[0],t),lerp(p[1],q[1],t)],[a,b])<5).length>1);
+  let best=null;for(const sd of[-1,1])for(let d=46;d<=260;d+=8){const base=hor?(sd<0?Math.min(A[1],B[1]):Math.max(A[1],B[1])):(sd<0?Math.min(A[0],B[0]):Math.max(A[0],B[0])),lv=base+sd*d;
+    const m=hor?[mid[0],lv]:[lv,mid[1]],ca=hor?[A[0],lv]:[lv,A[1]],cb=hor?[B[0],lv]:[lv,B[1]],kx=hor?0:1,gap=B[kx]-A[kx],ins=Math.sign(gap)*Math.min(30,Math.abs(gap)*.2);let tilt=0;if(over(A,ca)){ca[kx]+=ins;tilt+=12;}if(over(B,cb)){cb[kx]-=ins;tilt+=12;}if(m[0]<30||m[0]>W-30||m[1]<44||m[1]>H-26)continue;
+    let sc=d*.5+tilt;for(const sg of segs){for(const [p,q] of[[A,ca],[ca,cb],[cb,B]])if(cr(p,q,sg[0],sg[1]))sc+=140;const q=ds(m,sg);if(q<34)sc+=(34-q)*8;
+      for(const p of[ca,cb])if(ds(p,sg)<12)sc+=70;if(Math.abs((sg[1][hor?1:0]+sg[0][hor?1:0])/2-lv)<14&&Math.abs(sg[1][hor?1:0]-sg[0][hor?1:0])<6){const k=hor?0:1,l0=Math.min(A[k],B[k]),l1=Math.max(A[k],B[k]);if(Math.min(sg[0][k],sg[1][k])<l1&&Math.max(sg[0][k],sg[1][k])>l0)sc+=200;}}
+    for(const o of obs){const rx=[m[0]-34,m[1]-40,m[0]+34,m[1]+20];if(rx[0]<o[2]&&rx[2]>o[0]&&rx[1]<o[3]&&rx[3]>o[1])sc+=90;
+      const x0=Math.min(ca[0],cb[0]),x1=Math.max(ca[0],cb[0]),y0=Math.min(ca[1],cb[1]),y1=Math.max(ca[1],cb[1]);if(x0-3<o[2]&&x1+3>o[0]&&y0-3<o[3]&&y1+3>o[1])sc+=60;}
+    if(!best||sc<best.sc)best={sc,hor,m,ca,cb};}
+  return best||{hor,m:[mid[0],Math.max(40,mid[1]-60)],ca:hor?[A[0],Math.max(40,mid[1]-60)]:A,cb:hor?[B[0],Math.max(40,mid[1]-60)]:B};}
 function endHandles(e){if(!e||!SP.N[e.a]||!SP.N[e.b])return[];const P=scr(e.a),Q=scr(e.b),L=Math.hypot(Q[0]-P[0],Q[1]-P[1])||1,ux=(Q[0]-P[0])/L,uy=(Q[1]-P[1])/L,d=Math.min(18,L*.25);
   return[{end:'a',x:P[0]+ux*d,y:P[1]+uy*d},{end:'b',x:Q[0]-ux*d,y:Q[1]-uy*d}];}
 function rotBtn(e){if(!e||!e.M||!SP.N[e.a]||!SP.N[e.b]||e.t==='wire')return null;const P=scr(e.a),Q=scr(e.b),L=Math.hypot(Q[0]-P[0],Q[1]-P[1])||1;let nx=-(Q[1]-P[1])/L,ny=(Q[0]-P[0])/L;if(ny>0||(Math.abs(ny)<.01&&nx<0)){nx=-nx;ny=-ny;}
@@ -954,28 +969,18 @@ function drawSp(g,W,H){g.fillStyle=C.panel;g.fillRect(0,0,W,H);const c=SP.c,z=SP
     if(SP.selN&&c.P[SP.selN]){const p=c.P[SP.selN];g.strokeStyle=C.accent;g.lineWidth=2;g.setLineDash([3,3]);g.beginPath();g.arc(p[0],p[1],10,0,TAU);g.stroke();g.setLineDash([]);}
     {const rb=rotBtn(selEl());if(rb){g.fillStyle=C.panel;g.strokeStyle=C.accent;g.lineWidth=2;g.beginPath();g.arc(rb[0],rb[1],11,0,TAU);g.fill();g.stroke();text(g,'↻',rb[0],rb[1]+1,{size:15,bold:true,col:C.accent,align:'center',base:'middle'});}}
     endHandles(selEl()).forEach(h=>{g.fillStyle=C.accent;g.beginPath();g.arc(h.x,h.y,5.5,0,TAU);g.fill();g.strokeStyle=C.panel;g.lineWidth=1.5;g.stroke();});
-    if(SP.vm){const H2=probeH(),p=probePos(H2[0]),q=probePos(H2[1]);let bx=W-122,by=H-50;
-      /* 伏特計放在兩支探棒附近、不壓到電路的空白處，探棒線才會短 */
-      if(p&&q){const dragging=H2.some(h=>h.drag),key=[SP.vp,SP.vn,W,H,Math.round(p[0]),Math.round(p[1]),Math.round(q[0]),Math.round(q[1])].join();
-        if(dragging&&SP._vmb)[bx,by]=SP._vmb;else if(SP._vmk===key&&SP._vmb)[bx,by]=SP._vmb;else{
-          const segs=[],obs=[];SP.E.forEach(e=>{const a=c.P[e.a],b=c.P[e.b];if(!a||!b)return;segs.push([a,b]);if(e.t!=='wire'){const mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2,vt=Math.abs(b[1]-a[1])>Math.abs(b[0]-a[0]);
-            for(let d=-70;d<=70;d+=14)obs.push(vt?[mx+d,my]:[mx,my+d*.5]);}});
-          const dseg=(x,y,[a,b])=>{const dx=b[0]-a[0],dy=b[1]-a[1],L=dx*dx+dy*dy||1,t=clamp(((x-a[0])*dx+(y-a[1])*dy)/L,0,1);return Math.hypot(x-a[0]-t*dx,y-a[1]-t*dy);};
-          const clr=(x,y)=>{let m=1e9;for(const sg of segs)m=Math.min(m,dseg(x,y,sg));for(const k in c.P){const pp=c.P[k];m=Math.min(m,Math.hypot(x-pp[0],y-pp[1]));}for(const pp of obs)m=Math.min(m,Math.hypot(x-pp[0],y-pp[1])+6);return m;};
-          const mx=(p[0]+q[0])/2,my=(p[1]+q[1])/2;let best=null;
-          for(let gx=56;gx<=W-56;gx+=14)for(let gy=24;gy<=H-24;gy+=14){
-            let c0=1e9;for(const [ox,oy] of [[-56,-20],[0,-20],[56,-20],[-56,0],[0,0],[56,0],[-56,20],[0,20],[56,20]])c0=Math.min(c0,clr(gx+ox,gy+oy));
-            if(c0<14)continue;const d=Math.hypot(gx-mx,gy-my),sc=Math.min(c0,46)*2-d*.55;if(!best||sc>best[0])best=[sc,gx,gy];}
-          if(best){bx=best[1]-56;by=best[2]-20;}SP._vmb=[bx,by];SP._vmk=key;}}
-      g.fillStyle=C.panel;g.strokeStyle=C.ink;g.lineWidth=1.5;g.beginPath();g.roundRect(bx,by,112,40,8);g.fill();g.stroke();
-      const v=SP.vp&&SP.vn&&c.V?c.V[SP.vp]-c.V[SP.vn]:0;text(g,'V',bx+14,by+25,{size:16,bold:true});text(g,SP.hide?'？':(SP.vp===SP.vn||!SP.vp||!SP.vn?'—':fV(v)),bx+102,by+26,{size:15,bold:true,col:C.blue,align:'right'});
-      /* 正負端子放在靠近各自探棒的那一側 */
-      const cx0=bx+56,cy0=by+20,tp=(pp)=>{if(!pp)return[cx0,by];const dx=pp[0]-cx0,dy=pp[1]-cy0;return Math.abs(dy)*2.8>Math.abs(dx)?[cx0+clamp(dx*.5,-40,40),dy<0?by:by+40]:[dx<0?bx:bx+112,cy0+clamp(dy*.3,-12,12)];};
-      let tP=tp(p),tQ=tp(q);if(p&&q&&Math.hypot(tP[0]-tQ[0],tP[1]-tQ[1])<20){tP=[tP[0]-14,tP[1]];tQ=[tQ[0]+14,tQ[1]];}
-      [[p,CC.pos,tP],[q,CC.dark?'#9aa3ad':'#333',tQ]].forEach(([pp,col,t])=>{if(!pp)return;g.strokeStyle=col;g.lineWidth=1.8;g.beginPath();g.moveTo(t[0],t[1]);
-        const k=.35;g.bezierCurveTo(t[0]+(pp[0]-t[0])*k,t[1]+(pp[1]-t[1])*k*.2+(t[1]===by?-20:t[1]===by+40?20:0),pp[0]-(pp[0]-t[0])*k,pp[1]-(pp[1]-t[1])*k,pp[0],pp[1]);g.stroke();
-        g.fillStyle=col;g.beginPath();g.arc(t[0],t[1],3.2,0,TAU);g.fill();});
-      H2.forEach(h=>{const pp=probePos(h);if(pp)drawHandle(g,pp,h.col,h.lab);});}
+    if(SP.vm){const drH=drg&&drg.k==='probe'?drg.h:null,A=SP.vp&&c.P[SP.vp],B=SP.vn&&c.P[SP.vn],neg=CC.dark?'#9aa3ad':'#333';
+      if(A&&B){const same=SP.vp===SP.vn,key=[SP.vp,SP.vn,W,H,...A,...B].map(v=>typeof v==='number'?Math.round(v):v).join()+SP.E.length+SP.sN+SP.sR+SP.sV+SP.sI+SP.lf;
+        if(SP._vk!==key||!SP._vp){SP._vk=key;SP._vp=same?{m:[A[0],A[1]-60],ca:[A[0]-34,A[1]-60],cb:[A[0]+34,A[1]-60],hor:true}:vmPlace(c,A,B,W,H);}
+        const V=SP._vp,Rv=19,m=V.m;
+        const lead=(P0,cc,col,h)=>{const dg=drH&&drH.k===h?drH.drag:null,S0=dg||P0;let k=cc;if(dg)k=V.hor?[dg[0],m[1]]:[m[0],dg[1]];
+          const L=Math.hypot(k[0]-S0[0],k[1]-S0[1])||1;g.strokeStyle=col;g.lineWidth=2.4;g.lineJoin='round';g.beginPath();g.moveTo(...S0);g.lineTo(...k);g.lineTo(...m);g.stroke();
+          if(!dg){g.fillStyle=col;g.beginPath();g.arc(P0[0],P0[1],5,0,TAU);g.fill();const q=Math.min(24,L*.5);SP._po[h]=[(k[0]-S0[0])/L*q,(k[1]-S0[1])/L*q];}};
+        SP._po=SP._po||{};lead(A,V.ca,CC.pos,'vp');lead(B,V.cb,neg,'vn');
+        g.fillStyle=C.panel;g.strokeStyle=C.ink;g.lineWidth=2.2;g.beginPath();g.arc(m[0],m[1],Rv,0,TAU);g.fill();g.stroke();text(g,'V',m[0],m[1]+1,{size:19,bold:true,align:'center',base:'middle'});
+        const v=c.V?c.V[SP.vp]-c.V[SP.vn]:0,tx=SP.hide?'？':same?'—':fV(v);
+        if(V.hor)text(g,tx,m[0],m[1]-Rv-7,{size:17,bold:true,col:C.blue,align:'center',bg:C.panel});else{const rt=m[0]>(A[0]+B[0])/2;text(g,tx,m[0]+(rt?Rv+7:-Rv-7),m[1]+6,{size:17,bold:true,col:C.blue,align:rt?'left':'right',bg:C.panel});}}
+      probeH().forEach(h=>{const pp=drH&&drH.k===h.k&&drH.drag?drH.drag:probePos(h);if(pp)drawHandle(g,pp,h.col,h.lab);});}
     const S=spState();if(S.short&&!SP.hide)text(g,'短路！電流非常大',W/2,H-12,{size:14,bold:true,col:CC.pos,align:'center',bg:C.panel});}
   if(drg&&drg.k==='wire'&&drg.moved){const s0=nodeAt(drg.x,drg.y,11),s1=nodeAt(drg.cx,drg.cy,11);const sn=(x,y,n)=>n?SP.c.P[n]||scr(n):(()=>{const [a,b]=wxy(x,y);returnTW(snapV(a),snapV(b));})();
     const a=sn(drg.x,drg.y,s0),b=sn(drg.cx,drg.cy,s1);line(g,a[0],a[1],b[0],b[1],C.accent,2.6,[6,4]);}
@@ -1039,7 +1044,7 @@ function spBuild(){loadTpl(SP.tpl);}function spSolve(){edSolve();}
 const TERMS={amm:[{lab:'50 mA',fs:.05,maj:[0,10,20,30,40,50],k:1000,u:'mA',m:50},{lab:'500 mA',fs:.5,maj:[0,100,200,300,400,500],k:1000,u:'mA',m:50},{lab:'5 A',fs:5,maj:[0,1,2,3,4,5],k:1,u:'A',m:50}],
   vm:[{lab:'3 V',fs:3,maj:[0,1,2,3],k:1,u:'V',m:30},{lab:'15 V',fs:15,maj:[0,5,10,15],k:1,u:'V',m:30},{lab:'300 V',fs:300,maj:[0,100,200,300],k:1,u:'V',m:30}]};
 const CONN={amm:{ok:'串聯在電路中（正確）',rev:'串聯但＋、−端接反',par:'並聯在燈泡兩端（錯誤）',bat:'直接接在電池兩端（錯誤）'},vm:{ok:'並聯在燈泡兩端（正確）',bat:'並聯在電池兩端',rev:'並聯但＋、−端接反',ser:'串聯在電路中（錯誤）'}};
-const MT={mode:'amm',conn:'ok',ta:2,tv:1,n:2,sw:true,prac:null,needle:0,c:null};let WM=500,HM=320,WD=400,HD=300;
+const MT={flow:'off',mode:'amm',conn:'ok',ta:2,tv:1,n:2,sw:true,prac:null,needle:0,c:null};let WM=500,HM=320,WD=400,HD=300;
 const mtT=()=>TERMS[MT.mode][MT.mode==='amm'?MT.ta:MT.tv];
 function mtBuild(){const N={A:[0,0],B:[2,0],C:[4,0],D:[4,2],E:[0,2]};const t=MT.mode,k=MT.conn,lab=t==='amm'?'A':'V';
   const E=[['bat','E','A',{n:MT.n,E:1.5*MT.n,lab:nf(1.5*MT.n,1)+' V',lp:'l'}],['sw','A','B',{on:MT.sw,lab:'S'}],['bulb','B','C',{lab:'L',R:5}],['wire','D','E']];
@@ -1051,6 +1056,7 @@ function mtBuild(){const N={A:[0,0],B:[2,0],C:[4,0],D:[4,2],E:[0,2]};const t=MT.
   const m=MT.c.E.find(e=>e.meter);m.burnt=t==='amm'&&Math.abs(m.I)>20;}
 const mtMeter=()=>MT.c.E.find(e=>e.meter);
 const mtVal=()=>{const m=mtMeter();return MT.mode==='amm'?m.I:m.dV;};
+segOn($('mtFlow'),v=>{MT.flow=v;segSet($('mtFlow'),v);kick();});segOn($('ohFlow'),v=>{OH.flow=v;segSet($('ohFlow'),v);kick();});segSet($('mtFlow'),'off');segSet($('ohFlow'),'off');
 function mtUI(){segSet($('mtMode'),MT.mode);segSet($('mtN'),MT.n);$('mtSw').checked=MT.sw;
   $('mtConn').innerHTML=Object.entries(CONN[MT.mode]).map(([k,v])=>`<button data-v="${k}">${v}</button>`).join('');segSet($('mtConn'),MT.conn);
   $('mtTerm').innerHTML=TERMS[MT.mode].map((t,i)=>`<button data-v="${i}">＋${t.lab}</button>`).join('');segSet($('mtTerm'),MT.mode==='amm'?MT.ta:MT.tv);
@@ -1099,8 +1105,8 @@ function mtResults(){const T=mtT(),m=mtMeter(),v=mtVal(),f=v/T.fs;let big,F,ck=[
   $('mtBig').textContent=big;$('mtF').innerHTML=F;checks($('mtC'),ck);}
 SIZE.meter=()=>{({W:WM,H:HM}=fit($('cvMc'),.66,260,380));({W:WD,H:HD}=fit($('cvMd'),.72,250,340));};
 UI.meter=()=>{if(!MT.c)mtBuild();mtUI();};
-let mtAcc=1;TICK.meter=dt=>{tickDots(MT.c,dt,{mode:'c'});const T=mtT();const tg=MT.prac?MT.prac.v/T.fs:mtVal()/T.fs;MT.needle+=(clamp(tg,-.07,1.07)-MT.needle)*Math.min(1,dt*7);mtAcc+=dt;return true;};
-DRAW.meter=()=>{const g=$('cvMc').getContext('2d');g.fillStyle=C.panel;g.fillRect(0,0,WM,HM);lay(MT.c,WM,HM,46,150);drawCirc(g,MT.c,{mode:'c',showR:false});
+let mtAcc=1;TICK.meter=dt=>{tickDots(MT.c,dt,{mode:MT.flow});const T=mtT();const tg=MT.prac?MT.prac.v/T.fs:mtVal()/T.fs;MT.needle+=(clamp(tg,-.07,1.07)-MT.needle)*Math.min(1,dt*7);mtAcc+=dt;return true;};
+DRAW.meter=()=>{const g=$('cvMc').getContext('2d');g.fillStyle=C.panel;g.fillRect(0,0,WM,HM);lay(MT.c,WM,HM,46,150);drawCirc(g,MT.c,{mode:MT.flow,noDots:MT.flow==='off',showR:false});
   drawDial($('cvMd').getContext('2d'),WD,HD);if(mtAcc>.2){mtAcc=0;mtResults();}};
 
 // =====================================================================
@@ -1108,7 +1114,7 @@ DRAW.meter=()=>{const g=$('cvMc').getContext('2d');g.fillStyle=C.panel;g.fillRec
 // =====================================================================
 const SMP={A:{n:'電阻線 A',R:2},B:{n:'電阻線 B',R:1},S:{n:'A、B 串聯',R:3},P:{n:'A、B 並聯',R:2/3},pen:{n:'鉛筆芯',R:2.5},ni:{n:'鎳鉻絲',R:5},bulb:{n:'燈泡（燈絲）',non:true},cus:{n:'自訂導線'}};
 const RHO={cu:{n:'銅',r:.017},w:{n:'鎢',r:.055},fe:{n:'鐵',r:.1},ni:{n:'鎳鉻合金',r:1.1}};
-const OH={smp:'A',n:2,ax:'VI',mt:'ideal',mat:'ni',L:1,A:.5,data:{},order:[],c:null};let WO=360,HO=260,WG=520,HG=360;
+const OH={flow:'off',smp:'A',n:2,ax:'VI',mt:'ideal',mat:'ni',L:1,A:.5,data:{},order:[],c:null};let WO=360,HO=260,WG=520,HG=360;
 const PAL=['#d2452f','#1f77b4','#2a9d5c','#9a4fc4','#e08a1e','#00838f','#c2185b','#6d6d6d'];
 const ohR=()=>OH.smp==='cus'?RHO[OH.mat].r*OH.L/OH.A:SMP[OH.smp].R;
 const ohKey=()=>(OH.smp==='cus'?'cus:'+nf(ohR(),3):OH.smp)+(OH.mt==='ideal'?'':'*'+OH.mt);
@@ -1162,12 +1168,12 @@ function ohResults(){const r=ohRead(),Rm=r.V/r.I,Rt=r.R;let big=`V ＝ ${fV(r.V)
   $('ohBig').textContent=big;$('ohF').innerHTML=F.join('<br>')||'R ＝ V ／ I';checks($('ohC'),ck);}
 SIZE.ohm=()=>{({W:WO,H:HO}=fit($('cvOc'),.7,240,330));({W:WG,H:HG}=fit($('cvOg'),.7,280,420));};
 UI.ohm=()=>{if(!OH.c)ohBuild();ohUI();};
-let ohAcc=1;TICK.ohm=dt=>{tickDots(OH.c,dt,{mode:'c'});ohAcc+=dt;return true;};
-DRAW.ohm=()=>{const g=$('cvOc').getContext('2d');g.fillStyle=C.panel;g.fillRect(0,0,WO,HO);lay(OH.c,WO,HO,44,120);drawCirc(g,OH.c,{mode:'c',showR:false});drawGraph($('cvOg').getContext('2d'),WG,HG);if(ohAcc>.2){ohAcc=0;ohResults();}};
+let ohAcc=1;TICK.ohm=dt=>{tickDots(OH.c,dt,{mode:OH.flow});ohAcc+=dt;return true;};
+DRAW.ohm=()=>{const g=$('cvOc').getContext('2d');g.fillStyle=C.panel;g.fillRect(0,0,WO,HO);lay(OH.c,WO,HO,44,120);drawCirc(g,OH.c,{mode:OH.flow,noDots:OH.flow==='off',showR:false});drawGraph($('cvOg').getContext('2d'),WG,HG);if(ohAcc>.2){ohAcc=0;ohResults();}};
 
 // ================= 題目情境 =================
-const gFl=p=>{Object.assign(FL,{n:1,mat:'cu',sw:true,jL:false,jB:false,mode:'e',showV:false,energy:false,zoom:'mat'},p);flBuild();flUI();kick();};
-const gSp=(tpl,p={})=>{Object.assign(SP,{kind:'bulb',mode:'e',showV:false,showVI:true,vm:false,letters:false,hide:false,tool:'sel'});
+const gFl=p=>{Object.assign(FL,{n:1,mat:'cu',sw:true,jL:false,jB:false,mode:'off',showV:false,energy:false,zoom:'mat'},p);flBuild();flUI();kick();};
+const gSp=(tpl,p={})=>{Object.assign(SP,{kind:'bulb',mode:'off',showV:false,showVI:true,vm:false,letters:false,hide:false,tool:'sel'});
   ['kind','mode','showV','showVI','cells'].forEach(k=>{if(p[k]!==undefined)SP[k]=p[k];});if(tpl==='cells'&&!p.cells)SP.cells='s2';loadTpl(tpl);const pre=SP.kind==='bulb'?'L':'R';
   if(p.E!==undefined&&tpl!=='cells')SP.E.forEach(e=>{if(e.t==='bat')e.E=p.E;});
   if(p.R)for(const k in p.R){const e=Eget(SP,pre+k)||Eget(SP,k);if(e)e.R=p.R[k];}
@@ -1190,7 +1196,7 @@ const QS=[{g:'翰林講義 4-2 電流',items:[
   {n:'並聯時一個燈泡斷路',pg:'p.130',b:'sp',set:()=>gSp('par3',{off:['2']}),t:'並聯：其中一個斷路，其餘照常發亮',p:'每個燈泡各自和電池形成迴路；L2 取下後 L1、L3 的電壓、電流都不變。改成「三個串聯」取下一個比較。'}]},
  {g:'翰林講義 4-3 電壓',items:[
   {n:'電壓：每庫侖電荷得到的能量',pg:'p.133',b:'flow',set:()=>gFl({mode:'c',energy:true,showV:true}),t:'1.5 V 的電池：每 1 庫侖電荷得到 1.5 焦耳',p:'黃色圓的大小代表電荷帶的電能（電位）：經過電池變大，經過燈泡變小（轉成光和熱），經過導線幾乎不變。電荷本身沒有被用掉。'},
-  {n:'水流與電流的比較',pg:'p.133',b:'sp',set:()=>gSp('one',{showV:true,mode:'c'}),t:'電池像抽水機，電壓像水位差',p:'水從高水位流向低水位；電流從高電位流向低電位。抽水機把水送回高處 → 電池在內部把電荷送回高電位（正極）。顏色顯示電位：紅色高、藍色低。'},
+  {n:'水流與電流的比較',pg:'p.133',b:'sp',set:()=>gSp('one',{showV:true}),t:'電池像抽水機，電壓像水位差',p:'水從高水位流向低水位；電流從高電位流向低電位。抽水機把水送回高處 → 電池在內部把電荷送回高電位（正極）。顏色顯示電位：紅色高、藍色低。'},
   {n:'伏特計要並聯、量程端子',pg:'p.134',b:'meter',set:()=>gMt({mode:'vm',conn:'ok',tv:1}),t:'伏特計和待測物並聯；端子 3 V、15 V、300 V',p:'伏特計＋端接高電位、－端接低電位。不知道大小時先接 300 V，再改小量程。換成「串聯在電路中」看看會怎樣。'},
   {n:'燈泡串聯：V ＝ V1 ＋ V2',pg:'p.134～135',b:'sp',set:()=>gSp('ser2',{vm:['B','C']}),t:'串聯：各燈電壓相加 ＝ 電池電壓',p:'拖曳紅、黑探棒量 L1（B、C）和 L2（D、E）的電壓，相加等於電池電壓 3 V。相同燈泡各分 1.5 V。'},
   {n:'燈泡並聯：電壓都相等',pg:'p.135',b:'sp',set:()=>gSp('par2',{vm:['C','F']}),t:'並聯：每個燈泡的電壓都等於電池電壓',p:'量 L1（C、F）、L2（E、G）和電池（A、J），三個讀數相同。'},
@@ -1223,11 +1229,11 @@ const QS=[{g:'翰林講義 4-2 電流',items:[
   {n:'彈珠檯：串聯與並聯的電阻',pg:'12/28',b:'sp',set:()=>gSp('par2',{kind:'res',R:{1:1,2:1},E:3}),t:'並聯像多開一條通道，電阻變小、總電流變大',p:'甲、乙都是 1 Ω：串聯 2 Ω，並聯 0.5 Ω。換成「兩個串聯」比較總電流。'},
   {n:'短路實驗：裸露電線碰觸',pg:'12/28',b:'sp',set:()=>gSp('ser2',{jp:['B','C']}),t:'被導線跨接的燈泡熄滅，另一個變亮',p:'L1 兩端被導線接通，電壓變 0 不亮；總電阻變小，L2 分到全部 3 V，變亮。選取弧形的跨接導線後拖曳兩端的橘點，可以改接別的位置；點一下它可以拿開／接上。'}]},
  {g:'考古題（向上、大業 九年級）',items:[
-  {n:'燈泡發光時導線中的電子與原子核',pg:'大業 113-1-3 #32、114-1-3 #5、向上 114-1-3 #13',b:'flow',set:()=>gFl({zoom:'wire'}),t:'自由電子移動，原子核（質子）不移動',p:'放大導線：只有電子往正極方向漂移，原子核在原位置。電子沒有被燈泡用掉。'},
+  {n:'燈泡發光時導線中的電子與原子核',pg:'大業 113-1-3 #32、114-1-3 #5、向上 114-1-3 #13',b:'flow',set:()=>gFl({zoom:'wire',mode:'e'}),t:'自由電子移動，原子核（質子）不移動',p:'放大導線：只有電子往正極方向漂移，原子核在原位置。電子沒有被燈泡用掉。'},
   {n:'9 V 電池的意義',pg:'大業 113-2-1 #2、114-2-1 #10',b:'flow',set:()=>gFl({n:6,mode:'c',energy:true}),t:'每 1 庫侖電荷通過電池獲得 9 焦耳電能',p:'電壓 ＝ 能量 ÷ 電量（V ＝ W／Q）。'},
   {n:'9 庫侖獲得 27 焦耳',pg:'向上 113-2-1 #7',b:'flow',set:()=>gFl({n:2,mode:'c',energy:true}),t:'V ＝ 27 ÷ 9 ＝ 3 V',p:'畫面是 2 個 1.5 V 電池串聯（3 V）。'},
   {n:'卡車載電荷比喻',pg:'大業 113-2-1 #3',b:'flow',set:()=>gFl({mode:'c',energy:true}),t:'電荷不會被消耗，消耗的是電能',p:'經過燈泡後電荷仍在，只是帶的電能變少。'},
-  {n:'電路與水路類比',pg:'大業 114-1-3 #22',b:'sp',set:()=>gSp('one',{showV:true,mode:'c'}),t:'電池 ↔ 抽水機；燈泡 ↔ 水輪機；電流 ↔ 水流',p:'電位高低像水位高低；電流從高電位流向低電位。'},
+  {n:'電路與水路類比',pg:'大業 114-1-3 #22',b:'sp',set:()=>gSp('one',{showV:true}),t:'電池 ↔ 抽水機；燈泡 ↔ 水輪機；電流 ↔ 水流',p:'電位高低像水位高低；電流從高電位流向低電位。'},
   {n:'電池被導線短路',pg:'大業 113-2-1 #9',b:'flow',set:()=>gFl({jB:true}),t:'燈泡不亮；電池中的電流非常大',p:'導線直接接在電池兩端，電阻極小，電流幾乎全從導線流過，電池和導線發熱。'},
   {n:'燈泡兩端接銅線（短路）',pg:'向上 114-2-1 #16',b:'sp',set:()=>gSp('ser2',{jp:['B','C']}),t:'被跨接的燈泡沒有電流、不亮',p:'電流走幾乎沒有電阻的銅線（點一下弧形導線可以拿開比較）；若電路只剩導線（一個燈泡時），就是整個電路短路。'},
   {n:'甲串聯（乙∥丙）接 9 V',pg:'向上 113-1-3 #3',b:'sp',set:()=>gSp('mix',{E:9}),t:'若三燈相同：甲 6 V，乙、丙各 3 V',p:'乙∥丙 的電阻是一個燈泡的一半，所以甲分到的電壓是並聯部分的 2 倍：6 V 與 3 V。（燈泡規格依題目圖而定，可點燈泡改電阻。）'},
@@ -1421,8 +1427,8 @@ function spSave(){const o=JSON.parse(snapState());SPK.forEach(k=>o[k]=SP[k]);ret
 function spLoad(o){SP.N=o.N;SP.E=o.E.map((e,i)=>Object.assign(e,{ph:rnd(i)*30}));SP.nid=o.nid;SP.eid=o.eid;SP.tp=o.tp;SP.tn=o.tn;
   SPK.forEach(k=>SP[k]=o[k]);SP.sel=null;SP.selN=null;SP.selSet=[];SP.hist=[];edFit();edSolve();edPanel();spUI();}
 function noteLoad(li,ci){NT.les=li;NT.ci=ci;const it=NOTES[li].c[ci],o=it.o||{};
-  TP['__note']=it.t;Object.assign(SP,{kind:'bulb',mode:o.mode||'e',showV:false,vm:false,letters:!!o.letters,hide:false,tool:'sel',
-    meter:!!o.meter,sN:true,sR:!!o.sR,sV:!!o.sV,sI:!!o.sI});
+  TP['__note']=it.t;Object.assign(SP,{kind:'bulb',mode:'off',showV:false,vm:false,letters:!!o.letters,hide:false,tool:'sel',
+    meter:false,sN:true,sR:!!o.sR,sV:false,sI:false});   // 電流、電子流、讀數一律先不顯示，要對答案再打開
   loadTpl('__note');SP.tpl='';
   if(o.vm){SP.vm=true;SP.vp=idOf(o.vm[0]);SP.vn=idOf(o.vm[1]);}
   edSolve();/* 電表量程跟著講義的數字放大，不要一打開就「超過量程」（真的短路燒壞的不動） */

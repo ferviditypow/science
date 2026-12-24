@@ -86,6 +86,7 @@ header .foldbtn{display:none}
   div.pane:fullscreen,section.bench:fullscreen{background:var(--bg);border:0;border-radius:0;max-width:none;width:100vw;height:100vh;padding:8px 14px 14px}
   section.bench:fullscreen .panel,div.pane:fullscreen .panel{margin-bottom:8px}
   section.bench:fullscreen .notes{display:none!important}
+  section.bench:fullscreen iframe{height:calc(100vh - 24px)!important}
   :fullscreen .fsAway{display:none!important}
   .sideStack{grid-template-columns:minmax(0,1fr)!important}
   .sideStack>.stackMain{order:-1}
@@ -277,7 +278,7 @@ header .foldbtn{display:none}
       const main = [...b.children].find(el => !el.hidden && big(el));
       if (!main || main.contains(cv)) return b;
     }
-    return own || cv.closest('.panel');
+    return own || cv.closest('.panel') || (cv.closest('.wrap > .stage') && document.querySelector('.wrap > .controls') ? cv.closest('.wrap') : null);
   }
   function fsBtns() {
     if (embedded || !document.fullscreenEnabled) return;
@@ -315,7 +316,10 @@ header .foldbtn{display:none}
         const vis = Math.min(r.bottom, innerHeight) - Math.max(r.top, 0);
         const a = r.width * Math.max(0, vis); if (a > ba) { ba = a; best = el; } });
       window.__fsBig = best;
-      if (!best) return null;
+      if (!best) {   // 這一台沒有畫布（週期表、卡片、內嵌頁…）：放大指定的那一塊，沒有指定就整台
+        const see = e => e.getClientRects().length && !e.closest('[hidden]');
+        const bn = [...document.querySelectorAll('section.bench')].find(see);
+        return [...(bn || document).querySelectorAll('[data-fspanel]')].find(see) || bn || document.querySelector('canvas,svg') && fsTarget(document.querySelector('canvas:not(#inkCv)') || document.body) || document.querySelector('.wrap'); }
       // 較早做的五個頁面（透鏡、針孔、橫波…）畫布不在面板裡，控制項散在頁面各處，
       // 所以改成整頁進全螢幕（標題與說明收起來），不然全螢幕裡沒有東西可以調
       const pg = location.pathname.replace(/index\.html$/, '').split('/').filter(Boolean).pop();
@@ -451,7 +455,7 @@ header .foldbtn{display:none}
         const list = Z.wrap ? kids(Z.wrap) : kids(fe);
         let mi = list.findIndex(el => cv ? el.contains(cv) : bigPic(el)); if (mi < 0) mi = list.length;
         const toolOnly = el => (el.matches('.toolbar') || !!el.querySelector(':scope > .toolbar, :scope > .slider')) && !el.querySelector('h2,h3,ul,ol,table,dl,.kv,select');
-        list.forEach((el, i) => {
+        if (cv || list.some(bigPic)) list.forEach((el, i) => {      // 整台都沒有圖（卡片、算式、內嵌頁）就全部留著
           if (i === mi || el.matches('.verdict') || el.closest('[data-fskeep]') || el.querySelector('[data-fskeep]')) return;   // 主圖、狀態列
           if (i < mi ? hasCtl(el) && !bigPic(el) : toolOnly(el)) return;    // 主圖上面的控制列；下面只留單純的工具列
           el.classList.add('fsAway'); DR.blocks.push(el);
