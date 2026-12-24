@@ -74,8 +74,13 @@ def main():
         for n in pages:
             pg = ctx.new_page(); pg.goto(url(n), wait_until='load'); pg.wait_for_timeout(500); r = rows[n]
             try:
+                pg.wait_for_function('()=>!document.body.dataset.busy', timeout=60000)   # 大型 3D 模型載完再量
                 h0 = pg.evaluate(HEIGHTS); pg.click('.fsfix', timeout=20000); pg.wait_for_timeout(1400)
-                bl = pg.evaluate(BLANK); pg.evaluate("()=>document.exitFullscreen()"); pg.wait_for_timeout(700)
+                bl = pg.evaluate(BLANK)
+                for _ in range(8):          # 測試機沒有顯示卡，大型 3D 頁一格要一秒多，版面要多等幾格才會定下來
+                    if not isinstance(bl, int) or abs(bl) <= 40: break
+                    pg.wait_for_timeout(1000); bl = pg.evaluate(BLANK)
+                pg.evaluate("()=>document.exitFullscreen()"); pg.wait_for_timeout(1500 if pg.evaluate("()=>!!document.querySelector('.three3d')") else 700)
                 if bl is None: r['fs'] = '沒進入'; r['errs'].append('[fs] 沒有進入全螢幕')
                 elif n in PAGE_MODE: r['fs'] = '整頁'
                 elif n in CANVAS_ONLY or bl == 'canvas': r['fs'] = '只有畫面'

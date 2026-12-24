@@ -1,0 +1,7 @@
+BodyParts3D, (c) The Database Center for Life Science licensed under CC Attribution-Share Alike 2.1 Japan
+https://dbarchive.biosciencedbc.jp/en/bodyparts3d/
+https://creativecommons.org/licenses/by-sa/2.1/jp/
+
+本資料夾的檔案（core、stand、sit、organs、hand、rig）改作自 BodyParts3D 的解剖模型：
+合併零件、減少面數、平滑表面、擺成坐姿、加上骨架權重與神經路線；手部依原模型的關節位置重新塑形。
+本資料夾的檔案同樣以 CC BY-SA 2.1 JP 授權。
