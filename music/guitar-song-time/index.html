@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>給我一首歌的時間 吉他教學</title>
+<meta name="claude:search" content="《給我一首歌的時間》指彈吉他的互動教學動畫。大指板顯示左手哪根手指按哪一格、右手用哪根手指撥，下方六線譜跟著捲動。可以放慢、逐音前進、重複一小節或一段、關掉拍弦與敲板。附 16 種技巧說明、和弦手型、練習步驟、45 小節逐音教學，以及照影片校正的完整六線譜。">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@700&family=Comic+Neue:wght@700&family=Noto+Sans+TC:wght@400;700;900&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff8e8,#21130d);--ink:light-dark(#2a120a,#fbeccb);--dim:light-dark(#6b4632,#d3b48d);--line:light-dark(#b98f63,#79543a);--tab:light-dark(#2a120a,#cdb08c);--wood:light-dark(#f0c36f,#6b3a1e);--wink:light-dark(#2a120a,#fff3d6);--panel:light-dark(#fdeac2,#321d13);--acc:light-dark(#b3301a,#ff8a65);--teal:#1d5b56}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:12px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC","Microsoft JhengHei","PingFang TC",sans-serif;overflow-x:clip}
+h1,h2{font-family:"LXGW WenKai TC","Noto Sans TC","Microsoft JhengHei",sans-serif;font-weight:700;line-height:1.1;margin:0}
+h2{font-size:clamp(28px,4vw,40px);margin-bottom:10px}h3{font-size:19px;line-height:1.3;margin:0 0 4px}p{margin:0}
+button,select{font:inherit;color:inherit;cursor:pointer}:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+#app{user-select:none;-webkit-user-select:none;min-height:100dvh;display:flex;flex-direction:column;background:var(--bg)}
+#app.fill{position:fixed;inset:0;z-index:9;min-height:0}#app.fill,#app:fullscreen{overflow-y:auto;height:100%}.nos{overflow:hidden}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:2px 14px;padding:4px 12px;background:var(--wood);color:var(--wink)}
+h1{font-size:20px}#now{font-variant-numeric:tabular-nums;font-size:13px}#chord{margin-inline-start:auto;font-size:20px;font-weight:900;line-height:1}
+#full,#three{min-height:28px;border:1.5px solid currentColor;border-radius:6px;background:none;padding:0 10px;font-size:13px;font-weight:700}#three{background:var(--wink);color:var(--wood);border-color:var(--wink)}
+#stage{flex:1 0 300px;position:relative}#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab}
+#orb{position:absolute;inset:0 0 auto;touch-action:none;cursor:move}#eyes{position:absolute;inset:6px 8px auto auto;display:flex;gap:4px;pointer-events:none}#eyes button{pointer-events:auto;min-height:26px;min-width:28px;border:0;border-radius:6px;background:rgba(12,34,33,.72);color:#fff6e0;padding:0 8px;font-size:12px}[hidden]{display:none!important}
+header,#say,#ctl{flex:none}#say{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);background:var(--teal);color:#fff;min-height:0}
+#say div{padding:4px 12px;font-size:13px;line-height:1.4}#say div+div{background:#17494a;color:#dcefe9}#say b{margin-inline-end:.5em;color:#ffe09a}
+#ctl{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;padding:4px 12px}#secs{display:flex;gap:2px;flex:1 1 440px}#secs button{flex:1 1 auto;min-height:28px;border:0;border-radius:5px;background:var(--panel);font-size:12px;white-space:nowrap;position:relative;overflow:hidden;padding:0 5px}
+#secs i{position:absolute;inset:auto auto 0 0;height:3px;background:var(--acc)}#secs button[aria-current=true]{background:var(--wood);color:var(--wink);font-weight:700}
+#bar{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;font-size:12px}#bar button,#bar select{min-height:28px;border:1px solid var(--line);border-radius:6px;background:var(--panel);padding:0 8px}#bar select{padding:0 2px}#bar label{min-height:28px;gap:4px}#bar input[type=checkbox]{width:15px;height:15px}#bar input[type=range]{width:84px}
+.go,#bnav button{min-height:44px;border:1.5px solid var(--line);border-radius:8px;background:var(--panel);padding:0 14px}
+#play,#bar #play,#bnav #bplay,.go{background:var(--acc);color:var(--bg);border-color:var(--acc);font-weight:700}
+label{display:inline-flex;align-items:center;gap:7px;min-height:44px}input{accent-color:var(--acc)}input[type=checkbox]{width:20px;height:20px}input[type=range]{width:120px}#sv{font-variant-numeric:tabular-nums;min-width:6.6em}
+section{padding:clamp(32px,5vw,64px) max(5vw,16px)}section>*{max-width:1240px;margin-inline:auto}section>p{color:var(--dim);max-width:1240px}section>p>span{display:block;max-width:44em}
+.wood{background:var(--wood);color:var(--wink)}.wood>p{color:inherit}.pan{background:var(--panel)}
+#tech{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:28px 36px;margin-top:26px}.tip{margin-top:8px;padding-top:8px;border-top:1.5px dashed var(--line);color:var(--dim)}
+.at{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px;font-size:15px}.b:not(.shape){min-width:44px;min-height:44px;border:1.5px solid var(--acc);border-radius:8px;background:none;color:var(--acc);font-weight:700}
+.key{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:18px}.key span{display:inline-flex;align-items:center;gap:8px}.key i{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:900;color:#2a120a;border:1.5px solid #2a120a}
+#shapes{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:18px 14px;margin-top:24px}.shape{border:0;background:none;padding:4px;text-align:center}.shape b{display:block;font-size:19px}.shape span{font-size:14px}.shape svg{width:100%;max-width:150px;display:block;margin:auto}
+.shape path{stroke:currentColor;stroke-width:1.3;opacity:.75}.shape .nut{stroke-width:5;opacity:1}.shape text{font-size:14px;fill:currentColor;text-anchor:middle}.shape .d{fill:#2a120a;font-weight:900;font-size:13px}
+#plan{list-style:none;padding:0;margin-top:24px;counter-reset:p}#plan>li{counter-increment:p;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.2fr);gap:4px 32px;padding:20px 0;border-top:2px solid var(--line)}#plan h3{font-size:22px;margin-bottom:8px}#plan h3::before{content:counter(p) "　"}#plan ol{margin:0;padding-inline-start:1.4em}#plan .ok{grid-column:2;font-weight:700;color:var(--acc)}
+#nums{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:6px;margin:20px auto}#nums button{min-height:44px;border:0;border-radius:6px;background:var(--bg);font-weight:700}#nums [aria-pressed=true]{background:var(--acc);color:var(--bg)}
+#one{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:24px 40px}#one h3{font-size:30px}#btip{font-size:17px}#btech,#bfix{margin-top:10px;color:var(--dim)}#bfix{color:var(--acc);font-weight:700}#btab{margin-top:14px;background:var(--bg);border-radius:10px;padding:10px}#btab svg{width:100%;height:auto}#bnav{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}#bnav button{background:var(--bg)}
+#bsteps{list-style:none;margin:0;padding:0}#bsteps button{display:grid;grid-template-columns:52px minmax(0,1fr) minmax(0,1fr);gap:12px;width:100%;text-align:start;border:0;border-bottom:1px solid var(--line);background:none;padding:9px 4px;min-height:44px;font-size:15px;line-height:1.45}#bsteps b{color:var(--acc);font-size:17px}.hd{display:grid;grid-template-columns:52px minmax(0,1fr) minmax(0,1fr);gap:12px;padding:0 4px 6px;font-weight:700;border-bottom:2px solid var(--ink)}
+table{border-collapse:collapse;width:100%;margin-top:20px}th,td{text-align:start;padding:6px 10px 6px 0;border-bottom:1px solid var(--line)}td:nth-child(2){white-space:nowrap}
+#score{display:grid;gap:10px;margin-top:20px}#score svg{width:100%;height:auto;display:block}
+.tab{overflow:visible}.s-ink{fill:var(--ink)}.l-ink{stroke:var(--ink)}.l-line{stroke:var(--tab)}.s-acc{fill:var(--acc)}.l-acc{stroke:var(--acc)}.s-dim{fill:var(--dim)}.tab path[class^=l-]{fill:none}.hit{fill:transparent;cursor:pointer}.hit:hover{fill:var(--panel)}.hit.on{fill:var(--acc);opacity:.18}
+@media(max-width:760px){#one,#plan>li{grid-template-columns:minmax(0,1fr)}#plan .ok{grid-column:1}#say{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}#say div{font-size:12px;padding:4px 10px;line-height:1.35}#stage{flex-basis:430px}#ctl{padding:4px 10px 6px;gap:6px}#secs{flex-basis:100%;overflow-x:auto}#secs button{flex:0 0 auto;padding:0 9px}#secs button,#bar button,#bar select,#bar label{min-height:34px}header{padding:4px 10px;display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:0 8px}h1{font-size:16px;grid-area:1/1;white-space:nowrap}#now{grid-area:2/1;font-size:12px;white-space:nowrap}#chord{grid-area:1/2/3/3;font-size:18px}#three{grid-area:1/3/3/4;min-height:34px;padding:0 8px}#full{grid-area:1/4/3/5;min-height:34px;padding:0 8px}#eyes{inset:auto 0 6px;padding:0 8px;overflow-x:auto;pointer-events:auto}#eyes button{flex:none;min-height:32px}#bsteps button,.hd{grid-template-columns:42px minmax(0,1fr) minmax(0,1fr);gap:8px;font-size:14px}table{font-size:14px}th,td{padding-inline-end:6px}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header><h1>給我一首歌的時間</h1><span id="now"></span><span id="chord" aria-label="和弦"></span><button type="button" id="three">看 3D</button><button type="button" id="full">全螢幕</button></header>
+  <div id="stage"><canvas id="cv" aria-label="吉他指板與捲動的六線譜，點音符可以跳過去"></canvas><div id="orb" hidden><div id="eyes"><button type="button" data-v="front">對面看</button><button type="button" data-v="own">自己低頭看</button><button type="button" data-v="side">從琴頭看</button><button type="button" data-v="back">看背面拇指</button><button type="button" data-v="port">看側音孔</button><button type="button" data-v="all">整把吉他</button><button type="button" data-z="+" aria-label="放大">＋</button><button type="button" data-z="-" aria-label="縮小">－</button><button type="button" data-v="home">重設視角</button></div></div></div>
+  <div id="say"><div><p><b>左手</b><span id="aL"></span></p><p><b>右手</b><span id="aR"></span></p></div><div><p><b>接著左手</b><span id="bL"></span></p><p><b>右手</b><span id="bR"></span></p></div></div>
+  <div id="ctl"><div id="bar">
+    <button type="button" id="play">播放</button><button type="button" id="prev">上一音</button><button type="button" id="next">下一音</button>
+    <label>速度 <input type="range" id="speed" min="20" max="110" step="5"><span id="sv"></span></label>
+    <select id="loop" aria-label="重複"><option value="off">不重複</option><option value="bar">重複小節</option><option value="sec">重複這段</option></select>
+    <label><input type="checkbox" id="hand">顯示手</label><label><input type="checkbox" id="hits">拍弦敲板</label><label><input type="checkbox" id="click">節拍器</label><select id="view" aria-label="看指板的角度"><option value="0">自己低頭看</option><option value="1">從對面看</option></select></div>
+    <nav id="secs" aria-label="段落"></nav>
+  </div>
+</div>
+<section class="wood">
+  <h2>怎麼看畫面</h2>
+  <p><span>指板上的圓點是左手，點裡的數字是手指；虛線圓點是馬上要按的位置。吉他的外觀參考 L.Luthier。半透明的手示範左手怎麼按。頁面一打開是立體的吉他，用滑鼠或手指拖曳就能轉，滾輪或兩指可以縮放，按「看平面」會換成平面的指板。平面版平常是你自己低頭看的方向：琴頭在左邊，最細的 1 弦在最上面，和六線譜一樣。想對照影片時，把角度改成「從對面看」，指板會轉半圈，變成琴頭在右邊、6 弦在最上面。拇指平常貼在琴頸後面，只有 F 會彎過來扣 6 弦。手會擋到你的話，把「顯示手」關掉。點六線譜上的音，會直接跳到那裡。音孔上的英文字母是右手撥弦的手指：p 拇指、i 食指、m 中指、a 無名指。下面的六線譜，最上面是最細的 1 弦，數字是第幾格，0 是空弦。</span></p>
+  <div class="key"><span><i style="background:#ff8a65">1</i>食指</span><span><i style="background:#ffd54a">2</i>中指</span><span><i style="background:#6fd0e8">3</i>無名指</span><span><i style="background:#a5e06e">4</i>小指</span><span><i style="background:#f3ead8">T</i>左手拇指</span></div>
+  <div id="shapes"></div>
+</section>
+<section>
+  <h2>照這個順序練</h2>
+  <p><span>十個步驟，過關再往下。第一次練，先把「拍弦敲板」關掉，等旋律熟了再加回來。</span></p>
+  <ol id="plan"></ol>
+</section>
+<section class="pan" id="bars">
+  <h2>一小節一小節教</h2>
+  <p><span>選小節，每一下左手按哪裡、右手怎麼撥都寫出來。拍子念成「1 e & a」，一拍四等份。點任何一行，上面的動畫會跳到那個音。</span></p>
+  <div id="nums" aria-label="選擇小節"></div>
+  <div id="one">
+    <div><h3 id="btitle"></h3><p id="btip"></p><p id="btech"></p><p id="bfix"></p><div id="btab"></div><div id="bnav"><button type="button" id="bplay">慢速重複這小節</button><button type="button" id="bprev">上一小節</button><button type="button" id="bnext">下一小節</button></div></div>
+    <div><div class="hd"><span>拍</span><span>左手</span><span>右手</span></div><ol id="bsteps"></ol></div>
+  </div>
+</section>
+<section>
+  <h2>用到的 16 種技巧</h2>
+  <p><span>點小節編號，會打開那一小節的教學。</span></p>
+  <div id="tech"></div>
+</section>
+<section class="pan">
+  <h2>照影片改了哪些音</h2>
+  <p><span>共 14 處，是用程式分析影片的音高和時間得到的，譜上用紅色數字標出。第 29 小節第 3 拍的節奏不夠確定，標「？」並保留原譜。手指分配是依手型編的，F 的拇指扣弦則對照過影片畫面。</span></p>
+  <table><thead><tr><th>小節</th><th>拍</th><th>原譜</th><th>影片</th><th>類別</th></tr></thead><tbody id="fix"></tbody></table>
+</section>
+<section>
+  <h2>改好的全譜</h2>
+  <p><span>吳勝揚編曲。每分鐘約 58 拍，移調夾第 1 格，第 32 小節換到第 2 格。先彈 1 到 23，回到 6 到 22，再從 24 彈到最後。X 是拍弦，∗ 是敲面板，紅色數字是照影片改的音。下排的 1、2、3、4 是拍子：一條橫槓是半拍，兩條是四分之一拍。點譜上任何一個音，上面的動畫會跳過去；會彈兩次的小節，再點一次同一個音就換到另一次。</span></p>
+  <div id="score"></div>
+  <p style="margin-top:28px;font-size:14px">半透明的手使用 <a href="https://github.com/immersive-web/webxr-input-profiles" style="color:inherit">WebXR Input Profiles</a> 的 generic-hand 模型（MIT 授權，Copyright (c) 2019 Amazon）。</p>
+</section>
+<script src="song.js"></script><script src="engine.js"></script><script src="score.js"></script><script src="hand-model.js"></script><script src="hand.js"></script><script src="scene.js"></script><script src="player.js"></script><script src="lesson.js"></script>
+</body>
+</html>
