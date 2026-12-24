@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>分子間作用力：凡得瓦力與氫鍵</title>
+<meta name="description" content="偶極－偶極力、偶極－誘導偶極力、分散力怎麼來的；哪些分子有氫鍵、哪些沒有；冰為什麼浮在水上；氫化物、鹵素、烷類的沸點與熔點比較。">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="自然科模擬動畫">
+<meta property="og:title" content="分子間作用力：凡得瓦力與氫鍵">
+<meta property="og:description" content="三種凡得瓦力、氫鍵、冰與水、沸點與熔點比較、同溫度的分子模擬。">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700;900&display=swap">
+<link rel="stylesheet" href="../shared/ui.css">
+<link rel="stylesheet" href="../shared/kit.css">
+<style>
+:root{--dp:#1864ab;--dn:#c92a2a;--hbc:#0c8599}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--dp:#74c0fc;--dn:#ff8787;--hbc:#3bc9db}}
+:root[data-theme="dark"]{--dp:#74c0fc;--dn:#ff8787;--hbc:#3bc9db}
+#cvH{touch-action:pan-y}#cvP{cursor:pointer}
+</style>
+<!-- pwa -->
+<link rel="manifest" href="../manifest.webmanifest">
+<meta name="theme-color" content="#c2410c">
+<link rel="icon" type="image/png" href="../icons/favicon-64.png">
+<link rel="apple-touch-icon" href="../icons/apple-180.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="自然科動畫">
+<script src="../shared/pwa.js" defer></script>
+<!-- /pwa -->
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <div class="eyebrow"><a href="../">自然科模擬動畫</a> · 高2 化學 · <a href="../hybrid/">共價鍵與混成軌域</a> · <a href="../structure/">分子與晶體結構</a></div>
+      <h1>分子間作用力：凡得瓦力與氫鍵</h1>
+    </div>
+    <p>分子和分子之間的吸引力，決定沸點、熔點和溶解度。</p>
+  </header>
+  <nav class="panel benchbar" aria-label="實驗台">
+    <span class="tlabel">實驗台</span>
+    <span class="seg" id="benchSeg" role="group">
+      <button data-v="vdw" aria-pressed="true"><span class="n">1</span>凡得瓦力</button>
+      <button data-v="hb" aria-pressed="false"><span class="n">2</span>氫鍵</button>
+      <button data-v="ice" aria-pressed="false"><span class="n">3</span>冰與水</button>
+      <button data-v="bp" aria-pressed="false"><span class="n">4</span>沸點與熔點</button>
+      <button data-v="md" aria-pressed="false"><span class="n">5</span>同溫度比一比</button>
+    </span>
+  </nav>
+
+  <section class="bench" id="b-vdw">
+    <section class="panel">
+      <div class="toolbar"><span class="tlabel">看什麼</span><span class="seg" id="vM"><button data-v="dd" aria-pressed="true">偶極－偶極力</button><button data-v="di" aria-pressed="false">偶極－誘導偶極力</button><button data-v="ld" aria-pressed="false">分散力</button><button data-v="my" aria-pressed="false">自己配對</button></span></div>
+      <div class="toolbar" id="vT1"><button class="btn" id="vP">◀ 上一步</button><button class="btn primary" id="vN">下一步 ▶</button><span class="tlabel" id="vPn"></span></div>
+      <div class="toolbar" id="vT2" hidden><span class="tlabel">左</span><span class="seg" id="vA"><button data-v="HCl" aria-pressed="true">HCl</button><button data-v="H2O" aria-pressed="false">H₂O</button><button data-v="CHCl3" aria-pressed="false">CHCl₃</button><button data-v="CO2" aria-pressed="false">CO₂</button><button data-v="Cl2" aria-pressed="false">Cl₂</button><button data-v="CH4" aria-pressed="false">CH₄</button><button data-v="Ar" aria-pressed="false">Ar</button></span><span class="tlabel">右</span><span class="seg" id="vB"><button data-v="HCl" aria-pressed="false">HCl</button><button data-v="H2O" aria-pressed="false">H₂O</button><button data-v="CHCl3" aria-pressed="false">CHCl₃</button><button data-v="CO2" aria-pressed="false">CO₂</button><button data-v="Cl2" aria-pressed="false">Cl₂</button><button data-v="CH4" aria-pressed="true">CH₄</button><button data-v="Ar" aria-pressed="false">Ar</button></span></div>
+    </section>
+    <section class="panel"><div class="cbox"><canvas class="cv" id="cvV" aria-label="三種凡得瓦力"></canvas></div></section>
+    <div class="verdict" id="vSay"></div>
+    <section class="panel box"><h3>三種凡得瓦力</h3><div style="overflow-x:auto"><table class="tb"><tr><th></th><th>發生在</th><th>例子</th></tr>
+      <tr><td>偶極－偶極力</td><td>極性和極性</td><td>HCl 和 HCl、SO₂ 和 SO₂</td></tr><tr><td>偶極－誘導偶極力</td><td>極性和非極性（極性和極性之間也有）</td><td>HCl 和 Ar、水和 O₂</td></tr><tr><td>分散力</td><td><b>所有</b>分子和原子之間</td><td>N₂、CO₂、CH₄、鈍氣</td></tr></table></div>
+      <p class="mini">強度大約是：凡得瓦力：氫鍵：共價鍵＝1：10：100。影響凡得瓦力的因素：電子數（分子量）、分子極性、接觸面積。</p></section>
+  </section>
+
+  <section class="bench" id="b-hb" hidden>
+    <section class="panel">
+      <div class="toolbar"><span class="tlabel">分子間</span><span class="seg" id="hK1"><button data-v="h2o" aria-pressed="true">水</button><button data-v="hf" aria-pressed="false">HF</button><button data-v="nh3" aria-pressed="false">NH₃</button><button data-v="mix" aria-pressed="false">氯仿＋丙酮</button><button data-v="aca" aria-pressed="false">醋酸</button><button data-v="at" aria-pressed="false">DNA A－T</button><button data-v="gc" aria-pressed="false">DNA G－C</button></span><button class="btn" id="hR">⟲ 放回去</button></div>
+      <div class="toolbar"><span class="tlabel">比一比</span><span class="seg" id="hK2"><button data-v="mal" aria-pressed="false">順丁烯二酸</button><button data-v="fum" aria-pressed="false">反丁烯二酸</button><button data-v="cat" aria-pressed="false">鄰苯二酚</button><button data-v="hyd" aria-pressed="false">對苯二酚</button></span><span class="tlabel">沒有氫鍵</span><span class="seg" id="hK3"><button data-v="hcl" aria-pressed="false">HCl</button><button data-v="ch4" aria-pressed="false">CH₄</button><button data-v="ace" aria-pressed="false">丙酮</button><button data-v="naoh" aria-pressed="false">NaOH</button></span></div>
+    </section>
+    <section class="panel"><div class="cbox"><canvas class="cv" id="cvH" aria-label="氫鍵"></canvas></div></section>
+    <div class="verdict" id="hSay"></div>
+    <section class="panel box"><h3>怎樣才有氫鍵</h3><ul><li>一邊要有 <b>H 直接接在 F、O、N 上</b>，這個 H 才會帶足夠的 δ＋。</li><li>另一邊要有電負度大、半徑小、<b>帶孤對電子</b>的原子（F、O、N）。</li><li>氫鍵<b>有方向性</b>：X－H···Y 排成一直線時最強。</li><li>HCN 是特例，分子間也有氫鍵；HF₂⁻ 的氫鍵特別強。</li></ul></section>
+  </section>
+
+  <section class="bench" id="b-ice" hidden>
+    <section class="panel"><div class="toolbar"><div class="slider" style="flex:1"><span class="tlabel">溫度</span><input type="range" id="iT" min="-10" max="20" step="1" value="-10"><output id="iTo"></output></div></div></section>
+    <section class="panel"><div class="cbox"><canvas class="cv" id="cvI" aria-label="冰與水的結構和密度"></canvas></div></section>
+    <div class="verdict" id="iSay"></div>
+    <section class="panel box"><h3>補充</h3><ul><li>真正的冰是立體的：每個水分子和 <b>4 個</b>水分子形成氫鍵，排成四面體。這裡畫成平面，方便看空洞。</li><li>冰熔化時只斷掉<b>一部分</b>氫鍵，水裡還有很多氫鍵，不斷斷開又接上。</li><li>密度曲線的縱軸中間省略了一段。</li></ul></section>
+  </section>
+
+  <section class="bench" id="b-bp" hidden>
+    <section class="panel">
+      <div class="toolbar"><span class="seg" id="pM"><button data-v="hyd" aria-pressed="true">4A～7A 族氫化物</button><button data-v="hal" aria-pressed="false">鹵素</button><button data-v="nob" aria-pressed="false">鈍氣</button><button data-v="bx" aria-pressed="false">三鹵化硼</button><button data-v="alk" aria-pressed="false">直鏈烷類</button><button data-v="iso" aria-pressed="false">戊烷的異構物</button><button data-v="quiz" aria-pressed="false">猜哪個高</button></span></div>
+      <div class="toolbar"><span class="seg" id="pY"><button data-v="0" aria-pressed="true">沸點</button><button data-v="1" aria-pressed="false">熔點</button></span><label class="tog" id="pHl"><input type="checkbox" id="pH" checked> 假設沒有氫鍵的位置</label><button class="btn primary" id="pNx" hidden>下一題 ▶</button></div>
+    </section>
+    <section class="panel"><div class="cbox"><canvas class="cv" id="cvP" aria-label="沸點與熔點比較"></canvas></div></section>
+    <div class="verdict" id="pSay"></div>
+    <section class="panel box"><h3>比較沸點的順序</h3><ul><li>先看是哪一類：<b>共價網狀、離子、金屬</b>通常比分子化合物高很多，例如 SiO₂ ＞ NaCl ＞ H₂O ＞ CS₂。</li><li>都是分子：有沒有<b>氫鍵</b> → <b>電子數</b>（分子量）→ <b>極性</b> → <b>形狀</b>（接觸面積）。</li><li>熔點還要看<b>對稱</b>：越對稱排得越整齊，熔點越高，例如新戊烷、反-1,2-二氯乙烯、對二甲苯。</li></ul></section>
+  </section>
+
+  <section class="bench" id="b-md" hidden>
+    <section class="panel"><div class="toolbar"><button class="btn primary" id="mP">⏸ 暫停</button><div class="slider" style="flex:1"><span class="tlabel">溫度</span><input type="range" id="mT" min="10" max="110" step="1" value="45"><output id="mTo"></output></div><button class="btn" id="mR">⟲ 重來</button></div></section>
+    <section class="panel"><div class="cbox"><canvas class="cv" id="cvM" aria-label="三種作用力強弱的分子模擬"></canvas></div></section>
+    <div class="verdict" id="mSay"></div>
+  </section>
+</div>
+<script src="../shared/site.js"></script>
+<script src="../shared/kit.js"></script>
+<script>
+/*MAIN*/
+const {$,C,clamp,TAU,segOn,segSet,text,line,arrow,ball,FONT}=KIT;
+const B=KIT.benches(['vdw','hb','ice','bp','md'],['dp','dn','hbc']);const {DRAW,TICK,UI,kick}=B;
+const lerp=(a,b,t)=>a+(b-a)*t,sm=t=>{t=clamp(t,0,1);return t*t*(3-2*t);},J=(i,k=1)=>{const x=Math.sin(i*127.1*k+k*311.7)*43758.5453;return x-Math.floor(x);};
+let FS=15;const setF=(W,H,a=62,b=34)=>{FS=clamp(Math.min(W/a,H/b),11,27);};
+const T=(g,s,x,y,o={})=>{const z=(o.size||1)*FS;g.font=(o.bold===false?500:700)+' '+z+'px '+FONT;g.textAlign=o.align||'left';g.textBaseline='middle';const w=g.measureText(s).width;if(o.bg){const px=g.textAlign==='center'?x-w/2:g.textAlign==='right'?x-w:x;g.globalAlpha=o.bga??.88;g.fillStyle=o.bg;g.beginPath();g.roundRect(px-z*.38,y-z*.74,w+z*.76,z*1.48,z*.38);g.fill();g.globalAlpha=1;if(o.ring){g.strokeStyle=o.ring;g.lineWidth=1.5;g.stroke();}}g.fillStyle=o.col||C.ink;g.fillText(s,x,y+z*.04);return w;};
+const EL={H:['#f1f3f5','#495057',.62],C:['#495057','#fff',.78],N:['#4263eb','#fff',.76],O:['#e03131','#fff',.74],F:['#40c057','#fff',.7],Cl:['#2b8a3e','#fff',.95],Na:['#9775fa','#fff',1.1],S:['#fcc419','#343a40',.98],Ar:['#22b8cf','#fff',1.1],R:['#adb5bd','#fff',.7]};
+function sph(g,x,y,r,c,ed){const q=g.createRadialGradient(x-r*.35,y-r*.4,r*.1,x,y,r*1.05);q.addColorStop(0,'#fff');q.addColorStop(.28,c);q.addColorStop(1,c);g.fillStyle=q;g.beginPath();g.arc(x,y,r,0,TAU);g.fill();g.strokeStyle=ed||'rgba(0,0,0,.35)';g.lineWidth=1.2;g.stroke();}
+const drag=(cv,on)=>{let id=null;const P=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top];};cv.addEventListener('pointerdown',e=>{if(on.start(...P(e))){id=e.pointerId;try{cv.setPointerCapture(id);}catch(_){}e.preventDefault();kick();}});cv.addEventListener('pointermove',e=>{if(id===e.pointerId){on.move(...P(e));kick();e.preventDefault();}});const up=e=>{if(id===e.pointerId){id=null;on.end&&on.end();kick();}};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);cv.addEventListener('touchstart',e=>{const t=e.touches[0],r=cv.getBoundingClientRect();if(t&&on.start(t.clientX-r.left,t.clientY-r.top,true))e.preventDefault();},{passive:false});};
+
+/* ============ 1 凡得瓦力 ============ */
+/* e：電子數；d：永久偶極（往 +x 為負端，相對大小）；a：[元素,x,y] */
+const MV={HCl:{n:'HCl',e:18,d:.55,a:[['H',-.95,0],['Cl',.35,0]],rx:1.75,ry:1.3},H2O:{n:'H₂O',e:10,d:.9,hb:1,a:[['H',-.62,-.76],['H',-.62,.76],['O',.12,0]],rx:1.45,ry:1.4},CHCl3:{n:'CHCl₃',e:58,d:.5,a:[['H',-1.35,0],['Cl',.75,-1.2],['Cl',.75,1.2],['Cl',1.05,0],['C',-.25,0]],rx:2.1,ry:2.1},CO2:{n:'CO₂',e:22,d:0,a:[['O',-1.15,0],['O',1.15,0],['C',0,0]],rx:2.05,ry:1.15},Cl2:{n:'Cl₂',e:34,d:0,a:[['Cl',-.8,0],['Cl',.8,0]],rx:2,ry:1.35},CH4:{n:'CH₄',e:10,d:0,a:[['H',-.8,-.7],['H',.8,-.7],['H',-.8,.7],['H',.8,.7],['C',0,0]],rx:1.55,ry:1.5},Ar:{n:'Ar',e:18,d:0,a:[['Ar',0,0]],rx:1.45,ry:1.45}};
+const VS={dd:{A:'HCl',B:'HCl',s:['HCl 的電子比較靠近 Cl，所以 <b>Cl 端帶部分負電（δ－）、H 端帶部分正電（δ＋）</b>。這種一直存在的不平均叫<b>永久偶極</b>。','兩個 HCl 靠近時，一個的 δ＋ 會轉向另一個的 δ－。','正負相吸，這個力叫<b>偶極－偶極力</b>。只有<b>極性分子和極性分子</b>之間才有。']},
+ di:{A:'HCl',B:'Ar',s:['HCl 是極性分子；Ar 是非極性，電子平均分布。','HCl 的 δ－ 靠近 Ar，把 Ar 的電子<b>推開</b>，Ar 也變成一端正、一端負，這叫<b>誘導偶極</b>。','兩者相吸，這個力叫<b>偶極－誘導偶極力</b>，發生在<b>極性和非極性</b>分子之間。HCl 離開後，Ar 就恢復原狀。']},
+ ld:{A:'Ar',B:'Ar',s:['Ar 是非極性，平均起來電子分布很均勻。','電子一直在動，<b>某一瞬間</b>剛好偏到一邊，就出現<b>瞬間偶極</b>。','旁邊的 Ar 受到影響，電子也跟著偏，變成<b>誘導偶極</b>。','兩者相吸，這個力叫<b>分散力</b>。下一瞬間方向又變了，但一直是相吸。<b>所有分子之間都有分散力</b>。']}};
+const W1={m:'dd',st:0,A:'HCl',B:'CH4',t:0,u:0,d:0};
+segOn($('vM'),v=>{W1.m=v;W1.st=0;W1.u=0;W1.d=0;vUI();kick();});$('vP').onclick=()=>{W1.st=Math.max(0,W1.st-1);W1.u=0;vUI();kick();};$('vN').onclick=()=>{W1.st=Math.min(VS[W1.m].s.length-1,W1.st+1);W1.u=0;vUI();kick();};segOn($('vA'),v=>{W1.A=v;vUI();kick();});segOn($('vB'),v=>{W1.B=v;vUI();kick();});
+const forces=(a,b)=>{const A=MV[a],Bm=MV[b];return[['偶極－偶極力',A.d>0&&Bm.d>0],['偶極－誘導偶極力',A.d>0||Bm.d>0],['分散力',true],...(A.hb&&Bm.hb?[['還有氫鍵',true]]:[])];};
+function vUI(){const my=W1.m==='my';segSet($('vM'),W1.m);segSet($('vA'),W1.A);segSet($('vB'),W1.B);$('vT1').hidden=my;$('vT2').hidden=!my;if(my){const f=forces(W1.A,W1.B),A=MV[W1.A],Bm=MV[W1.B],same=W1.A===W1.B;$('vSay').innerHTML=`<b>${A.n} 和 ${Bm.n}</b>：${A.d&&Bm.d?'兩個都是極性分子':A.d||Bm.d?'一個極性、一個非極性':'兩個都是非極性分子'}，所以有 <b>${f.filter(x=>x[1]&&x[0]!=='還有氫鍵').map(x=>x[0]).join('、')}</b>${W1.A==='H2O'&&W1.B==='H2O'?'，另外還有更強的<b>氫鍵</b>':''}。${A.d&&Bm.d?'極性分子也會誘導對方，所以三種凡得瓦力都有。':''}`;}
+  else{const s=VS[W1.m].s;$('vPn').textContent=(W1.st+1)+'／'+s.length;$('vP').disabled=!W1.st;$('vN').disabled=W1.st===s.length-1;$('vSay').innerHTML=`<b>${W1.st+1}／${s.length}</b>　${s[W1.st]}`;}}
+UI.vdw=vUI;TICK.vdw=dt=>{W1.t+=dt;W1.u=Math.min(1,W1.u+dt/1.3);return true;};
+/* 畫一個分子：電子雲往 (px,py) 偏，偏過去的一邊紅（δ－）、另一邊藍（δ＋） */
+function mol(g,k,x,y,s,rot,px,o={}){const M=MV[k];g.save();g.translate(x,y);g.rotate(rot);const rx=M.rx*s,ry=M.ry*s,m=clamp(Math.abs(px),0,1),sg=px>=0?1:-1;g.save();g.translate(sg*m*s*.22,0);const q=g.createLinearGradient(-rx*sg,0,rx*sg,0);const a=.16+.5*m;q.addColorStop(0,`rgba(59,130,246,${a})`);q.addColorStop(.5,`rgba(150,160,180,.24)`);q.addColorStop(1,`rgba(224,49,49,${a})`);g.fillStyle=q;g.beginPath();g.ellipse(0,0,rx*(1+m*.05),ry,0,0,TAU);g.fill();g.strokeStyle='rgba(120,130,150,.45)';g.lineWidth=1.4;g.stroke();
+  for(let i=0;i<Math.min(34,M.e*1.2);i++){const t=W1.t*(.6+J(i,3)*.9)+i*7,u=((J(i,1)+t*.11)%1)*TAU,r=Math.sqrt((J(i,2)+t*.07)%1)*.93;let ex=Math.cos(u*(J(i,5)>.5?1:-1)+i)*r;ex=clamp(ex+sg*m*.42*(1-ex*ex),-.96,.96);const ey=Math.sin(u+i)*r*Math.sqrt(1-ex*ex*.5);g.fillStyle=C.dark?'rgba(233,236,239,.75)':'rgba(30,41,59,.62)';g.beginPath();g.arc(ex*rx,ey*ry,s*.055+.6,0,TAU);g.fill();}g.restore();
+  M.a.forEach(([e,ax,ay])=>{sph(g,ax*s,ay*s,EL[e][2]*s*.42,EL[e][0]);});g.restore();M.a.forEach(([e,ax,ay])=>{const c=Math.cos(rot),n=Math.sin(rot);const X=x+(ax*c-ay*n)*s,Yy=y+(ax*n+ay*c)*s;g.font='700 '+s*.34+'px '+FONT;g.textAlign='center';g.textBaseline='middle';g.fillStyle=EL[e][1];g.fillText(e,X,Yy+1);});
+  if(m>.22&&o.lab!==0){const c=Math.cos(rot)*sg,n=Math.sin(rot)*sg,y2=-ry-FS*1.0;T(g,'δ－',x+c*rx*.82,y+n*rx*.82+(Math.abs(n)>.5?0:y2),{align:'center',col:'#c92a2a',size:1.2,bg:C.panel});T(g,'δ＋',x-c*rx*.82,y-n*rx*.82+(Math.abs(n)>.5?0:y2),{align:'center',col:'#1864ab',size:1.2,bg:C.panel});}}
+const wob=(t,i)=>Math.sin(t*1.1+i)*.62+Math.sin(t*1.83+i*2.1)*.38;
+DRAW.vdw=()=>{const {g,W,H}=KIT.fit($('cvV'),.46,250,560);setF(W,H);const my=W1.m==='my',st=W1.st,u=sm(W1.u),t=W1.t;const a=my?W1.A:VS[W1.m].A,b=my?W1.B:VS[W1.m].B,A=MV[a],Bm=MV[b],lw=my?W*.66:W,s=Math.min(lw/(my?10.4:12.4),H/(my?6.2:5.7)),cy=H*(my?.5:.47);
+  const last=!my&&st===VS[W1.m].s.length-1;let far=lw*.29,near=(A.rx+Bm.rx)*s/2+s*.42,gap;if(my)gap=near+s*.12*Math.sin(t*1.5);else gap=st===0?far:last?lerp(near+s*.55,near,u)+s*.06*Math.sin(t*3):lerp(st===1?far:near+s*.55,near+s*.55,u);
+  let pa=A.d,pb=Bm.d,ra=0,rb=0;if(my||W1.m!=='x'){if(my){const w=wob(t,1);if(!A.d&&!Bm.d){pa=pb=w*.6;}else{if(!A.d)pa=Bm.d*.45;if(!Bm.d)pb=A.d*.45;}}
+    else if(W1.m==='dd'){ra=0;rb=st===0?1.9+.3*Math.sin(t):lerp(st===1?1.9:0,0,u)+.05*Math.sin(t*2);}else if(W1.m==='di'){pb=st===0?0:st===1?.5*u:.5;}
+    else{const w=wob(t,1);if(st===0){pa=pb=0;}else if(st===1){pa=.55*u;pb=0;}else if(st===2){pa=.55;pb=.5*u;}else{pa=w*.62;pb=w*.58;}}}
+  const cx=lw/2;mol(g,a,cx-gap,cy,s,ra,pa);mol(g,b,cx+gap,cy,s,rb,pb);
+  if(last||my){const y=cy+Math.max(A.ry,Bm.ry)*s+FS*1.5,l=FS*3;arrow(g,cx-gap,y,cx-gap+l*1.6,y,'#e8590c',4);arrow(g,cx+gap,y,cx+gap-l*1.6,y,'#e8590c',4);T(g,'相吸',cx,y,{align:'center',col:'#e8590c',size:1.15});}
+  if(!my){T(g,A.n,cx-gap,H-FS*1.3,{align:'center',size:1.25});T(g,Bm.n,cx+gap,H-FS*1.3,{align:'center',size:1.25});}
+  else{const x0=lw+FS*.4,f=forces(a,b);T(g,'它們之間有',x0,H*.2,{size:1.05,col:C.muted});f.forEach(([n,v],i)=>{const y=H*.2+FS*(2.3+i*2.5);T(g,v?'✓':'✕',x0,y,{size:1.3,col:v?C.green:C.muted});T(g,n,x0+FS*1.9,y,{size:1.15,col:v?C.ink:C.muted,bold:v});});}
+  if(my){T(g,A.n,cx-gap,H-FS*1.2,{align:'center',size:1.2});T(g,Bm.n,cx+gap,H-FS*1.2,{align:'center',size:1.2});}
+  if(W1.m==='ld'&&last){T(g,'方向一直換，但一直相吸',cx,FS*1.4,{align:'center',col:C.muted,size:1});}};
+
+/* ============ 2 氫鍵 ============ */
+/* 結構：a 原子 [元素,x,y]，b 鍵 [i,j,級數]，h 氫鍵 [i,j]，lp 孤對電子 [i,角度°]；單位 Å */
+const hex=(cx,cy,r=1.4,o=90)=>[0,1,2,3,4,5].map(i=>[cx+r*Math.cos((o+i*60)*Math.PI/180),cy+r*Math.sin((o+i*60)*Math.PI/180)]);
+const benz=(cx,cy)=>({a:hex(cx,cy).map(p=>['C',...p]),b:[0,1,2,3,4,5].map(i=>[i,(i+1)%6,i%2?1:2])});
+const HB={
+ h2o:{n:'水 H₂O',ok:1,k:.8,free:1,A:{a:[['O',0,0],['H',-.24,.93],['H',.96,0]],b:[[0,1,1],[0,2,1]],lp:[[0,-78],[0,-178]]},t:'水分子的 H 帶 δ＋，另一個水分子的 O 有<b>孤對電子</b>，兩者之間就是<b>氫鍵</b>。拖右邊的分子靠近、離開，或拖橘色把手轉方向。'},
+ hf:{n:'氟化氫 HF',ok:1,k:1,free:1,A:{a:[['F',0,0],['H',.95,0]],b:[[0,1,1]],lp:[[0,120],[0,180],[0,-120]]},t:'F 的電負度最大，<b>單一個氫鍵以 HF 最強</b>。氣態時常有好幾個連在一起，寫成 (HF)ₙ，n＝2～6。'},
+ nh3:{n:'氨 NH₃',ok:1,k:.52,free:1,A:{a:[['N',0,0],['H',-.35,.95],['H',-.35,-.95],['H',1.02,0]],b:[[0,1,1],[0,2,1],[0,3,1]],lp:[[0,180]]},t:'N 的電負度比 O、F 小，氫鍵比較弱。每個 NH₃ 只有 1 對孤對電子，平均每個分子的氫鍵數比水少。'},
+ mix:{n:'氯仿＋丙酮',ok:1,a:[['C',-3.3,0],['Cl',-4.2,1.45],['Cl',-4.2,-1.45],['Cl',-5.0,0],['H',-2.2,0],['O',0,0],['C',1.22,0],['C',2.0,1.3],['C',2.0,-1.3]],b:[[0,1,1],[0,2,1],[0,3,1],[0,4,1],[5,6,2],[6,7,1],[6,8,1]],h:[[4,5]],lp:[[5,125],[5,-125]],gr:{7:'CH₃',8:'CH₃'},t:'<b>特例</b>：3 個 Cl 把電子拉走，讓 C－H 的 H 帶較多 δ＋。氯仿自己沒有氫鍵、丙酮自己也沒有，<b>混在一起才有</b>，所以可以任意比例互溶。'},
+ aca:{n:'醋酸的二聚體',ok:1,a:[['C',-3.35,0],['C',-1.9,0],['O',-1.25,1.05],['O',-1.2,-1.12],['H',-.22,-1.12],['O',1.25,-1.05],['C',1.9,0],['O',1.2,1.12],['H',.22,1.12],['C',3.35,0]],b:[[0,1,1],[1,2,2],[1,3,1],[3,4,1],[5,6,2],[6,7,1],[7,8,1],[6,9,1]],h:[[4,5],[8,2]],gr:{0:'CH₃',9:'CH₃'},t:'兩個醋酸用 <b>2 個氫鍵</b>配成一對。溶在苯這類極性小的溶劑裡，測到的分子量介於 60 和 120 之間。'},
+ mal:{n:'順丁烯二酸',ok:1,in:1,a:[['C',-.67,-1.25],['C',.67,-1.25],['C',-1.55,-.02],['C',1.55,-.02],['O',-2.75,-.2],['O',-1.12,1.2],['O',2.75,-.2],['O',1.12,1.2],['H',.1,1.42],['H',-3.3,.6],['H',-1.15,-2.2],['H',1.15,-2.2]],b:[[0,1,2],[0,2,1],[1,3,1],[2,4,1],[2,5,2],[3,6,2],[3,7,1],[7,8,1],[4,9,1],[0,10,1],[1,11,1]],h:[[8,5]],swap:1,t:'兩個 －COOH 在<b>同一邊</b>，可以形成<b>分子內氫鍵</b>。和別的分子之間的氫鍵就變少，所以<b>熔點比反丁烯二酸低</b>（135 ℃ 和 287 ℃）。'},
+ fum:{n:'反丁烯二酸',ok:1,a:[['C',-.45,-.5],['C',.45,.5],['C',-1.9,-.3],['C',1.9,.3],['O',-2.45,.8],['O',-2.65,-1.4],['O',2.45,-.8],['O',2.65,1.4],['H',-3.58,-1.2],['H',3.58,1.2],['H',.05,-1.45],['H',-.05,1.45],['O',-4.9,-.35],['O',4.9,.35]],b:[[0,1,2],[0,2,1],[1,3,1],[2,4,2],[2,5,1],[3,6,2],[3,7,1],[5,8,1],[7,9,1],[0,10,1],[1,11,1]],h:[[8,12],[9,13]],ghost:[12,13],t:'兩個 －COOH 在<b>不同邊</b>，碰不到自己，都拿去和<b>別的分子</b>形成氫鍵，分子之間抓得更牢，熔點高。'},
+ cat:{n:'鄰苯二酚',ok:1,in:1,...(()=>{const z=benz(-.2,-.4);z.a.push(['O',-.2,2.35],['H',.75,2.62],['O',2.16,.98],['H',2.85,.35]);z.b.push([0,6,1],[6,7,1],[5,8,1],[8,9,1]);return z;})(),h:[[7,8]],t:'兩個 －OH 在<b>隔壁</b>，形成<b>分子內氫鍵</b>（5～7 個原子圍一圈）。分子之間的氫鍵變少，沸點 245 ℃，<b>比對苯二酚低</b>。'},
+ hyd:{n:'對苯二酚',ok:1,...(()=>{const z=benz(0,0);z.a.push(['O',0,2.76],['H',.92,3.05],['O',0,-2.76],['H',-.92,-3.05],['O',2.6,3.3],['O',-2.6,-3.3]);z.b.push([0,6,1],[6,7,1],[3,8,1],[8,9,1]);return z;})(),h:[[7,10],[9,11]],ghost:[10,11],t:'兩個 －OH 離太遠，只能和<b>別的分子</b>形成氫鍵，沸點 287 ℃。'},
+ at:{n:'DNA：A 和 T',ok:1,dna:2,t:'DNA 的兩股靠鹼基之間的氫鍵拉住。<b>A 和 T 之間有 2 個氫鍵</b>。氫鍵比共價鍵弱很多，複製時才拉得開。'},
+ gc:{n:'DNA：G 和 C',ok:1,dna:3,t:'<b>G 和 C 之間有 3 個氫鍵</b>，抓得比 A－T 緊。'},
+ hcl:{n:'HCl',ok:0,a:[['Cl',-2.6,0],['H',-1.3,0],['Cl',1.4,0],['H',2.7,0]],b:[[0,1,1],[2,3,1]],no:[1,2],t:'<b>沒有氫鍵</b>。Cl 的電負度雖然大，但是<b>原子半徑也大</b>，電子分散，吸不住 H。只有凡得瓦力。'},
+ ch4:{n:'CH₄',ok:0,a:[['C',-2.2,0],['H',-2.9,.85],['H',-2.9,-.85],['H',-1.5,.85],['H',-1.5,-.85],['C',2.2,0],['H',2.9,.85],['H',2.9,-.85],['H',1.5,.85],['H',1.5,-.85]],b:[[0,1,1],[0,2,1],[0,3,1],[0,4,1],[5,6,1],[5,7,1],[5,8,1],[5,9,1]],no:[4,9],t:'<b>沒有氫鍵</b>。H 接在 C 上，C 的電負度不夠大；而且 C 也沒有孤對電子。'},
+ ace:{n:'丙酮和丙酮',ok:0,a:[['O',-2.1,0],['C',-3.3,0],['C',-4.1,1.3],['C',-4.1,-1.3],['O',3.9,0],['C',2.7,0],['C',1.9,1.3],['C',1.9,-1.3]],b:[[0,1,2],[1,2,1],[1,3,1],[4,5,2],[5,6,1],[5,7,1]],gr:{2:'CH₃',3:'CH₃',6:'CH₃',7:'CH₃'},no:[0,5],t:'<b>自己和自己沒有氫鍵</b>。它有 O，但是 H 全部接在 C 上。遇到水時，丙酮的 O 可以和水的 H 形成氫鍵，所以易溶於水。'},
+ naoh:{n:'NaOH',ok:0,a:[['Na',-3.2,0],['O',-1.3,0],['H',-.35,0],['Na',1.6,0],['O',3.5,0],['H',4.45,0]],b:[[1,2,1],[4,5,1]],ion:1,no:[2,4],t:'<b>沒有氫鍵</b>。Na 把電子給了 OH，O 已經帶負電，不會再用力拉 H 的電子，H 的 δ＋ 不夠。常溫是固體，靠的是<b>離子鍵</b>。'}};
+const H2={k:'h2o',x:2.95,y:0,r:0,g:null,geo:null};
+document.querySelectorAll('#hK1,#hK2,#hK3').forEach(e=>segOn(e,v=>{H2.k=v;H2.x=v==='hf'?2.65:v==='nh3'?3.2:2.95;H2.y=0;H2.r=0;hUI();kick();}));$('hR').onclick=()=>{H2.x=H2.k==='hf'?2.65:H2.k==='nh3'?3.2:2.95;H2.y=0;H2.r=0;kick();hUI();};
+function hUI(){['hK1','hK2','hK3'].forEach(i=>segSet($(i),H2.k));$('hR').hidden=!HB[H2.k].free;$('hSay').innerHTML=`<b>${HB[H2.k].n}</b>　${HB[H2.k].t}`;}
+UI.hb=hUI;
+const bpos=(A)=>{const c=Math.cos(H2.r),n=Math.sin(H2.r);return A.a.map(([e,x,y])=>[e,H2.x+x*c-y*n,H2.y+x*n+y*c]);};
+/* 自由擺放時的氫鍵：X－H···Y 的距離、角度，還要對到孤對電子的方向 */
+function hbonds(A){const P=A.a.map(a=>a.slice()),Q=bpos(A),o=[];const chk=(D,E,re,tag)=>A.b.forEach(([i,j])=>{const X=D[i],h=D[j],Yv=E[0],dx=Yv[1]-h[1],dy=Yv[2]-h[2],d=Math.hypot(dx,dy);const ux=(h[1]-X[1]),uy=h[2]-X[2],l=Math.hypot(ux,uy),c=(ux*dx+uy*dy)/(l*d||1);let best=-1;A.lp.forEach(([k,a])=>{const an=a*Math.PI/180+re;best=Math.max(best,-(Math.cos(an)*dx+Math.sin(an)*dy)/(d||1));});
+    const s=Math.exp(-Math.pow((d-1.85)/.55,2))*sm((c-.72)/.26)*sm((best-.25)/.6);if(s>.12)o.push([h,Yv,s,Math.acos(clamp(c,-1,1))*180/Math.PI,d]);});chk(P,Q,H2.r);chk(Q,P,0);return o.sort((a,b)=>b[2]-a[2]).slice(0,1);}
+function struct(g,ox,oy,s,a,b,o={}){const X=p=>ox+p[1]*s,Y=p=>oy-p[2]*s;b.forEach(([i,j,k])=>{if(!k)return;const p=a[i],q=a[j],dx=X(q)-X(p),dy=Y(q)-Y(p),l=Math.hypot(dx,dy),nx=-dy/l,ny=dx/l;g.strokeStyle=C.dark?'#ced4da':'#495057';g.lineWidth=Math.max(3,s*.1);const f=k===2?[-.085,.085]:k===3?[-.13,0,.13]:[0];f.forEach(e=>{g.beginPath();g.moveTo(X(p)+nx*e*s,Y(p)+ny*e*s);g.lineTo(X(q)+nx*e*s,Y(q)+ny*e*s);g.stroke();});});
+  a.forEach((p,i)=>{const [e]=p,r=EL[e][2]*s*(o.r||.43);if(o.gh&&o.gh.includes(i))g.globalAlpha=.5;sph(g,X(p),Y(p),r,EL[e][0]);const t=o.gr&&o.gr[i]||(o.ion?{Na:'Na⁺'}[e]:0)||e;g.fillStyle=EL[e][1];g.font='700 '+Math.max(10.5,s*(t.length>2?.3:.36))+'px '+FONT;g.textAlign='center';g.textBaseline='middle';g.fillText(t,X(p),Y(p)+1);g.globalAlpha=1;});}
+const lone=(g,ox,oy,s,p,ang)=>{const c=Math.cos(ang),n=-Math.sin(ang),x=ox+p[1]*s+c*s*.62,y=oy-p[2]*s+n*s*.62;g.save();g.translate(x,y);g.rotate(Math.atan2(n,c));g.fillStyle='rgba(194,37,92,.2)';g.strokeStyle='rgba(194,37,92,.6)';g.lineWidth=1.3;g.beginPath();g.ellipse(-s*.05,0,s*.34,s*.21,0,0,TAU);g.fill();g.stroke();g.fillStyle='#c2255c';[-1,1].forEach(q=>{g.beginPath();g.arc(s*.08,q*s*.085,s*.045+.8,0,TAU);g.fill();});g.restore();};
+const dash=(g,x1,y1,x2,y2,s,w=1)=>{g.strokeStyle=C.hbc;g.lineWidth=Math.max(4,s*.12)*w;g.lineCap='round';g.setLineDash([.1,Math.max(9,s*.2)]);g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke();g.setLineDash([]);g.lineCap='butt';};
+function dnaPair(g,W,H,n){/* 鹼基配對：平面圖，只畫有形成氫鍵的邊緣原子 */const s=Math.min(W/14.6,H/7),cx=W/2,cy=H*.5;const L=n===2?{t:'A 腺嘌呤',c:'#2f9e44',e:[['N','H',1.1],['N','',-1.1]]}:{t:'G 鳥嘌呤',c:'#e8590c',e:[['O','',1.75],['N','H',0],['N','H',-1.75]]},Rr=n===2?{t:'T 胸腺嘧啶',c:'#c2255c',e:[['O','',1.1],['N','H',-1.1]]}:{t:'C 胞嘧啶',c:'#1971c2',e:[['N','H',1.75],['N','',0],['O','',-1.75]]};
+  const ring=(x,y,r,k,c,a0)=>{g.beginPath();for(let i=0;i<k;i++)g.lineTo(x+r*Math.cos(a0+i*TAU/k),y+r*Math.sin(a0+i*TAU/k));g.closePath();g.fillStyle=c+'33';g.fill();g.strokeStyle=c;g.lineWidth=Math.max(3,s*.1);g.stroke();};ring(cx-s*3.15,cy,s*1.35,6,L.c,Math.PI/6);ring(cx-s*5.25,cy,s*1.148,5,L.c,Math.PI/5);ring(cx+s*3.15,cy,s*1.35,6,Rr.c,Math.PI/6);[-1,1].forEach(q=>{g.fillStyle='#868e96';g.beginPath();g.roundRect(cx+q*s*(q<0?6.95:5.1)-s*.22,cy-s*2.6,s*.44,s*5.2,s*.2);g.fill();});g.strokeStyle='#868e96';g.lineWidth=s*.12;line(g,cx-s*6.75,cy,cx-s*6.4,cy,'#868e96',s*.1);line(g,cx+s*4.35,cy,cx+s*5,cy,'#868e96',s*.1);
+  L.e.forEach(([e,h,y],i)=>{const yy=cy-y*s,q=Rr.e[i],xl=cx-s*1.55,xr=cx+s*1.55;line(g,cx-s*1.98,cy-clamp(y,-.68,.68)*s,xl,yy,L.c,s*.1);line(g,cx+s*1.98,cy-clamp(y,-.68,.68)*s,xr,yy,Rr.c,s*.1);const hl=h?xl+s*.88:null,hr=q[1]?xr-s*.88:null;if(h)line(g,xl,yy,hl,yy,C.dark?'#ced4da':'#495057',s*.09);if(hr)line(g,xr,yy,hr,yy,C.dark?'#ced4da':'#495057',s*.09);dash(g,(hl??xl)+s*.34,yy,(hr??xr)-s*.34,yy,s);[[xl,e],[xr,q[0]],...(hl?[[hl,'H']]:[]),...(hr?[[hr,'H']]:[])].forEach(([x,t])=>{sph(g,x,yy,EL[t][2]*s*.4,EL[t][0]);g.fillStyle=EL[t][1];g.font='700 '+s*.34+'px '+FONT;g.textAlign='center';g.textBaseline='middle';g.fillText(t,x,yy+1);});});T(g,L.t,cx-s*3.7,H-FS*1.5,{align:'center',col:L.c,size:1.25});T(g,Rr.t,cx+s*3.4,H-FS*1.5,{align:'center',col:Rr.c,size:1.25});T(g,n+' 個氫鍵',cx,FS*1.6,{align:'center',col:C.hbc,size:1.35});}
+DRAW.hb=()=>{const {g,W,H}=KIT.fit($('cvH'),.5,260,600);setF(W,H);const M=HB[H2.k];H2.geo=null;if(M.dna)return dnaPair(g,W,H,M.dna);
+  if(M.free){const A=M.A,s=Math.min(W/8.2,H/5.4),ox=W*.36-s*.2,oy=H*.5;const Q=bpos(A),hb=hbonds(A)[0];A.lp.forEach(([k,a])=>{lone(g,ox,oy,s,A.a[k],a*Math.PI/180);lone(g,ox,oy,s,Q[k],a*Math.PI/180+H2.r);});if(hb){const[h,y,q]=hb;const x1=ox+h[1]*s,y1=oy-h[2]*s,x2=ox+y[1]*s,y2=oy-y[2]*s,l=Math.hypot(x2-x1,y2-y1);dash(g,lerp(x1,x2,s*.3/l),lerp(y1,y2,s*.3/l),lerp(x2,x1,s*.36/l),lerp(y2,y1,s*.36/l),s,.5+.6*q);}
+    struct(g,ox,oy,s,A.a,A.b);struct(g,ox,oy,s,Q,A.b);const dl=(p,t,c,d)=>T(g,t,ox+p[1]*s+(d||0),oy-p[2]*s-s*.52,{align:'center',col:c,size:.95});dl(A.a[A.a.length-1],'δ＋','#1864ab');dl(Q[0],'δ－','#c92a2a',s*.35);
+    /* 轉動把手 */const hx=ox+(H2.x+Math.cos(H2.r+.9)*1.75)*s,hy=oy-(H2.y+Math.sin(H2.r+.9)*1.75)*s,bx=ox+H2.x*s,by=oy-H2.y*s;g.strokeStyle=C.accent;g.lineWidth=2;g.setLineDash([5,5]);g.beginPath();g.moveTo(bx,by);g.lineTo(hx,hy);g.stroke();g.setLineDash([]);g.fillStyle=C.accent;g.beginPath();g.arc(hx,hy,FS*.85,0,TAU);g.fill();T(g,'⟳',hx,hy,{align:'center',col:'#fff',size:1.05});H2.geo={s,ox,oy,hx,hy,bx,by};
+    const v=hb?Math.min(1,hb[2]*1.04)*M.k:0,bw=Math.min(W*.3,FS*13);T(g,'氫鍵強弱',FS,FS*1.6,{size:1.05});g.fillStyle=C.line;g.beginPath();g.roundRect(FS*5.7,FS*1.1,bw,FS,FS*.5);g.fill();if(v>.02){g.fillStyle=C.hbc;g.beginPath();g.roundRect(FS*5.7,FS*1.1,bw*v,FS,FS*.5);g.fill();}T(g,hb?`${M.A.a[0][0]}－H···${M.A.a[0][0]} 角度 ${Math.round(180-hb[3])}°`:'太遠或方向不對，沒有氫鍵',FS,FS*3.6,{size:1,col:hb?C.ink:C.muted});if(hb&&hb[2]>.8)T(g,'排成一直線時最強',FS,FS*5.4,{size:.95,col:C.hbc});return;}
+  const xs=M.a.map(p=>p[1]),ys=M.a.map(p=>p[2]),w=Math.max(...xs)-Math.min(...xs)+2.4,h=Math.max(...ys)-Math.min(...ys)+2.1,s=Math.min(W/w,(H-FS*3)/h,H/5.4),ox=W/2-(Math.max(...xs)+Math.min(...xs))/2*s,oy=(H+FS*2)/2+(Math.max(...ys)+Math.min(...ys))/2*s;
+  (M.lp||[]).forEach(([k,a])=>lone(g,ox,oy,s,M.a[k],a*Math.PI/180));const seg=(i,j)=>{const p=M.a[i],q=M.a[j],x1=ox+p[1]*s,y1=oy-p[2]*s,x2=ox+q[1]*s,y2=oy-q[2]*s,l=Math.hypot(x2-x1,y2-y1),k1=Math.min(.35,s*.34/l),k2=Math.min(.35,s*.4/l);return[lerp(x1,x2,k1),lerp(y1,y2,k1),lerp(x2,x1,k2),lerp(y2,y1,k2)];};
+  (M.h||[]).forEach(([i,j])=>dash(g,...seg(i,j),s));struct(g,ox,oy,s,M.a,M.b,{gr:M.gr,gh:M.ghost,ion:M.ion});if(M.no){const q=seg(...M.no),x=(q[0]+q[2])/2,y=(q[1]+q[3])/2;T(g,'✕ 沒有氫鍵',x,y-(M.ion||Math.abs(q[0]-q[2])<FS*8?s*(M.ion?1.05:1.15):0),{align:'center',col:C.red,size:1.25,bg:C.panel,ring:C.red});}
+  T(g,M.n,FS,FS*1.6,{size:1.45});if(M.ok)T(g,M.in?'分子內氫鍵':'分子間氫鍵',FS,FS*3.7,{size:1.1,col:C.hbc});};
+drag($('cvH'),{start(x,y){const G=H2.geo;if(!G)return false;if(Math.hypot(x-G.hx,y-G.hy)<34){H2.g={m:'r'};return true;}if(Math.hypot(x-G.bx,y-G.by)<G.s*1.15){H2.g={m:'p',dx:G.bx-x,dy:G.by-y};return true;}return false;},move(x,y){const G=H2.geo,q=H2.g;if(!q)return;if(q.m==='r')H2.r=Math.atan2(-(y-G.by),x-G.bx)-.9;else{H2.x=clamp((x+q.dx-G.ox)/G.s,-3,6);H2.y=clamp(-(y+q.dy-G.oy)/G.s,-2.7,2.7);const d=Math.hypot(H2.x,H2.y);if(d<2.35){H2.x*=2.35/(d||1);H2.y*=2.35/(d||1);if(d<.01)H2.x=2.35;}}}});
+
+/* ============ 3 冰與水 ============ */
+const I3={T:-10,u:0,t:0,P:null};KIT.slider('iT',v=>{I3.T=v;iUI();},v=>v+' ℃');
+const dens=T=>T<0?.9168-(T)*-.00012*-1:.99984+6.4e-5*T-8.1e-6*T*T+5e-8*T*T*T;
+function iUI(){const Tt=I3.T;$('iSay').innerHTML=Tt<0?'<b>冰</b>：每個水分子用氫鍵抓住周圍的水分子，排成<b>六角形的空洞</b>。洞很多，所以體積大、<b>密度小</b>，冰會浮在水上。':Tt<4?'<b>剛熔化的水</b>：一部分氫鍵斷掉，分子掉進空洞，<b>體積變小、密度變大</b>。0～4 ℃ 之間，溫度越高密度越大。':Tt===4?'<b>4 ℃</b>：水的密度最大，1 公克剛好約 1 立方公分。':'<b>超過 4 ℃</b>：分子動得更快、彼此推開，密度又慢慢變小，和一般液體一樣。';}
+UI.ice=()=>{iUI();kick();};
+function iceInit(){/* 六角網：座標以格子常數為單位；水＝把同一批分子鬆弛成較密的亂堆 */const P=[],a=1,R3=Math.sqrt(3);for(let r=-1;r<7;r++)for(let c=-1;c<9;c++){const x0=c*R3*a+(r%2?R3/2*a:0),y0=r*1.5*a;P.push([x0,y0],[x0,y0+a]);}
+  const Wb=8*R3*.98,Hb=6*1.5*.98,K=P.filter(p=>p[0]>-.1&&p[0]<Wb&&p[1]>-.1&&p[1]<Hb+.6);const k=.91,Q=K.map((p,i)=>[p[0]+(J(i,2)-.5)*.9,p[1]*k+(1-k)*Hb+(J(i,3)-.5)*.9]);const y0=(1-k)*Hb;for(let it=0;it<420;it++){for(let i=0;i<Q.length;i++)for(let j=i+1;j<Q.length;j++){const dx=Q[j][0]-Q[i][0],dy=Q[j][1]-Q[i][1],d=Math.hypot(dx,dy)||.01;if(d<1.13){const f=(1.13-d)*.25/d;Q[i][0]-=dx*f;Q[i][1]-=dy*f;Q[j][0]+=dx*f;Q[j][1]+=dy*f;}}Q.forEach(q=>{q[0]=clamp(q[0],.1,Wb-.1);q[1]=clamp(q[1],y0+.1,Hb+.45);});}
+  /* 每個分子就近配一個位置，動畫比較自然 */const used=new Set(),M=K.map(p=>{let b=-1,bd=1e9;Q.forEach((q,j)=>{if(used.has(j))return;const d=(p[0]-q[0])**2+(p[1]-q[1])**2;if(d<bd){bd=d;b=j;}});used.add(b);return Q[b];});I3.P={K,Q:M,Wb,Hb:Hb+.5,y0};}
+TICK.ice=dt=>{I3.t+=dt;const tg=I3.T<0?0:1;if(Math.abs(I3.u-tg)>.002)I3.u+=clamp(tg-I3.u,-dt/2.2,dt/2.2);else I3.u=tg;return true;};
+DRAW.ice=()=>{if(!I3.P)iceInit();const nar=($('cvI').clientWidth||900)<620,{g,W,H}=KIT.fit($('cvI'),nar?1.15:.5,280,600);setF(nar?W*1.3:W,H);const P=I3.P,u=sm(I3.u),bw=nar?W:W*.56,bh=nar?H*.56:H,s=Math.min((bw-FS*5)/(P.Wb+1),(bh-FS*5.4)/(P.Hb+.6)),ox=(bw-P.Wb*s)/2,oy=FS*3.4+s*.4,am=(I3.T<0?.035+(I3.T+10)*.002:.07+I3.T*.0045),N=P.K.length;
+  /* 杯子 */const top=oy+lerp(0,P.y0,u)*s-s*.3;g.fillStyle=C.dark?'rgba(116,192,252,.13)':'rgba(116,192,252,.2)';g.fillRect(ox-s*.45,top,P.Wb*s+s*.9,oy+P.Hb*s+s*.35-top);g.strokeStyle=C.ink;g.lineWidth=3;g.beginPath();g.moveTo(ox-s*.5,oy-s*.75);g.lineTo(ox-s*.5,oy+P.Hb*s+s*.4);g.lineTo(ox+P.Wb*s+s*.5,oy+P.Hb*s+s*.4);g.lineTo(ox+P.Wb*s+s*.5,oy-s*.75);g.stroke();
+  const pos=P.K.map((p,i)=>{const q=P.Q[i],w=clamp(I3.u*1.7-J(i,7)*.7,0,1),e=sm(w),t=I3.t;let x=lerp(p[0],q[0],e)+Math.sin(t*(3+J(i,1)*3)+i)*am,y=lerp(p[1],q[1],e)+Math.cos(t*(3.3+J(i,2)*3)+i*2)*am;if(I3.T>=0&&e>.9){x+=Math.sin(t*.35+i*1.7)*.12;y+=Math.cos(t*.31+i*2.3)*.09;}return[ox+x*s,oy+y*s,e];});
+  let nb=0;const dirs=pos.map(()=>[]);for(let i=0;i<N;i++)for(let j=i+1;j<N;j++){const dx=pos[j][0]-pos[i][0],dy=pos[j][1]-pos[i][1],d=Math.hypot(dx,dy)/s;const liq=Math.max(pos[i][2],pos[j][2]);if(d<1.22&&dirs[i].length<3&&dirs[j].length<3){if(liq>.5&&J(i*31+j,Math.floor(I3.t*.55+J(i,9)*3)%50+2)<.42)continue;dirs[i].push([dx,dy]);dirs[j].push([-dx,-dy]);nb++;g.strokeStyle=C.hbc;g.globalAlpha=.85;g.lineWidth=Math.max(2.5,s*.085);g.lineCap='round';g.setLineDash([.1,s*.17]);g.beginPath();g.moveTo(pos[i][0]+dx*.2,pos[i][1]+dy*.2);g.lineTo(pos[j][0]-dx*.2,pos[j][1]-dy*.2);g.stroke();g.setLineDash([]);g.globalAlpha=1;g.lineCap='butt';}}
+  pos.forEach((p,i)=>{const a=dirs[i][0]?Math.atan2(dirs[i][0][1],dirs[i][0][0]):J(i,4)*TAU+I3.t*.4;[a,a+1.92].forEach(q=>sph(g,p[0]+Math.cos(q)*s*.24,p[1]+Math.sin(q)*s*.24,s*.125,'#f1f3f5'));sph(g,p[0],p[1],s*.215,'#e03131');});
+  T(g,I3.T<0?'冰':'水',ox,FS*1.5,{size:1.4});T(g,'體積 '+(1/dens(I3.T)).toFixed(3)+' 立方公分（1 公克）',ox+FS*2.6,FS*1.5,{size:1,col:C.muted});
+  /* 密度曲線 */const x0=nar?FS*4:W*.64,x1=W-FS*3,y0=nar?bh+FS*2.2:FS*4,y1=H-FS*3.4,lo=.9995,X=t=>lerp(x0,x1,(t+10)/30);T(g,'密度（公克／立方公分）',x0-FS*2,y0-FS*1.6,{size:1});const Y=d=>d<.95?lerp(y1,y0,.06+(d-.9155)*30):lerp(y1,y0,.36+(d-.9976)/.0025*.6);
+  line(g,x0,y0,x0,y1,C.ink,2);line(g,x0,y1,x1,y1,C.ink,2);[[1.0000,'1.000'],[.999,'0.999'],[.998,'0.998'],[.9168,'0.917']].forEach(([d,t])=>{line(g,x0,Y(d),x1,Y(d),C.line,1);T(g,t,x0-FS*.4,Y(d),{align:'right',size:.82,col:C.muted,bold:false});});[-10,0,4,10,20].forEach(t=>T(g,t+'',X(t),y1+FS,{align:'center',size:.85,col:t===4?C.accent:C.muted}));T(g,'溫度（℃）',x1,y1+FS*2.3,{align:'right',size:.9,col:C.muted});
+  const yb=lerp(y1,y0,.26);g.strokeStyle=C.ink;g.lineWidth=2;g.fillStyle=C.panel;g.fillRect(x0-6,yb-5,12,10);line(g,x0-7,yb-2,x0+7,yb-8,C.ink,2);line(g,x0-7,yb+7,x0+7,yb+1,C.ink,2);
+  g.strokeStyle='#1c7ed6';g.lineWidth=4;g.beginPath();g.moveTo(X(-10),Y(dens(-10)));g.lineTo(X(0),Y(.9168));g.stroke();g.beginPath();for(let t=0;t<=20;t+=.5)t?g.lineTo(X(t),Y(dens(t))):g.moveTo(X(t),Y(dens(t)));g.stroke();g.setLineDash([5,5]);line(g,X(0),Y(.9168),X(0),Y(dens(0)),'#1c7ed6',2);g.setLineDash([]);ball(g,X(I3.T),Y(dens(I3.T)),FS*.5,C.accent,C.panel,2.5);T(g,'4 ℃ 最大',X(4),Y(1)-FS*1.2,{align:'center',col:C.accent,size:.95});};
+
+/* ============ 4 沸點與熔點 ============ */
+const ser=(n,c,l)=>({n,c,l});
+const BP={hyd:{x:['第2週期','第3週期','第4週期','第5週期'],s:[ser('4A','#868e96',[['CH₄',-161.5,-182.5],['SiH₄',-112,-185],['GeH₄',-88,-165],['SnH₄',-52,-146]]),ser('5A','#4263eb',[['NH₃',-33,-78],['PH₃',-88,-133],['AsH₃',-62,-117],['SbH₃',-17,-88]]),ser('6A','#e03131',[['H₂O',100,0],['H₂S',-60,-85],['H₂Se',-41,-66],['H₂Te',-2,-49]]),ser('7A','#2b8a3e',[['HF',19.5,-84],['HCl',-85,-114],['HBr',-66,-87],['HI',-35,-51]])],
+   t:['同一族由上到下，<b>電子數越多、分散力越大</b>，沸點越高。但是 <b>NH₃、H₂O、HF 特別高</b>，因為分子間有<b>氫鍵</b>。虛線是假設沒有氫鍵時的位置。','熔點還要看分子<b>排得整不整齊</b>，所以順序和沸點不完全一樣：HF 的熔點比 HI 低。']},
+ hal:{x:['F₂','Cl₂','Br₂','I₂'],s:[ser('鹵素','#e8590c',[['F₂',-188,-220],['Cl₂',-34,-101],['Br₂',59,-7],['I₂',184,114]])],t:['都是非極性分子，只有<b>分散力</b>。電子數越多，分散力越大，所以常溫下 F₂、Cl₂ 是氣體，Br₂ 是液體，I₂ 是固體。','熔點也跟著電子數變高。'],room:1},
+ nob:{x:['He','Ne','Ar','Kr','Xe'],s:[ser('鈍氣','#7048e8',[['He',-269,null],['Ne',-246,-249],['Ar',-186,-189],['Kr',-153,-157],['Xe',-108,-112]])],t:['鈍氣是單原子分子，也有<b>分散力</b>，所以溫度夠低就能液化。電子數越多，沸點越高。','熔點和沸點很接近，液態的溫度範圍很小。He 在 1 大氣壓下不會結成固體。']},
+ bx:{x:['BF₃','BCl₃','BBr₃','BI₃'],s:[ser('三鹵化硼','#1971c2',[['BF₃',-100,-127],['BCl₃',12.6,-107],['BBr₃',91,-46],['BI₃',210,50]])],t:['都是平面三角形的<b>非極性</b>分子，形狀相似，比電子數就好：越多，沸點越高。','熔點的順序也一樣。'],room:1},
+ alk:{x:['C₁','C₂','C₃','C₄','C₅','C₆','C₇','C₈'],s:[ser('直鏈烷類','#0ca678',[['CH₄',-161.5,-182.5],['C₂H₆',-89,-183],['C₃H₈',-42,-188],['C₄H₁₀',-.5,-138],['C₅H₁₂',36,-130],['C₆H₁₄',69,-95],['C₇H₁₆',98,-91],['C₈H₁₈',126,-57]])],t:['碳鏈越長，電子越多、接觸面積越大，<b>沸點一路升高</b>。','<b>熔點不是平滑上升</b>：丙烷最低，偶數碳的分子排得比較緊密，熔點偏高，折線會一階一階的。'],room:1}};
+const PAIR=[['CO','N₂',-191.5,-196,'分子量都是 28，但是 <b>CO 有極性</b>，多了偶極－偶極力。'],['ICl','Br₂',97,59,'分子量差不多（162 和 160），<b>ICl 有極性</b>。'],['PH₃','SiH₄',-88,-112,'分子量差不多（34 和 32），<b>PH₃ 是三角錐、有極性</b>；SiH₄ 是正四面體、非極性。'],['H₂O','HF',100,19.5,'單一個氫鍵是 HF 比較強，但是<b>每個水分子平均的氫鍵數比較多</b>。'],['HF','HCl',19.5,-85,'<b>HF 有氫鍵</b>，HCl 沒有。'],['乙醇 C₂H₅OH','甲醚 CH₃OCH₃',78,-24,'分子式一樣，但是<b>乙醇有 O－H，有氫鍵</b>；甲醚的 H 全接在 C 上。'],['正戊烷','新戊烷',36,9.5,'都是 C₅H₁₂。正戊烷是長條，<b>接觸面積大</b>；新戊烷像一顆球。'],['SbH₃','NH₃',-17,-33,'NH₃ 雖然有氫鍵，但 <b>SbH₃ 的電子多很多</b>，分散力更大。'],['I₂','Cl₂',184,-34,'都是非極性，<b>I₂ 電子數多</b>，分散力大。'],['順-1,2-二氯乙烯','反-1,2-二氯乙烯',60,48,'<b>順式有極性</b>，反式的極性互相抵消。'],['對苯二酚','鄰苯二酚',287,245,'鄰位有<b>分子內氫鍵</b>，分子之間的氫鍵就比較少。'],['CBr₄','CCl₄',190,77,'都是非極性正四面體，<b>CBr₄ 電子數多</b>。'],['醋酸 CH₃COOH','丙酮 CH₃COCH₃',118,56,'<b>醋酸有氫鍵</b>；丙酮自己和自己沒有。'],['Ar','He',-186,-269,'<b>Ar 電子數多</b>，分散力大。'],['CS₂','COS',46,-50,'COS 有極性，但是 <b>CS₂ 電子數比較多</b>，這一組分散力影響比較大。']];
+const Q4={m:'hyd',y:0,noH:true,i:0,sw:0,pick:null,ok:0,n:0,iso:0,ord:null};
+segOn($('pM'),v=>{Q4.m=v;if(v==='quiz')nextQ();pUI();kick();});segOn($('pY'),v=>{Q4.y=+v;pUI();kick();});$('pH').onchange=e=>{Q4.noH=e.target.checked;kick();};$('pNx').onclick=()=>{nextQ();pUI();kick();};
+function nextQ(){if(!Q4.ord||Q4.oi>=Q4.ord.length){Q4.ord=PAIR.map((_,i)=>i).sort(()=>Math.random()-.5);Q4.oi=0;}Q4.i=Q4.ord[Q4.oi++];Q4.sw=Math.random()<.5?1:0;Q4.pick=null;Q4.u=0;}
+function pUI(){const z=Q4.m==='quiz',is=Q4.m==='iso';segSet($('pM'),Q4.m);segSet($('pY'),Q4.y);$('pY').hidden=z;$('pHl').hidden=Q4.m!=='hyd'||Q4.y===1;$('pNx').hidden=!z;$('pSay').innerHTML=z?(Q4.pick==null?'哪一個的<b>沸點比較高</b>？直接點圖上的物質。':(Q4.pick===0?'<b>答對了！</b>　':'<b>再想想：</b>　')+PAIR[Q4.i][4]+`　<span style="color:var(--muted)">答對 ${Q4.ok}／${Q4.n}</span>`):is?(Q4.y===0?'三個都是 C₅H₁₂。<b>沸點看接觸面積</b>：正戊烷像長條，彼此貼得最多；新戊烷像球，只碰到一點點。所以正＞異＞新。':'<b>熔點看對不對稱</b>：新戊烷最對稱，排得最整齊，熔點最高。所以<b>新＞正＞異</b>，和沸點順序不同。'):BP[Q4.m].t[Q4.y];}
+UI.bp=()=>{pUI();kick();};TICK.bp=dt=>{if(Q4.m==='quiz'&&Q4.pick!=null&&Q4.u<1){Q4.u=Math.min(1,Q4.u+dt*1.6);return true;}return false;};
+DRAW.bp=()=>{const {g,W,H}=KIT.fit($('cvP'),.52,300,620);setF(W,H);Q4.hit=null;if(Q4.m==='quiz'){const p=PAIR[Q4.i],o=Q4.sw?[1,0]:[0,1],cw=Math.min(W*.42,FS*22),ch=H*.72;Q4.hit=[];o.forEach((k,i)=>{const x=W/2+(i?FS:-FS-cw),y=H*.12,done=Q4.pick!=null,hi=k===0;g.fillStyle=done&&hi?(C.dark?'rgba(64,192,87,.18)':'#ebfbee'):C.panel;g.strokeStyle=done?(hi?C.green:Q4.pick===k?C.red:C.line):C.line;g.lineWidth=done&&(hi||Q4.pick===k)?4:2;g.beginPath();g.roundRect(x,y,cw,ch,18);g.fill();g.stroke();const nm=p[k].split(' ');nm.forEach((t,j)=>T(g,t,x+cw/2,y+FS*(2.6+j*2.2),{align:'center',size:nm.length>1||t.length>7?1.45:2.1}));Q4.hit.push([x,y,cw,ch,k]);
+      if(done){const v=p[2+k],lo=Math.min(p[2],p[3]),r=k===0?1:.45,bh=(ch-FS*11.5)*r*sm(Q4.u);g.fillStyle=hi?C.green:'#adb5bd';g.beginPath();g.roundRect(x+cw*.34,y+ch-FS*3.6-bh,cw*.32,bh,6);g.fill();T(g,v+' ℃',x+cw/2,y+ch-FS*1.8,{align:'center',size:1.5,col:hi?C.green:C.muted});}else T(g,'？',x+cw/2,y+ch*.62,{align:'center',size:4,col:C.line});});return;}
+  if(Q4.m==='iso'){const L=[['正戊烷',36,-130,[[-2.4,-.25],[-1.2,.35],[0,-.25],[1.2,.35],[2.4,-.25]],[[0,1],[1,2],[2,3],[3,4]]],['異戊烷',28,-160,[[-1.7,.3],[-.55,-.35],[.6,.3],[1.75,-.3],[-.55,-1.75]],[[0,1],[1,2],[2,3],[1,4]]],['新戊烷',9.5,-16.6,[[0,0],[1.1,.85],[-1.1,.85],[1.1,-.85],[-1.1,-.85]],[[0,1],[0,2],[0,3],[0,4]]]];const cw=W/3,s=Math.min(cw/7.4,H/14);L.forEach(([n,b,m,a,bo],i)=>{const cx=cw*(i+.5);[-1,1].forEach(q=>{const cy=H*.3+q*s*(i===2?1.72:i===1?1.2:1.2);const F=q<0?1:-1;bo.forEach(([u,v])=>line(g,cx+a[u][0]*s,cy+F*a[u][1]*s,cx+a[v][0]*s,cy+F*a[v][1]*s,C.dark?'#ced4da':'#495057',s*.16));g.globalAlpha=.32;a.forEach(p=>{g.fillStyle=q<0?'#4dabf7':'#ffa94d';g.beginPath();g.arc(cx+p[0]*s,cy+F*p[1]*s,s*.98,0,TAU);g.fill();});g.globalAlpha=1;a.forEach(p=>sph(g,cx+p[0]*s,cy+F*p[1]*s,s*.33,'#495057'));});const w=s*[5.2,3.3,2][i];line(g,cx-w/2,H*.3,cx+w/2,H*.3,C.red,5);T(g,n,cx,H*.66,{align:'center',size:1.5});T(g,'紅線：貼在一起的長度',cx,H*.57,{align:'center',size:.8,col:C.muted,bold:false,bg:C.panel});const v=Q4.y?m:b,best=Q4.y?i===2:i===0;T(g,(Q4.y?'熔點 ':'沸點 ')+v+' ℃',cx,H*.75,{align:'center',size:1.5,col:best?C.accent:C.ink});const f=Q4.y?(v+175)/175:(v+10)/50;g.fillStyle=C.line;g.beginPath();g.roundRect(cx-cw*.36,H*.82,cw*.72,FS*1.3,FS*.6);g.fill();g.fillStyle=best?C.accent:'#adb5bd';g.beginPath();g.roundRect(cx-cw*.36,H*.82,cw*.72*clamp(f,.06,1),FS*1.3,FS*.6);g.fill();});return;}
+  const D=BP[Q4.m],k=1+Q4.y,all=D.s.flatMap(s=>s.l.map(p=>p[k])).filter(v=>v!=null);let lo=Math.min(...all),hi=Math.max(...all);if(Q4.m==='hyd'&&!Q4.y&&Q4.noH)lo=Math.min(lo,-165);const st=hi-lo>300?100:hi-lo>120?50:25;lo=Math.floor((lo-12)/st)*st;hi=Math.ceil((hi+(hi-lo)*.07)/st)*st;const x0=FS*4.6,x1=W-FS*(D.s.length>1?3:2),y0=FS*3,y1=H-FS*3,n=D.x.length,X=i=>lerp(x0,x1,(i+.5)/n),Y=v=>lerp(y1,y0,(v-lo)/(hi-lo));T(g,(Q4.y?'熔點':'沸點')+'（℃）',FS*.8,FS*1.4,{size:1.1});for(let v=lo;v<=hi;v+=st){line(g,x0,Y(v),x1,Y(v),C.line,1);T(g,v+'',x0-FS*.6,Y(v),{align:'right',size:.9,col:C.muted,bold:false});}line(g,x0,y0,x0,y1,C.ink,2);line(g,x0,y1,x1,y1,C.ink,2);if(D.room&&lo<25&&hi>25){g.setLineDash([8,6]);line(g,x0,Y(25),x1,Y(25),C.accent,2);g.setLineDash([]);T(g,'常溫 25 ℃',x1,Y(25)-FS*.9,{align:'right',size:.9,col:C.accent});}
+  D.x.forEach((t,i)=>T(g,t,X(i),y1+FS*1.3,{align:'center',size:.95,col:C.muted}));
+  /* 沒有氫鍵時的推估：用第 3、4 週期往回延伸 */if(Q4.m==='hyd'&&!Q4.y&&Q4.noH)D.s.forEach((s,q)=>{if(!q)return;const e=s.l[1][1]-(s.l[2][1]-s.l[1][1])*1.15;g.setLineDash([7,7]);line(g,X(0),Y(e),X(1),Y(s.l[1][1]),s.c,2);g.setLineDash([]);ball(g,X(0),Y(e),FS*.34,C.panel,s.c,2.5);});
+  D.s.forEach(s=>{g.strokeStyle=s.c;g.lineWidth=4;g.lineJoin='round';g.beginPath();let f=1;s.l.forEach((p,i)=>{if(p[k]==null)return;f?g.moveTo(X(i),Y(p[k])):g.lineTo(X(i),Y(p[k]));f=0;});g.stroke();s.l.forEach((p,i)=>{if(p[k]!=null)ball(g,X(i),Y(p[k]),FS*.42,s.c,C.panel,2);});});
+  /* 標籤：同一欄的上下推開，不要疊在一起 */D.x.forEach((_,i)=>{const L=D.s.filter(s=>s.l[i][k]!=null).map(s=>({s,t:s.l[i][0],y:Y(s.l[i][k])})).sort((a,b)=>a.y-b.y);if(L.length===1){T(g,L[0].t,X(i)-FS*.7,L[0].y-FS*.95,{align:'right',col:L[0].s.c});return;}const gp=FS*1.42;L.forEach(o=>o.q=o.y);for(let it=0;it<30;it++)for(let a=0;a<L.length-1;a++){const d=gp-(L[a+1].q-L[a].q);if(d>0){L[a].q-=d/2;L[a+1].q+=d/2;}}const last=i===n-1;L.forEach(o=>T(g,last?o.t+'（'+o.s.n+'）':o.t,X(i)+FS*.95,o.q-(last?0:FS*.35),{col:o.s.c,size:.98,bg:C.panel,bga:.72}));});};
+$('cvP').addEventListener('pointerup',e=>{if(!Q4.hit||Q4.pick!=null)return;const r=$('cvP').getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;for(const h of Q4.hit)if(x>h[0]&&x<h[0]+h[2]&&y>h[1]&&y<h[1]+h[3]){Q4.pick=h[4];Q4.n++;if(!h[4])Q4.ok++;Q4.u=0;pUI();kick();}});
+
+/* ============ 5 同樣溫度比一比：二維分子動力學（倫納德－瓊斯） ============ */
+const SB=[{n:'作用力弱',e:.45,c:'#4dabf7',x:'像 N₂'},{n:'作用力中',e:1,c:'#ffa94d',x:'像 Br₂'},{n:'作用力強',e:1.9,c:'#e03131',x:'像 H₂O'}],MD={T:.45,run:true,b:null,t:0};
+KIT.slider('mT',v=>{MD.T=v/100;mUI();},v=>['很冷','冷','涼','常溫','熱','很熱'][clamp(Math.floor(v/18),0,5)]);$('mP').onclick=()=>{MD.run=!MD.run;mUI();kick();};$('mR').onclick=()=>{MD.b=null;kick();};
+const BX=13,BY=15,NP=36;function mdInit(){MD.b=SB.map((s,q)=>{const p=[];const c=9;for(let i=0;i<NP;i++){const r=Math.floor(i/c);p.push({x:1.5+(i%c)*1.12+(r%2)*.56,y:BY-.65-r*.98,vx:(J(i,q+2)-.5)*.8,vy:(J(i,q+5)-.5)*.8,ax:0,ay:0});}return{p,e:s.e,g:0};});}
+function forcesMD(b){const p=b.p,e=b.e;for(const a of p){a.ax=0;a.ay=.035;a.n=0;}for(let i=0;i<p.length;i++)for(let j=i+1;j<p.length;j++){const dx=p[j].x-p[i].x,dy=p[j].y-p[i].y,r2=dx*dx+dy*dy;if(r2<6.25){const ir=1/Math.max(r2,.72),i6=ir*ir*ir;const f=24*e*(2*i6*i6-i6)*ir;p[i].ax-=f*dx;p[i].ay-=f*dy;p[j].ax+=f*dx;p[j].ay+=f*dy;if(r2<2.3){p[i].n++;p[j].n++;}}}}
+function stepMD(b,h,T0){const p=b.p;for(const a of p){a.vx+=a.ax*h/2;a.vy+=a.ay*h/2;a.x+=a.vx*h;a.y+=a.vy*h;if(a.x<.5){a.x=.5;a.vx=Math.abs(a.vx);}if(a.x>BX-.5){a.x=BX-.5;a.vx=-Math.abs(a.vx);}if(a.y<.5){a.y=.5;a.vy=Math.abs(a.vy);}if(a.y>BY-.5){a.y=BY-.5;a.vy=-Math.abs(a.vy);}}forcesMD(b);let k=0;const c1=Math.exp(-.35*h),c2=Math.sqrt(1-c1*c1)*Math.sqrt(T0);for(const a of p){a.vx+=a.ax*h/2;a.vy+=a.ay*h/2;/* 朗之萬恆溫：讓三個盒子的溫度一樣 */const u=Math.sqrt(-2*Math.log(1-Math.random())),w=Math.random()*TAU;a.vx=clamp(a.vx*c1+c2*u*Math.cos(w),-6,6);a.vy=clamp(a.vy*c1+c2*u*Math.sin(w),-6,6);}}
+function mUI(){$('mP').textContent=MD.run?'⏸ 暫停':'▶ 繼續';$('mSay').innerHTML='三個盒子<b>溫度一樣</b>，分子動得一樣快。作用力弱的抓不住彼此，先變成<b>氣體</b>；作用力強的還黏在一起。要讓它也沸騰，就得加熱到更高的溫度，所以<b>作用力越強，沸點越高</b>。';}
+UI.md=()=>{mUI();kick();};TICK.md=dt=>{if(!MD.b)mdInit();if(!MD.run)return false;MD.t+=dt;const n=clamp(Math.round(dt/.0021),1,14);for(const b of MD.b){for(let i=0;i<n;i++)stepMD(b,.0075,MD.T);const q=b.p.filter(a=>a.n<=1).length/NP;b.g=lerp(b.g,q,.04);}return true;};
+DRAW.md=()=>{if(!MD.b)mdInit();const {g,W,H}=KIT.fit($('cvM'),.5,260,600);setF(W,H);const cw=W/3,s=Math.min((cw-FS*1.4)/BX,(H-FS*6.4)/BY);MD.b.forEach((b,q)=>{const S0=SB[q],ox=cw*(q+.5)-BX*s/2,oy=FS*3.4;T(g,S0.n,cw*(q+.5),FS*1.4,{align:'center',size:1.25,col:S0.c==='#ffa94d'?'#e07b00':S0.c});g.fillStyle=C.dark?'rgba(255,255,255,.04)':'#f8f9fa';g.strokeStyle=C.ink;g.lineWidth=2.5;g.beginPath();g.roundRect(ox,oy,BX*s,BY*s,8);g.fill();g.stroke();for(let i=0;i<NP;i++)for(let j=i+1;j<NP;j++){const a=b.p[i],c=b.p[j],d=Math.hypot(a.x-c.x,a.y-c.y);if(d<1.5){g.globalAlpha=.55;line(g,ox+a.x*s,oy+a.y*s,ox+c.x*s,oy+c.y*s,S0.c,1+b.e*1.8);g.globalAlpha=1;}}b.p.forEach(a=>sph(g,ox+a.x*s,oy+a.y*s,s*.46,S0.c));const st=b.g>.42?'大多是氣體':b.g>.13?'一邊液體、一邊氣體':MD.T/b.e<.36?'固體':'液體';T(g,st,cw*(q+.5),oy+BY*s+FS*1.3,{align:'center',size:1.15});});};
+B.start();
+
+</script>
+</body>
+</html>
