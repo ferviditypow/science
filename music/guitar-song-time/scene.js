@@ -85,6 +85,8 @@ globalThis.makeScene = M => {
 
   // ── WebGL ──
   const canvas = document.createElement('canvas'); let gl, P1, P2, hand, solid = {};
+  // 手機切到別的 App 再回來，3D 可能被系統收走：還給我們時整個重建
+  canvas.addEventListener('webglcontextlost', e => e.preventDefault()); canvas.addEventListener('webglcontextrestored', () => { gl = undefined; solid = {}; });
   const bytes = s => Uint8Array.from(atob(s), c => c.charCodeAt(0)).buffer, N = M.joints.length, bind = M.joints.map(j => j.slice(0, 3).map(v => v * 1000));
   function program(vs, fs, attrs) {
     const p = gl.createProgram(); for (const [t, s] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(x)); gl.attachShader(p, x); }

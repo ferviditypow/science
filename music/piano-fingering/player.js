@@ -5,7 +5,7 @@
     [59, '第 2 頁第 8 行第 1 小節，左手「6 3 6」的 3 還留著低音點。尾奏其他小節都已經改高，所以這個 3 也當成中音。']
   ];
   const FN = ['', '拇指', '食指', '中指', '無名指', '小指'];
-  const LO = 28, HI = 91, VIEW = 4;                                // 鍵盤範圍 E1–G6；畫面看得到 4 拍
+  const LO = 28, HI = 91, VIEW = 4;                                // 整個鍵盤 E1–G6，畫面只放大顯示用得到的一段；往上看得到 4 拍
   const COL = { L: ['#b4dcf7', '#6db4e6'], R: ['#ffd34d', '#eda21f'] }, SOIL = '#12343a';
 
   // ── 狀態 ──
@@ -18,7 +18,7 @@
       secs.push({ name, t: D.bars[i].t }); from = i + 1;
     }
     secs.forEach((s, i) => { s.end = i + 1 < secs.length ? secs[i + 1].t : D.total; }); }
-  const secAt = t => secs.findLastIndex(s => s.t <= t + 1e-6);
+  const secAt = t => Math.max(0, secs.findLastIndex(s => s.t <= t + 1e-6));
 
   // ── 音名 ──
   const NUM = ['1', '#1', '2', 'b3', '3', '4', '#4', '5', '#5', '6', 'b7', '7'];
@@ -57,7 +57,10 @@
 
   // ── 聲音 ──
   let ac = null, bus, wave, live = [];
-  function audio() {
+  // 聲音開不起來也不能擋住播放
+  function audio() { try { wake(); } catch (e) { } }
+  function wake() {
+    if (ac && ac.state === 'closed') ac = null;
     if (!ac) {
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return;
@@ -65,7 +68,7 @@
       const im = new Float32Array([0, 1, .45, .28, .14, .1, .05, .04, .02]);
       wave = ac.createPeriodicWave(new Float32Array(im.length), im);
     }
-    if (ac.state === 'suspended') ac.resume().catch(() => { });
+    if (ac.state !== 'running') ac.resume().catch(() => { });
   }
   function sound(n, when, sec) {
     if (!ac || !opt.hand.includes(n.h)) return;
@@ -85,20 +88,22 @@
   }
 
   // ── 播放 ──
-  let demo = null;                                                 // 示範一個動作：慢速走到 demo 這一拍就停
+  let drag = null, demo = null;                                                 // 示範一個動作：慢速走到 demo 這一拍就停
   const bps = () => S.bpm * (demo === null ? opt.speed : 30) / 100 / 60;
-  let last = 0, sched = 0;
+  let last = 0, sched = 0, frame = 0;
   function play(on) {
     if (on === playing) return;
-    if (on) { audio(); if (pos >= D.total - 0.01) pos = 0; sched = pos - 1e-4; last = performance.now(); }
+    if (on) { audio(); if (pos >= D.total - 0.01) pos = 0; sched = pos - 1e-4; last = performance.now(); drag = null; }
     else { hush(); demo = null; }
     playing = on; $('play').setAttribute('aria-label', on ? '暫停' : '播放'); $('icon').setAttribute('d', on ? 'M5 3h5v18H5zM14 3h5v18h-5z' : 'M7 3v18l14-9z');
+    cancelAnimationFrame(frame); if (on) frame = requestAnimationFrame(tick);   // 先排下一格，畫面出錯也不會卡住
     draw();
-    if (on) requestAnimationFrame(tick);
   }
   function tick(now) {
     if (!playing) return;
-    const dt = Math.min(0.25, (now - last) / 1000), prev = pos;
+    frame = requestAnimationFrame(tick);
+    // 瀏覽器給的時間可能比按下去的時間還早，不能讓位置倒退到開頭之前
+    const dt = Math.max(0, Math.min(0.25, (now - last) / 1000)), prev = pos;
     last = now; pos += dt * bps(); blow(dt, prev);
     if (demo !== null && pos >= demo) { pos = demo; play(false); return; }
     const s = secs[secAt(prev)];
@@ -107,11 +112,11 @@
     const to = Math.min(pos + 0.12 * bps(), opt.loop ? s.end : D.total);
     if (ac) for (const n of D.notes) if (n.t > sched && n.t <= to) sound(n, ac.currentTime + (n.t - pos) / bps(), n.dur / bps());
     if (to > sched) sched = to;
-    draw(); requestAnimationFrame(tick);
+    draw();
   }
   function show(h, e) {
     const l = D.hands[h], a = l[l.indexOf(e) - 1];
-    play(false); if (!opt.hand.includes(h)) { opt.hand = 'LR'; save(); sync(); }
+    play(false); if (!opt.hand.includes(h)) { opt.hand = 'LR'; save(); layout(); sync(); }
     seek(Math.max(0, a.t - 0.5)); demo = e.t + Math.min(0.45, e.notes[0].dur * 0.8); scrollTo({ top: 0 }); play(true);
   }
   function seek(t) { seeds = []; pos = Math.max(0, Math.min(D.total, t)); sched = pos - 1e-4; hush(); draw(); }
@@ -143,15 +148,53 @@
 
   // ── 畫面 ──
   const cv = $('cv'), cx = cv.getContext('2d');
-  let W = 0, H = 0, w, kh, hh, ky, keys = {};
+  let W = 0, H = 0, w, kh, hh, ky, ox = 0, K = 4, w0, kh0, hh0, keys = {}, tour = [], tourOf = '';
+  const kb = document.createElement('canvas');
+
+  // ── 鏡頭：琴鍵放大，只顯示這一段用得到的範圍 ──
+  // 先算好整首要停在哪幾個位置：看得到所有要彈的鍵、盡量放大，而且盡量少移動
+  function route() {
+    const who = opt.hand; if (tourOf === who) return; tourOf = who;
+    const least = who === 'LR' ? 24 : 18, T = Math.ceil(D.total) + 1, E = Engine.wx(LO) - 0.5, full = Engine.wx(HI) + 0.5 - E, need = [];
+    for (let k = 0; k < T; k++) {
+      let a = 99, b = 0; const see = (x, y) => { a = Math.min(a, x - 0.5 - E); b = Math.max(b, y + 0.5 - E); };
+      for (const n of D.notes) if (who.includes(n.h) && n.t < k + VIEW && n.t + n.dur > k) see(Engine.wx(n.p), Engine.wx(n.p));
+      for (const h of who) D.hands[h].forEach((e, i, l) => { if ((i ? e.t : 0) < k + 1.01 && (l[i + 1] ? l[i + 1].t : D.total + 2) > k) see(Math.min(...e.pose), Math.max(...e.pose)); });
+      need.push([a, b]);
+    }
+    const S = []; for (let c = least; c <= full; c++) for (let l = 0; l + c <= full; l++) S.push([l, c]);
+    let cost = S.map(() => 0); const from = [];
+    for (const [a, b] of need) {
+      const top = cost.indexOf(Math.min(...cost)), back = [];
+      cost = S.map(([l, c], i) => {
+        const hop = cost[top] + 30 < cost[i]; back.push(hop ? top : i);
+        return l > a + 0.35 || l + c < b - 0.35 ? 1e9 : (hop ? cost[top] + 30 : cost[i]) + c - least + (l + c / 2 - (a + b) / 2) ** 2 * 0.002;
+      });
+      from.push(back);
+    }
+    tour = []; let i = cost.indexOf(Math.min(...cost));
+    for (let k = T - 1; k >= 0; k--) { tour[k] = S[i]; i = from[k][i]; }
+  }
+  // 位置只由時間決定，換位置時用一拍平順地移過去
+  function aim(t) {
+    const k = Math.max(0, Math.min(tour.length - 1, Math.floor(t))), B = tour[k], A = tour[k - 1] || B, u = Math.max(0, Math.min(1, t - k)), s = A === B ? 1 : u * u * (3 - 2 * u);
+    const l = A[0] + (B[0] - A[0]) * s, c = A[1] + (B[1] - A[1]) * s;
+    w = W / c; ox = l * w; kh = K * w; hh = H - ky - kh;
+    const id = [w, kh, ox, cv.width].join(); if (kb.of !== id) {
+      kb.of = id; let i = 0; for (let p = LO; p <= HI; p++) keys[p] = isBlack(p) ? { x: i * w - w * 0.3, w: w * 0.6, b: 1 } : { x: i++ * w, w, b: 0 };
+      const dpr = cv.width / W; kb.width = cv.width; kb.height = Math.ceil((H - ky + 6) * dpr); const g = kb.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, -ox * dpr, (6 - ky) * dpr);
+      for (const b of [0, 1]) for (let p = LO; p <= HI; p++) if (keys[p].b === b && seen(keys[p])) key(g, p, null);
+    }
+    return s < 1 ? (B[0] - A[0]) * 2 + B[1] - A[1] : 0;             // 正在移動時：正的是往右
+  }
+  const seen = k => k.x + k.w > ox - 1 && k.x < ox + W + 1;
   function layout() {
     const r = cv.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1);
     W = r.width; H = r.height; if (!W || !H) return;
     cv.width = W * dpr; cv.height = H * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    let c = 0; for (let p = LO; p <= HI; p++) if (!isBlack(p)) c++;
-    w = W / c; kh = Math.max(74, Math.min(H * (hands() ? 0.27 : 0.3), w * 6)); hh = hands() ? Math.min(w * 5.2, H * 0.21) : Math.max(24, Math.min(36, H * 0.07)); ky = H - kh - hh;
-    keys = {}; let i = 0;
-    for (let p = LO; p <= HI; p++) keys[p] = isBlack(p) ? { x: i * w - w * 0.3, w: w * 0.6, b: 1 } : { x: i++ * w, w, b: 0 };
+    route();
+    w0 = W / Math.min(...tour.map(x => x[1])); kh0 = Math.max(74, Math.min(H * (hands() ? 0.34 : 0.36), w0 * 6)); K = kh0 / w0;
+    hh0 = (hands() ? Math.min(w0 * 5.2, H * 0.2) : Math.max(24, Math.min(36, H * 0.07))); ky = Math.round(H - kh0 - hh0); kb.of = ''; aim(pos);
     shown = ''; paint(dpr); draw();
   }
   const mid = p => keys[p].x + keys[p].w / 2;
@@ -185,9 +228,7 @@
       g.fillStyle = '#123c41'; g.beginPath(); g.arc(tx, ky - y, R * 0.13, 0, 7); g.fill();
     }
     for (let i = 0; i < W / 60; i++) seed(g, rnd() * W, ky * (0.12 + rnd() * 0.6), 4 + rnd() * 5, 0.1 + rnd() * 0.22, 0.2 + rnd() * 0.7);
-    for (let p = LO; p <= HI; p++) if (p % 12 === 0 || p % 12 === 5) { g.fillStyle = `rgba(255,255,255,${p % 12 ? 0.045 : 0.11})`; g.fillRect(keys[p].x, 0, 1, ky); }
     g.fillStyle = '#0b2830'; g.fillRect(0, ky, W, H - ky);
-    for (const b of [0, 1]) for (let p = LO; p <= HI; p++) if (keys[p].b === b) key(g, p, null);
   }
   function key(g, p, col) {
     const k = keys[p], y = ky + (col ? 2 : 0), h = kh * (k.b ? 0.6 : 1), x = k.x + (k.b ? 0 : 0.6), kw = k.w - (k.b ? 0 : 1.2);
@@ -234,23 +275,26 @@
   const SKINS = { white: { R: ['#ffffff', '#f6ecdc', '#a38a66'], L: ['#ffffff', '#e9f0f6', '#6f8ba3'] }, glove: { R: ['#ffe9a8', '#ffd257', '#b98a2a'], L: ['#d5efff', '#8fd0ff', '#3f7fb0'] } };
   const SKIN = { R: ['#fff0c2', '#f7c95c', '#c07f1f'], L: ['#e6f5ff', '#9ccdf0', '#457fae'] }, solved = new Map();
   function grip(h, e) {
-    const s = h === 'R' ? -1 : 1, dark = [1, 2, 3, 4, 5].map(f => [...e.place.of].some(([q, g]) => g === f && isBlack(q) && Math.abs(e.pose[f - 1] - Engine.wx(q)) < 0.1)), id = h + e.pose + dark + (kh / w).toFixed(2);
-    if (!solved.has(id)) solved.set(id, Hand3D.solve(e.pose.map(x => s * (x - Engine.wx(LO) + 0.5)), dark, kh / w));
+    const s = h === 'R' ? -1 : 1, dark = [1, 2, 3, 4, 5].map(f => [...e.place.of].some(([q, g]) => g === f && isBlack(q) && Math.abs(e.pose[f - 1] - Engine.wx(q)) < 0.1)), id = h + e.pose + dark + K.toFixed(2);
+    if (!solved.has(id)) solved.set(id, Hand3D.solve(e.pose.map(x => s * (x - Engine.wx(LO) + 0.5)), dark, K));
     return solved.get(id);
   }
   const dim = () => opt.view === 'glass' || opt.view === 'glove';   // 底色深的手，字要用淺色或加圓底
+  // 手固定用最大的尺寸畫好，鏡頭拉遠時只縮放圖片，不用每格重畫
   function stamp(h, q) {
+    const zoom = w / w0;
     const s = h === 'R' ? -1 : 1, dpr = cv.width / W, memo = stamp[h] || (stamp[h] = { o: document.createElement('canvas') });
-    const id = [q.x, q.y, q.yaw, q.up, ...q.tips.flatMap(t => [t.x, t.y, t.z])].map(v => v.toFixed(3)).join() + [cv.width, kh, hh, opt.view];
+    const id = [q.x, q.y, q.yaw, q.up, ...q.tips.flatMap(t => [t.x, t.y, t.z])].map(v => v.toFixed(3)).join() + [cv.width, w0, kh0, hh0, opt.view];
     if (memo.id !== id) {
-      const xs = [...q.tips.map(t => t.x * s), q.x * s], x0 = Math.floor(Math.min(...xs)) - 3, x1 = Math.ceil(Math.max(...xs)) + 3, box = { x0, x1, y0: -hh / w, y1: kh / w }, img = Hand3D.render(q, h === 'R', box, w * dpr, (SKINS[opt.view] || SKIN)[h]);
+      const xs = [...q.tips.map(t => t.x * s), q.x * s], x0 = Math.floor(Math.min(...xs)) - 3, x1 = Math.ceil(Math.max(...xs)) + 3, box = { x0, x1, y0: -hh0 / w0, y1: kh0 / w0 }, img = Hand3D.render(q, h === 'R', box, w0 * dpr, (SKINS[opt.view] || SKIN)[h]);
+      if (!img) return;
       const o = memo.o, g = o.getContext('2d'); o.width = img.width; o.height = img.height;
-      g.shadowColor = 'rgba(10,22,30,.42)'; g.shadowBlur = w * 0.32 * dpr; g.shadowOffsetX = w * 0.1 * dpr; g.shadowOffsetY = w * 0.2 * dpr; g.drawImage(img, 0, 0); g.shadowColor = 'transparent';
+      g.shadowColor = 'rgba(10,22,30,.42)'; g.shadowBlur = w0 * 0.32 * dpr; g.shadowOffsetX = w0 * 0.1 * dpr; g.shadowOffsetY = w0 * 0.2 * dpr; g.drawImage(img, 0, 0); g.shadowColor = 'transparent';
       // 手腕往下淡出
-      const end = Math.min(o.height, (kh + ((opt.view === 'paper' ? 3.9 : 4.6) - q.y) * w) * dpr), f = g.createLinearGradient(0, end - w * 1.5 * dpr, 0, end); f.addColorStop(0, 'rgba(0,0,0,0)'); f.addColorStop(1, '#000'); g.globalCompositeOperation = 'destination-out'; g.fillStyle = f; g.fillRect(0, 0, o.width, o.height);
-      Object.assign(memo, { id, x: x0 * w, w: (x1 - x0) * w });
+      const end = Math.min(o.height, (kh0 + ((opt.view === 'paper' ? 3.9 : 4.6) - q.y) * w0) * dpr), f = g.createLinearGradient(0, end - w0 * 1.5 * dpr, 0, end); f.addColorStop(0, 'rgba(0,0,0,0)'); f.addColorStop(1, '#000'); g.globalCompositeOperation = 'destination-out'; g.fillStyle = f; g.fillRect(0, 0, o.width, o.height);
+      Object.assign(memo, { id, x: x0, w: x1 - x0 });
     }
-    cx.drawImage(memo.o, memo.x, ky, memo.w, kh + hh);
+    cx.drawImage(memo.o, memo.x * w, ky, memo.w * w, (kh0 + hh0) * zoom);
   }
   function drawHand(h, t) {
     const list = D.hands[h];
@@ -301,12 +345,40 @@
     return () => dots(true);
   }
 
+  // 簡譜的高低音點：高音點在上面，低音點在下面
+  function dots8(p, x, y, fs, color) {
+    const o = Math.floor(p / 12) - 5; if (opt.names !== 'num' || !o) return;
+    const R = Math.max(1.3, fs * 0.09); cx.fillStyle = color;
+    for (let d = 0; d < Math.abs(o); d++) { cx.beginPath(); cx.arc(x + (d - (Math.abs(o) - 1) / 2) * R * 2.8, y + (o > 0 ? -0.66 : 0.6) * fs, R, 0, 7); cx.fill(); }
+  }
+  // 落下的音符：白色圓圈裡是手指，旁邊的大字是音名
+  function sizes(n, hgt) {
+    let R = Math.max(7, Math.min(13, w * 0.3)), fs = Math.max(12, Math.min(24, w * 0.5)); const s = base(n), o = opt.names === 'num' ? Math.floor(n.p / 12) - 5 : 0, up = o > 0 ? fs * 0.16 : 0, dn = o < 0 ? fs * 0.2 : 0;
+    const tall = hgt > R * 2 + fs + up + dn + 3; if (!tall) { R = Math.min(R, Math.max(6.5, hgt / 2)); fs = Math.min(fs, hgt + 2); }
+    cx.font = `900 ${fs}px Nunito,"Noto Sans TC",sans-serif`; const sw = cx.measureText(s).width;
+    return { R, fs, s, up, dn, tall, sw, full: sw + R * 2 + 3 };
+  }
+  function label(n, x, nw, y1, hgt, color) {
+    if (hgt < 9) return;
+    const { R, fs, s, up, dn, tall, sw, full } = sizes(n, hgt), side = (tall ? sw : full) / 2 + 4;
+    x = Math.max(ox + Math.min(side, nw / 2 + 1), Math.min(ox + W - side, x));
+    if (!tall) x = Math.max(ox + side, x);
+    const plate = (px, py, pw, ph) => { box(px, py, pw, ph, 5); cx.fillStyle = color; cx.fill(); };
+    let fx = x, fy = y1 - R - 2, tx = x, ty = fy - R - dn - fs * 0.45;
+    if (!tall) { fy = ty = y1 - hgt / 2; fx = x - full / 2 + R; tx = x + full / 2 - sw / 2; if (full + 6 > nw) plate(x - full / 2 - 3, y1 - hgt, full + 6, hgt); if (hgt > fs * 1.2) ty += (up - dn) / 2; }
+    else if (sw + 4 > nw) plate(x - sw / 2 - 3, ty - fs * 0.55 - up, sw + 6, fs * 1.1 + up + dn);
+    text(s, tx, ty + fs * 0.05, fs, SOIL, 900); dots8(n.p, tx, ty, fs, SOIL);
+    cx.beginPath(); cx.arc(fx, fy, R, 0, 7); cx.fillStyle = '#fffdf0'; cx.fill(); cx.lineWidth = Math.min(1.5, R * 0.13); cx.strokeStyle = SOIL; cx.stroke();
+    text(n.f, fx, fy + R * 0.07, R * 1.35, SOIL, 900);
+  }
   function draw() {
     if (!W) return;
-    const beat = ky / VIEW, Y = t => ky - (t - pos) * beat;
-    cx.save(); cx.setTransform(1, 0, 0, 1, 0, 0); cx.drawImage(bg, 0, 0); cx.restore();
+    const pan = aim(pos), beat = ky / VIEW, Y = t => ky - (t - pos) * beat;
+    cx.save(); cx.setTransform(1, 0, 0, 1, 0, 0); cx.drawImage(bg, 0, 0); cx.drawImage(kb, 0, Math.round((ky - 6) * cv.width / W)); cx.restore();
     for (const b of D.bars) { const y = Y(b.t); if (y > 0 && y < ky) { cx.fillStyle = 'rgba(255,255,255,.2)'; cx.fillRect(0, y, W, 1); text(b.bar || '', 16, y - 10, 12, '#d5e5da'); } }
-    for (const c of D.chords) { const y = Y(c.t); if (y > 0 && y < ky) text(c.c.replace('#', '♯').replace(/([A-G])b/g, '$1♭'), W - 28, y - 10, 14, '#f7f6e9'); }
+    for (const c of D.chords) { const y = Y(c.t); if (y > 0 && y < ky) { const s = c.c.replace('#', '♯').replace(/([A-G])b/g, '$1♭'); cx.font = '700 14px Nunito,"Noto Sans TC",sans-serif'; text(s, 32 + cx.measureText(s).width / 2, y - 10, 14, '#f7f6e9'); } }
+    cx.save(); cx.translate(-ox, 0);                                // 以下的位置都是琴鍵上的位置
+    for (let p = LO; p <= HI; p++) if (p % 12 === 0 || p % 12 === 5) { cx.fillStyle = `rgba(255,255,255,${p % 12 ? 0.045 : 0.11})`; cx.fillRect(keys[p].x, 0, 1, ky - 4); }
     for (const q of seeds) seed(cx, q.x, q.y, q.s, q.a, 0.25 + Math.sin(q.life + q.r) * 0.3);
     const down = {};
     for (const n of D.notes) {
@@ -322,11 +394,7 @@
       cx.fillStyle = on ? '#fffbe0' : c; box(k.x + 1, y0, k.w - 2, hgt, 7); cx.fill();
       if (on) { cx.fillStyle = c; cx.globalAlpha *= 0.55; cx.fill(); cx.globalAlpha = act ? 1 : 0.22; }
       if (n.q) { cx.setLineDash([4, 3]); cx.lineWidth = 2; cx.strokeStyle = '#fffdf0'; cx.stroke(); cx.setLineDash([]); text('?', k.x + k.w + 8, y1 - 12, 16, '#fffdf0', 900); }
-      if (hgt > 12) {
-        const fs = Math.max(11, Math.min(20, w * 0.8, hgt * 0.95)), dark = SOIL;
-        text(n.f, k.x + k.w / 2, y1 - fs * 0.62, fs, dark, 900);
-        if (hgt > fs * 2.1 && w > 15) text(base(n), k.x + k.w / 2, y1 - fs * 1.62, Math.max(9, fs * 0.6), dark, 400);
-      }
+      if (act || (k.x >= ox && k.x + k.w <= ox + W)) label(n, k.x + k.w / 2, k.w - 2, y1, hgt, c);
       cx.globalAlpha = 1;
     }
     // 交叉與移位標記
@@ -342,7 +410,8 @@
         cx.beginPath(); cx.moveTo(x0, Math.min(ky, y0)); cx.quadraticCurveTo(x0, y1 - 14, x1, y1 - 14); cx.setLineDash([5, 4]); cx.stroke(); cx.setLineDash([]);
       }
       const s = type === 'under' ? '拇指穿過' : type === 'over' ? '跨過拇指' : e.mv.right ? '移 →' : '← 移';
-      const tw = x ? 66 : 34, tx = Math.max(tw / 2 + 2, Math.min(W - tw / 2 - 2, h === 'R' ? k.x + k.w + tw / 2 + 4 : k.x - tw / 2 - 4));
+      const m = e.notes.find(a => a.p === q) || e.notes[0], z = sizes(m, m.dur * beat - 2), half = Math.max(k.w, z.tall ? z.sw + 6 : z.full + 6) / 2, tw = x ? 66 : 34, far = half + tw / 2 + 4, c = mid(q);
+      let tx = h === 'R' ? c + far : c - far; if (tx + tw / 2 > ox + W || tx - tw / 2 < ox) tx = h === 'R' ? mid(Math.min(...e.ps)) - far : mid(Math.max(...e.ps)) + far;   // 畫面邊緣放不下就換到另一邊
       box(tx - tw / 2, y - 10, tw, 20, 5); cx.fillStyle = x ? MARK : 'rgba(11,40,48,.82)'; cx.fill();
       text(s, tx, y + 1, 13, x ? SOIL : '#f7f6e9');
     });
@@ -350,19 +419,20 @@
     for (const x of D.shares) { const y = Y(x.t); if (y > 0 && y < ky + 4) { const k = keys[x.p], s = (x.h === 'L' ? '左手' : '右手') + '先放開', tx = x.h === 'L' ? k.x + k.w + 46 : k.x - 46; box(tx - 41, y - 44, 82, 20, 5); cx.fillStyle = MARK; cx.fill(); text(s, tx, y - 33, 13, SOIL); } }
     // 音符從上緣淡出來
     const veil = cx.createLinearGradient(0, 0, 0, 30); veil.addColorStop(0, 'rgba(11,40,48,.9)'); veil.addColorStop(1, 'rgba(11,40,48,0)');
-    cx.fillStyle = veil; cx.fillRect(0, 0, W, 30);
+    cx.fillStyle = veil; cx.fillRect(ox, 0, W, 30);
     // 按下去的鍵；旁邊的黑鍵要重畫，才不會被白鍵蓋住
     const hit = Object.keys(down).map(Number);
     for (const p of hit) if (!keys[p].b) { cx.fillStyle = '#0b2830'; cx.fillRect(keys[p].x, ky, w, kh); key(cx, p, [down[p][0], down[p][1]]); }
     for (const p of new Set(hit.flatMap(p => [p - 1, p, p + 1]))) if (keys[p] && keys[p].b) key(cx, p, down[p] ? [down[p][1], down[p][0]] : null);
-    cx.fillStyle = MARK; cx.fillRect(0, ky - 2, W, 3);
+    cx.fillStyle = MARK; cx.fillRect(ox, ky - 2, W, 3);
     [drawHand('L', pos), drawHand('R', pos)].forEach(f => f());
     // 鍵名寫在白鍵上端、兩個黑鍵中間，才不會被手遮住
-    if (w > 11) for (let p = LO; p <= HI; p++) if (!keys[p].b) {
-      const l = isBlack(p - 1) && p > LO ? 0.3 : 0, q = isBlack(p + 1) && p < HI ? 0.3 : 0, x = mid(p) + (l - q) * w / 2, y = ky + 19, o = Math.floor(p / 12) - 5, fs = Math.max(8, Math.min(15, w * 0.46));
-      text(base({ p }), x, y, fs, p === 60 ? '#c23a22' : SOIL, p % 12 ? 700 : 900);
-      if (opt.names === 'num' && o) for (let d = 0; d < Math.abs(o); d++) { cx.beginPath(); cx.arc(x + (d - (Math.abs(o) - 1) / 2) * 3.6, y + (o > 0 ? -1 : 1) * fs * 0.72, 1.3, 0, 7); cx.fillStyle = SOIL; cx.fill(); }
+    if (w > 11) for (let p = LO; p <= HI; p++) if (!keys[p].b && seen(keys[p])) {
+      const l = isBlack(p - 1) && p > LO ? 0.3 : 0, q = isBlack(p + 1) && p < HI ? 0.3 : 0, fs = Math.max(9, Math.min(20, w * 0.46)), x = mid(p) + (l - q) * w / 2, y = ky + 7 + fs * 0.85, c = p === 60 ? '#c23a22' : SOIL;
+      text(base({ p }), x, y, fs, c, p % 12 ? 700 : 900); dots8(p, x, y, fs * 1.05, SOIL);
     }
+    cx.restore();
+    if (Math.abs(pan) > 0.01) { const a = pan > 0, s = a ? '畫面往右 →' : '← 畫面往左', x = a ? W - 52 : 52; box(x - 46, ky + kh / 2 - 12, 92, 24, 12); cx.fillStyle = 'rgba(11,40,48,.86)'; cx.fill(); text(s, x, ky + kh / 2 + 1, 13, '#f7f6e9'); }
     info();
   }
   let shown = '';
@@ -372,7 +442,7 @@
     for (let s = parseFloat(getComputedStyle(p).fontSize); s > 9 && over();) p.style.fontSize = (s -= 0.5) + 'px';
   }
   function info() {
-    const b = D.bars.findLast(x => x.t <= pos + 1e-6), s = secAt(pos), c = D.chords.findLast(x => x.t <= pos + 1e-6 && x.t >= b.t);
+    const b = D.bars.findLast(x => x.t <= pos + 1e-6) || D.bars[0], s = secAt(pos), c = D.chords.findLast(x => x.t <= pos + 1e-6 && x.t >= b.t);
     const say = h => {
       const now = D.notes.filter(n => n.h === h && n.t <= pos + 1e-6 && pos < n.t + n.dur - 0.04).map(n => `${FN[n.f]}(${n.f})按${spoken(n)}`).join('、') || '休息';
       const l = D.hands[h], i = l.findIndex(e => e.t > pos + 1e-6);
@@ -435,8 +505,9 @@
   const save = () => { try { localStorage.setItem('piano-fingering', JSON.stringify(opt)); } catch (e) { } };
   const sync = () => { $('speed').value = opt.speed; $('sv').textContent = opt.speed + '%'; document.querySelectorAll('.seg button').forEach(b => b.setAttribute('aria-pressed', opt[b.dataset.k] === b.dataset.v)); $('loop').checked = opt.loop; shown = ''; draw(); };
   $('speed').oninput = e => { opt.speed = +e.target.value; save(); hush(); sync(); };
-  document.querySelectorAll('.seg button').forEach(b => { b.onclick = () => { if (b.dataset.k === 'view') { wear(want = b.dataset.v); return; } opt[b.dataset.k] = b.dataset.v; save(); if (b.dataset.k === 'hand') hush(); sync(); }; });
+  document.querySelectorAll('.seg button').forEach(b => { b.onclick = () => { if (b.dataset.k === 'view') { wear(want = b.dataset.v); return; } opt[b.dataset.k] = b.dataset.v; save(); if (b.dataset.k === 'hand') { hush(); layout(); } sync(); }; });
   $('loop').onchange = e => { opt.loop = e.target.checked; save(); };
+  const early = $('play').dataset.early; delete $('play').dataset.early;   // 還在載入時就按了播放
   $('play').onclick = () => play(!playing);
   $('prev').onclick = () => step(-1); $('next').onclick = () => step(1);
   // 全螢幕；瀏覽器不給就改成頁面內放大
@@ -461,12 +532,13 @@
     else if (e.key === 'ArrowRight') { e.preventDefault(); step(1); }
     else if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1); }
   });
-  let drag = null;
   cv.onpointerdown = e => { play(false); drag = { y: e.clientY, p: pos }; cv.setPointerCapture(e.pointerId); };
-  cv.onpointermove = e => { if (drag) seek(drag.p + (e.clientY - drag.y) / (ky / VIEW)); };
-  cv.onpointerup = cv.onpointercancel = () => { drag = null; };
+  cv.onpointermove = e => { if (drag && !e.buttons) drag = null; if (drag) seek(drag.p + (e.clientY - drag.y) / (ky / VIEW)); };
+  cv.onpointerup = cv.onpointercancel = cv.onlostpointercapture = () => { drag = null; };
+  // 切回這一頁時，把被系統暫停的聲音叫醒
+  document.addEventListener('visibilitychange', () => { last = performance.now(); if (!document.hidden && playing) audio(); });
   window.claude?.hot?.snapshot(() => ({ pos }));
   if (!['hand', 'dot'].includes(opt.view)) { want = opt.view; opt.view = 'hand'; wear(want); }
-  const start = d => { if (d && typeof d.pos === 'number') pos = Math.min(D.total, d.pos); sync(); new ResizeObserver(layout).observe(cv); layout(); document.fonts?.load('900 16px Nunito').then(() => draw()).catch(() => { }); };
+  const start = d => { if (d && typeof d.pos === 'number') pos = Math.min(D.total, d.pos); sync(); new ResizeObserver(layout).observe(cv); layout(); if (early) play(true); document.fonts?.load('900 16px Nunito').then(() => draw()).catch(() => { }); };
   if (window.claude?.hot?.ready) window.claude.hot.ready(start); else start(window.claude?.hot?.data);
 }

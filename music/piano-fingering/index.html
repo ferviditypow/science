@@ -11,7 +11,7 @@
 --kai:"LXGW WenKai TC","BiauKai","DFKai-SB",serif;--sans:"Noto Sans TC","Microsoft JhengHei","PingFang TC",sans-serif}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--night);color:var(--ink);font:16px/1.6 var(--sans);overflow-x:clip}
-button{font:inherit;color:inherit;cursor:pointer}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
 :focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 #app{height:100dvh;min-height:600px;display:flex;flex-direction:column}
 #stage{flex:1;min-height:0;position:relative;overflow:hidden}
@@ -21,6 +21,7 @@ header{flex:none;height:40px;background:var(--night);display:flex;justify-conten
 header>div{display:flex;align-items:center;gap:12px;white-space:nowrap}
 h1{font:700 22px/1 var(--kai);margin:0}
 #now{color:var(--dim);font-size:14px}
+#key{color:var(--dim);font-size:13px;margin-left:12px}#key b{display:inline-grid;place-items:center;width:19px;height:19px;margin-right:6px;border-radius:50%;background:#fffdf0;color:var(--soil);font:900 13px/1 Nunito,var(--sans)}
 #chord{font:900 22px/1 Nunito,var(--sans)}
 #full{pointer-events:auto;width:36px;height:36px;border:0;border-radius:50%;background:var(--field);display:grid;place-items:center}#full:hover{background:var(--line)}
 #full svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
@@ -43,7 +44,7 @@ h1{font:700 22px/1 var(--kai);margin:0}
 #go button{border:0;border-radius:50%;width:36px;height:36px;background:var(--field);display:grid;place-items:center;transition:background .15s}
 #go button:hover{background:var(--line)}
 #go svg{width:17px;height:17px;fill:currentColor}
-#play{width:42px!important;height:42px!important;background:var(--R)!important;color:var(--soil)}#play:hover{background:#ffe07d!important}#play svg{width:20px;height:20px}
+#play{width:42px!important;height:42px!important;background:var(--R)!important;color:var(--soil)}#play:hover{background:#ffe07d!important}#play[data-early]{opacity:.55}#play svg{width:20px;height:20px}
 .seg{display:inline-flex;background:var(--deep);border-radius:19px;padding:2px}
 .seg button{min-height:32px;border:0;border-radius:16px;background:none;padding:0 10px;color:var(--dim);font-size:13.5px;white-space:nowrap}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--soil);font-weight:700}
@@ -76,7 +77,7 @@ h2{font:700 34px/1.2 var(--kai);margin:0 0 10px}
 #qs li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:start}#qs button{white-space:nowrap}
 @media(max-width:1180px){#bar{justify-content:center}#ms{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:900px){#press{height:88px}#press div{padding:6px 12px}#press p{white-space:normal}#press p+p{font-size:14px}}
-@media(max-width:600px){#app{min-height:560px}header{padding:0 12px}#press{height:100px}#press p{font-size:11.5px}#dock{padding:3px 12px 8px}
+@media(max-width:600px){#key{display:none}#app{min-height:560px}header{padding:0 12px}#press{height:100px}#press p{font-size:11.5px}#dock{padding:3px 12px 8px}
 #secs{overflow-x:auto;scrollbar-width:none}#secs button{flex:0 0 70px!important;min-height:34px}#bar{gap:4px 8px}#bar>div:not(#go){display:contents}#bar .w{display:none}#bar [aria-label=練習哪隻手]{order:-1}#views{order:1}#bar label{gap:6px}.seg button{min-height:36px}#sv{width:34px}input[type=range]{width:64px}
 .wrap{padding:44px 16px}#ms{grid-template-columns:minmax(0,1fr)}#ms svg{max-width:300px}#tail .wrap{grid-template-columns:minmax(0,1fr)}h2{font-size:28px}}
 /* 手機橫放的全螢幕：只留播放鍵 */
@@ -86,7 +87,7 @@ h2{font:700 34px/1.2 var(--kai);margin:0 0 10px}
 </head>
 <body>
 <div id="app">
-  <header><div><h1 id="title"></h1><span id="now"></span></div><div id="top"><span id="chord" aria-label="和弦"></span><button id="full" aria-label="全螢幕" title="全螢幕（F）"><svg viewBox="0 0 24 24"><path id="ficon" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button></div></header>
+  <header><div><h1 id="title"></h1><span id="now"></span><span id="key"><b>1</b>圓圈是手指，大字是音</span></div><div id="top"><span id="chord" aria-label="和弦"></span><button id="full" aria-label="全螢幕" title="全螢幕（F）"><svg viewBox="0 0 24 24"><path id="ficon" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button></div></header>
   <div id="stage">
     <canvas id="cv" aria-label="落下的音符、鍵盤與雙手"></canvas>
   </div>
@@ -111,6 +112,7 @@ h2{font:700 34px/1.2 var(--kai);margin:0 0 10px}
     </div>
   </div>
 </div>
+<script>{const p=document.getElementById("play");p.onclick=()=>{if(p.dataset.early)delete p.dataset.early;else p.dataset.early=1}}</script>
 <section id="more">
   <div class="wrap">
     <h2>什麼時候手要動</h2>
@@ -119,7 +121,7 @@ h2{font:700 34px/1.2 var(--kai);margin:0 0 10px}
   </div>
   <div id="tail"><div class="wrap">
     <div><h2>怎麼看</h2>
-      <p>音符上的大數字是手指：1 拇指、2 食指、3 中指、4 無名指、5 小指。黃色是右手，淺藍色是左手，比較窄、顏色比較深的是黑鍵。</p>
+      <p>落下的音符上，白色圓圈裡的數字是手指：1 拇指、2 食指、3 中指、4 無名指、5 小指。沒有圓圈的大字是音，簡譜的點在上面是高音、在下面是低音，也可以切換成 C、D、E 這種音名。黃色是右手，淺藍色是左手，比較窄、顏色比較深的是黑鍵。</p>
       <p>指法是程式依手張開的距離和黑鍵位置算的，先決定手放在哪裡，再讓每根手指固定管一個鍵，盡量少移動、不交叉。</p>
       <p>空白鍵播放或暫停，左右鍵一個音一個音走，F 鍵開關全螢幕，也可以直接拖動畫面。</p>
       <p>手的 3D 模型來自 <a href="https://github.com/immersive-web/webxr-input-profiles">WebXR Input Profiles</a>（MIT 授權），摺紙款來自 <a href="https://github.com/GodotVR/godot-xr-tools">Godot XR Tools</a>（CC0），手套款來自 <a href="https://github.com/ValveSoftware/steamvr_unity_plugin">Valve SteamVR</a>（BSD-3 授權，全文在 <a href="hand-glove.js">模型檔</a> 開頭）。</p></div>

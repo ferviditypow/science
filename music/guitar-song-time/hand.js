@@ -64,6 +64,7 @@ globalThis.makeFretHand = M => {
   // ── WebGL ──
   let gl, loc, count;
   const canvas = document.createElement('canvas'), bytes = s => Uint8Array.from(atob(s), c => c.charCodeAt(0)).buffer;
+  canvas.addEventListener('webglcontextlost', e => e.preventDefault()); canvas.addEventListener('webglcontextrestored', () => { gl = undefined; });   // 手機切回來時重建
   function init() {
     if (gl !== undefined) return gl;
     gl = canvas.getContext('webgl', { antialias: true, alpha: true, premultipliedAlpha: true }) || null; if (!gl) return null;

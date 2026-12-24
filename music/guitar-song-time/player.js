@@ -24,6 +24,7 @@
   // ── 聲音：撥弦模型（Karplus–Strong） ──
   let ac = null, bus, bufs = {}, strings = {}, noise;
   function audio() {
+    if (ac && ac.state === 'closed') ac = null;
     if (!ac) {
       const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
       ac = new AC(); bus = ac.createGain();
@@ -36,12 +37,16 @@
       bus.connect(low).connect(mid).connect(comp).connect(ac.destination); mid.connect(room).connect(wet).connect(comp);
       noise = ac.createBuffer(1, ac.sampleRate * 0.3 | 0, ac.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     }
-    if (ac.state === 'suspended') ac.resume().catch(() => { });
+    if (ac.state !== 'running') ac.resume().catch(() => { });
   }
+  // 音色先趁空檔算好，第一次按播放才不會卡住
+  const SR = 44100, todo = [...new Set(D.ev.flatMap(e => e.notes.map(n => n.p)))];
+  const prep = () => { const p = todo.shift(); if (p === undefined) return; try { pluck(p); } catch (e) { return; } setTimeout(prep, 30); };
+  setTimeout(prep, 600);
   function pluck(p) {
     if (bufs[p]) return bufs[p];
-    const sr = ac.sampleRate, hz = 440 * 2 ** ((p - 69) / 12), D0 = sr / hz - 0.5, N = Math.floor(D0), fr = D0 - N, len = sr * 3 | 0;
-    const b = ac.createBuffer(1, len, sr), y = b.getChannelData(0), ex = new Float32Array(N + 2), g = 0.001 ** (1 / (hz * (4.6 - (p - 40) * 0.05)));
+    const sr = SR, hz = 440 * 2 ** ((p - 69) / 12), D0 = sr / hz - 0.5, N = Math.floor(D0), fr = D0 - N, len = sr * 3 | 0;
+    const b = new AudioBuffer({ length: len, sampleRate: sr }), y = b.getChannelData(0), ex = new Float32Array(N + 2), g = 0.001 ** (1 / (hz * (4.6 - (p - 40) * 0.05)));
     let lp = 0, m = 0; for (let i = 0; i < ex.length; i++) { lp += 0.42 * (Math.random() * 2 - 1 - lp); ex[i] = lp; m += lp; } m /= ex.length;
     const pk = Math.max(1, Math.round(N * 0.18)), at = i => i < 0 ? 0 : y[i];
     let mx = 0;
@@ -83,26 +88,34 @@
   // ── 播放 ──
   const bps = () => SONG.bpm * opt.speed / 6000;
   const range = () => { if (opt.loop === 'bar') { const b = barAt(loopAt); return [b.t, b.t + 4]; } if (opt.loop === 'sec') { const s = secs[secAt(loopAt)]; return [s.t, s.end]; } return [0, D.total]; };
-  let last = 0, sched = 0, beatS = 0, loopAt = pos;
+  let last = 0, sched = 0, beatS = 0, loopAt = pos, raf = 0, began = 0;
   function play(on) {
     if (on === playing) return;
-    if (on) { audio(); if (pos >= D.total - 0.01) pos = 0; if (!ac) return; loopAt = Math.min(pos, D.total - 0.01); sched = pos - 1e-4; beatS = Math.ceil(pos - 1e-4) - 1; last = performance.now(); } else hush();
-    playing = on; $('play').textContent = on ? '暫停' : '播放'; draw(); if (on) requestAnimationFrame(frame);
+    cancelAnimationFrame(raf); playing = on; $('play').textContent = on ? '暫停' : '播放';   // 先換按鈕的字，馬上看得到有按到
+    if (!on) { hush(); draw(); return; }
+    try { audio(); } catch (e) { ac = null; }                        // 聲音開不了，畫面照樣要能播
+    const [a, z] = range(), first = D.ev[0].t, end = D.ev.at(-1).t;
+    if (pos >= D.total - 0.01 || opt.loop === 'off' && pos > end + 0.05) pos = 0;   // 最後一個音已經彈過了：從頭開始
+    if (pos < first - 0.5 && !(opt.loop !== 'off' && z <= first)) pos = first - 0.5;   // 開頭三拍沒有音，不要讓人以為沒反應
+    loopAt = Math.min(pos, D.total - 0.01); sched = pos - 1e-4; beatS = Math.ceil(pos - 1e-4) - 1; last = began = performance.now(); raf = requestAnimationFrame(frame);
   }
   function frame(now) {
     if (!playing) return;
-    pos += Math.min(0.25, (now - last) / 1000) * bps(); last = now;
+    raf = requestAnimationFrame(frame);                              // 先排下一次，這一次畫錯也不會整個停住
+    if (ac && ac.state !== 'running' && now - began < 400) { last = now; return; }   // 聲音還在啟動，等它一下，第一個音才不會漏掉
+    pos += Math.max(0, Math.min(0.25, (now - last) / 1000)) * bps(); last = Math.max(last, now);   // 手機給的時間可能比按下去還早，不能倒退
     const [a, z] = range();
     if (pos >= z) { if (opt.loop === 'off') { pos = D.total; play(false); return; } pos = a + (pos - z); sched = a - 1e-4; beatS = a - 1; }
     const to = Math.min(z - 1e-6, pos + 0.13 * bps());
-    if (ac) {
+    if (ac && ac.state !== 'running') { if (ac.state !== 'closed') ac.resume().catch(() => { }); }
+    else if (ac) {
       for (const e of D.ev) if (e.t > sched && e.t <= to) soundEv(e, ac.currentTime + (e.t - pos) / bps());
       if (opt.click) while (beatS + 1 <= to) { beatS++; tick1(ac.currentTime + Math.max(0, beatS - pos) / bps(), beatS % 4 === 0); }
     }
     if (to > sched) sched = to;
-    draw(); requestAnimationFrame(frame);
+    draw();
   }
-  function seek(t) { pos = Math.max(0, Math.min(D.total, t)); loopAt = Math.min(pos, D.total - 0.01); sched = pos - 1e-4; beatS = Math.ceil(pos - 1e-4) - 1; hush(); draw(); }
+  function seek(t) { pos = Math.max(0, Math.min(D.total, t || 0)); loopAt = Math.min(pos, D.total - 0.01); sched = pos - 1e-4; beatS = Math.ceil(pos - 1e-4) - 1; hush(); draw(); }
   function step(d) {
     play(false); audio();
     const e = d > 0 ? D.ev.find(x => x.t > pos + 1e-3) : D.ev.findLast(x => x.t < pos - 1e-3); if (!e) return;

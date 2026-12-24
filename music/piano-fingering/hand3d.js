@@ -57,9 +57,11 @@ window.makeHand = (M, mat = {}) => {
   // ── WebGL ──
   let gl, prog, loc, count;
   const canvas = document.createElement('canvas');
+  // 手機切到別的 app 時，顯示卡資源可能被收回；回來後重新準備
+  canvas.addEventListener('webglcontextlost', e => e.preventDefault()); canvas.addEventListener('webglcontextrestored', () => { gl = undefined; });
   function init() {
     if (gl !== undefined) return gl;
-    gl = canvas.getContext('webgl', { antialias: true, alpha: true, premultipliedAlpha: true }) || null; if (!gl) return null;
+    gl = canvas.getContext('webgl', { antialias: true, alpha: true, premultipliedAlpha: true }) || null; if (!gl) return null; if (gl.isContextLost()) { gl = undefined; return null; }
     if (mat.flat) gl.getExtension('OES_standard_derivatives');
     const N = M.joints.length, sh = (t, s) => { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(x)); return x; };
     prog = gl.createProgram();
@@ -88,7 +90,7 @@ window.makeHand = (M, mat = {}) => {
   }
   // 畫一隻手，回傳可以貼上去的畫布。box：畫布涵蓋的範圍（白鍵單位），px：一個白鍵幾個像素
   function render(q, right, box, px, colors) {
-    if (!init()) return null;
+    if (!init() || gl.isContextLost()) return null;
     const W = Math.ceil((box.x1 - box.x0) * px), H = Math.ceil((box.y1 - box.y0) * px); if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
     gl.viewport(0, 0, W, H); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     const B = new Float32Array(bind.length * 12); pose(q).forEach(({ R, p }, i) => { const t = add(p, apply(R, bind[i].p), -1); for (let r = 0; r < 3; r++) B.set([R[0][r], R[1][r], R[2][r], t[r]], i * 12 + r * 4); });
