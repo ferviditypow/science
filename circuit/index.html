@@ -1172,7 +1172,7 @@ let ohAcc=1;TICK.ohm=dt=>{tickDots(OH.c,dt,{mode:OH.flow});ohAcc+=dt;return true
 DRAW.ohm=()=>{const g=$('cvOc').getContext('2d');g.fillStyle=C.panel;g.fillRect(0,0,WO,HO);lay(OH.c,WO,HO,44,120);drawCirc(g,OH.c,{mode:OH.flow,noDots:OH.flow==='off',showR:false});drawGraph($('cvOg').getContext('2d'),WG,HG);if(ohAcc>.2){ohAcc=0;ohResults();}};
 
 // ================= 題目情境 =================
-const gFl=p=>{Object.assign(FL,{n:1,mat:'cu',sw:true,jL:false,jB:false,mode:'off',showV:false,energy:false,zoom:'mat'},p);flBuild();flUI();kick();};
+const gFl=p=>{Object.assign(FL,{n:1,mat:'cu',sw:true,jL:false,jB:false,mode:'off',showV:false,energy:false,zoom:'mat'},p,{mode:'off',energy:false});   /* 導線上的電流、電子流一律先不顯示，要看再按上方「顯示」 */flBuild();flUI();kick();};
 const gSp=(tpl,p={})=>{Object.assign(SP,{kind:'bulb',mode:'off',showV:false,showVI:true,vm:false,letters:false,hide:false,tool:'sel'});
   ['kind','mode','showV','showVI','cells'].forEach(k=>{if(p[k]!==undefined)SP[k]=p[k];});if(tpl==='cells'&&!p.cells)SP.cells='s2';loadTpl(tpl);const pre=SP.kind==='bulb'?'L':'R';
   if(p.E!==undefined&&tpl!=='cells')SP.E.forEach(e=>{if(e.t==='bat')e.E=p.E;});
@@ -1192,10 +1192,10 @@ const QS=[{g:'翰林講義 4-2 電流',items:[
   {n:'安培計的使用與端子',pg:'p.127',b:'meter',set:()=>gMt({mode:'amm',conn:'ok',ta:2}),t:'安培計要串聯；先接最大量程 5 A',p:'安培計和待測物串聯，電流從＋端流進、－端流出。\n不知道電流大小時先接 5 A 端子，指針偏轉太小再改接 500 mA、50 mA。換端子看看同一個電流的讀法。'},
   {n:'串聯電路各處電流相等',pg:'p.128',b:'sp',set:()=>gSp('ser2'),t:'串聯：A1 ＝ A2 ＝ A3',p:'串聯只有一條路，電荷不會在途中消失或增加，所以三個安培計讀數相同。'},
   {n:'並聯電路：總電流 ＝ 支路電流和',pg:'p.128',b:'sp',set:()=>gSp('par2',{R:{1:5,2:10}}),t:'並聯：A ＝ A1 ＋ A2',p:'電流在分岔點分開、在匯合點合併，總量不變。畫面兩燈電阻 5 Ω、10 Ω，支路電流 0.6 A、0.3 A，總電流 0.9 A。點開關 S2 讓一條支路斷開比較。'},
-  {n:'外電路中電子流動的方向',pg:'p.130',b:'flow',set:()=>gFl({mode:'e'}),t:'電子從電池負極流出，經外電路回到正極',p:'看藍色電子：從負極（短板）那一端出發。電流方向（紅色箭頭）剛好相反。'},
+  {n:'外電路中電子流動的方向',pg:'p.130',b:'flow',set:()=>gFl({mode:'e'}),t:'電子從電池負極流出，經外電路回到正極',p:'（先按上方「電子流」再看）看藍色電子：從負極（短板）那一端出發。電流方向（紅色箭頭）剛好相反。'},
   {n:'並聯時一個燈泡斷路',pg:'p.130',b:'sp',set:()=>gSp('par3',{off:['2']}),t:'並聯：其中一個斷路，其餘照常發亮',p:'每個燈泡各自和電池形成迴路；L2 取下後 L1、L3 的電壓、電流都不變。改成「三個串聯」取下一個比較。'}]},
  {g:'翰林講義 4-3 電壓',items:[
-  {n:'電壓：每庫侖電荷得到的能量',pg:'p.133',b:'flow',set:()=>gFl({mode:'c',energy:true,showV:true}),t:'1.5 V 的電池：每 1 庫侖電荷得到 1.5 焦耳',p:'黃色圓的大小代表電荷帶的電能（電位）：經過電池變大，經過燈泡變小（轉成光和熱），經過導線幾乎不變。電荷本身沒有被用掉。'},
+  {n:'電壓：每庫侖電荷得到的能量',pg:'p.133',b:'flow',set:()=>gFl({mode:'c',energy:true,showV:true}),t:'1.5 V 的電池：每 1 庫侖電荷得到 1.5 焦耳',p:'（先勾上方「顯示每個電荷帶的能量」再看）黃色圓的大小代表電荷帶的電能（電位）：經過電池變大，經過燈泡變小（轉成光和熱），經過導線幾乎不變。電荷本身沒有被用掉。'},
   {n:'水流與電流的比較',pg:'p.133',b:'sp',set:()=>gSp('one',{showV:true}),t:'電池像抽水機，電壓像水位差',p:'水從高水位流向低水位；電流從高電位流向低電位。抽水機把水送回高處 → 電池在內部把電荷送回高電位（正極）。顏色顯示電位：紅色高、藍色低。'},
   {n:'伏特計要並聯、量程端子',pg:'p.134',b:'meter',set:()=>gMt({mode:'vm',conn:'ok',tv:1}),t:'伏特計和待測物並聯；端子 3 V、15 V、300 V',p:'伏特計＋端接高電位、－端接低電位。不知道大小時先接 300 V，再改小量程。換成「串聯在電路中」看看會怎樣。'},
   {n:'燈泡串聯：V ＝ V1 ＋ V2',pg:'p.134～135',b:'sp',set:()=>gSp('ser2',{vm:['B','C']}),t:'串聯：各燈電壓相加 ＝ 電池電壓',p:'拖曳紅、黑探棒量 L1（B、C）和 L2（D、E）的電壓，相加等於電池電壓 3 V。相同燈泡各分 1.5 V。'},
@@ -1217,7 +1217,7 @@ const QS=[{g:'翰林講義 4-2 電流',items:[
   {n:'鉑絲 10 Ω、5 cm 拉長',pg:'p.146',b:'ohm',set:()=>gOh({smp:'cus',mat:'ni',L:2,A:.25}),t:'拉長成 2 倍：長度 ×2、截面積 ÷2 → 電阻 ×4',p:'體積不變，拉長 2 倍時截面積變一半：R ＝ ρL／A 變成 4 倍，10 Ω → 40 Ω。畫面從 1 m、0.5 mm²（2.2 Ω）拉成 2 m、0.25 mm²（8.8 Ω）。'},
   {n:'V–I 圖：串聯、並聯落在哪一區',pg:'p.146～147',b:'ohm',set:()=>gOh({rec:['A','B','S','P'],smp:'S'}),t:'串聯電阻最大（最陡），並聯電阻最小（最平）',p:'A（2 Ω）、B（1 Ω）把圖分成三區。A、B 串聯 3 Ω 落在比 A 更陡的一區；並聯 0.67 Ω 落在比 B 更平的一區。切換 I–V 圖時陡、平相反。'}]},
  {g:'上課講義〈電路〉〈歐姆定律〉',items:[
-  {n:'工廠、卡車與貨物的比喻',pg:'12/14',b:'flow',set:()=>gFl({mode:'c',energy:true,n:2}),t:'電池是工廠，電荷是卡車，能量是貨物',p:'卡車（電荷）在電池裝貨（得到電能），到燈泡卸貨（電能轉成光和熱），空車再回到電池；卡車沒有被消耗。'},
+  {n:'工廠、卡車與貨物的比喻',pg:'12/14',b:'flow',set:()=>gFl({mode:'c',energy:true,n:2}),t:'電池是工廠，電荷是卡車，能量是貨物',p:'（先勾上方「顯示每個電荷帶的能量」再看）卡車（電荷）在電池裝貨（得到電能），到燈泡卸貨（電能轉成光和熱），空車再回到電池；卡車沒有被消耗。'},
   {n:'實驗1　電池的串聯和並聯',pg:'12/14',b:'sp',set:()=>gSp('cells',{cells:'p2',vm:['A','Z']}),t:'測 A～B 間的伏特數',p:'切換一個、兩個串聯、兩個並聯，看伏特計和燈泡亮度。'},
   {n:'實驗2　燈泡串聯和並聯',pg:'12/14',b:'sp',set:()=>gSp('ser2',{vm:['B','C']}),t:'串聯分電壓；並聯每個燈泡都是電池電壓',p:'串聯兩個相同燈泡各 1.5 V，比一個燈泡暗；改成「兩個並聯」，每個都 3 V，和單獨一個一樣亮。'},
   {n:'電流不會損耗：甲 5 A、丙 3 A',pg:'12/14',b:'sp',set:()=>gSp('par2',{kind:'res',R:{1:1,2:1.5},E:3}),t:'流進分岔點的電流 ＝ 流出的電流和',p:'總電流 5 A，一條支路 3 A，另一條就是 5 － 3 ＝ 2 A。畫面 A ＝ 5 A、A1 ＝ 3 A、A2 ＝ 2 A。'},
@@ -1232,7 +1232,7 @@ const QS=[{g:'翰林講義 4-2 電流',items:[
   {n:'燈泡發光時導線中的電子與原子核',pg:'大業 113-1-3 #32、114-1-3 #5、向上 114-1-3 #13',b:'flow',set:()=>gFl({zoom:'wire',mode:'e'}),t:'自由電子移動，原子核（質子）不移動',p:'放大導線：只有電子往正極方向漂移，原子核在原位置。電子沒有被燈泡用掉。'},
   {n:'9 V 電池的意義',pg:'大業 113-2-1 #2、114-2-1 #10',b:'flow',set:()=>gFl({n:6,mode:'c',energy:true}),t:'每 1 庫侖電荷通過電池獲得 9 焦耳電能',p:'電壓 ＝ 能量 ÷ 電量（V ＝ W／Q）。'},
   {n:'9 庫侖獲得 27 焦耳',pg:'向上 113-2-1 #7',b:'flow',set:()=>gFl({n:2,mode:'c',energy:true}),t:'V ＝ 27 ÷ 9 ＝ 3 V',p:'畫面是 2 個 1.5 V 電池串聯（3 V）。'},
-  {n:'卡車載電荷比喻',pg:'大業 113-2-1 #3',b:'flow',set:()=>gFl({mode:'c',energy:true}),t:'電荷不會被消耗，消耗的是電能',p:'經過燈泡後電荷仍在，只是帶的電能變少。'},
+  {n:'卡車載電荷比喻',pg:'大業 113-2-1 #3',b:'flow',set:()=>gFl({mode:'c',energy:true}),t:'電荷不會被消耗，消耗的是電能',p:'（先勾上方「顯示每個電荷帶的能量」再看）經過燈泡後電荷仍在，只是帶的電能變少。'},
   {n:'電路與水路類比',pg:'大業 114-1-3 #22',b:'sp',set:()=>gSp('one',{showV:true}),t:'電池 ↔ 抽水機；燈泡 ↔ 水輪機；電流 ↔ 水流',p:'電位高低像水位高低；電流從高電位流向低電位。'},
   {n:'電池被導線短路',pg:'大業 113-2-1 #9',b:'flow',set:()=>gFl({jB:true}),t:'燈泡不亮；電池中的電流非常大',p:'導線直接接在電池兩端，電阻極小，電流幾乎全從導線流過，電池和導線發熱。'},
   {n:'燈泡兩端接銅線（短路）',pg:'向上 114-2-1 #16',b:'sp',set:()=>gSp('ser2',{jp:['B','C']}),t:'被跨接的燈泡沒有電流、不亮',p:'電流走幾乎沒有電阻的銅線（點一下弧形導線可以拿開比較）；若電路只剩導線（一個燈泡時），就是整個電路短路。'},
@@ -1428,7 +1428,7 @@ function spLoad(o){SP.N=o.N;SP.E=o.E.map((e,i)=>Object.assign(e,{ph:rnd(i)*30}))
   SPK.forEach(k=>SP[k]=o[k]);SP.sel=null;SP.selN=null;SP.selSet=[];SP.hist=[];edFit();edSolve();edPanel();spUI();}
 function noteLoad(li,ci){NT.les=li;NT.ci=ci;const it=NOTES[li].c[ci],o=it.o||{};
   TP['__note']=it.t;Object.assign(SP,{kind:'bulb',mode:'off',showV:false,vm:false,letters:!!o.letters,hide:false,tool:'sel',
-    meter:false,sN:true,sR:!!o.sR,sV:false,sI:false});   // 電流、電子流、讀數一律先不顯示，要對答案再打開
+    meter:!!o.meter,sN:true,sR:!!o.sR,sV:!!o.sV,sI:!!o.sI});   // 導線上的電流、電子流一律先不顯示；讀數照講義
   loadTpl('__note');SP.tpl='';
   if(o.vm){SP.vm=true;SP.vp=idOf(o.vm[0]);SP.vn=idOf(o.vm[1]);}
   edSolve();/* 電表量程跟著講義的數字放大，不要一打開就「超過量程」（真的短路燒壞的不動） */
