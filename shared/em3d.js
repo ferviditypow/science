@@ -31,7 +31,11 @@ export function freeCtl(cam,cv,onChange,onStart){const st={q:new THREE.Quaternio
   st.level=()=>{dir.set(0,0,1).applyQuaternion(st.q);if(Math.abs(dir.dot(st.upv))>.995)return;st.q.setFromRotationMatrix(new THREE.Matrix4().lookAt(dir,new THREE.Vector3(),st.upv));apply();};
   addEventListener('rotlock',()=>{if(globalThis.__rotLock!==false)st.level();});
   const zoom=f=>{const d=st.lim?clamp(st.d*f,st.lim[0],st.lim[1]):clamp(st.d*f,.4,900);if(st.up){const r=d/st.d;st.px*=r;st.py*=r;}st.d=d;};
-  cv.addEventListener('pointerdown',e=>{if(st.lock&&st.lock(e))return;try{cv.setPointerCapture(e.pointerId);}catch(_){}
+  /* 回正：還沒被轉過時記下現在的角度，按「回正」就回到這裡 */
+  let home=null,dirty=false;{const sv=st.setView;if(sv)st.setView=(...a)=>{sv(...a);dirty=false;home=null;};}const keep=()=>{if(!dirty){home={q:st.q.clone(),d:st.d,px:st.px,py:st.py};dirty=true;}};
+  if(!cv._rotReset)cv._rotReset=()=>{if(home){st.q.copy(home.q);st.d=home.d;st.px=home.px;st.py=home.py;apply();}dirty=false;};
+  cv.addEventListener('wheel',keep,{capture:true,passive:true});
+  cv.addEventListener('pointerdown',e=>{if(st.lock&&st.lock(e))return;try{cv.setPointerCapture(e.pointerId);}catch(_){}keep();
     P.set(e.pointerId,[e.clientX,e.clientY,e.button===2||e.ctrlKey]);anchor();onStart&&onStart();e.preventDefault();});
   cv.addEventListener('pointermove',e=>{const p0=P.get(e.pointerId);if(!p0||!G)return;
     P.set(e.pointerId,[e.clientX,e.clientY,p0[2]]);const a=[...P.values()];

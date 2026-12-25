@@ -78,8 +78,9 @@ header .eyebrow b{color:var(--ink)}
 .rotbtn{position:absolute;top:6px;right:46px;z-index:6;height:34px;padding:0 10px;border-radius:9px;display:inline-flex;align-items:center;gap:4px;
     border:1.5px solid var(--line);background:var(--panel);color:var(--ink);font-size:13px;font-weight:600;line-height:1;cursor:pointer;opacity:.85;white-space:nowrap}
   .rotbtn span{font-size:12px}
+  .rotbtn.home{right:136px}.rotbtn.home[hidden]{display:none}
   .rotbtn:hover,.rotbtn:focus-visible{opacity:1;border-color:var(--accent)}
-  @media (max-width:700px){.rotbtn{padding:0 8px;font-size:12px}}
+  @media (max-width:700px){.rotbtn{padding:0 8px;font-size:12px}.rotbtn.home{right:124px}}
   .fsbtn:hover,.fsbtn:focus-visible{opacity:1;border-color:var(--accent);color:var(--ink)}
   :fullscreen{overflow:auto;scrollbar-gutter:stable}   /* 捲軸固定留位置：不然捲軸一出現就改變寬度→畫布高度→捲軸又消失，畫面會一直晃 */
   .wrap:fullscreen{max-width:none;width:100vw;height:100vh;margin:0;padding:10px 18px 18px;background:var(--bg)}
@@ -264,6 +265,7 @@ header .eyebrow b{color:var(--ink)}
   window.__rotLock = true;
   try { window.__rotLock = localStorage.getItem('sci-rot') !== 'free'; } catch (e) {}
   const rotSync = () => document.querySelectorAll('.rotbtn').forEach(b => {
+    if (b.classList.contains('home')) { const bx = b._box || b.closest('.cbox') || b.parentElement; b.hidden = !(bx && [...bx.querySelectorAll('canvas')].some(c => c._rotReset)); return; }
     const k = window.__rotLock; b.innerHTML = k ? '<span>🔒</span>水平轉' : '<span>🔓</span>自由轉';
     b.setAttribute('aria-pressed', String(k)); b.title = k ? '現在只會水平轉。按一下改成可以往任何方向轉' : '現在可以往任何方向轉。按一下固定成水平轉';
   });
@@ -281,7 +283,12 @@ header .eyebrow b{color:var(--ink)}
       });
       const slot = box.querySelector(':scope > .ov.top');     // 四季、宇宙：畫面上緣本來就有一排按鈕，放進那一排，不要疊在上面
       if (slot) { b.className = 'btn rotbtn in'; slot.insertBefore(b, slot.querySelector('#fs') || null); } else box.appendChild(b);
-      rotSync();
+      /* 回正：轉亂了，一按回到一開始的角度。各種轉法在自己的畫布上放 cv._rotReset */
+      if (slot && slot.querySelector('#resetAll')) { rotSync(); return; }   // 那一排本來就有「回復預設」，不用再多一顆
+      const h = document.createElement('button'); h.type = 'button'; h.className = slot ? 'btn rotbtn in home' : 'rotbtn home'; h.textContent = '⟲ 回正'; h.title = '回到一開始的角度'; h.hidden = true; h._box = box;
+      h.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); box.querySelectorAll('canvas').forEach(c => c._rotReset && c._rotReset()); });
+      b.parentElement.insertBefore(h, b);
+      rotSync(); setTimeout(rotSync, 800); box.addEventListener('pointerdown', rotSync, { capture: true, once: true });
     };
     put();
   };

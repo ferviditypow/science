@@ -316,7 +316,8 @@ function objCtl(v){const cam=v.cam,cv=v.cv,P=new Map();let G=null;const st={upda
   const rot=(i,a)=>{if(a)v.root.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(AX[i],a));};
   const upp=()=>2*cam.position.z*Math.tan(cam.fov*Math.PI/360)/Math.max(1,cv.clientHeight);
   const anchor=()=>{G=[...P.values()].map(p=>p.slice());};
-  cv.addEventListener('pointerdown',e=>{try{cv.setPointerCapture(e.pointerId);}catch(_){}P.set(e.pointerId,[e.clientX,e.clientY,e.button===2||e.ctrlKey||e.shiftKey]);anchor();e.preventDefault();});
+  let home=null,dirty=false;const keep=()=>{if(!dirty){home=[v.root.quaternion.clone(),cam.position.clone()];dirty=true;}};v.clean=()=>{dirty=false;home=null;};cv._rotReset=()=>{if(home){v.root.quaternion.copy(home[0]);cam.position.copy(home[1]);kick();}dirty=false;};cv.addEventListener('wheel',keep,{capture:true,passive:true});
+  cv.addEventListener('pointerdown',e=>{keep();try{cv.setPointerCapture(e.pointerId);}catch(_){}P.set(e.pointerId,[e.clientX,e.clientY,e.button===2||e.ctrlKey||e.shiftKey]);anchor();e.preventDefault();});
   cv.addEventListener('pointermove',e=>{const p0=P.get(e.pointerId);if(!p0||!G)return;P.set(e.pointerId,[e.clientX,e.clientY,p0[2]]);const a=[...P.values()];
     const k=Math.PI*1.1/Math.max(160,Math.min(cv.clientWidth,cv.clientHeight));
     if(a.length===1&&G.length===1){const dx=a[0][0]-G[0][0],dy=a[0][1]-G[0][1];if(a[0][2]){const u=upp();cam.position.x-=dx*u;cam.position.y+=dy*u;}else{rot(1,dx*k);if(!lk())rot(0,dy*k);}}
@@ -330,7 +331,7 @@ function objCtl(v){const cam=v.cam,cv=v.cv,P=new Map();let G=null;const st={upda
 function sizeView(v,ratio,minH,maxH){const w=v.cv.parentElement.clientWidth;const full=document.fullscreenElement===v.cv.parentElement;let h=full?innerHeight:Math.round(Math.max(minH,Math.min(maxH,w*ratio)));if(!full&&window.FSK)h=FSK(v.cv,h);
   if(w===v.w&&h===v.h)return;v.w=w;v.h=h;v.ren.setSize(w,h,false);v.cv.style.height=h+'px';v.cam.aspect=w/h;v.cam.updateProjectionMatrix();}
 function fitCam(v,R,dir=V(0,0,1),Rh=R){const t=Math.tan(deg(v.cam.fov/2));const d=Math.max(R/t,Rh/(t*v.cam.aspect))+R*.35;v.cam.position.set(0,0,d);v.cam.up.set(0,1,0);v.cam.lookAt(0,0,0);
-  const m=new THREE.Matrix4().lookAt(dir.clone().normalize(),new THREE.Vector3(),new THREE.Vector3(0,1,0));v.root.quaternion.setFromRotationMatrix(m).invert();}
+  const m=new THREE.Matrix4().lookAt(dir.clone().normalize(),new THREE.Vector3(),new THREE.Vector3(0,1,0));v.root.quaternion.setFromRotationMatrix(m).invert();v.clean&&v.clean();}
 /* 預設方向：把立體座標轉到最接近右邊路易斯結構式的方向（Horn 四元數法，H 權重較低） */
 /* 在對齊路易斯式的方向附近找一個原子、孤對電子最不重疊、鍵最不被縮短的角度 */
 function bestView(M){const base=alignQ(M);if(M.at.length<=1)return base;

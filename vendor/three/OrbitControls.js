@@ -34,6 +34,7 @@ class OrbitControls extends EventDispatcher {
 		this.object = object;
 		this.domElement = domElement;
 		if ( globalThis.__rotReg ) globalThis.__rotReg( domElement );
+		{ /* 回正：第一次動手前記下角度；程式自己換過鏡頭（換分頁、按視角鈕）就改記新的 */ const sc = this; let dirty = false, snap = null, tEnd = 0, act = false; const pose = () => { const c = sc.object, t = sc.target; return [ c.position.x, c.position.y, c.position.z, t.x, t.y, t.z, c.zoom || 1 ]; }, moved = () => snap && pose().some( ( v, i ) => Math.abs( v - snap[ i ] ) > 1e-3 * ( 1 + Math.abs( v ) ) ), begin = () => { if ( ! dirty || moved() ) { sc.saveState(); dirty = true; } act = true; }, done = () => { act = false; tEnd = performance.now(); snap = pose(); }; domElement.addEventListener( 'pointerdown', begin, true ); domElement.addEventListener( 'wheel', () => { begin(); done(); }, { capture: true, passive: true } ); domElement.addEventListener( 'pointerup', done, true ); domElement.addEventListener( 'pointercancel', done, true ); sc.addEventListener( 'change', () => { if ( act || performance.now() - tEnd < 2500 ) snap = pose(); } ); domElement._rotReset = () => { if ( dirty ) sc.reset(); dirty = false; snap = null; }; }
 		this.domElement.style.touchAction = 'none'; // disable touch scroll
 
 		// Set to false to disable this control

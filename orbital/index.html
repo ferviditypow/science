@@ -544,7 +544,8 @@ function freeCtl(cam,cv,onChange){const st={q:new THREE.Quaternion(),d:40,px:0,p
   addEventListener('rotlock',()=>{if(window.__rotLock===false)return;const dir=new THREE.Vector3(0,0,1).applyQuaternion(st.q);if(Math.abs(dir.dot(st.upv))>.995)return;st.q.setFromRotationMatrix(new THREE.Matrix4().lookAt(dir,new THREE.Vector3(),st.upv));apply();});
   st.update=()=>{};
   const anchor=()=>{G=[...P.values()].map(p=>p.slice());};
-  cv.addEventListener('pointerdown',e=>{try{cv.setPointerCapture(e.pointerId);}catch(_){}
+  let home=null,dirty=false;{const sv=st.setView;st.setView=(...a)=>{sv(...a);dirty=false;home=null;};}const keep=()=>{if(!dirty){home={q:st.q.clone(),d:st.d,px:st.px,py:st.py};dirty=true;}};cv._rotReset=()=>{if(home){st.q.copy(home.q);st.d=home.d;st.px=home.px;st.py=home.py;apply();}dirty=false;};cv.addEventListener('wheel',keep,{capture:true,passive:true});
+  cv.addEventListener('pointerdown',e=>{keep();try{cv.setPointerCapture(e.pointerId);}catch(_){}
     P.set(e.pointerId,[e.clientX,e.clientY,e.button===2||e.ctrlKey]);anchor();st.onStart&&st.onStart();e.preventDefault();});
   cv.addEventListener('pointermove',e=>{const p0=P.get(e.pointerId);if(!p0||!G)return;
     P.set(e.pointerId,[e.clientX,e.clientY,p0[2]]);const a=[...P.values()];

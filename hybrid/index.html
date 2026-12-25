@@ -136,13 +136,13 @@ const G3={begin(){used={};for(const k in pool)pool[k].forEach(m=>m.visible=false
   arrow(a,b,r,c){const d=b.clone().sub(a),L=d.length();if(L<.05)return;d.normalize();const h=Math.min(L*.5,r*5);this.stick(a,b.clone().addScaledVector(d,-h),r,c,1);const m=M('cone',c,1);m.position.copy(b).addScaledVector(d,-h/2);m.quaternion.setFromUnitVectors(Y,d);m.scale.set(r*2.6,h,r*2.6);},
   ring(p,n,R,c,op){const m=M('tor',c,op);m.position.copy(p);m.quaternion.setFromUnitVectors(V(0,0,1),n);m.scale.set(R,R,R*1.5);}};
 /* 視角：每個實驗台一個 */
-function view(id,rx,ry,R){const cv=$(id),o={cv,q:new THREE.Quaternion().setFromEuler(new THREE.Euler(rx,ry,0,'XYZ')),zoom:1,R,box:null};o.q0=o.q.clone();window.__rotReg&&__rotReg(cv);const P=new Map();let pd=0;
+function view(id,rx,ry,R,upAx){const cv=$(id),o={cv,q:new THREE.Quaternion().setFromEuler(new THREE.Euler(rx,ry,0,'XYZ')),zoom:1,R,box:null,up:upAx||V(0,1,0)};o.q0=o.q.clone();o.reset=()=>{o.q.copy(o.q0);o.zoom=1;kick();};cv._rotReset=o.reset;window.__rotReg&&__rotReg(cv);addEventListener('rotlock',()=>{if(window.__rotLock!==false)o.reset();});const P=new Map();let pd=0;
   cv.addEventListener('pointerdown',e=>{P.set(e.pointerId,[e.clientX,e.clientY]);try{cv.setPointerCapture(e.pointerId);}catch(_){}pd=0;});
   cv.addEventListener('pointermove',e=>{const l=P.get(e.pointerId);if(!l)return;const dx=e.clientX-l[0],dy=e.clientY-l[1];P.set(e.pointerId,[e.clientX,e.clientY]);
-    if(P.size===1){const k=.009;o.q.premultiply(new THREE.Quaternion().setFromAxisAngle(V(0,1,0),dx*k));if(window.__rotLock===false)o.q.premultiply(new THREE.Quaternion().setFromAxisAngle(V(1,0,0),dy*k));o.q.normalize();}
+    if(P.size===1){const k=.009;if(window.__rotLock===false){o.q.premultiply(new THREE.Quaternion().setFromAxisAngle(V(0,1,0),dx*k));o.q.premultiply(new THREE.Quaternion().setFromAxisAngle(V(1,0,0),dy*k));}else o.q.multiply(new THREE.Quaternion().setFromAxisAngle(o.up,dx*k));/* 水平轉：像放在轉盤上，繞自己的直立軸 */o.q.normalize();}
     else{const a=[...P.values()],d=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]);if(pd)o.zoom=clamp(o.zoom*d/pd,.5,3);pd=d;}kick();});
   const up=e=>{P.delete(e.pointerId);pd=0;};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
-  cv.addEventListener('wheel',e=>{e.preventDefault();o.zoom=clamp(o.zoom*Math.exp(-e.deltaY*.0012),.5,3);kick();},{passive:false});cv.addEventListener('dblclick',()=>{o.q.copy(o.q0);o.zoom=1;kick();});return o;}
+  cv.addEventListener('wheel',e=>{e.preventDefault();o.zoom=clamp(o.zoom*Math.exp(-e.deltaY*.0012),.5,3);kick();},{passive:false});cv.addEventListener('dblclick',o.reset);return o;}
 function render(o,g,x,y,w,h){const d=DPR(),cap=Math.min(1,Math.sqrt((window.__glCap||9e6)/(w*h*d*d))),pw=Math.round(w*d*cap),ph=Math.round(h*d*cap);if(GL.domElement.width!==pw||GL.domElement.height!==ph)GL.setSize(pw,ph,false);
   const asp=w/h;cam.aspect=asp;const f=Math.tan(14*D2R);cam.position.set(0,0,o.R/(f*Math.min(1,asp/(o.wide||1)))/o.zoom+0);cam.updateProjectionMatrix();cam.lookAt(0,0,0);cam.updateMatrixWorld();root.quaternion.copy(o.q);root.updateMatrixWorld(true);GL.render(scene,cam);g.drawImage(GL.domElement,x,y,w,h);o.box=[x,y,w,h];
   o.pj=p=>{const v=p.clone().applyQuaternion(o.q).project(cam);return[x+(v.x+1)/2*w,y+(1-v.y)/2*h];};}
@@ -160,7 +160,7 @@ const setFS=(W,H)=>{FS=clamp(Math.min(W/88,H/42),12,20);};
 const O={m:'ss',d:1,r:0,to:null,spin:null};const vO=view('cvO',.26,-.2,2.7);vO.wide=1.75;
 const DIST={ss:[3.1,.95],sp:[3.8,1.55],pp:[4.6,2.05],pi:[4.2,1.5],db:[4.2,1.5]};
 const cs=()=>{const x=1-O.d;return sm(clamp((x-.15)/.85,0,1));};
-segOn($('oM'),v=>{O.m=v;O.d=1;O.r=0;O.to=null;O.spin=null;oUI();kick();});$('oGo').onclick=()=>{O.to=O.d>.5?0:1;oUI();kick();};$('oD').oninput=e=>{O.d=e.target.value/100;O.to=null;oUI();kick();};$('oR').oninput=e=>{O.r=+e.target.value;O.spin=null;oUI();kick();};
+segOn($('oM'),v=>{O.m=v;O.d=1;O.r=0;O.to=null;O.spin=null;vO.reset();oUI();kick();});$('oGo').onclick=()=>{O.to=O.d>.5?0:1;oUI();kick();};$('oD').oninput=e=>{O.d=e.target.value/100;O.to=null;oUI();kick();};$('oR').oninput=e=>{O.r=+e.target.value;O.spin=null;oUI();kick();};
 $('oSpin').onclick=()=>{O.spin=O.r>=179?0:O.r<89?90:180;kick();};$('oReset').onclick=()=>{O.d=1;O.r=0;O.to=O.spin=null;vO.q.copy(vO.q0);vO.zoom=1;oUI();kick();};
 const sg=()=>O.m==='pi'?0:cs(),pq=()=>O.m==='pi'||O.m==='db'?cs()*Math.abs(Math.cos(O.r*D2R)):0;
 function oUI(){segSet($('oM'),O.m);$('oD').value=O.d*100;$('oR').value=O.r;$('oRo').textContent=Math.round(O.r)+'°';$('oGo').textContent=O.d>.5?'▶ 靠近':'◀ 拉開';const far=O.d>.6,tw=Math.abs(Math.cos(O.r*D2R))<.6;const nm={ss:'兩個 1s 軌域，例如 <b>H₂</b>',sp:'1s 和 2p 軌域，例如 <b>HF</b>',pp:'兩個 2p 軌域頭對頭，例如 <b>F₂</b>',pi:'兩個平行的 2p 軌域側對側',db:'先頭對頭形成 <b>σ 鍵</b>，剩下的 p 軌域再側對側形成 <b>π 鍵</b>，例如 <b>C＝C</b>'}[O.m];
@@ -173,7 +173,10 @@ DRAW.bond=()=>{const {g,W,H}=KIT.fit($('cvO'),.52,280,640);setFS(W,H);G3.begin()
   if(O.m==='pp'){G3.lobe(A,X,1.5,.55,C.pp,op);G3.lobe(A,x,1.5,.55,C.pn,op);G3.lobe(Bp,x,1.5,.55,C.pp,op);G3.lobe(Bp,X,1.5,.55,C.pn,op);}
   if(O.m==='db'){G3.lobe(A,X,1.25,.42,C.sig,op*.8);G3.lobe(Bp,x,1.25,.42,C.sig,op*.8);}
   if(O.m==='pi'||O.m==='db'){[[A,up],[Bp,ur]].forEach(([p,n])=>{G3.lobe(p,n,1.5,.55,C.pp,op+.1);G3.lobe(p,n.clone().negate(),1.5,.55,C.pn,op+.1);});}
-  if(O.r>2){const tk=ur.clone().multiplyScalar(.34);G3.stick(Bp.clone().sub(tk),Bp.clone().add(tk),.03,C.accent,1);}
+  /* 右邊原子上的肋條：σ 的軌域對著連線是對稱的，不畫記號就看不出有沒有轉 */{const qr=new THREE.Quaternion(),fin=(dir,L,w,c)=>[0,Math.PI/2].forEach(a0=>{const m=G3.lobe(Bp,dir,L*1.004,w,c,.38);if(!m)return;m.scale.set(w*1.04,L*1.004,w*.085);m.quaternion.multiply(qr.setFromAxisAngle(Y,(dir.x<0?-1:1)*r+a0));}),dk=c=>'#'+col(c).clone().multiplyScalar(.62).getHexString();
+    if(O.m==='sp'||O.m==='pp'){fin(x,1.5,.55,dk(C.pp));fin(X,1.5,.55,dk(C.pn));}
+    if(O.m==='ss')[0,Math.PI/2].forEach(a0=>{const m=G3.ball(Bp,.95,dk(C.pp),.38);m.scale.set(.962,.962,.07);m.quaternion.setFromAxisAngle(V(1,0,0),r+a0);});
+    const tk=ur.clone().multiplyScalar(O.m==='ss'?1.22:.82);G3.stick(Bp,Bp.clone().add(tk),.045,C.accent,1);G3.ball(Bp.clone().add(tk),.09,C.accent,1);}
   if(k>.05)G3.egg(V(0,0,0),X,D*.42+.25,.34+.12*k,C.sig,.78*k);
   if(q>.05){const mid=up.clone().add(Math.cos(r)>=0?ur:ur.clone().negate()).normalize();[1,-1].forEach(s=>G3.egg(mid.clone().multiplyScalar(s*.86),X,D*.5+.32,.36,C.pi,.72*q));}
   vO.R=lerp(O.m==='pi'||O.m==='db'?2.1:1.85,O.m==='ss'?2:2.5,O.d);render(vO,g,0,0,W,H);
@@ -199,7 +202,7 @@ const HY={BeF2:{f:'BeF₂',c:'Be',n:2,L:'F',m:2,e0:[2,0,0,0],e1:[1,1,0,0],h:2,sp
   C2H4:{f:'C₂H₄',c:'C',n:2,L:'H',m:3,e0:[2,1,1,0],e1:[1,1,1,1],h:3,sp:'sp²',an:'約 120°',cc:2},C2H2:{f:'C₂H₂',c:'C',n:2,L:'H',m:2,e0:[2,1,1,0],e1:[1,1,1,1],h:2,sp:'sp',an:'180°',cc:3},
   PCl5:{f:'PCl₅',c:'P',n:3,L:'Cl',m:5,e0:[2,1,1,1,0,0,0,0,0],e1:[1,1,1,1,1,0,0,0,0],h:5,sp:'sp³d',an:'90°、120°'},SF6:{f:'SF₆',c:'S',n:3,L:'F',m:6,e0:[2,2,1,1,0,0,0,0,0],e1:[1,1,1,1,1,1,0,0,0],h:6,sp:'sp³d²',an:'90°'}};
 const Hy={k:'CH4',st:0,p:0,a:true};const vH=view('cvH',.34,.36,2.75);
-segOn($('hM'),v=>{Hy.k=v;Hy.st=0;Hy.p=0;hUI();kick();});segOn($('hS'),v=>{Hy.st=+v;hUI();kick();});$('hPrev').onclick=()=>{Hy.st=Math.max(0,Hy.st-1);hUI();kick();};$('hNext').onclick=()=>{Hy.st=Hy.st>=3?0:Hy.st+1;hUI();kick();};$('hA').onchange=e=>{Hy.a=e.target.checked;kick();};
+segOn($('hM'),v=>{Hy.k=v;Hy.st=0;Hy.p=0;vH.reset();hUI();kick();});segOn($('hS'),v=>{Hy.st=+v;hUI();kick();});$('hPrev').onclick=()=>{Hy.st=Math.max(0,Hy.st-1);hUI();kick();};$('hNext').onclick=()=>{Hy.st=Hy.st>=3?0:Hy.st+1;hUI();kick();};$('hA').onchange=e=>{Hy.a=e.target.checked;kick();};
 const CN={Be:'Be',B:'B',C:'C',N:'N',O:'O',P:'P',S:'S'};
 function hUI(){const h=HY[Hy.k],lp=h.lp||0;segSet($('hM'),Hy.k);segSet($('hS'),Hy.st);$('hPrev').disabled=Hy.st===0;$('hNext').textContent=Hy.st>=3?'⟲ 從頭':'下一步 ▶';const n=h.n,pe=h.e0.slice(1,4).reduce((a,b)=>a+b,0),un=h.e0.filter(x=>x===1).length,left=h.e1?h.e1.slice(h.h,4).filter(x=>x===1).length:0;
   const g2=`${n}s²${pe?` ${n}p${['','¹','²','³','⁴'][pe]}`:''}`;
@@ -211,16 +214,20 @@ UI.hyb=hUI;TICK.hyb=dt=>{const d=Hy.st-Hy.p;if(Math.abs(d)<.004){Hy.p=Hy.st;retu
 DRAW.hyb=()=>{const nar=($('cvH').clientWidth||900)<620,{g,W,H}=KIT.fit($('cvH'),nar?1.32:.54,300,660);const st=W<H*1.15;setFS(st?W*1.35:W,H);const h=HY[Hy.k],p=Hy.p,k1=sm(p),k2=sm(p-1),k3=sm(p-2),O0=V(0,0,0),lp=h.lp||0;
   /* 3D */
   G3.begin();const E=h.e1||h.e0,tot=h.h,dr=dirs(tot-lp,lp,k3),ax=tot===2?[V(1,0,0),V(0,1,0),V(0,0,1)]:tot===3?[V(1,0,0),V(0,1,0),V(0,0,1)]:[V(1,0,0),V(0,1,0),V(0,0,1)];
-  const nat=1-k2,eN=k1<.5?h.e0:E,occ=i=>eN[i]>0?1:.4;atom(O0,h.c,.62);if(nat>.02){G3.ball(O0,.62,C.sig,.4*nat*occ(0));}
-  ax.forEach((a,i)=>{const hy=i+1<tot,q=hy?nat:1,o=(hy?nat:lerp(1,.75,k3))*.52*occ(i+1);if(q>.02&&o>.02){G3.lobe(O0,a,1.55*lerp(.6,1,q),.46,C.pp,o);G3.lobe(O0,a.clone().negate(),1.55*lerp(.6,1,q),.46,C.pn,o);}});
+  /* 混成以前：s、p（、d）一個一個分開擺，才看得清楚每個長什麼樣、裡面有幾個電子；混成時再靠到同一個原子上 */
+  const nat=1-k2,eN=k1<.5?h.e0:E,occ=i=>eN[i]>0?1:.4,NO=Math.max(4,tot),nc=NO>4?3:2,GP=i=>V((i%nc-(nc-1)/2)*2.5,i<nc?1.2:-1.3,0).multiplyScalar(nat),nuc=p=>G3.ball(p,.09,C.dark?'#f8f9fa':'#343a40',1);
+  if(k2>.02)atom(O0,h.c,.62*k2);if(nat>.02){G3.ball(GP(0),.62,C.sig,.5*nat*occ(0));if(nat>.3)for(let i=0;i<NO;i++)nuc(GP(i));}
+  ax.forEach((a,i)=>{const hy=i+1<tot,c=GP(i+1),o=(hy?nat:lerp(1,.75,k3))*.56*occ(i+1),L=hy?1.05:lerp(1.55,1.05,nat),w=hy?.42:lerp(.46,.42,nat);if(o>.02){G3.lobe(c,a,L,w,C.pp,o);G3.lobe(c,a.clone().negate(),L,w,C.pn,o);}});
+  if(nat>.02)for(let i=4;i<NO;i++){const c=GP(i),o=nat*.56*occ(i);[[1,1,C.pp],[-1,-1,C.pp],[1,-1,C.pn],[-1,1,C.pn]].forEach(([x,y,cl])=>G3.lobe(c,V(x,y,0).normalize(),.92,.36,cl,o));}
   const all=[...dr.l.map(v=>[v,1]),...dr.b.map(v=>[v,0])];
   if(k2>.02)all.forEach(([v,l])=>{const o=lerp(.75,l?.75:.34,k3);G3.lobe(O0,v,(l?1.25:1.5)*k2,(l?.56:.46)*k2,l?C.lp:C.sig,o);if(!l)G3.lobe(O0,v.clone().negate(),.42*k2,.2*k2,C.pn,o*.6);});
   if(k3>.01){const bl=h.n===3?2.05:1.75;dr.b.forEach((v,i)=>{const cc=h.cc&&i===0,L=lerp(4.6,cc?1.95:h.L==='H'?1.55:bl,k3),P=v.clone().multiplyScalar(L);if(cc){atom(P,'C',.9);const back=dirs(tot,0).b.slice(1).map(u=>V(-u.x,u.y,u.z));back.forEach(u=>{const Q=P.clone().addScaledVector(u,1.3);atom(Q,'H');G3.egg(P.clone().addScaledVector(u,.72),u,.62,.24,C.sig,.7*k3);});
         ax.slice(tot-1).forEach(a=>{G3.lobe(P,a,1.55,.46,C.pp,.36);G3.lobe(P,a.clone().negate(),1.55,.46,C.pn,.36);const pk=clamp(k3*3-2,0,1);[1,-1].forEach(s=>G3.egg(P.clone().multiplyScalar(.5).addScaledVector(a,s*.95),V(1,0,0),1.25,.3,C.pi,.62*pk));});}
       else atom(P,h.L,.95);const s=clamp(k3*3-2,0,1);G3.egg(P.clone().multiplyScalar(.52),v,L*.42,.27,C.sig,.72*s);});}
-  const VW=st?W:W*.56,VH=st?H*.56:H,off=h.cc?k3:0;vH.R=lerp(st?2.3:2.5,h.cc?3.6:h.n===3?3.0:2.6,k3);
+  const VW=st?W:W*.56,VH=st?H*.56:H,off=h.cc?k3:0;vH.R=lerp(lerp(st?2.3:2.5,h.cc?3.6:h.n===3?3.0:2.6,k3),NO>4?4.1:3.2,nat);
   render(vH,g,-off*VW*.12,0,VW,VH);
   if(Hy.a&&(p>1.6)){const b=dr.b,hyb=(i,j,s)=>arc(g,vH,O0,b[i],b[j],.8,s);if(tot===5){hyb(0,2,'90°');hyb(2,3,'120°');}else if(tot===6)hyb(0,2,'90°');else if(p>2.5||!lp)hyb(b.length>2&&h.cc?1:0,b.length>2&&h.cc?2:1,p>2.5?h.an:h.sp==='sp³'?'109.5°':h.sp==='sp²'?'120°':'180°');}
+  if(nat>.5)for(let i=0;i<NO;i++){const e=eN[i],nm=i===0?h.n+'s':i<4?h.n+'p'+'xyz'[i-1]:'3d';lab(g,vH,GP(i).add(V(-.78,1.06,0)),nm+'　'+(e===2?'↑↓':e===1?'↑':'空的'),{col:e?C.ink:C.muted,bg:C.panel,size:1.05,w:700,alpha:clamp(nat*2-1,0,1)});}
   if(lp&&p>1.7)dr.l.forEach(v=>lab(g,vH,v.clone().multiplyScalar(1.5),'孤對電子',{col:C.lp,bg:C.panel,size:.95}));
   if(h.cc&&p>2.8){lab(g,vH,V(.98,1.45,0).applyAxisAngle(V(1,0,0),tot===3?Math.PI/2:0),'π 鍵',{col:C.pi,bg:C.panel});lab(g,vH,V(.98,-.02,0),'σ 鍵',{col:C.sig,bg:C.panel});}
   tx(g,p>2.5?h.f:h.c+' 原子',FS,FS*1.4,{size:1.6});
@@ -249,8 +256,8 @@ const MO={C2H6:{n:'乙烷 C₂H₆',s:7,p:0,hy:'sp³',tw:1,A:[['C',V(-.77,0,0)],
  N2:{n:'氮氣 N₂',s:1,p:2,hy:'sp',A:[['N',V(-.55,0,0)],['N',V(.55,0,0)]],b:[[0,1]],pi:[[0,1,V(0,0,1)],[0,1,V(0,1,0)]],lp:[[0,V(-1,0,0)],[1,V(1,0,0)]],t:'參鍵很難打斷（約 945 kJ/mol），所以氮氣很安定。兩端各有一對孤對電子。'},
  CO2:{n:'二氧化碳 CO₂',s:2,p:2,hy:'碳 sp',A:[['O',V(-1.16,0,0)],['C',V(0,0,0)],['O',V(1.16,0,0)]],b:[[0,1],[1,2]],pi:[[0,1,V(0,0,1)],[1,2,V(0,1,0)]],t:'碳接 2 個原子是 <b>sp</b>，直線形。碳剩下的兩個 p 軌域互相垂直，各和一邊的氧形成 π 鍵。'},
  HCN:{n:'氰化氫 HCN',s:2,p:2,hy:'碳 sp',A:[['H',V(-1.57,0,0)],['C',V(-.5,0,0)],['N',V(.66,0,0)]],b:[[0,1],[1,2]],pi:[[1,2,V(0,0,1)],[1,2,V(0,1,0)]],lp:[[2,V(1,0,0)]],t:'H－C 是單鍵，C≡N 是參鍵。碳是 <b>sp</b>，直線形。'}};
-const N={k:'C2H4',r:0,s:true,p:true,o:false};const vN=view('cvN',-.95,-.35,2.3);vN.wide=1.6;
-segOn($('mM'),v=>{N.k=v;N.r=0;mUI();kick();});$('mR').oninput=e=>{N.r=+e.target.value;mUI();kick();};[['mS','s'],['mP','p'],['mO','o']].forEach(([i,k])=>$(i).onchange=e=>{N[k]=e.target.checked;kick();});
+const N={k:'C2H4',r:0,s:true,p:true,o:false};const vN=view('cvN',-.95,-.35,2.3,V(0,0,1));vN.wide=1.6;
+segOn($('mM'),v=>{N.k=v;N.r=0;vN.reset();mUI();kick();});$('mR').oninput=e=>{N.r=+e.target.value;mUI();kick();};[['mS','s'],['mP','p'],['mO','o']].forEach(([i,k])=>$(i).onchange=e=>{N[k]=e.target.checked;kick();});
 function mUI(){const m=MO[N.k];segSet($('mM'),N.k);$('mTw').hidden=!m.tw;$('mR').value=N.r;$('mRo').textContent=N.r+'°';const br=m.p&&m.tw&&Math.abs(Math.cos(N.r*D2R))<.6;$('mSay').innerHTML=`<b>${m.n}：${m.s} 個 σ 鍵${m.p?`、${m.p} 個 π 鍵`:'，沒有 π 鍵'}</b>。`+(br?'轉開後兩個 p 軌域不平行，<b>π 鍵斷了</b>，只剩 σ 鍵。平常溫度下能量不夠，所以雙鍵轉不動。':m.t);}
 UI.multi=mUI;
 DRAW.multi=()=>{const {g,W,H}=KIT.fit($('cvN'),.52,290,640);setFS(W,H);const m=MO[N.k],K=1.35;G3.begin();const r=N.r*D2R,X=V(1,0,0),P=m.A.map(([e,p],i)=>{const q=p.clone();if(m.tw&&m.R.includes(i))q.applyAxisAngle(X,r);return q.multiplyScalar(K);});
@@ -273,7 +280,7 @@ const EX={'2,0':[['BeF₂','Be','F F'],['CO₂','C','O O']],'3,0':[['BF₃','B',
  '5,0':[['PCl₅','P','Cl Cl Cl Cl Cl']],'4,1':[['SF₄','S','F F F F']],'3,2':[['ClF₃','Cl','F F F'],['BrF₃','Br','F F F']],'2,3':[['XeF₂','Xe','F F'],['I₃⁻','I','I I',-1]],'6,0':[['SF₆','S','F F F F F F']],'5,1':[['BrF₅','Br','F F F F F'],['ClF₅','Cl','F F F F F']],'4,2':[['XeF₄','Xe','F F F F']]};
 const Z={t:4,l:0,x:0,e:true,a:true,d:false,u:1};const vV=view('cvV',.32,.36,2.55);
 const key=()=>(Z.t-Z.l)+','+Z.l,ex=()=>{const e=EX[key()][Z.x];return{f:e[0],c:e[1],L:e[2].split(' '),q:e[3]||0};};
-segOn($('vT'),v=>{Z.t=+v;Z.l=Math.min(Z.l,Z.t-2,3,Z.t===6?2:9);Z.x=0;Z.u=0;vUI();kick();});segOn($('vL'),v=>{Z.l=+v;Z.x=0;Z.u=0;vUI();kick();});segOn($('vX'),v=>{Z.x=+v;Z.u=0;vUI();kick();});[['vE','e'],['vA','a'],['vD','d']].forEach(([i,k])=>$(i).onchange=e=>{Z[k]=e.target.checked;vUI();kick();});
+segOn($('vT'),v=>{Z.t=+v;Z.l=Math.min(Z.l,Z.t-2,3,Z.t===6?2:9);Z.x=0;Z.u=0;vV.reset();vUI();kick();});segOn($('vL'),v=>{Z.l=+v;Z.x=0;Z.u=0;vV.reset();vUI();kick();});segOn($('vX'),v=>{Z.x=+v;Z.u=0;vUI();kick();});[['vE','e'],['vA','a'],['vD','d']].forEach(([i,k])=>$(i).onchange=e=>{Z[k]=e.target.checked;vUI();kick();});
 function dip(){const e=ex(),b=dirs(Z.t-Z.l,Z.l,1).b,s=V(0,0,0);b.forEach((v,i)=>s.addScaledVector(v,EN[e.L[i]]-EN[e.c]));return s;}
 function vUI(){segSet($('vT'),Z.t);segSet($('vL'),Z.l);$('vL').querySelectorAll('button').forEach(b=>b.disabled=!SH[(Z.t-b.dataset.v)+','+b.dataset.v]);$('vX').innerHTML=EX[key()].map((e,i)=>`<button data-v="${i}" aria-pressed="${i===Z.x}">${e[0]}</button>`).join('');
   const e=ex(),s=SH[key()],m=Z.t-Z.l,s0=dip().length(),pol=e.q?null:s0>.05;$('vSay').innerHTML=`<b>${e.f}：${s[0]}</b>，${s[1]} 混成，鍵角${s[2]}。${m} 對鍵結電子${Z.l?`＋${Z.l} 對孤對電子`:''}。`+(e.q?'它是離子，不討論極性分子或非極性分子。':pol?`鍵的極性<b>不能</b>互相抵消，是<b>極性分子</b>。`:`鍵有極性，但方向對稱、<b>互相抵消</b>，是<b>非極性分子</b>。`);
