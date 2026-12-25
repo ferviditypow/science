@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>心臟（新版）：平面版與 3D 版</title>
+<meta name="description" content="心臟的構造和一次心跳：心房收縮、心室收縮、舒張，瓣膜怎麼開關、血液往哪裡流。平面版和 3D 版各一份。">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="自然科模擬動畫">
+<meta property="og:title" content="心臟（新版）：平面版與 3D 版">
+<meta property="og:description" content="一次心跳分三步看：瓣膜怎麼開關、血液往哪裡流。">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700;800&family=Noto+Serif+TC:wght@700;900&display=swap">
+<link rel="stylesheet" href="../shared/ui.css">
+<link rel="stylesheet" href="../shared/kit.css">
+<style>
+.wrap{max-width:1500px}
+.stage3{position:relative;padding:0!important;border-radius:18px;overflow:hidden;background:radial-gradient(85% 75% at 50% 36%,#2a5180 0%,#15304f 42%,#091729 82%,#060f1c 100%);box-shadow:inset 0 0 0 1px rgba(150,200,255,.14),0 18px 50px -22px rgba(8,24,48,.6)}
+.stage3 canvas{display:block;width:100%;touch-action:none}
+.stage3 .hud{position:absolute;left:0;top:0;pointer-events:none}
+.stage3.white{background:#fff;box-shadow:inset 0 0 0 1px var(--line)}
+.pic{padding:0!important;border:0!important;background:none!important;box-shadow:none!important}
+.btn:disabled{opacity:.4}.wide{grid-column:1/-1}.tbw{overflow-x:auto}.tbw .tb td,.tbw .tb th{white-space:nowrap}@media(max-width:700px){.tbw .tb{font-size:.84em}}
+</style>
+<!-- pwa -->
+<link rel="manifest" href="../manifest.webmanifest">
+<meta name="theme-color" content="#c2410c">
+<link rel="icon" type="image/png" href="../icons/favicon-64.png">
+<link rel="apple-touch-icon" href="../icons/apple-180.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="自然科動畫">
+<script src="../shared/pwa.js" defer></script>
+<!-- /pwa -->
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <div class="eyebrow"><a href="../">自然科模擬動畫</a> · 國1 生物 · <a href="../circulation/">循環系統（舊版心臟在這裡）</a></div>
+      <h1>心臟（新版）</h1>
+    </div>
+    <p>按「下一步」看一次心跳的三個階段：哪裡在收縮、瓣膜怎麼開關、血液往哪裡流。</p>
+  </header>
+  <nav class="panel benchbar" aria-label="實驗台">
+    <span class="tlabel">版本</span>
+    <span class="seg" id="benchSeg" role="group">
+      <button data-v="flat" aria-pressed="true"><span class="n">1</span>平面版</button>
+      <button data-v="solid" aria-pressed="false"><span class="n">2</span>3D 版</button>
+    </span>
+  </nav>
+  <section class="bench" id="b-flat">
+    <section class="panel"><div class="toolbar"><button class="btn" id="fBk">◀ 上一步</button><button class="btn primary" id="fNx">下一步</button><button class="btn" id="fGo">▶ 連續播放</button><button class="btn" id="fRe">⟲ 重來</button><span class="tlabel">速度</span><span class="seg" id="fV"><button data-v="0.5" aria-pressed="false">慢</button><button data-v="1" aria-pressed="true">正常</button><button data-v="2" aria-pressed="false">快</button></span><span class="tlabel">標示</span><span class="seg" id="fL"><button data-v="name" aria-pressed="true">名稱</button><button data-v="code" aria-pressed="false">代號</button><button data-v="none" aria-pressed="false">不標</button></span><label class="tog"><input type="checkbox" class="txtTog" checked> 顯示文字</label></div></section>
+    <section class="panel pic"><div class="cbox three3d stage3" id="stgF"><canvas id="cvF" aria-label="心臟剖面"></canvas></div></section>
+    <div class="verdict" id="fSay"></div>
+  </section>
+  <section class="bench" id="b-solid" hidden>
+    <section class="panel"><div class="toolbar"><button class="btn" id="sBk">◀ 上一步</button><button class="btn primary" id="sNx">下一步</button><button class="btn" id="sGo">▶ 連續播放</button><button class="btn" id="sRe">⟲ 重來</button><span class="tlabel">速度</span><span class="seg" id="sV"><button data-v="0.5" aria-pressed="false">慢</button><button data-v="1" aria-pressed="true">正常</button><button data-v="2" aria-pressed="false">快</button></span><span class="tlabel">標示</span><span class="seg" id="sL"><button data-v="name" aria-pressed="true">名稱</button><button data-v="code" aria-pressed="false">代號</button><button data-v="none" aria-pressed="false">不標</button></span><label class="tog"><input type="checkbox" id="sCut" checked> 剖開</label><label class="tog"><input type="checkbox" class="txtTog" checked> 顯示文字</label></div></section>
+    <section class="panel pic"><div class="cbox three3d stage3" id="stgS"><canvas id="cvS" aria-label="立體心臟"></canvas><canvas class="hud" id="hudS" aria-hidden="true"></canvas></div></section>
+    <div class="verdict" id="sSay"></div>
+  </section>
+  <div class="grid2 even">
+    <section class="panel box"><h3>四個腔室</h3><ul><li><b>心房</b>在上面，接收流回心臟的血；<b>心室</b>在下面，把血打出去，所以心室的肌肉比較厚，<b>左心室最厚</b>。</li><li>右邊（圖的左邊）是<b>缺氧血</b>：上、下大靜脈 → 右心房 → 右心室 → 肺動脈 → 肺。</li><li>左邊是<b>充氧血</b>：肺靜脈 → 左心房 → 左心室 → 主動脈 → 全身。</li><li>左右兩邊中間有隔板，血液不會混在一起。</li></ul></section>
+    <section class="panel box"><h3>瓣膜</h3><ul><li><b>房室瓣</b>在心房和心室之間；<b>動脈瓣</b>在心室和動脈之間。</li><li>瓣膜只能往一個方向開，血液只能照「心房 → 心室 → 動脈」的方向流，不會倒流。</li><li>心室收縮時房室瓣關上，發出第一心音；心室舒張時動脈瓣關上，發出第二心音。</li></ul></section>
+    <section class="panel box wide"><h3>一次心跳</h3><div class="tbw"><table class="tb"><tr><th></th><th>心房收縮</th><th>心室收縮</th><th>心房、心室舒張</th></tr><tr><td>房室瓣</td><td>開</td><td>關</td><td>開</td></tr><tr><td>動脈瓣</td><td>關</td><td>開</td><td>關</td></tr><tr><td>血液</td><td>心房 → 心室</td><td>心室 → 動脈</td><td>靜脈 → 心房 → 心室</td></tr></table></div></section>
+  </div>
+</div>
+<script src="../shared/site.js"></script>
+<script src="../shared/kit.js"></script>
+<script type="importmap">{"imports":{"three":"../vendor/three/three.module.min.js"}}</script>
+<script type="module">
+/*MAIN*/
+import * as A from '../shared/anatomy.js';
+import * as U from '../shared/studio.js';
+const {THREE,V,lerp,clamp,Stage}=A,{INK,SUB,GOLD,GOOD,fs,setF,tx,lead,loading,msh,std,card,title,busyOn,ready,isoSurf,E3,C3,blend,smin,paint,Flow}=U,{$,segOn,segSet,FONT}=KIT,TAU=Math.PI*2;
+const B=KIT.benches(['flat','solid'],[]);const {DRAW,TICK,UI,kick}=B;
+const sm=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x);};
+/* 文字要不要顯示：兩個版本共用，會記住 */const TXT={on:true,cb:[]};try{TXT.on=localStorage.getItem('heart-txt')!=='0';}catch(e){}
+const setTxt=v=>{TXT.on=v;try{localStorage.setItem('heart-txt',v?'1':'0');}catch(e){}document.querySelectorAll('.txtTog').forEach(c=>c.checked=v);TXT.cb.forEach(f=>f());kick();};document.querySelectorAll('.txtTog').forEach(c=>{c.checked=TXT.on;c.onchange=e=>setTxt(e.target.checked);});
+/* 右下角的浮動按鈕會蓋到最下面那條：量出它們的左緣，文字讓開 */const dockL=(cv,a,hb)=>{const r0=cv.getBoundingClientRect(),k=a.W/(r0.width||a.W);let x=a.W;document.querySelectorAll('.fsfix,.touchbtn,.stepbar,.fabtog,.fsMoreBtn').forEach(e=>{const r=e.getBoundingClientRect();if(r.width<4||r.bottom<r0.bottom-hb/k||r.top>r0.bottom||r.left<r0.left+r0.width*.6)return;x=Math.min(x,(r.left-r0.left)*k);});return x;};
+/* ============ 一次心跳：三個階段 ============
+   t 是心動週期 0–1：心房收縮 0–.12、心室收縮 .12–.45、舒張 .45–1。每個階段播到最後停住，畫面就是那一步的結果。 */
+const PH=[{k:'A',n:'心房收縮',a:0,b:.12,d:3.4},{k:'V',n:'心室收縮',a:.12,b:.45,d:4.4},{k:'D',n:'心房、心室舒張',a:.45,b:1,d:4.8}];
+const SAY=['<b>心房收縮</b>：把血液擠進心室。這時房室瓣開著，動脈瓣關著。','<b>心室收縮</b>：房室瓣關上（第一心音），血液不會倒流回心房；動脈瓣被推開，右心室的血打進肺動脈，左心室的血打進主動脈。','<b>心房、心室舒張</b>：動脈瓣關上（第二心音），血液不會從動脈倒流；靜脈的血流回心房，房室瓣打開，再流進心室。'];
+const HS={i:0,u:0,run:false,auto:false,sp:1,lab:'name',T:0};
+const tOf=()=>lerp(PH[HS.i].a,PH[HS.i].b,HS.u);
+const cyc=t=>({ca:sm(0,.09,t)*(1-sm(.12,.2,t)),cv:sm(.13,.24,t)*(1-sm(.45,.56,t)),av:t<.3?1-sm(.12,.16,t):sm(.5,.58,t),sl:sm(.16,.2,t)*(1-sm(.45,.49,t))});
+/* 每一段血流在哪個階段流、多快（0＝停住） */
+const spd=(k,ph,u)=>{const vein=k[0]==='s'||k[0]==='i'||(k[0]==='p'&&k[1]==='v'),avs=k==='tri'||k==='mit';if(vein)return ph==='A'?.25:ph==='V'?.6:.7;if(avs)return ph==='A'?1.1:ph==='D'?(u>.14?.6:0):0;return ph==='V'&&u>.13?1.5:0;};
+function sync(){const end=HS.u>=1,nx=end?(HS.i+1)%3:HS.i;for(const p of['f','s']){$(p+'Nx').textContent=HS.run&&!HS.auto?'直接看結果 ▸▸':(end&&HS.i===2?'再跳一次：':'下一步：')+PH[nx].n;$(p+'Bk').disabled=HS.i===0&&HS.u<=0;$(p+'Go').textContent=HS.auto?'❚❚ 暫停':'▶ 連續播放';segSet($(p+'V'),String(HS.sp));segSet($(p+'L'),HS.lab);$(p+'Say').innerHTML=HS.i===0&&HS.u<=0&&!HS.run?'心臟有四個腔室：上面兩個<b>心房</b>、下面兩個<b>心室</b>。按「下一步」開始一次心跳。':SAY[HS.i];}}
+for(const p of['f','s']){$(p+'Nx').onclick=()=>{if(HS.run&&!HS.auto){HS.u=1;HS.run=false;}else{HS.auto=false;if(HS.u>=1){HS.i=(HS.i+1)%3;HS.u=0;}HS.run=true;}sync();kick();};
+  $(p+'Bk').onclick=()=>{HS.auto=HS.run=false;if(HS.u>0)HS.u=0;else{HS.i=(HS.i+2)%3;HS.u=0;}sync();kick();};
+  $(p+'Go').onclick=()=>{HS.auto=!HS.auto;HS.run=HS.auto;if(HS.auto&&HS.u>=1){HS.i=(HS.i+1)%3;HS.u=0;}sync();kick();};
+  $(p+'Re').onclick=()=>{HS.auto=HS.run=false;HS.i=0;HS.u=0;sync();kick();};segOn($(p+'V'),v=>{HS.sp=+v;sync();});segOn($(p+'L'),v=>{HS.lab=v;sync();kick();});}
+const FLOWS=[];/* 兩個版本各自登記：f(dt, 階段, u) 推動血球 */
+function step(dt){dt=Math.min(.05,dt);HS.T+=dt;if(!HS.run)return false;const P=PH[HS.i];HS.u+=dt*HS.sp/P.d;if(HS.u>=1){if(HS.auto){HS.i=(HS.i+1)%3;HS.u=0;}else{HS.u=1;HS.run=false;}sync();}FLOWS.forEach(f=>f(dt*HS.sp,PH[HS.i].k,HS.u));return true;}
+/* 最下面那一條：三個階段、瓣膜開關、兩條路線 */
+function strip(g,a,cv,hb){const f=fs(),nar=a.nar,by=a.H-hb,bx=f*.9,bw=Math.min(a.W-f*.9,dockL(cv,a,hb)-f*.6)-bx,c=cyc(tOf());card(g,bx,by,bw,hb-f*.8);
+  let x=bx+f*1.4,y=by+f*2.3;const z=nar?1.02:1.18;g.font='700 '+z*f+'px '+FONT;PH.forEach((p,j)=>{const w=g.measureText(p.n).width+f*3;if(x+w>bx+bw-f){x=bx+f*1.4;y+=f*2.8;}const cu=j===HS.i,done=j<HS.i;g.fillStyle=cu?'rgba(255,210,122,.16)':'rgba(150,190,230,.07)';g.strokeStyle=cu?'rgba(255,210,122,.7)':'rgba(150,190,230,.16)';g.lineWidth=1.2;g.beginPath();g.roundRect(x,y-f*1.15,w-f*.6,f*2.3,f*1.15);g.fill();g.stroke();
+    g.fillStyle=cu?'#ffd27a':done?'rgba(150,200,255,.55)':'rgba(150,190,230,.2)';g.beginPath();g.arc(x+f*1.15,y,f*.74,0,TAU);g.fill();tx(g,String(j+1),x+f*1.15,y+f*.04,{size:.88,align:'center',w:800,col:cu||done?'#0b1d33':SUB});tx(g,p.n,x+f*2.2,y,{size:z,w:cu?800:600,col:cu?'#ffe7a8':done?INK:'rgba(180,202,230,.6)'});x+=w;});
+  /* 瓣膜現在開還是關 */const chip=(s,on)=>{const w=tx(g,s,x+f*.4,y,{size:z,col:SUB});const t=on?'開':'關',w2=tx(g,t,x+f*.9+w,y,{size:z*1.08,w:800,col:on?GOOD:'#ff9d9d',pill:on?'rgba(90,220,150,.14)':'rgba(255,120,120,.14)'});x+=w+w2+f*3.4;};
+  if(nar||x>bx+bw-f*17){x=bx+f*1.4;y+=f*2.8;}else x+=f*1.2;chip('房室瓣',c.av>.5);chip('動脈瓣',c.sl>.5);
+  y+=f*(nar?2.7:2.6);const z2=nar?.88:1.08;tx(g,'缺氧血：上、下大靜脈 → 右心房 → 右心室 → 肺動脈 → 肺',bx+f*1.6,y,{size:z2,w:700,col:'#a9c4ff'});
+  if(nar||bw<f*74){y+=f*1.9;tx(g,'充氧血：肺靜脈 → 左心房 → 左心室 → 主動脈 → 全身',bx+f*1.6,y,{size:z2,w:700,col:'#ffb3ab'});}else tx(g,'充氧血：肺靜脈 → 左心房 → 左心室 → 主動脈 → 全身',bx+bw/2+f*1,y,{size:z2,w:700,col:'#ffb3ab'});}
+/* 兩邊的標示：L＝[{x,y（畫面座標）,t,c,sd}]，同一邊由上往下排開，不互相蓋到 */
+function tags(g,L,xl,xr,top,bot){const f=fs(),gp=f*2.25;for(const sd of[0,1]){const it=L.filter(o=>o.sd===sd).sort((p,q)=>p.y-q.y);let y=top-gp;it.forEach(o=>{o.ly=Math.max(y+gp,o.y);y=o.ly;});let lim=bot;for(let i=it.length-1;i>=0;i--){it[i].ly=Math.min(it[i].ly,lim);lim=it[i].ly-gp;}
+    it.forEach(o=>{const x=sd?xr:xl;lead(g,x+(sd?-f*.5:f*.5),o.ly,o.x,o.y,o.c);tx(g,o.t,x,o.ly,{align:sd?'left':'right',col:o.c,size:o.big?1.5:1.18,w:o.big?800:700});});}}
+const CB='#bcd2ff',CR='#ffc4bc',CV='#ffe7a8';
+
+/* ============ 1 平面版 ============ 形狀照考卷那張心臟圖（座標 340×334），重新上色 */
+const HG={outer:[[58,172],[60,150],[74,135],[96,130],[118,136],[136,150],[160,152],[190,150],[203,118],[218,96],[242,90],[262,100],[272,120],[266,150],[262,200],[260,255],[245,295],[214,322],[178,322],[142,306],[110,276],[86,238],[66,205]],
+  RA:[[70,168],[76,149],[94,142],[112,150],[120,172],[118,198],[108,214],[88,214],[74,196]],RV:[[106,226],[124,218],[140,205],[148,178],[158,170],[168,182],[170,235],[174,288],[154,293],[128,277],[108,250]],
+  LV:[[186,172],[198,170],[214,188],[234,198],[246,206],[244,252],[226,282],[206,276],[194,238],[184,200]],LA:[[208,122],[222,103],[246,100],[262,114],[256,146],[244,170],[232,190],[216,178],[206,150]],
+  holes:[[88,160,7,10,.3,0],[86,192,6,9,-.2,0],[218,112,6,8,0,1],[216,134,6,8,0,1],[248,122,6,8,0,1],[246,144,6,8,0,1]]};
+/* 血管：由遠端畫到心臟。W＝管壁那一段，Lm＝血液那一段（多伸進腔室一點，看起來是通的） */
+const VES={svc:{W:[[78,6],[78,90],[86,146]],Lm:[[78,6],[78,90],[86,146],[92,166]],w:26,o:0},ivc:{W:[[46,326],[60,240],[80,200]],Lm:[[46,326],[60,240],[80,200],[92,188]],w:24,o:0},
+  pv1:{W:[[330,76],[286,95],[260,110]],Lm:[[330,76],[286,95],[260,110],[246,117]],w:12,o:1},pv2:{W:[[334,119],[292,124],[260,130]],Lm:[[334,119],[292,124],[260,130],[248,135]],w:12,o:1},
+  ao:{W:[[136,6],[170,100],[186,150],[189,164]],Lm:[[136,6],[170,100],[186,150],[190,170],[198,196]],w:24,o:1},pa:{W:[[234,46],[180,118],[158,160],[157,168]],Lm:[[234,46],[180,118],[158,160],[156,186],[152,206]],w:22,o:0}};
+const SEG={svc:{P:[[78,8],[78,90],[86,146],[94,172]],o:0},ivc:{P:[[47,322],[60,240],[80,200],[94,184]],o:0},tri:{P:[[94,178],[113,219],[138,252]],o:0},pa:{P:[[138,252],[154,205],[158,165],[180,118],[232,50]],o:0},
+  pv1:{P:[[328,77],[286,95],[260,110],[236,140]],o:1},pv2:{P:[[332,119],[292,124],[260,130],[236,144]],o:1},mit:{P:[[236,142],[226,192],[216,236]],o:1},ao:{P:[[216,236],[198,200],[188,160],[170,100],[137,10]],o:1}};
+const HVAL={tri:{c:[113,219],h:13,a:.37,n:[.35,.94],ty:'av'},mit:{c:[226,191],h:15,a:.6,n:[-.4,.92],ty:'av'},pul:{c:[157,168],h:10,a:.08,n:[.1,-1],ty:'sl'},aov:{c:[189,164],h:11,a:-.25,n:[-.3,-.95],ty:'sl'}};
+const PAP={tri:[[122,258],[150,266]],mit:[[205,256],[235,252]]},VC={RV:[150,250],LV:[218,240]};
+const cen=P=>[P.reduce((a,p)=>a+p[0],0)/P.length,P.reduce((a,p)=>a+p[1],0)/P.length],scP=(P,k,c=cen(P))=>P.map(([x,y])=>[c[0]+(x-c[0])*k,c[1]+(y-c[1])*k]);
+/* 平滑曲線（通過每一點） */
+const sp=(g,P,cl)=>{const n=P.length,q=i=>cl?P[(i+n)%n]:P[clamp(i,0,n-1)];g.beginPath();g.moveTo(P[0][0],P[0][1]);for(let i=0;i<(cl?n:n-1);i++){const a=q(i-1),b=q(i),c=q(i+1),d=q(i+2);g.bezierCurveTo(b[0]+(c[0]-a[0])/6,b[1]+(c[1]-a[1])/6,c[0]-(d[0]-b[0])/6,c[1]-(d[1]-b[1])/6,c[0],c[1]);}if(cl)g.closePath();};
+/* 把曲線取樣成折線，血球沿著走 */
+for(const k in SEG){const s=SEG[k],P=s.P,n=P.length,q=i=>P[clamp(i,0,n-1)],S=[];for(let i=0;i<n-1;i++)for(let j=0;j<12;j++){const t=j/12,a=q(i-1),b=q(i),c=q(i+1),d=q(i+2),h=(p0,p1,p2,p3)=>.5*(2*p1+(p2-p0)*t+(2*p0-5*p1+4*p2-p3)*t*t+(3*p1-p0-3*p2+p3)*t*t*t);S.push([h(a[0],b[0],c[0],d[0]),h(a[1],b[1],c[1],d[1])]);}S.push(P[n-1]);let L=0;s.S=S;s.D=[0];for(let i=1;i<S.length;i++){L+=Math.hypot(S[i][0]-S[i-1][0],S[i][1]-S[i-1][1]);s.D.push(L);}s.L=L;const m=Math.max(3,Math.round(L/15));s.p=Array.from({length:m},(_,i)=>({s:(i+.5)*L/m,j:((i*7919+k.charCodeAt(0)*31)%100)/100-.5}));
+  s.at=d=>{let i=1;while(i<S.length-1&&s.D[i]<d)i++;const t=(d-s.D[i-1])/((s.D[i]-s.D[i-1])||1);return[lerp(S[i-1][0],S[i][0],t),lerp(S[i-1][1],S[i][1],t),S[i][0]-S[i-1][0],S[i][1]-S[i-1][1]];};}
+FLOWS.push((dt,ph,u)=>{for(const k in SEG){const s=SEG[k],v=spd(k,ph,u)*62;s.v=v;if(v)s.p.forEach(p=>{p.s+=v*dt;if(p.s>s.L)p.s-=s.L;});}});
+const tips=(k,c)=>{const v=HVAL[k],a=(v.ty==='av'?c.av:c.sl)*1.15,ux=Math.cos(v.a),uy=Math.sin(v.a);return[-1,1].map(sd=>{const hx=v.c[0]+sd*v.h*ux,hy=v.c[1]+sd*v.h*uy,vx=v.c[0]-hx,vy=v.c[1]-hy,rot=q=>[vx*Math.cos(q*a)-vy*Math.sin(q*a),vx*Math.sin(q*a)+vy*Math.cos(q*a)];let r=rot(1);if(r[0]*v.n[0]+r[1]*v.n[1]<0)r=rot(-1);return{h:[hx,hy],t:[hx+r[0]*1.04,hy+r[1]*1.04]};});};
+const vess=(g,v,part)=>{const P=part?v.Lm:v.W,c=v.o?'226,62,70':'70,112,226',d=v.o?'112,22,38':'26,48,122',m=v.o?'172,40,52':'44,76,172',far=P[0],nx=P[1],L=Math.hypot(nx[0]-far[0],nx[1]-far[1]),G=col=>{const q=g.createLinearGradient(far[0],far[1],far[0]+(nx[0]-far[0])/L*30,far[1]+(nx[1]-far[1])/L*30);q.addColorStop(0,`rgba(${col},0)`);q.addColorStop(1,`rgba(${col},1)`);return q;};g.lineCap='butt';g.lineJoin='round';
+  if(!part){sp(g,P);g.lineWidth=v.w;g.strokeStyle=G(d);g.stroke();sp(g,P);g.lineWidth=v.w-3;g.strokeStyle=G(m);g.stroke();}
+  else{sp(g,P);g.lineWidth=v.w*.62;g.strokeStyle=G(c);g.stroke();g.save();g.translate(-v.w*.13,-v.w*.06);sp(g,P);g.lineWidth=v.w*.1;g.strokeStyle=G('255,255,255');g.globalAlpha=.22;g.stroke();g.restore();}};
+const LAB=[['主動脈','b',148,40,0,CR],['上大靜脈','d',78,62,0,CB],['右心房','丁',94,178,0,CB],['房室瓣','',113,219,0,CV],['右心室','丙',142,258,0,CB],['下大靜脈','',56,274,0,CB],['肺動脈','c',212,76,1,CB],['肺靜脈','a',300,104,1,CR],['左心房','甲',240,138,1,CR],['動脈瓣','',189,164,1,CV],['房室瓣','',226,191,1,CV],['左心室','乙',224,240,1,CR]];
+DRAW.flat=()=>{const cv=$('cvF'),nar=(cv.clientWidth||900)<620,{g,W,H}=KIT.fit(cv,nar?(TXT.on?1.42:1.05):.5,340,900),a={W,H,nar};setF(a);const f=fs(),hb=TXT.on?f*(nar?13.6:8.8):0,top=f*(nar?5.2:3.2),lw=f*(nar?5.6:9.5),aw=W-2*lw,ah=H-hb-top-f*.8,s=Math.min(aw/318,ah/328),ox=W/2-183*s,oy=top+ah/2-166*s,c=cyc(tOf());g.clearRect(0,0,W,H);
+  const S={RA:scP(HG.RA,1-.2*c.ca),LA:scP(HG.LA,1-.2*c.ca),RV:scP(HG.RV,1-.22*c.cv,VC.RV),LV:scP(HG.LV,1-.22*c.cv,VC.LV),outer:scP(HG.outer,1-.03*c.cv,[170,250])};
+  g.save();g.translate(ox,oy);g.scale(s,s);
+  for(const k of['svc','ivc','pv1','pv2'])vess(g,VES[k],0);
+  /* 心肌 */sp(g,S.outer,1);{const q=g.createRadialGradient(140,180,10,172,225,175);q.addColorStop(0,'#e9807a');q.addColorStop(.55,'#c8504f');q.addColorStop(1,'#8c2a35');g.shadowColor='rgba(255,96,84,.4)';g.shadowBlur=f*2;g.fillStyle=q;g.fill();g.shadowBlur=0;}
+  g.save();g.clip();g.lineWidth=.9;for(let i=0;i<46;i++){g.strokeStyle=i%2?'rgba(255,226,210,.075)':'rgba(70,8,20,.09)';g.beginPath();g.moveTo(46+i*5.4,118);g.quadraticCurveTo(60+i*4.6,236,200,330);g.stroke();}g.restore();sp(g,S.outer,1);g.lineWidth=2;g.strokeStyle='#571722';g.stroke();
+  vess(g,VES.ao,0);
+  /* 腔室：血液的顏色＋內側陰影，看起來是凹進去的 */const ch=(P,o)=>{const m=cen(P);sp(g,P,1);const q=g.createRadialGradient(m[0]-8,m[1]-10,2,m[0],m[1],62);q.addColorStop(0,o?'#ff9a90':'#9bbcff');q.addColorStop(1,o?'#d2303d':'#3257c8');g.fillStyle=q;g.fill();g.save();g.clip();sp(g,P,1);g.shadowColor='rgba(24,4,30,.9)';g.shadowBlur=f*.9;g.lineWidth=5;g.strokeStyle='rgba(46,8,30,.75)';g.stroke();g.restore();sp(g,P,1);g.lineWidth=1.2;g.strokeStyle=o?'#ffd2ca':'#cfdcff';g.stroke();};
+  ch(S.RA,0);ch(S.LA,1);ch(S.RV,0);ch(S.LV,1);
+  for(const[x,y,rx,ry,r,o]of HG.holes){const m=cen(o?HG.LA:HG.RA),k=1-.2*c.ca;g.beginPath();g.ellipse(m[0]+(x-m[0])*k,m[1]+(y-m[1])*k,rx*k,ry*k,r,0,TAU);g.fillStyle=o?'#9c1f30':'#243d98';g.fill();g.lineWidth=1;g.strokeStyle=o?'#ffb9b0':'#b4c8ff';g.stroke();}
+  for(const k of['svc','ivc','pv1','pv2','ao'])vess(g,VES[k],1);vess(g,VES.pa,0);vess(g,VES.pa,1);
+  /* 乳突肌、腱索、瓣膜 */for(const k in HVAL){const T=tips(k,c),av=HVAL[k].ty==='av';if(av){const pp=scP(PAP[k],1-.22*c.cv,VC[k==='tri'?'RV':'LV']);pp.forEach((p,i)=>{g.beginPath();g.ellipse(p[0],p[1]+4,4.2,7,0,0,TAU);g.fillStyle='#b64a4c';g.fill();g.lineWidth=.8;g.strokeStyle='#6a1c28';g.stroke();g.strokeStyle='rgba(255,242,220,.9)';g.lineWidth=.75;for(const d of[-1.2,1.2]){g.beginPath();g.moveTo(T[i].t[0],T[i].t[1]);g.quadraticCurveTo((T[i].t[0]+p[0])/2+d*2,(T[i].t[1]+p[1])/2,p[0]+d,p[1]-1);g.stroke();}});}
+    T.forEach(q=>{const dx=q.t[0]-q.h[0],dy=q.t[1]-q.h[1],L=Math.hypot(dx,dy)||1,nx=-dy/L,ny=dx/L,w=av?2.3:2;g.beginPath();g.moveTo(q.h[0]+nx*w,q.h[1]+ny*w);g.quadraticCurveTo(q.h[0]+dx*.6+nx*w*.8,q.h[1]+dy*.6+ny*w*.8,q.t[0],q.t[1]);g.quadraticCurveTo(q.h[0]+dx*.6-nx*w*.8,q.h[1]+dy*.6-ny*w*.8,q.h[0]-nx*w,q.h[1]-ny*w);g.closePath();g.fillStyle='#fff4e0';g.fill();g.lineWidth=.7;g.strokeStyle='#a48b68';g.stroke();});}
+  /* 血球：流動的時候拖一條尾巴，看得出方向 */g.lineCap='round';for(const k in SEG){const sg=SEG[k],on=sg.v>0&&HS.run;g.shadowColor=sg.o?'#ff4a4a':'#4a86ff';g.shadowBlur=f*.55;g.strokeStyle=g.fillStyle=sg.o?'#ffe6df':'#e2ecff';g.globalAlpha=on?1:.55;sg.p.forEach(p=>{const q=sg.at(p.s),L=Math.hypot(q[2],q[3])||1,ux=q[2]/L,uy=q[3]/L,x=q[0]-uy*p.j*5,y=q[1]+ux*p.j*5;if(on){g.lineWidth=2.5;g.beginPath();g.moveTo(x-ux*5.5,y-uy*5.5);g.lineTo(x,y);g.stroke();g.beginPath();g.moveTo(x+ux*3.4,y+uy*3.4);g.lineTo(x-uy*2.6,y+ux*2.6);g.lineTo(x+uy*2.6,y-ux*2.6);g.closePath();g.fill();}else{g.beginPath();g.arc(x,y,1.7,0,TAU);g.fill();}});}g.globalAlpha=1;g.shadowBlur=0;
+  g.restore();
+  title(g,'心臟　平面版',HS.i===0&&HS.u<=0&&!HS.run?'四個腔室':PH[HS.i].n,{nar});
+  if(HS.lab!=='none'){const L=[];for(const[n,cd,x,y,sd,cl]of LAB){const t=HS.lab==='code'?cd:n;if(!t)continue;L.push({x:ox+x*s,y:oy+y*s,t,c:cl,sd,big:HS.lab==='code'});}tags(g,L,ox+26*s,ox+338*s,top+f*1.2,H-hb-f*1.4);}
+  if(TXT.on)strip(g,a,cv,hb);};
+TICK.flat=dt=>step(dt);UI.flat=sync;TXT.cb.push(()=>kick());
+
+/* ============ 2 3D 版 ============ 用距離場捏出來的心臟：外形、四個腔室、血管都是同一塊，剖開就看得到裡面 */
+const S3={cut:true,c:null};let st=null,ok3=false,mesh=null,leaf=null,chord=null,fl=null;const GEO={};
+const cRA=[-1.2,.62,-.05],cLA=[1.13,1.15,-.1],fRA=E3(cRA,[.4,.6,.48]),fLA=E3(cLA,[.45,.62,.48]),fRV=blend([E3([-.42,-.35,-.05],[.52,.85,.46]),C3([-.3,.1,0],[-.13,.8,.04],.3,.2)],.15),fLV=blend([E3([.85,-.2,-.05],[.45,.9,.45]),C3([.6,.2,0],[.42,.8,-.1],.28,.2)],.15),
+  fTri=C3([-1.1,.25,-.05],[-.75,-.35,-.05],.25),fMit=C3([1.1,.8,-.08],[.95,.2,-.05],.26),fR=blend([fRA,fRV,fTri],.05),fL=blend([fLA,fLV,fMit],.05),fIn=(x,y,z)=>Math.min(fR(x,y,z),fL(x,y,z));
+const cone=C3([.2,.35,-.05],[.5,-1.45,-.05],1.12,.36),fVo=blend([(x,y,z)=>cone(x,y,(z+.05)*1.32-.05)/* 前後壓扁一點 */,E3([-.42,-.35,-.05],[.68,1.0,.62]),E3([.85,-.2,-.05],[.76,1.18,.74])],.25),fRAo=E3(cRA,[.5,.7,.58]),fLAo=E3(cLA,[.55,.72,.58]),fHo0=blend([fVo,fRAo,fLAo],.18);
+const fHo=(x,y,z)=>smin(fHo0(x,y,z),fIn(x,y,z)-.14,.12);/* 每個腔室外面至少包一層肌肉，不會破洞 */
+/* 血管：一串圓柱。o＝1 充氧血（紅）、0 缺氧血（藍） */
+const VS3=[{o:0,r:.22,P:[[-1.45,3.9,-.02],[-1.45,2.1,-.02],[-1.3,1.15,-.04]]},{o:0,r:.2,P:[[-1.98,-2.6,-.02],[-1.75,-.5,-.02],[-1.4,.2,-.05]]},
+  {o:1,r:.25,P:[[.42,.8,-.1],[.32,1.3,-.25],[.1,2,-.3],[.05,2.5,-.38],[.4,2.95,-.55],[.95,2.9,-.8],[1.25,2.3,-.95],[1.25,.6,-1],[1.2,-2.6,-1]]},{o:1,r:.1,P:[[.15,2.6,-.4],[.05,3.9,-.4]]},{o:1,r:.09,P:[[.45,2.95,-.55],[.5,3.9,-.55]]},{o:1,r:.09,P:[[.9,2.9,-.8],[1.05,3.9,-.8]]},
+  {o:0,r:.24,P:[[-.13,.8,.04],[-.05,1.3,.1],[.22,1.8,.12],[.5,2.1,0]]},{o:0,r:.16,P:[[.5,2.1,0],[1.3,2.25,-.15],[3.2,2.35,-.3]]},{o:0,r:.16,P:[[.5,2.1,0],[0,2.15,-.75],[-.9,2.2,-.8],[-3,2.25,-.7]]},
+  {o:1,r:.13,P:[[3.2,1.55,-.3],[1.45,1.4,-.2]]},{o:1,r:.13,P:[[3.2,.9,-.35],[1.45,1,-.2]]},{o:1,r:.12,P:[[-3,1.45,-.9],[-.3,1.4,-.85],[1,1.2,-.4]]}];
+const SG=[];VS3.forEach(v=>{for(let i=0;i<v.P.length-1;i++){const a=v.P[i],b=v.P[i+1],u=[b[0]-a[0],b[1]-a[1],b[2]-a[2]];SG.push({a,u,l:u[0]*u[0]+u[1]*u[1]+u[2]*u[2],r:v.r,o:v.o});}});
+let VD=9,VL=9,VO=0;const ves=(x,y,z)=>{VD=9;VL=9;for(let i=0;i<SG.length;i++){const s=SG[i],a=s.a,u=s.u,px=x-a[0],py=y-a[1],pz=z-a[2],t=clamp((px*u[0]+py*u[1]+pz*u[2])/s.l,0,1),d=Math.hypot(px-u[0]*t,py-u[1]*t,pz-u[2]*t);if(d-s.r<VD){VD=d-s.r;VO=s.o;}if(s.r>.19&&d-s.r+.1<VL)VL=d-s.r+.1;}};
+const solid=(x,y,z)=>{ves(x,y,z);return Math.max(smin(fHo(x,y,z),VD,.07),-Math.min(fIn(x,y,z),VL));},fBig=E3([.05,-.05,0],[2.35,2.15,3]),cutS=(x,y,z)=>-smin(-solid(x,y,z),-Math.min(z,-fBig(x,y,z)),.06);/* 切口邊緣帶一點圓角 */
+const AXa=[.2,.45,-.05],AXu=[.3,-1.9,0],AXl=.09+3.61;
+function build(cut){const g=isoSurf(cut?cutS:solid,[-2.6,-2.1,-1.368],[2.8,3.5,1.1],.048),N=g.attributes.position.count,dV=new Float32Array(N*3),dA=new Float32Array(N*3);
+  paint(g,(x,y,z,i)=>{const din=fIn(x,y,z),ho=fHo(x,y,z);ves(x,y,z);
+    /* 收縮時每個點要往哪裡縮：心室往中軸、心房往自己的中心；內壁縮得多、外表縮得少，心肌就會變厚 */{const wv=sm(.25,-.02,fVo(x,y,z)),t=clamp(((x-AXa[0])*AXu[0]+(y-AXa[1])*AXu[1])/AXl,0,1),kv=wv*lerp(.07,.27,sm(.34,0,din));dV.set([(AXa[0]+AXu[0]*t-x)*kv,(AXa[1]+AXu[1]*t-y)*kv+wv*.05*t,(AXa[2]-z)*kv],i*3);
+      const ra=fRAo(x,y,z),la=fLAo(x,y,z),c=ra<la?cRA:cLA,ka=sm(.2,-.02,Math.min(ra,la))*(1-wv)*lerp(.06,.22,sm(.2,0,Math.min(fRA(x,y,z),fLA(x,y,z))));dA.set([(c[0]-x)*ka,(c[1]-y)*ka,(c[2]-z)*ka],i*3);}
+    const n=.93+.07*Math.sin(x*9+y*7)*Math.sin(y*11+z*8);
+    if(Math.abs(din)<.04){const rt=fR(x,y,z)<fL(x,y,z),k=.82+.3*(z+.5);return rt?[.36*k,.47*k,.88*k]:[.9*k,.3*k,.33*k];}
+    if(Math.abs(VL)<.04)return VO?[.7,.15,.2]:[.2,.32,.72];
+    if(cut&&z>-.04&&fBig(x,y,z)<.04){if(ho<.03){const fb=.955+.045*Math.sin((x*1.3-y)*15+Math.sin(y*4)*2.2);return[.92*fb,.43*fb,.39*fb];}return VO?[.95,.55,.52]:[.6,.7,.95];}
+    if(ho<VD){const fat=Math.exp(-Math.pow((y-.66-.1*x)/.13,2))*sm(1.7,1.2,Math.abs(x))*.26;return[lerp(.76*n,.96,fat),lerp(.2*n,.8,fat),lerp(.21*n,.5,fat)];}
+    return VO?[.88*n,.2*n,.23*n]:[.28*n,.43*n,.88*n];});
+  /* 切面上的點，法線一律朝前：切口邊緣才不會一格一格的 */if(cut){const p=g.attributes.position.array,nr=g.attributes.normal.array;for(let i=0;i<N;i++){const z=p[i*3+2];if(z>-.006&&fBig(p[i*3],p[i*3+1],z)<.02){nr[i*3]=0;nr[i*3+1]=0;nr[i*3+2]=1;}}}
+  return{g,base:g.attributes.position.array.slice(),dV,dA};}
+/* 瓣膜：c 中心、u 瓣環方向、n 血流方向、h 半寬 */
+const V3={tri:{c:[-.92,-.05],u:[.86,.5],n:[.5,-.86],h:.25,av:1},mit:{c:[1.02,.5],u:[.97,-.24],n:[-.24,-.97],h:.26,av:1},pul:{c:[-.13,.82],u:[.99,-.16],n:[.16,.99],h:.2},aov:{c:[.42,.82],u:[.98,.2],n:[-.2,.98],h:.2}},PAP3={tri:[[-.66,-.78],[-.28,-.88]],mit:[[.7,-.72],[1.06,-.66]]};
+const tip3=(v,op)=>[-1,1].map(sd=>{const hx=v.c[0]+sd*v.h*v.u[0],hy=v.c[1]+sd*v.h*v.u[1],vx=v.c[0]-hx,vy=v.c[1]-hy,a=op*1.15,rot=q=>[vx*Math.cos(q*a)-vy*Math.sin(q*a),vx*Math.sin(q*a)+vy*Math.cos(q*a)];let r=rot(1);if(r[0]*v.n[0]+r[1]*v.n[1]<0)r=rot(-1);return[hx,hy,hx+r[0]*1.03,hy+r[1]*1.03];});
+/* 血流路線 */
+const P3={svc:{o:0,P:[[-1.45,3.3,-.02],[-1.45,2.1,-.02],[-1.3,1.15,-.05],[-1.2,.7,-.08]]},ivc:{o:0,P:[[-1.92,-2,-.02],[-1.75,-.5,-.02],[-1.4,.2,-.05],[-1.2,.5,-.08]]},tri:{o:0,P:[[-1.2,.6,-.08],[-.92,-.05,-.08],[-.5,-.75,-.08]]},
+  pa:{o:0,P:[[-.5,-.75,-.08],[-.3,.1,-.05],[-.13,.8,0],[-.05,1.3,.04],[.22,1.8,.05],[.5,2.1,0],[1.3,2.25,-.15],[2.7,2.35,-.3]]},pv1:{o:1,P:[[2.7,1.55,-.3],[1.45,1.4,-.2],[1.15,1.15,-.12]]},pv2:{o:1,P:[[2.7,.9,-.35],[1.45,1,-.2],[1.15,1.05,-.12]]},
+  mit:{o:1,P:[[1.13,1.1,-.1],[1.02,.5,-.08],[.88,-.6,-.08]]},ao:{o:1,P:[[.88,-.6,-.08],[.6,.2,-.05],[.42,.8,-.1],[.32,1.3,-.25],[.1,2,-.3],[.05,2.5,-.38],[.4,2.95,-.55],[.95,2.9,-.8],[1.25,2.3,-.95]]}};
+for(const k in P3){const s=P3[k];s.c=new THREE.CatmullRomCurve3(s.P.map(p=>V(...p)),false,'centripetal');s.L=s.c.getLength();const m=Math.max(4,Math.round(s.L/.2));s.p=Array.from({length:m},(_,i)=>(i+.5)/m);}
+FLOWS.push((dt,ph,u)=>{for(const k in P3){const s=P3[k],v=spd(k,ph,u)*1.05;s.v=v;if(v)for(let i=0;i<s.p.length;i++){s.p[i]+=v*dt/s.L;if(s.p[i]>1)s.p[i]-=1;}}});
+const L3=[['上大靜脈','d',[-1.45,2.5,.2],0,CB],['右心房','丁',[-1.22,.7,-.3],0,CB],['房室瓣','',[-.92,-.05,-.1],0,CV],['右心室','丙',[-.45,-.5,-.4],0,CB],['下大靜脈','',[-1.84,-1.3,.18],0,CB],
+  ['主動脈','b',[.75,2.98,-.5],1,CR],['肺動脈','c',[1.5,2.27,0],1,CB],['肺靜脈','a',[2.2,1.48,-.18],1,CR],['左心房','甲',[1.25,1.25,-.3],1,CR],['動脈瓣','',[.42,.82,-.1],1,CV],['房室瓣','',[1.02,.5,-.1],1,CV],['左心室','乙',[.9,-.4,-.4],1,CR]];
+const nC3=(dir,x,y0,y1,w,f0,f1,pv)=>{const T=Math.tan(st.o.fov*Math.PI/360),asp=1/st.o.nar,H=Math.max((y1-y0)/(f1-f0),w*1.05/asp);return[dir,[x,(y0+y1)/2-(.5-(f0+f1)/2)*H,0],H/2/T,asp,pv];};
+const cam3=now=>{if(!st)return;const a=st.A;setF(a);const f=fs(),hb=TXT.on?f*8.8:0;S3.asp=a.W/a.H;
+  if(a.nar){st.o.nar=TXT.on?1.42:1.05;st.go(nC3([-.05,.08,1],.1,-2.15,3.55,7.6,.1,TXT.on?.56:.93,[.1,0]),now);}
+  else{const T=Math.tan(st.o.fov*Math.PI/360),asp=a.W/a.H,ft=f*3.2/a.H,fb=1-(hb+f*.8)/a.H,H=Math.max(5.75/(fb-ft),10.4*1.05/asp);st.go([[-.05,.08,1],[.1,.7-(.5-(ft+fb)/2)*H,0],H/2/T,asp,[.1,0]],now);}
+  if(!now&&st.tw)st.tw.q=st.tw.q0.clone();};TXT.cb.push(()=>{if(st)cam3(false);});
+const use=async cut=>{if(!GEO[cut]){busyOn();await new Promise(r=>setTimeout(r,30));GEO[cut]=build(cut);ready();}mesh.geometry=GEO[cut].g;S3.c=null;kick();};
+async function init3(){if(st)return;busyOn();st=new Stage($('cvS'),$('hudS'),kick,{ratio:.5,max:900,nar:1.42});st.size();cam3(true);kick();await new Promise(r=>setTimeout(r,40));
+  GEO[true]=build(true);mesh=new THREE.Mesh(GEO[true].g,A.flesh(0xffffff,{side:THREE.DoubleSide,roughness:.42}));mesh.frustumCulled=false;st.root.add(mesh);
+  {const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(24*4*3),3));const ix=[];for(let i=0;i<24;i++)ix.push(i*4,i*4+1,i*4+2,i*4,i*4+2,i*4+3);g.setIndex(ix);leaf=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:0xfff0d8,roughness:.55,side:THREE.DoubleSide}));leaf.frustumCulled=false;st.root.add(leaf);
+    const c=new THREE.BufferGeometry();c.setAttribute('position',new THREE.BufferAttribute(new Float32Array(16*2*3),3));chord=new THREE.LineSegments(c,new THREE.LineBasicMaterial({color:0xfff2dc,transparent:true,opacity:.9}));chord.frustumCulled=false;st.root.add(chord);}
+  fl=new Flow(420,.36);st.root.add(fl.m);ok3=true;cam3(true);sync();kick();ready();}
+$('sCut').onchange=e=>{S3.cut=e.target.checked;if(mesh)use(S3.cut);};
+UI.solid=()=>{init3();sync();};
+TICK.solid=dt=>{step(dt);if(!ok3)return false;st.tick(dt);return true;};
+DRAW.solid=()=>{if(!st)return;if(!ok3){const g=st.draw();if(g){setF(st.A);loading(g,st,'正在準備心臟…');}return;}if(!st.size())return;if(Math.abs(st.A.W/st.A.H-S3.asp)>.01)cam3(true);const c=cyc(tOf()),G=GEO[S3.cut];
+  /* 心跳：整顆跟著縮 */if(G&&(S3.c!==c.cv*7+c.ca)){S3.c=c.cv*7+c.ca;const p=G.g.attributes.position.array,b=G.base,dv=G.dV,da=G.dA,cv=c.cv,ca=c.ca;for(let i=0;i<p.length;i++)p[i]=b[i]+dv[i]*cv+da[i]*ca;G.g.attributes.position.needsUpdate=true;}
+  /* 瓣膜、腱索 */{const p=leaf.geometry.attributes.position.array,q=chord.geometry.attributes.position.array;let i=0,j=0;const sq=(x,y,k)=>{const t=clamp(((x-AXa[0])*AXu[0]+(y-AXa[1])*AXu[1])/AXl,0,1);return[x+(AXa[0]+AXu[0]*t-x)*k,y+(AXa[1]+AXu[1]*t-y)*k];};
+    for(const k in V3){const v=V3[k],z0=-.02,z1=v.av?-.34:-.26;tip3(v,v.av?c.av:c.sl).forEach((T,n)=>{const dx=T[2]-T[0],dy=T[3]-T[1],L=Math.hypot(dx,dy)||1,wx=-dy/L*.045,wy=dx/L*.045,a=[T[0]+wx,T[1]+wy],b=[T[0]-wx,T[1]-wy];p.set([a[0],a[1],z0,T[2],T[3],z0,T[2],T[3],z1,a[0],a[1],z1, b[0],b[1],z0,T[2],T[3],z0,T[2],T[3],z1,b[0],b[1],z1, a[0],a[1],z0,T[2],T[3],z0,T[2],T[3],z0,b[0],b[1],z0],i);i+=36;if(v.av){const pp=sq(...PAP3[k][n],.24*c.cv);for(const z of[-.05,-.13,-.21,-.29]){q.set([T[2],T[3],z,pp[0],pp[1],-.16],j);j+=6;}}});}
+    leaf.geometry.attributes.position.needsUpdate=chord.geometry.attributes.position.needsUpdate=true;leaf.geometry.computeVertexNormals();leaf.visible=chord.visible=S3.cut;}
+  /* 血球 */fl.begin();for(const k in P3){const s=P3[k],on=s.v>0&&HS.run;for(const t of s.p)fl.add(s.c.getPointAt(t),s.o?0xffb0a0:0xa8c8ff,on?1.6:.55);}fl.end();fl.m.visible=fl.m.visible&&S3.cut;
+  const g=st.draw();if(!g)return;const a=st.A;setF(a);const f=fs(),nar=a.nar,hb=TXT.on?f*(nar?13.6:8.8):0;
+  title(g,'心臟　3D 版',HS.i===0&&HS.u<=0&&!HS.run?'四個腔室':PH[HS.i].n,{nar});
+  if(HS.lab!=='none'){const L=[];for(const[n,cd,p,sd,cl]of L3){const t=HS.lab==='code'?cd:n;if(!t||(!S3.cut&&cl===CV))continue;const q=st.pj(V(...p));L.push({x:q[0],y:q[1],t,c:cl,sd,big:HS.lab==='code'});}
+    const xl=Math.max(f*(nar?5:8.5),st.pj(V(-2.75,.5,0))[0]),xr=Math.min(a.W-f*(nar?5:8.5),st.pj(V(3.0,.5,0))[0]);tags(g,L,xl,xr,f*(nar?6.4:4.4),a.H-hb-f*1.4);}
+  if(TXT.on)strip(g,a,st.cv,hb);};
+B.start();
+
+</script>
+</body>
+</html>
