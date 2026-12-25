@@ -4,15 +4,15 @@ const Ink = (() => {
   const D = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
   const segD = (p, a, b) => { const l = (b[0]-a[0])**2 + (b[1]-a[1])**2; const t = l ? Math.max(0, Math.min(1, ((p[0]-a[0])*(b[0]-a[0]) + (p[1]-a[1])*(b[1]-a[1])) / l)) : 0; return D(p, [a[0]+t*(b[0]-a[0]), a[1]+t*(b[1]-a[1])]); };
 
-  // 書寫中逐點加入：先去抖，再用速度算粗細（螢幕沒有筆壓）。v 的單位是螢幕 px/ms
-  function add(st, x, y, v) {
-    const p = st.pts, l = p[p.length - 1];
-    if (!l) { p.push([x, y, st.w]); return; }
-    const f = 1 / (1 + (st.stab ?? 30) * .0204), vy = (st.vary ?? 50) / 50;   // 穩定度、粗細變化：0～100
+  // 書寫中逐點加入：先去抖，再算粗細。有筆壓（S Pen，pr 是 0～1）就看輕重；沒有（教室螢幕、滑鼠）就看速度，v 的單位是螢幕 px/ms
+  function add(st, x, y, v, pr) {
+    const p = st.pts, l = p[p.length - 1], vy = (st.vary ?? 50) / 50, hard = pr == null ? 0 : st.w * Math.max(.3, 1 + vy * (1.1 * Math.sqrt(pr) - .65));   // 粗細變化：0～100
+    if (!l) { p.push([x, y, hard || st.w]); return; }
+    const f = 1 / (1 + (st.stab ?? 30) * .0204);
     const nx = l[0] + (x - l[0]) * f, ny = l[1] + (y - l[1]) * f;
     if (Math.hypot(nx - l[0], ny - l[1]) < st.min) return;
-    const goal = st.w * (1 + .14 * vy - .42 * vy * Math.min(1, v / 2.2));
-    p.push([nx, ny, l[2] + (goal - l[2]) * .22]);
+    const goal = hard || st.w * (1 + .14 * vy - .42 * vy * Math.min(1, v / 2.2));
+    p.push([nx, ny, l[2] + (goal - l[2]) * (hard ? .35 : .22)]);
   }
   // 補到真正的落點，頭尾自然變細。回傳新的一筆，不動原本的點：書寫中每一格都用它畫，所以提筆那一刻不會再變樣
   function finish(st, q) {

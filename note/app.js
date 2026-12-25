@@ -13,7 +13,7 @@ const S = { tool: 'pen', pen: 0, pens: [{ c: RED, w: .6 * MM }, { c: BLUE, w: .6
 const NIB = [.3, .4, .6, .9, 1.4], NP = 8, INK8 = [RED, BLUE, BLACK, '#2f8f46', '#e8590c', '#6b3fd4', '#c2318f', '#3f9be0', '#0b7a75', '#d99a00'];
 // 淺到在白底上看不清楚的顏色：預覽改放在深色底上
 const pale = c => { const [r, g, b] = [1, 3, 5].map(i => (parseInt(c.slice(i, i+2), 16) / 255) ** 2.2); return .2126*r + .7152*g + .0722*b > .55; };
-try { const o = JSON.parse(localStorage.getItem('note-pens') || 'null'); if (o) for (const k of ['pens', 'hl', 'fill', 'stay', 'tip', 'vary', 'stab', 'las', 'er', 'erw', 'erHl', 'straight', 'feel', 'recent', 'recentHl', 'shp', 'at', 'ord', 't']) if (k in o) S[k] = o[k];
+try { const o = JSON.parse(localStorage.getItem('note-pens') || 'null'); if (o) for (const k of ['pens', 'hl', 'fill', 'stay', 'tip', 'vary', 'stab', 'las', 'er', 'erw', 'erHl', 'straight', 'feel', 'recent', 'recentHl', 'shp', 'at', 'ord', 't', 'spen', 'fw']) if (k in o) S[k] = o[k];
   if (o && !o.shp) { const i = o.pen || 0, p = S.pens[i] || S.pens[0]; S.shp = { ...p }; if (pale(p.c)) S.pens[i] = { ...p, c: INK8[i] }; } } catch {}      // 以前圖形和筆共用顏色：拆開，被圖形改成白色的筆還原
 for (const c of INK8) if (S.pens.length < NP && !S.pens.some(p => p.c === c)) S.pens.push({ c, w: S.pens[0].w });
 const KEYS = ['pens', 'hl', 'fill', 'stay', 'tip', 'vary', 'stab', 'las', 'er', 'erw', 'erHl', 'straight', 'recent', 'recentHl', 'shp', 'ord'];
@@ -171,26 +171,47 @@ const snapsOf = () => P().items.flatMap(i => i.t === 'shp' && i.k !== 'ell' && i
 const pts = new Map(); let holdT = 0;
 const HOLD = 450, STILL = 7;
 const at = e => { const r = live.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+// S Pen 和手指分工。瀏覽器會說每一點是「pen」還是「touch」：教室的紅外線螢幕只有 touch，所以照舊（一點寫、兩點捲）；
+// 這台裝置只要出現過 pen，就改成筆寫字、手指捲動縮放、手掌不理。S.spen、S.fw 只記在這台，不會同步到別台
+const NIBS = { id: null, in: false, t: -1e9 }, finger = new Set();
+const penNear = () => NIBS.id !== null || performance.now() - NIBS.t < (NIBS.in ? 1500 : 250), palm = e => Math.max(e.width || 0, e.height || 0) > 60;
+function penMode() { $('row').dataset.pen = S.spen ? 1 : ''; $('row').style.setProperty('--b', Math.max(25, Math.min(S.spen ? 38 : 30, (H - 44) / 9)) + 'px'); }
+const undoPan = g => { if (g.mode !== 'zoom' && Math.hypot(...g.sum) < 60) Object.assign(V, g.v); };
+function dropFingers() {                     // 筆落下了：先碰到的手掌、手指全部不算，被手掌推動的畫面放回去
+  if (!finger.size) return; const g = pinch; if (g) { pinch = null; cancelAnimationFrame(pinchT); if (g.obj) { act = null; hide = null; } undoPan(g); vl = []; moving = false; clearTimeout(moveT); drawBase(); } else if (act) cancel();
+  for (const k of finger) pts.delete(k); finger.clear();
+}
+function startPinch(e) {
+  const l = [...pts.values()], a = l[0], b = l[1] || a, m = [(a[0]+b[0])/2, (a[1]+b[1])/2], c = toPage(...m), b0 = l[1] && sel.length && S.tool === 'sel' ? boxes(sel) : null;
+  pinch = { h: new Map([...pts].map(([k, q]) => [k, [[e.timeStamp, q]]])), gap: 12, set: '', raw: [0, 0], fx: oneEuro(), fy: oneEuro(), sum: [0, 0], mode: '', d: Ink.D(a, b) || 1, m, v: { ...V }, obj: b0 && c[0] > b0[0] && c[0] < b0[2] && c[1] > b0[1] && c[1] < b0[3] ? sel : null };
+  moving = true; clearTimeout(moveT); vl = []; cancelAnimationFrame(pinchT); pinchT = requestAnimationFrame(pinchFrame);
+}
+let pinchT = 0; live.addEventListener('contextmenu', e => e.preventDefault()); $('row').addEventListener('contextmenu', e => e.preventDefault());
+live.addEventListener('pointerleave', e => { if (e.pointerType === 'pen') NIBS.in = false; });
 live.addEventListener('pointerdown', e => {
-  if (e.button > 0) return; e.preventDefault(); cancelAnimationFrame(gl); closePop(); const p = at(e);
+  if (e.button > 0) return; e.preventDefault(); const pen = e.pointerType === 'pen', touch = e.pointerType === 'touch';
+  if (pen) { NIBS.t = performance.now(); NIBS.in = true; dropFingers(); NIBS.id = e.pointerId; if (!S.spen) { S.spen = 1; saveS(); tip('有觸控筆：筆用來寫字，手指用來捲動和縮放', 5000); } }
+  else if (touch && S.spen && (penNear() || palm(e))) return;                                        // 手掌
+  cancelAnimationFrame(gl); closePop(); const p = at(e);
+  if (touch) finger.add(e.pointerId);
+  if (touch && S.spen && !S.fw) { pts.set(e.pointerId, p); try { live.setPointerCapture(e.pointerId); } catch {} if (pinch && (pinch.mode || pts.size !== 2)) pinch.h.set(e.pointerId, [[e.timeStamp, p]]); else startPinch(e); return; }
   if (act && act.t0 && performance.now() - act.t0 > 250 && act.far > 12 && pts.size === 1) return;   // 已經在寫：忽略袖子或其他手指
   pts.set(e.pointerId, p); try { live.setPointerCapture(e.pointerId); } catch {}
   if (pinch) { pinch.h.set(e.pointerId, [[e.timeStamp, p]]); return; }                               // 紅外線偶爾掉一指再回來：接著捲
-  if (pts.size === 2) { cancel(); const [a, b] = [...pts.values()], m = [(a[0]+b[0])/2, (a[1]+b[1])/2], c = toPage(...m), b0 = sel.length && S.tool === 'sel' ? boxes(sel) : null;
-    pinch = { h: new Map([...pts].map(([k, q]) => [k, [[e.timeStamp, q]]])), gap: 12, set: '', raw: [0, 0], fx: oneEuro(), fy: oneEuro(), sum: [0, 0], mode: '', d: Ink.D(a, b) || 1, m, v: { ...V }, obj: b0 && c[0] > b0[0] && c[0] < b0[2] && c[1] > b0[1] && c[1] < b0[3] ? sel : null };
-    moving = true; clearTimeout(moveT); vl = []; requestAnimationFrame(pinchFrame); return; }
+  if (pts.size === 2) { cancel(); startPinch(e); return; }
   if (pts.size === 1) begin(p, e);
 });
 live.addEventListener('pointermove', e => {
+  if (e.pointerType === 'pen') { NIBS.t = performance.now(); NIBS.in = true; }
   if (!pts.has(e.pointerId)) return; const p = at(e); pts.set(e.pointerId, p);
   if (pinch) { const h = pinch.h.get(e.pointerId); if (h) { const l = h[h.length-1]; if (e.timeStamp > l[0]) { pinch.gap += (Math.min(50, e.timeStamp - l[0]) - pinch.gap) * .15; h.push([e.timeStamp, p]); if (h.length > 12) h.shift(); } else l[1] = p; } return; }
-  const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : []; for (const c of evs.length ? evs : [e]) step(at(c), c.timeStamp || e.timeStamp); liveSoon();
+  const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : []; for (const c of evs.length ? evs : [e]) step(at(c), c.timeStamp || e.timeStamp, force(c)); liveSoon();
 });
 // 濾掉手抖和螢幕雜訊：慢的時候穩，快的時候不拖
 const oneEuro = (min = 2.6, beta = .024) => { let x = null, v = 0; return (z, dt) => { if (x === null) { x = z; return z; } const a = c => 1 / (1 + 1 / (6.2832 * c * dt)); v += ((z - x) / dt - v) * a(3); x += (z - x) * a(min + beta * Math.abs(v)); return x; }; };
 const when = (h, t) => { let i = h.length - 1; while (i > 0 && h[i-1][0] >= t) i--; if (!i || t >= h[i][0]) return h[t >= h[i][0] ? i : 0][1]; const [a, p] = h[i-1], [b, q] = h[i], k = (t - a) / (b - a); return [p[0] + (q[0]-p[0])*k, p[1] + (q[1]-p[1])*k]; };
 function pinchFrame(now) {
-  const g = pinch; if (!g) return; requestAnimationFrame(pinchFrame); const dt = Math.min(.05, Math.max(.004, (now - (g.t || now - 16)) / 1000)); g.t = now;
+  const g = pinch; if (!g) return; pinchT = requestAnimationFrame(pinchFrame); const dt = Math.min(.05, Math.max(.004, (now - (g.t || now - 16)) / 1000)); g.t = now;
   const ids = [...pts.keys()].filter(k => g.h.has(k)); if (!ids.length) return; const T = now - Math.min(24, Math.max(6, g.gap * 1.1)), q = ids.map(k => when(g.h.get(k), T)), two = q.length > 1;
   const m = two ? [(q[0][0]+q[1][0])/2, (q[0][1]+q[1][1])/2] : q[0], d = two ? Ink.D(q[0], q[1]) || 1 : 0, set = ids.join();
   if (g.obj) { if (!two) return; const k = d / g.d, o = toPage(...g.m), n = toPage(...m); act = { moved: g.obj.map(i => move(scale(i, o, k), n[0]-o[0], n[1]-o[1])) }; if (!hide) hide = new Set(g.obj); bg(); return; }
@@ -208,19 +229,20 @@ function pinchFrame(now) {
   clamp(); vel([fx, fy], now); drawBase();
 }
 let pinchEnd = -1e9, vl = []; const vel = (m, t) => { vl.push([t, m]); if (vl.length > 14) vl.shift(); }, fling = t => { const o = vl.find(x => t - x[0] < 100), l = vl[vl.length-1]; vl = []; if (o && l && l[0] > o[0]) glide((l[1][0]-o[1][0])/(l[0]-o[0]), (l[1][1]-o[1][1])/(l[0]-o[0])); };
-const up = e => { if (!pts.delete(e.pointerId)) return; lastUp = performance.now(); if (pinch) { if (pts.size === 0) { const g = pinch, mv = !g.obj; if (act && act.moved) { hide = null; apply(g.obj, act.moved); } pinch = null; pinchEnd = performance.now(); act = null; hide = null; motion(g.mode === 'zoom' ? 50 : 160); settle(); if (mv && g.mode !== 'zoom') fling(e.timeStamp); vl = []; } return; } if (e.type === 'pointercancel') cancel(); else end(at(e), e.timeStamp); };
+const up = e => { finger.delete(e.pointerId); if (e.pointerId === NIBS.id) { NIBS.id = null; NIBS.t = performance.now(); if ($('row').dataset.pen !== '1') setTimeout(penMode, 0); } if (!pts.delete(e.pointerId)) return; lastUp = performance.now(); if (pinch) { if (pts.size === 0) { const g = pinch, mv = !g.obj; if (act && act.moved) { hide = null; apply(g.obj, act.moved); } pinch = null; pinchEnd = performance.now(); act = null; hide = null; const off = e.type === 'pointercancel'; if (off) undoPan(g); motion(g.mode === 'zoom' ? 50 : 160); settle(); if (mv && !off && g.mode !== 'zoom') fling(e.timeStamp); vl = []; } return; } if (e.type === 'pointercancel') cancel(); else end(at(e), e.timeStamp); };
 live.addEventListener('pointerup', up); live.addEventListener('pointercancel', up);
 stage.addEventListener('wheel', e => { e.preventDefault(); if (e.ctrlKey) zoomAt(at(e), Math.exp(-e.deltaY * .0025)); else { V.x -= e.shiftKey ? e.deltaY : e.deltaX; V.y -= e.shiftKey ? 0 : e.deltaY * (e.deltaMode ? 32 : 1); cancelAnimationFrame(gl); motion(); settle(); } }, { passive: false });
 const zoomAt = (m, k) => { const s = Math.max(.15, Math.min(14, V.s * k)), r = s / V.s; V.x = m[0] - (m[0]-V.x)*r; V.y = m[1] - (m[1]-V.y)*r; V.s = s; settle(); };
 const apply = (old, now) => { const m = new Map(old.map((o, i) => [o, now[i]])); sel = now; setItems(P().items.map(i => m.get(i) || i)); };
 function cancel() { clearTimeout(holdT); live.style.mixBlendMode = ''; if (act && act.las) { laser.pop(); laserUp = performance.now(); } act = null; hide = null; bg(); }
 
+const force = e => e.pointerType === 'pen' && e.pressure > 0 && e.pressure < 1 && e.pressure !== .5 ? e.pressure : null;      // 沒有筆壓的筆一律回報 0.5
 function begin(p, e) {
   const keep = S.tool === 'sel' && sel.length && (handles(sel).some(h => Math.hypot(h.x-p[0], h.y-p[1]) < 28) || (b => { const q = toPage(...p); return q[0] > b[0] && q[0] < b[2] && q[1] > b[1] && q[1] < b[3]; })(boxes(sel)));
   if (!keep && S.tool !== 'hand') { const n = pageAt(p[1]); if (n !== cur) { sel = []; rebase(n); ui(); } }    // 寫在哪一頁就算哪一頁
-  const q = toPage(...p), t = e.timeStamp; act = { t0: performance.now(), echo: performance.now() - pinchEnd < 150, p0: p, last: p, lt: t, far: 0, raw: [q], start: q, trail: [[t, p]] };
+  const q = toPage(...p), t = e.timeStamp; act = { t0: performance.now(), echo: performance.now() - pinchEnd < 150, p0: p, last: p, lt: t, far: 0, raw: [q], start: q, trail: [[t, p]], pr: force(e) };
   const T = S.tool;
-  if (T === 'pen') { const n = S.pens[S.pen]; act.item = { t: 'ink', c: n.c, w: n.w, min: .8 / V.s, tip: S.tip, vary: S.vary, stab: S.stab, pts: [] }; Ink.add(act.item, ...q, 0); arm(p); }
+  if (T === 'pen') { const n = S.pens[S.pen]; act.item = { t: 'ink', c: n.c, w: n.w, min: .8 / V.s, tip: S.tip, vary: S.vary, stab: S.stab, pts: [] }; Ink.add(act.item, ...q, 0, act.pr); arm(p); }
   else if (T === 'hl') { act.item = { t: 'hl', c: S.hl.c, w: S.hl.w, o: S.hl.o ?? .45, pts: [q] }; live.style.mixBlendMode = 'multiply'; arm(p); }
   else if (T === 'shp') act.item = { t: 'shp', k: 'line', c: S.shp.c, w: S.shp.w, f: S.fill, pts: [q, q] };
   else if (T === 'las') { act.las = 1; laser.push([q]); laserUp = 0; }
@@ -241,10 +263,10 @@ function snap() {                            // 停住了：辨識成直線或�
   let g = Ink.recognise(a.raw, a.start, endP, snapsOf(), r); if (!g) return; if (a.item.t === 'hl' && g.k !== 'line') return;
   a.done = g; a.item = a.item.t === 'hl' ? { ...a.item, path: null, pts: g.pts } : { t: 'shp', k: g.k, ...penLook(), pts: g.pts }; a.snapAt = a.last; drawLive();
 }
-function step(p, t) {
+function step(p, t, pr) {
   const a = act; if (!a) return; const q = toPage(...p), T = S.tool; a.far = Math.max(a.far, Ink.D(p, a.p0)); a.trail.push([t, p]); if (a.trail.length > 60) a.trail.shift();
   if (a.done) { if (a.done.k === 'line' && Ink.D(p, a.snapAt) > 12) { if (!a.free) { a.free = t; a.kept = a.item; } setLine(q); } a.last = p; return; }
-  if (T === 'pen') { const dt = Math.max(1, t - a.lt); Ink.add(a.item, ...q, Ink.D(p, a.last) / dt); }
+  if (T === 'pen') { const dt = Math.max(1, t - a.lt); if (pr != null) a.pr = pr; Ink.add(a.item, ...q, Ink.D(p, a.last) / dt, a.pr); }
   else if (T === 'hl' && S.straight) { a.item.pts = Ink.line(a.start, q, [], 0).pts; a.item.path = null; }
   else if (T === 'hl') { if (Ink.D(q, a.raw[a.raw.length-1]) > 1 / V.s) { a.item.pts.push(q); a.item.path = null; } }
   else if (T === 'shp') a.item = { ...a.item, path: null, ...shapeOf(S.shape, a.start, q, snapsOf(), 14 / V.s) };
@@ -353,7 +375,7 @@ const mini = (sh, o, f, w = 44, h = 36) => { const c = document.createElement('c
 function openPop(b, t) {
   popFor = [b, t]; const o = obj(), p = $('pop'); let h = '';
   if (picking) h = `<div class="hd"><button class="ic" data-go="back" aria-label="返回">${svg('back')}</button><h2>調色盤</h2><span class="chip" id="hx"></span></div><div id="sv" role="slider" tabindex="0" aria-label="深淺與鮮豔"><i></i></div><div id="hue" role="slider" tabindex="0" aria-label="色相"><i></i></div><button class="pri" data-go="use">使用這個顏色</button>`;
-  else if (t === 'pen') h = `<div class="hd"><h2>鋼筆</h2><output id="v-w"></output></div><canvas id="pv" width="1040" height="288"></canvas><div class="nibs">${NIB.map(m => `<button data-w="${m}" aria-label="${m} 公釐" title="${m} 公釐">${G(`<path d="M5 15.5c3-8 6-8 8.5-3.5s5 3 7.5-3.5" stroke="${o.c}" stroke-width="${m * 2.5}"/>`, '0 0 26 24')}</button>`).join('')}</div>${range('w', .5, 7, o.w, 'wedge')}${colors(INKS, o.c)}<details ${S.feel ? 'open' : ''}><summary>手感</summary>${[['tip', '筆尖', '圓', '尖'], ['vary', '快慢粗細', '一致', '明顯'], ['stab', '穩定', '跟手', '平滑']].map(([k, n, a, z]) => `<div class="fl"><span>${n}</span><small>${a}</small>${range(k, 0, 100, S[k])}<small>${z}</small></div>`).join('')}</details>`;
+  else if (t === 'pen') h = `<div class="hd"><h2>鋼筆</h2><output id="v-w"></output></div><canvas id="pv" width="1040" height="288"></canvas><div class="nibs">${NIB.map(m => `<button data-w="${m}" aria-label="${m} 公釐" title="${m} 公釐">${G(`<path d="M5 15.5c3-8 6-8 8.5-3.5s5 3 7.5-3.5" stroke="${o.c}" stroke-width="${m * 2.5}"/>`, '0 0 26 24')}</button>`).join('')}</div>${range('w', .5, 7, o.w, 'wedge')}${colors(INKS, o.c)}<details ${S.feel ? 'open' : ''}><summary>手感</summary>${[['tip', '筆尖', '圓', '尖'], ['vary', S.spen ? '輕重粗細' : '快慢粗細', '一致', '明顯'], ['stab', '穩定', '跟手', '平滑']].map(([k, n, a, z]) => `<div class="fl"><span>${n}</span><small>${a}</small>${range(k, 0, 100, S[k])}<small>${z}</small></div>`).join('')}</details>${S.spen ? tog('fw', '手指也能寫字') : ''}`;
   else if (t === 'hl') h = `<div class="hd"><h2>螢光筆</h2></div><canvas id="pv" width="1040" height="220"></canvas>${range('w', 6, 30, o.w, 'wedge')}<div class="fl"><span>透明度</span><small>淡</small>${range('op', 10, 100, Math.round((o.o ?? .45) * 100), 'fade')}<small>濃</small></div>${colors(GLOW, o.c)}${tog('straight', '一律畫成直線')}`;
   else if (t === 'er') h = `<div class="hd"><h2>橡皮擦</h2></div>${seg('er', S.er, [['whole', '整筆擦掉'], ['part', '擦到哪算哪']])}${lab('大小')}${range('erw', 12, 80, S.erw, 'wedge')}${tog('erHl', '只擦螢光筆')}<button class="txt" data-go="clear">${svg('del')}清空這一頁</button>`;
   else if (t === 'las') h = `<div class="hd"><h2>雷射筆</h2></div>${seg('las', S.las, [['line', '線條'], ['dot', '圓點']])}${lab('停筆後消失')}${seg('stay', S.stay, [[800, '0.8 秒'], [2000, '2 秒'], [4000, '4 秒']])}`;
@@ -459,7 +481,7 @@ $('co').onclick = async () => { let f = C.keys[note.id]; if (!f) { f = C.keys[no
 addEventListener('keydown', e => { if (Home.on || e.target.matches('input') || document.querySelector('dialog[open]')) return; const k = e.key.toLowerCase();
   if ((e.ctrlKey || e.metaKey) && k === 'z') { e.preventDefault(); e.shiftKey ? back(redo, undo) : back(undo, redo); } else if ((e.ctrlKey || e.metaKey) && k === 'y') { e.preventDefault(); back(redo, undo); }
   else if (k === 'pagedown' || k === 'arrowright') go(cur+1); else if (k === 'pageup' || k === 'arrowleft') go(cur-1); else if (k === 'arrowdown' || k === 'arrowup') { V.y += k === 'arrowdown' ? -90 : 90; settle(); } else if ((k === 'delete' || k === 'backspace') && sel.length) $('sel').querySelector('[data-a=del]').click(); });
-let first = true; const ro = new ResizeObserver(() => { const w = stage.clientWidth, h = stage.clientHeight; if (!w || !h) return; const ox = W, oy = H; W = w; H = h; dpr = Math.min(2, devicePixelRatio || 1); for (const c of [base, live]) { c.width = W*dpr; c.height = H*dpr; } $('row').style.setProperty('--b', Math.max(25, Math.min(30, (H - 44) / 9)) + 'px'); closePop(); if (first || Math.abs(ox-W) > 40) { if (first) { first = false; V.s = 1; wide(1); } else { const k = ox ? W/ox : 1; V.s *= k; V.y = H/2 - (oy/2 - V.y)*k; clamp(); bg(); } } else { clamp(); bg(); } if (S.at) place(S.at[0] * (W - $('pens').offsetWidth), S.at[1] * (H - $('pens').offsetHeight)); });
+let first = true; const ro = new ResizeObserver(() => { const w = stage.clientWidth, h = stage.clientHeight; if (!w || !h) return; const ox = W, oy = H; W = w; H = h; dpr = Math.min(2, devicePixelRatio || 1); for (const c of [base, live]) { c.width = W*dpr; c.height = H*dpr; } penMode(); closePop(); if (first || Math.abs(ox-W) > 40) { if (first) { first = false; V.s = 1; wide(1); } else { const k = ox ? W/ox : 1; V.s *= k; V.y = H/2 - (oy/2 - V.y)*k; clamp(); bg(); } } else { clamp(); bg(); } if (S.at) place(S.at[0] * (W - $('pens').offsetWidth), S.at[1] * (H - $('pens').offsetHeight)); });
 ro.observe(stage); ui();
 let subs = []; const state = t => subs.forEach(f => f(t));
 return { open: openNote, close, flush, tip, svg, working, thumb, on: f => subs.push(f), rename(n) { if (note && note.id === n.id) { Object.assign(note, n); $('nm').textContent = n.name; $('kl').textContent = n.cls || ''; fitHead(); } }, drop() { note = null; isDirty = false; clearTimeout(saveT); },
