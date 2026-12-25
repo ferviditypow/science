@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="zh-Hant">
 <head>
+<script>if(/^#motor/.test(location.hash))location.replace("../motor/");</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>電流的磁效應</title>
@@ -34,7 +35,7 @@
       <div class="eyebrow"><a href="../">自然科模擬動畫</a> · 國3 電與磁／高1 電與磁 · <a href="../induction/">下一頁：電磁感應</a></div>
       <h1>電流的磁效應</h1>
     </div>
-    <p>從磁鐵的磁力線開始，看電流怎麼產生磁場（安培右手）、磁場怎麼推動電流（右手開掌）、帶電粒子在磁場中為什麼繞圓，最後把直流和交流電動機拆開來，一個角度一個角度看。</p>
+    <p>從磁鐵的磁力線開始，看電流怎麼產生磁場（安培右手）、磁場怎麼推動電流（右手開掌）、帶電粒子在磁場中為什麼繞圓。</p>
   </header>
 
   <nav class="panel benchbar" aria-label="實驗台">
@@ -44,8 +45,8 @@
       <button data-v="wire" aria-pressed="false"><span class="n">2</span>電流產生磁場</button>
       <button data-v="force" aria-pressed="false"><span class="n">3</span>磁場對電流的力</button>
       <button data-v="charge" aria-pressed="false"><span class="n">4</span>帶電粒子（高1）</button>
-      <button data-v="motor" aria-pressed="false"><span class="n">5</span>電動機</button>
     </span>
+    <a class="benchgo" href="../motor/">電動機 →</a>
   </nav>
 
   <!-- ============ 1 磁鐵與磁力線 ============ -->
@@ -201,7 +202,6 @@
   </section>
 
   <!-- ============ 5 電動機 ============ -->
-  <section class="bench" id="b-motor" hidden></section>
 
   <div class="notes">
     <div><h2>兩個右手要分清楚</h2><p><b>安培右手（握拳）</b>：由電流找磁場。<b>右手開掌</b>：已經有磁場和電流，找受力。題目先看是在「找磁場」還是「找力」。</p></div>
@@ -215,9 +215,8 @@
 <script type="importmap">{"imports":{"three":"../vendor/three/three.module.min.js"}}</script>
 <script type="module">
 import {THREE,makeView,sizeView,clearG,label,arrowObj,setArrow,tube,V} from '../shared/em3d.js';
-import {mountMachine} from '../shared/machine.js';
 const {$,clamp,TAU,C,fit,segSet,segOn,text,line,arrow,ball,rrect,handle,dragger,nf}=KIT;
-const B=KIT.benches(['mag','wire','force','charge','motor'],['magN','magS','cur','frc']);
+const B=KIT.benches(['mag','wire','force','charge'],['magN','magS','cur','frc']);
 const {DRAW,TICK,UI,kick}=B;
 const SG=x=>x>0?1:x<0?-1:0;
 const DIR8=a=>['右','右下','下','左下','左','左上','上','右上'][Math.round(((a%TAU)+TAU)%TAU/(Math.PI/4))%8];
@@ -493,7 +492,6 @@ UI.charge=qSay;
 /* =====================================================================
    5 電動機
    ===================================================================== */
-mountMachine($('b-motor'),{B,key:'motor',role:'motor',prefix:'m',other:{href:'../induction/#gen',label:'反過來轉就是發電機 →'}});
 
 B.start();
 </script>

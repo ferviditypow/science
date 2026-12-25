@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>日地月相對運動</title>
-<meta name="description" content="拖曳月球換日期、拖曳地球換時刻。左邊是從北極上空往下看，右邊是觀察者面向南方看到的天空。日月食、潮汐和講義題目在下方分頁。">
+<meta name="description" content="拖曳月球換日期、拖曳地球換時刻。左邊是從北極上空往下看，右邊是觀察者面向南方看到的天空；也可以切換成 3D，從太空、地球或地面看月相。日月食、潮汐和講義題目在下方分頁。">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="自然科模擬動畫">
 <meta property="og:title" content="日地月相對運動">
@@ -55,6 +55,26 @@ header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-be
 .checks li.no::before{content:'✕';background:#c0453b}
 .checks li.info::before{content:'i';background:var(--blue)}
 .concl{margin:10px 0 0;font-size:13.5px;color:var(--muted)}
+/* 3D 太空視角 */
+.btn.lock[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.stage{position:relative;height:600px;padding:0!important;border:0!important;border-radius:10px;overflow:hidden;background:#0b1226;touch-action:none;user-select:none;-webkit-user-select:none}
+.stage canvas{display:block;width:100%;height:100%}
+#m3-labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.lbl{position:absolute;left:0;top:0;transform:translate(-50%,-50%);white-space:nowrap;font-weight:700;font-size:clamp(12px,.95vw,17px);color:#fff;text-shadow:0 1px 3px #000,0 0 6px #000;will-change:transform}
+.lbl.sm{font-weight:500;font-size:clamp(11px,.8vw,15px);opacity:.9}
+.lbl.sun{color:#ffd27a}.lbl.cy{color:#7fe3ff}.lbl.ye{color:#ffe07a}.lbl.compass{font-size:clamp(16px,1.5vw,26px);color:#ffe8a3}
+#m3-inset{position:absolute;right:10px;bottom:10px;border:2px solid rgba(255,255,255,.75);border-radius:10px;pointer-events:none;box-shadow:0 2px 12px rgba(0,0,0,.5)}
+#m3-inset .cap{position:absolute;left:0;right:0;top:4px;text-align:center;font-size:clamp(11px,.85vw,15px);font-weight:700;color:#fff;text-shadow:0 1px 3px #000}
+#m3-inset .ew{position:absolute;bottom:6px;font-size:clamp(12px,.9vw,16px);font-weight:700;color:#fff;text-shadow:0 1px 3px #000}
+#m3-inset .msg{position:absolute;left:8px;right:8px;top:50%;transform:translateY(-50%);text-align:center;font-size:clamp(12px,.9vw,16px);color:#fff;text-shadow:0 1px 3px #000}
+.hud{position:absolute;left:10px;top:10px;pointer-events:none;color:#fff;text-shadow:0 1px 3px #000;font-weight:700;font-size:clamp(14px,1.2vw,22px)}
+.hud .mono{font-family:var(--f-mono)}
+.sw{display:inline-block;width:22px;height:4px;border-radius:2px;flex:none}
+.m3v .only2,.only3{display:none!important}.m3v .only3{display:block!important}.m3v span.only3{display:inline-flex!important}
+.m3v .main{grid-template-columns:minmax(0,1fr)}.m3v .main .col:first-child{display:none}
+.m3v #b-moon:fullscreen .main{display:none}
+#dimSeg button{font-weight:700}
+#b-moon{display:flex;flex-direction:column;gap:14px}
 #Bwrap{display:inline-flex;align-items:center;gap:6px}
 #Bwrap input{width:140px;accent-color:var(--green)}
 </style>
@@ -79,8 +99,10 @@ header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-be
     <p>拖曳月球換日期、拖曳地球換時刻。左邊是從北極上空往下看，右邊是觀察者面向南方看到的天空。日月食、潮汐和講義題目在下方分頁。</p>
   </header>
 
+  <section class="bench" id="b-moon">
   <section class="panel" aria-label="時間控制">
     <div class="toolbar">
+      <span class="seg" id="dimSeg"><button data-v="2" aria-pressed="true">平面圖</button><button data-v="3" aria-pressed="false">3D 太空視角</button></span>
       <button class="btn primary" id="play">▶ 播放</button>
       <span class="grp"><span class="tlabel">播放方式</span>
         <span class="seg" id="modeSeg"><button data-v="cont" aria-pressed="true">連續</button><button data-v="daily" aria-pressed="false">逐日（固定時刻）</button></span></span>
@@ -95,7 +117,7 @@ header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-be
       <label class="slider"><span class="tlabel">農曆日期</span><input type="range" id="dateR" min="1" max="30" step="1"><output id="dateO"></output></label>
       <label class="slider"><span class="tlabel">當地時刻</span><input type="range" id="timeR" min="0" max="1435" step="5"><output id="timeO"></output></label>
     </div>
-    <div class="toolbar toggles">
+    <div class="toolbar toggles only2">
       <span class="tlabel">顯示</span>
       <label class="tog"><input type="checkbox" id="tGhost">八個位置</label>
       <label class="tog"><input type="checkbox" id="tFace">月球定點 Q</label>
@@ -112,6 +134,35 @@ header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-be
     <p id="storyP"></p>
   </section>
 
+  <section class="panel only3" id="m3box">
+    <div class="toolbar"><span class="seg" id="m3-viewSeg">
+        <button data-v="free" aria-pressed="true">自由視角</button>
+        <button data-v="top" aria-pressed="false">北極上空俯視</button>
+        <button data-v="earth" aria-pressed="false">從地球看月亮</button>
+        <button data-v="ground" aria-pressed="false">站在地面看天空</button>
+      </span>
+      <button class="btn lock" id="m3-lockBtn" aria-pressed="false" title="固定後，拖曳畫面不會轉動或縮放視角；仍可拖曳月球和地球">🔓 固定視角</button>
+    </div>
+    <div class="toolbar toggles" style="padding-top:0">
+        <label class="tog"><input type="checkbox" id="m3-tRings" checked><span class="sw" style="background:#ffd34d"></span><span class="sw" style="background:#4fd0ee;margin-left:-6px"></span>兩個半球的界線</label>
+        <label class="tog"><input type="checkbox" id="m3-tInset" checked>小視窗：地球上看到的月亮</label>
+        <label class="tog"><input type="checkbox" id="m3-tHorizon" checked>觀察者的地平面</label>
+        <label class="tog"><input type="checkbox" id="m3-tGhost">八個位置</label>
+        <label class="tog"><input type="checkbox" id="m3-tQ">月球定點 Q</label>
+        <label class="tog"><input type="checkbox" id="m3-tLabels" checked>文字標籤</label>
+        <label class="tog"><input type="checkbox" id="m3-tDark" checked>月球暗面稍微顯示</label>
+        <label class="tog"><input type="checkbox" id="m3-tReal">實際距離比例</label>
+      </div>
+    <div class="cbox"><div class="stage" id="m3-stage">
+      <canvas id="m3-c" aria-label="日地月 3D 場景，可拖曳轉動"></canvas>
+      <div id="m3-labels"></div>
+      <div class="hud" id="m3-hud"></div><div class="lbl compass" id="m3-ewE" style="left:22px;top:50%;transform:translateY(-50%)" hidden>東</div><div class="lbl compass" id="m3-ewW" style="left:auto;right:22px;top:50%;transform:translateY(-50%)" hidden>西</div>
+      <div id="m3-inset" hidden><div class="cap">地球上看到的月亮</div><div class="ew" style="left:8px">東</div><div class="ew" style="right:8px">西</div><div class="msg" id="m3-insetMsg"></div></div>
+    </div>
+    </div>
+    <div class="hint" id="m3-helpP"></div>
+  </section>
+
   <div class="main">
     <div class="col">
       <section class="panel">
@@ -121,7 +172,7 @@ header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-be
       </section>
     </div>
     <div class="col">
-      <section class="panel">
+      <section class="panel only2">
         <div class="ptitle">觀察者看到的天空 <small>面向南方：左東、右西</small></div>
         <div class="cbox"><canvas id="sky" aria-label="觀察者面向南方看到的天空"></canvas></div>
       </section>
@@ -140,6 +191,8 @@ header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-be
       </section>
     </div>
   </div>
+
+  </section><!-- b-moon -->
 
   <section class="panel">
     <div class="tabs" role="tablist">
@@ -193,6 +246,7 @@ header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-be
   </section>
 </div>
 
+<script type="importmap">{"imports":{"three":"../vendor/three/three.module.min.js"}}</script>
 <script>
 (()=>{
 'use strict';
@@ -790,7 +844,7 @@ function readouts(E){
   $('lonBO').textContent=(S.lonB>0?'+':'')+S.lonB+'°';
 }
 // ---------- render ----------
-function render(){
+function render(){if(M3&&dim3())M3.draw();
   const E=eclipse(S.t);
   drawTop();drawSky(E);drawPhaseCard();readouts(E);
   if(S.tab==='ecl')drawLab();
@@ -869,7 +923,7 @@ const Q=[
  ]}
 ];
 function showStory(it){$('story').hidden=false;$('storyT').textContent=it.n+'（'+it.pg+'）';$('storyP').textContent=it.tx;$('story').scrollIntoView({behavior:'smooth',block:'nearest'});}
-function applyPreset(it){
+function applyPreset(it){if(dim3())setDim(2);
   setPlay(false);setLPlay(false);
   if(it.lab){labApply(it.lab);setTab('ecl');showStory(it);if(it.lab.play)setLPlay(true);return;}
   const s=it.s;
@@ -892,12 +946,21 @@ $('storyX').addEventListener('click',()=>{$('story').hidden=true;});
 // start: 初八 18:00
 S.t=monthStart(0)+7*24+18;
 $('lonB').value=S.lonB;syncControls();fromB();syncLab();
-function resetAll(){setPlay(false);setLPlay(false);const tab=S.tab;Object.assign(S,S0,{tab});S.t=monthStart(0)+7*24+18;
+/* 平面圖 ⇄ 3D：第一次切到 3D 才載入 three.js；兩邊共用同一個時間 S.t */
+let M3=null,m3load=null;const dim3=()=>document.body.classList.contains('m3v');
+function setDim(v){const on=String(v)==='3';document.body.classList.toggle('m3v',on);document.querySelectorAll('#dimSeg button').forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.v==='3')===on)));
+  try{history.replaceState(null,'',on?'#3d':location.pathname+location.search);}catch(e){}
+  if(on){m3load=m3load||import('./m3.js').then(m=>{M3=m.default({S,req,setPlay});});m3load.then(()=>{M3.resize();dispatchEvent(new Event('resize'));},e=>{console.error(e);});}
+  req();if(document.fullscreenElement&&window.__fsSolve)__fsSolve();}
+document.querySelectorAll('#dimSeg button').forEach(b=>b.addEventListener('click',()=>setDim(b.dataset.v)));
+addEventListener('resize',()=>{if(M3&&dim3())M3.resize();});
+function resetAll(){if(M3&&dim3())M3.reset();setPlay(false);setLPlay(false);const tab=S.tab;Object.assign(S,S0,{tab});S.t=monthStart(0)+7*24+18;
   Object.assign(L,L0);fromB();syncControls();syncLab();$('story').hidden=true;render();}
 $('resetAll').addEventListener('click',resetAll);
 new ResizeObserver(req).observe(document.querySelector('.wrap'));
 window.addEventListener('resize',req);
 render();
+if(/^#3d/.test(location.hash))setDim(3);
 })();
 </script>
 </body>

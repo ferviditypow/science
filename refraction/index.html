@@ -75,7 +75,7 @@
       <button data-v="huygens" aria-pressed="false"><span class="n">2</span>波前為什麼轉彎</button>
       <button data-v="depth" aria-pressed="false"><span class="n">3</span>視深：硬幣、魚和鳥</button>
       <button data-v="fiber" aria-pressed="false"><span class="n">4</span>光纖</button>
-      <button data-v="prism" aria-pressed="false"><span class="n">5</span>色散與玻璃板</button>
+      <button data-v="prism" aria-pressed="false"><span class="n">5</span>平行玻璃板</button>
       <button data-v="guard" aria-pressed="false"><span class="n">6</span>救生員問題</button>
     </span>
   </nav>
@@ -214,7 +214,7 @@
   <section class="bench" id="b-prism" hidden>
     <div class="panel">
       <div class="toolbar">
-        <span class="seg" id="mode5"><button data-v="prism" aria-pressed="true">三稜鏡</button><button data-v="slab">平行玻璃板</button></span>
+        <span class="seg" id="mode5"><button data-v="slab" aria-pressed="true">平行玻璃板</button><button data-v="prism">三稜鏡</button></span><a class="btn" href="../color/#disp" style="text-decoration:none">完整的色散與彩虹 →</a>
         <label class="tog" id="boostw"><input type="checkbox" id="boost5" checked><span id="boostl">色散放大 6 倍（示意）</span></label>
         <label class="tog" id="rvw"><input type="checkbox" id="rv5">只看紅光和紫光</label>
         <span class="pick" id="colw" hidden><span class="tlabel">光的顏色</span><span class="seg" id="col5"><button data-v="700">紅光</button><button data-v="530">綠光</button><button data-v="400">紫光</button><button data-v="all">三色一起</button></span></span>
@@ -623,7 +623,7 @@ document.querySelectorAll('[data-story]').forEach(b=>b.addEventListener('click',
 // =====================================================================
 const COLORS=[[700,'紅'],[620,'橙'],[580,'黃'],[530,'綠'],[470,'藍'],[440,'靛'],[400,'紫']];
 const nGlass=nm=>1.5046+4200/(nm*nm);   // 冕牌玻璃的近似（Cauchy）
-const S5={mode:'prism',rot:0,boost:true,rv:false,inc:45,col:'700',two:false,nA:1.5,nB:1.7};
+const S5={mode:'slab',rot:0,boost:true,rv:false,inc:45,col:'700',two:false,nA:1.5,nB:1.7};
 const SLABN={700:'紅光',530:'綠光',400:'紫光'},nSlab=(base,nm)=>base+(nGlass(nm)-nGlass(700))*(S5.boost?20:1);
 const cv5=$('cv5'),g5=cv5.getContext('2d');let W5=800,H5=420;
 SIZE.prism=()=>{const sl=S5.mode==='slab'&&S5.two,r=fit(cv5,sl?.56:.5,sl?400:320,sl?600:500);W5=r.W;H5=r.H;};

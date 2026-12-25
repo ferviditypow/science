@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="zh-Hant">
 <head>
+<script>if(/^#gen/.test(location.hash))location.replace("../motor/#dcg");</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>電磁感應</title>
@@ -33,7 +34,7 @@
       <div class="eyebrow"><a href="../">自然科模擬動畫</a> · 國3 電與磁／高1 電與磁 · <a href="../magnet/">上一頁：電流的磁效應</a></div>
       <h1>電磁感應</h1>
     </div>
-    <p>磁場一改變，線圈裡就產生電流。拖著磁鐵進出線圈看冷次定律，重做法拉第的兩個線圈實驗，再把發電機拆開來一個角度一個角度看，最後看變壓器和電磁爐怎麼利用它。</p>
+    <p>磁場一改變，線圈裡就產生電流。拖著磁鐵進出線圈看冷次定律，重做法拉第的兩個線圈實驗，最後看變壓器和電磁爐怎麼利用它。</p>
   </header>
 
   <nav class="panel benchbar" aria-label="實驗台">
@@ -41,10 +42,10 @@
     <span class="seg" id="benchSeg" role="group">
       <button data-v="coil" aria-pressed="true"><span class="n">1</span>磁鐵與線圈</button>
       <button data-v="faraday" aria-pressed="false"><span class="n">2</span>兩個線圈</button>
-      <button data-v="gen" aria-pressed="false"><span class="n">3</span>發電機</button>
-      <button data-v="trans" aria-pressed="false"><span class="n">4</span>變壓器</button>
-      <button data-v="cook" aria-pressed="false"><span class="n">5</span>電磁爐</button>
+      <button data-v="trans" aria-pressed="false"><span class="n">3</span>變壓器</button>
+      <button data-v="cook" aria-pressed="false"><span class="n">4</span>電磁爐</button>
     </span>
+    <a class="benchgo" href="../motor/#dcg">發電機 →</a>
   </nav>
 
   <!-- ============ 1 磁鐵與線圈 ============ -->
@@ -112,7 +113,6 @@
   </section>
 
   <!-- ============ 3 發電機 ============ -->
-  <section class="bench" id="b-gen" hidden></section>
 
   <!-- ============ 4 變壓器 ============ -->
   <section class="bench" id="b-trans" hidden>
@@ -177,9 +177,8 @@
 <script src="../shared/kit.js"></script>
 <script type="importmap">{"imports":{"three":"../vendor/three/three.module.min.js"}}</script>
 <script type="module">
-import {mountMachine} from '../shared/machine.js';
 const {$,clamp,TAU,C,fit,segSet,segOn,text,line,arrow,ball,rrect,handle,dragger,nf}=KIT;
-const B=KIT.benches(['coil','faraday','gen','trans','cook']);
+const B=KIT.benches(['coil','faraday','trans','cook']);
 const {DRAW,TICK,UI,kick}=B;
 const SG=x=>x>0?1:x<0?-1:0;
 const RM=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -314,7 +313,6 @@ UI.faraday=()=>{FD.idle=0;fSay();};
 /* =====================================================================
    3 發電機
    ===================================================================== */
-mountMachine($('b-gen'),{B,key:'gen',role:'gen',prefix:'g',other:{href:'../magnet/#motor',label:'← 通電讓它轉，就是電動機'}});
 
 /* =====================================================================
    4 變壓器

@@ -52,3 +52,5 @@ table.tb tr.on td{background:var(--accent-soft)}
 .lv{display:inline-flex;gap:0}
 .parts{display:flex;flex-wrap:wrap;gap:6px}
 .parts button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);color:var(--accent);font-weight:700}
+/* 實驗台選單旁邊、連到另一頁的按鈕 */
+.benchgo{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1.5px solid var(--accent);border-radius:10px;color:var(--accent);font-weight:700;text-decoration:none;background:var(--panel)}

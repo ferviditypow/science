@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>宇宙與太陽系 3D</title>
+<title>宇宙與太陽系</title>
 <meta name="description" content="在太空中自由轉動視角，看八大行星、小行星帶、彗星怎麼繞太陽運行；點任何天體靠近看。資料、宇宙尺度、光年、天體分類和講義題目都在下方。">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="自然科模擬動畫">
-<meta property="og:title" content="宇宙與太陽系 3D">
+<meta property="og:title" content="宇宙與太陽系">
 <meta property="og:description" content="在太空中自由轉動視角，看八大行星、小行星帶、彗星怎麼繞太陽運行；點任何天體靠近看。資料、宇宙尺度、光年、天體分類和講義題目都在下方。">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700;900&display=swap">
 <link rel="stylesheet" href="../shared/ui.css">
@@ -102,14 +102,14 @@ tr.rock td:first-child{border-left:4px solid var(--rock)}tr.gas td:first-child{b
 <div class="wrap">
   <header>
     <div>
-      <div class="eyebrow"><a href="../">自然科模擬動畫</a> · 自然（五）7-1 · <a href="../universe/">平面版</a></div>
-      <h1>宇宙與太陽系：3D</h1>
+      <div class="eyebrow"><a href="../">自然科模擬動畫</a> · 自然（五）7-1</div>
+      <h1>宇宙與太陽系</h1>
     </div>
     <p>在太空中自由轉動視角，看八大行星、小行星帶、彗星怎麼繞太陽運行；點任何天體靠近看。資料、宇宙尺度、光年、天體分類和講義題目都在下方。</p>
   </header>
 
   <section class="stage3" id="stage">
-    <canvas id="c3" aria-label="太陽系 3D 場景，可拖曳轉動、縮放，點天體選取"></canvas>
+    <canvas id="c3" data-nofs="1" aria-label="太陽系 3D 場景，可拖曳轉動、縮放，點天體選取"></canvas>
     <div id="labels3"></div>
     <div class="ov top">
       <span class="seg" id="viewSeg"><button data-v="free" aria-pressed="true">自由視角</button><button data-v="top" aria-pressed="false">北極上空</button><button data-v="side" aria-pressed="false">側面看軌道面</button><button data-v="focus" aria-pressed="false">聚焦選取的天體</button></span>

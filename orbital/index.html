@@ -1259,7 +1259,7 @@ function showBench(v){BENCH=v;
   if(v==='cfg')drawCfg();
   if(v==='qn'){buildQnSegs();qnTab();qnSay();if(!V4){V4=makeView($('cvQ3'));V4.ren.setClearColor(C.panel);sizeView(V4,.95,300,560);}q3Build();fillSay();}
   need=true;}
-segOn($('benchSeg'),showBench);
+segOn($('benchSeg'),v=>{showBench(v);try{history.replaceState(null,'','#'+v);}catch(e){}});
 
 /* --- 1 --- */
 segOn($('clOrb'),v=>{CL.orb=v;segSet($('clOrb'),v);CL.pts=[];CL.acc=0;clAdd(6000);kick();});
@@ -1384,7 +1384,7 @@ $('qbox').addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)r
   $('b-'+q.b).scrollIntoView({behavior:'smooth',block:'start'});});
 
 addEventListener('resize',()=>{kick();OV.d2=true;if(V3)sizeView(V3,.52,320,660);});
-showBench('cloud');
+{const h=location.hash.slice(1),ks=[...document.querySelectorAll('#benchSeg button')].map(b=>b.dataset.v);showBench(ks.includes(h)?h:'cloud');}
 requestAnimationFrame(loop);
 </script>
 <script src="../shared/site.js"></script>

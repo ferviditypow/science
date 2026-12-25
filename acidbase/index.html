@@ -799,7 +799,7 @@ function showBench(v){BENCH=v;
   ['elec','ph','kw','neut'].forEach(k=>$('b-'+k).hidden=(k!==v));
   segSet($('benchSeg'),v);need=true;
   if(v==='ph'){phSay();}if(v==='kw')kwSay();if(v==='neut')nuSay();if(v==='elec')elSay();}
-segOn($('benchSeg'),showBench);
+segOn($('benchSeg'),v=>{showBench(v);try{history.replaceState(null,'','#'+v);}catch(e){}});
 
 /* --- 1 --- */
 $('elSub').innerHTML=SUBS.map(s=>`<button data-v="${s.k}">${s.f}</button>`).join('');
@@ -995,7 +995,7 @@ const NUQ=[
 chips('nuQ',NUQ,(q,c)=>{$('nuSay').innerHTML='<b>'+c.textContent+'</b>　'+q.say;});
 
 addEventListener('resize',kick);
-showBench('elec');
+{const h=location.hash.slice(1),ks=[...document.querySelectorAll('#benchSeg button')].map(b=>b.dataset.v);showBench(ks.includes(h)?h:'elec');}
 requestAnimationFrame(loop);
 })();
 </script>

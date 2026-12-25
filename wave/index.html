@@ -3,29 +3,30 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700;900&display=swap">
-<link rel="stylesheet" href="../shared/ui.css">
-<script src="../shared/site.js" data-nav="waves"></script>
-<style></style>
-<title>水波橫波動畫</title>
-<meta name="description" content="追蹤紅色浮標：它只上下振動，波形卻一直往右傳。振動方向 ⟂ 傳播方向，所以是橫波。">
+<title>水波：3D 剖面、側視與漣漪</title>
+<meta name="description" content="水面波的三種看法：可以轉動的 3D 剖面、從側面看橫波、丟石頭看圓形波。浮標只上下動，波形往外傳。">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="自然科模擬動畫">
-<meta property="og:title" content="水波橫波動畫">
-<meta property="og:description" content="追蹤紅色浮標：它只上下振動，波形卻一直往右傳。振動方向 ⟂ 傳播方向，所以是橫波。">
-<meta name="claude:viewport-fit-sides" content="cover">
-
+<meta property="og:title" content="水波：3D 剖面、側視與漣漪">
+<meta property="og:description" content="水面波的三種看法：可以轉動的 3D 剖面、從側面看橫波、丟石頭看圓形波。浮標只上下動，波形往外傳。">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700;900&display=swap">
+<link rel="stylesheet" href="../shared/ui.css">
+<link rel="stylesheet" href="../shared/kit.css">
+<script src="../shared/site.js" data-nav="waves"></script>
 <style>
-/* Layout: one column lab sheet — side-view tank on top, top-view strip, controls, then the reasoning */
-:root{--water:#2d7fa3;--water2:#9fd1e4;--surface:#0d5574;--crest:#d9480f;--trough:#6a4fb3;--buoy:#ffffff;--hot:#e0225b;--arrow:#1f8a4c;}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--water:#1d5f7d;--water2:#123c4f;--surface:#7cc8e6;--crest:#ff8a4c;--trough:#b9a2ff;--buoy:#eaf6fb;--hot:#ff5c8a;--arrow:#4fd18a;color-scheme:dark;}}
-:root[data-theme="dark"]{--water:#1d5f7d;--water2:#123c4f;--surface:#7cc8e6;--crest:#ff8a4c;--trough:#b9a2ff;--buoy:#eaf6fb;--hot:#ff5c8a;--arrow:#4fd18a;color-scheme:dark;}
-.wrap{max-width:1280px;margin:0 auto;padding-block:24px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:18px}
-.stage{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px}
-#side{height:340px} #top{height:150px}
-input[type=range]{width:130px;}
+:root{--water:#2d7fa3;--water2:#9fd1e4;--surface:#0d5574;--lake:#cfe7f0;--crest:#d9480f;--trough:#6a4fb3;--buoy:#ffffff;--hot:#e0225b;--arrow:#1f8a4c;--stone:#5f5a52;--tagbg:rgba(255,255,255,.88)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--water:#1d5f7d;--water2:#123c4f;--surface:#7cc8e6;--lake:#0f2c38;--crest:#ff8a4c;--trough:#b9a2ff;--buoy:#eaf6fb;--hot:#ff5c8a;--arrow:#4fd18a;--stone:#b8b0a3;--tagbg:rgba(13,22,25,.85);color-scheme:dark}}
+:root[data-theme="dark"]{--water:#1d5f7d;--water2:#123c4f;--surface:#7cc8e6;--lake:#0f2c38;--crest:#ff8a4c;--trough:#b9a2ff;--buoy:#eaf6fb;--hot:#ff5c8a;--arrow:#4fd18a;--stone:#b8b0a3;--tagbg:rgba(13,22,25,.85);color-scheme:dark}
+.wbox{padding:10px 12px}.wbox .lab{margin:0 0 6px;font-weight:700}.wbox canvas{display:block;width:100%}.wbox .key{margin-top:8px}
+#rp-top{cursor:crosshair;border-radius:6px}
+.stage{position:relative;height:560px;padding:0!important;border:0!important;border-radius:8px;overflow:hidden;touch-action:none}
+.stage canvas{width:100%;height:100%!important;cursor:grab}
+.overlay{position:absolute;inset:0;pointer-events:none}
+.stage .hint{position:absolute;left:10px;bottom:8px;pointer-events:none}
+.tag{position:absolute;transform:translate(-50%,-50%);font-size:clamp(12px,1vw,16px);font-weight:700;padding:1px 7px;border-radius:4px;background:var(--tagbg);white-space:nowrap}
+.tag.crest{color:var(--crest)}.tag.trough{color:var(--trough)}.tag.hot{color:var(--hot)}.tag.fg{color:var(--ink)}
+.toolbar input[type=range]{width:130px}
 </style>
-
 <!-- pwa -->
 <link rel="manifest" href="../manifest.webmanifest">
 <meta name="theme-color" content="#c2410c">
@@ -41,41 +42,88 @@ input[type=range]{width:130px;}
 <div class="wrap">
   <header>
     <div>
-      <div class="eyebrow"><a href="../">自然科模擬動畫</a> · 波動 · <a href="../wave3d/">3D 剖面版</a> · <a href="../ripple/">漣漪</a></div>
-      <h1>水波：從側面看橫波</h1>
+      <div class="eyebrow"><a href="../">自然科模擬動畫</a> · 國2 波動</div>
+      <h1>水波</h1>
     </div>
-    <p>追蹤紅色浮標：它只上下振動，波形卻一直往右傳。振動方向 ⟂ 傳播方向，所以是橫波。</p>
+    <p>追蹤紅色浮標：它只上下動，波形卻一直往外傳。振動方向垂直傳播方向，所以是橫波。</p>
   </header>
+  <nav class="panel benchbar" aria-label="實驗台">
+    <span class="tlabel">實驗台</span>
+    <span class="seg" id="benchSeg" role="group">
+      <button data-v="d3" aria-pressed="true"><span class="n">1</span>3D 剖面</button>
+      <button data-v="side" aria-pressed="false"><span class="n">2</span>從側面看橫波</button>
+      <button data-v="ripple" aria-pressed="false"><span class="n">3</span>丟石頭：漣漪</button>
+    </span>
+  </nav>
 
-  <section class="stage">
+  <section class="bench" id="d3-sec">
+  <div class="panel"><div class="toolbar">
+    <span class="seg" role="group" aria-label="波的種類">
+      <button id="d3-mPlane" aria-pressed="true">連續平面波</button>
+      <button id="d3-mSwell" aria-pressed="false">單一湧浪</button>
+      <button id="d3-mRipple" aria-pressed="false">漣漪（點波源）</button>
+    </span>
+    <button id="d3-play" class="btn primary">暫停</button>
+    <button id="d3-reset" class="btn">重設視角</button>
+    <label for="d3-spd">速度 <input id="d3-spd" type="range" min="0.1" max="2" step="0.1" value="0.7"></label>
+    <label for="d3-amp">振幅 <input id="d3-amp" type="range" min="0.1" max="0.6" step="0.02" value="0.34"></label>
+    <label for="d3-lam">波長 <input id="d3-lam" type="range" min="1.6" max="5" step="0.1" value="3.2"></label>
+    <label for="d3-tags"><input id="d3-tags" type="checkbox" checked> 顯示標示</label>
+  </div></div>
+  <div class="panel wbox"><div class="cbox" style="padding:0">
+  <div class="stage" id="d3-stage">
+    <div class="overlay" id="d3-overlay"></div>
+    <div class="hint">拖曳旋轉・滾輪或雙指縮放</div>
+  </div>
+
+  
+  </div></div>
+  <div class="notes">
+    <div>
+      <h2>正面切口 = 側視圖</h2>
+      <p>白色輪廓線是水面與切面的交線，高起處為波峰，凹下處為波谷，相鄰兩波峰的距離是波長。轉到正對切口的角度，就和課本上的波形圖一樣。</p>
+    </div>
+    <div>
+      <h2>水面橘線 = 波前</h2>
+      <p>同一時刻、相位相同的點連成波前。平面波的波前是平行直線，點波源的波前是同心圓。傳播方向一定垂直於波前。</p>
+    </div>
+    <div>
+      <h2>判斷橫波</h2>
+      <p>紅色浮標沿著虛線上下振動，不會隨波前進；波前卻一直往前跑。振動方向（上下）和傳播方向（水平）互相垂直，所以水面波當作橫波來看。</p>
+    </div>
+  </div>
+  </section>
+
+  <section class="bench" id="sd-sec" hidden>
+  <div class="panel"><div class="toolbar">
+    <button id="sd-play" class="btn primary">暫停</button>
+    <button id="sd-step" class="btn">逐格 ▸</button>
+    <label for="sd-spd">速度 <input id="sd-spd" type="range" min="0.1" max="2" step="0.1" value="0.7"></label>
+    <label for="sd-amp">振幅 <input id="sd-amp" type="range" min="10" max="50" step="1" value="32"></label>
+    <label for="sd-lam">波長 <input id="sd-lam" type="range" min="160" max="420" step="10" value="280"></label>
+    <label for="sd-vel"><input id="sd-vel" type="checkbox" checked> 顯示速度箭頭</label>
+    <span class="seg" role="group" aria-label="模式">
+      <button id="sd-mIdeal" aria-pressed="true">理想橫波</button>
+      <button id="sd-mReal" aria-pressed="false">真實水波</button>
+    </span>
+  </div></div>
+  <div class="panel wbox">
     <p class="lab">側視圖（剖面）</p>
-    <canvas id="side" aria-label="水波側視動畫"></canvas>
-    <div class="key" style="margin-top:8px">
+    <canvas id="sd-side" aria-label="水波側視動畫"></canvas>
+    <div class="key">
       <span><i style="background:var(--crest)"></i>波峰</span>
       <span><i style="background:var(--trough)"></i>波谷</span>
       <span><i style="background:var(--hot)"></i>追蹤的質點（浮標）</span>
       <span><i style="background:var(--arrow)"></i>質點速度方向</span>
     </div>
-  </section>
-
-  <section class="stage">
-    <p class="lab">俯視圖（從上往下看）— 波前 = 同一時刻波峰連成的線</p>
-    <canvas id="top" aria-label="水波俯視波前動畫"></canvas>
-  </section>
-
-  <div class="controls">
-    <button id="play" class="btn primary">暫停</button>
-    <button id="step" class="btn">逐格 ▸</button>
-    <label for="spd">速度 <input id="spd" type="range" min="0.1" max="2" step="0.1" value="0.7"></label>
-    <label for="amp">振幅 <input id="amp" type="range" min="10" max="50" step="1" value="32"></label>
-    <label for="lam">波長 <input id="lam" type="range" min="160" max="420" step="10" value="280"></label>
-    <label for="vel"><input id="vel" type="checkbox" checked> 顯示速度箭頭</label>
-    <span class="seg" role="group" aria-label="模式">
-      <button id="mIdeal" aria-pressed="true">理想橫波</button>
-      <button id="mReal" aria-pressed="false">真實水波</button>
-    </span>
   </div>
 
+  <div class="panel wbox">
+    <p class="lab">俯視圖（從上往下看）— 波前 = 同一時刻波峰連成的線</p>
+    <canvas id="sd-top" aria-label="水波俯視波前動畫"></canvas>
+  </div>
+
+  
   <div class="notes">
     <div>
       <h2>怎麼判斷是橫波</h2>
@@ -90,27 +138,89 @@ input[type=range]{width:130px;}
       <p>切到「真實水波」可看到，水面質點其實是畫小圓圈，同時有上下與前後的運動，所以嚴格說水波是橫波和縱波的混合。高中課本通常把水面波當作橫波的例子來看，因為上下振動最明顯。</p>
     </div>
   </div>
+  </section>
+
+  <section class="bench" id="rp-sec" hidden>
+  <div class="panel"><div class="toolbar">
+    <button id="rp-drop" class="btn primary">在中央丟石頭</button>
+    <button id="rp-play" class="btn">暫停</button>
+    <button id="rp-clear" class="btn">清除</button>
+    <label for="rp-spd">速度 <input id="rp-spd" type="range" min="0.2" max="2" step="0.1" value="0.8"></label>
+    <label for="rp-lam">波長 <input id="rp-lam" type="range" min="30" max="90" step="5" value="55"></label>
+  </div></div>
+  <div class="panel wbox">
+    <p class="lab">俯視圖 — 點一下湖面丟石頭</p>
+    <canvas id="rp-top" aria-label="湖面俯視漣漪，點擊丟石頭"></canvas>
+    <div class="key">
+      <span><i style="background:var(--crest)"></i>波峰波前（圓）</span>
+      <span><i style="background:var(--muted)"></i>虛線：剖面切線位置</span>
+    </div>
+  </div>
+
+  <div class="panel wbox">
+    <p class="lab">剖面圖（沿虛線切開，從側面看）</p>
+    <canvas id="rp-side" aria-label="漣漪剖面動畫"></canvas>
+    <div class="key">
+      <span><i style="background:var(--crest)"></i>波峰</span>
+      <span><i style="background:var(--trough)"></i>波谷</span>
+      <span><i style="background:var(--hot)"></i>追蹤的浮標</span>
+    </div>
+  </div>
+
+  
+  <div class="notes">
+    <div>
+      <h2>看漣漪要看什麼</h2>
+      <p>石頭落點是波源。波前是同一時刻相位相同的點連成的線，點波源在平面上傳開，波前就是同心圓。傳播方向沿半徑向外，處處與圓形波前垂直。</p>
+    </div>
+    <div>
+      <h2>為什麼還是橫波</h2>
+      <p>看剖面圖中的紅色浮標：圓圈經過時它只上下起伏，不會被帶到岸邊。能量往外傳，水本身沒有跟著走。振動（上下）與傳播（向外）垂直，所以當作橫波。</p>
+    </div>
+    <div>
+      <h2>延伸觀察</h2>
+      <p>越外圈振幅越小，因為同樣的能量分攤到越來越長的圓周上。在兩處各丟一顆石頭，圓形波會互相穿過、疊加，產生干涉圖樣。</p>
+    </div>
+  </div>
+  </section>
+
 </div>
 
 <script>
+/* 三個實驗台的切換；網址 #d3／#side／#ripple 可直接指定 */
 (() => {
-  const side = document.getElementById('side'), top = document.getElementById('top');
+  const SEC = {d3:'d3-sec', side:'sd-sec', ripple:'rp-sec'}, $ = id => document.getElementById(id);
+  window.setBench = (k, init) => { if (!SEC[k]) k = 'd3';
+    for (const q in SEC) $(SEC[q]).hidden = q !== k;
+    document.querySelectorAll('#benchSeg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === k)));
+    if (!init) { try { history.replaceState(null, '', '#' + k); } catch (e) {} dispatchEvent(new Event('resize')); } };
+  document.querySelectorAll('#benchSeg button').forEach(b => b.onclick = () => setBench(b.dataset.v));
+  addEventListener('hashchange', () => setBench(location.hash.slice(1)));
+  setBench(location.hash.slice(1), true);
+})();
+</script>
+<script>
+(() => {
+  const $ = id => document.getElementById('sd-'+id);
+  const side = $('side'), top = $('top');
   const sx = side.getContext('2d'), tx = top.getContext('2d');
-  const $ = id => document.getElementById(id);
+  
+  const hid = () => $('sec').hidden, clamp = (v,a,b) => Math.max(a, Math.min(b, Math.round(v)));
   let playing = true, t = 0, last = performance.now(), mode = 'ideal';
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (reduce) { playing = false; $('play').textContent = '播放'; }
   let C = {};
   function readColors(){ const s = getComputedStyle(document.documentElement);
-    ['fg','muted','line','water','water2','surface','crest','trough','buoy','hot','arrow'].forEach(k => C[k] = s.getPropertyValue('--'+k).trim()); }
+    ['ink','muted','line','water','water2','surface','crest','trough','buoy','hot','arrow'].forEach(k => C[k] = s.getPropertyValue('--'+k).trim()); }
   readColors();
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', readColors);
   new MutationObserver(readColors).observe(document.documentElement, {attributes:true, attributeFilter:['data-theme']});
 
-  function fit(c, ctx){ const r = c.getBoundingClientRect(), d = devicePixelRatio || 1;
-    c.width = r.width*d; c.height = r.height*d; ctx.setTransform(d,0,0,d,0,0); return [r.width, r.height]; }
+  function fit(c, ctx, h0){ const d = Math.min(2, devicePixelRatio || 1), w = c.clientWidth; if (!w) return [0, 0];
+    const h = window.FSK ? FSK(c, h0(w)) : h0(w); c.style.height = h + 'px';
+    c.width = Math.round(w*d); c.height = Math.round(h*d); ctx.setTransform(d,0,0,d,0,0); return [w, h]; }
   let SW, SH, TW, TH;
-  function resize(){ [SW,SH] = fit(side,sx); [TW,TH] = fit(top,tx); draw(); }
+  function resize(){ if (hid()) return; [SW,SH] = fit(side,sx, w => clamp(w*.36, 230, 400)); [TW,TH] = fit(top,tx, w => clamp(w*.13, 90, 150)); draw(); }
   addEventListener('resize', resize);
 
   const P = () => ({ A:+$('amp').value, L:+$('lam').value, f:+$('spd').value*0.5 });
@@ -178,11 +288,11 @@ input[type=range]{width:130px;}
     const i0 = crestXs.findIndex(x=>x>30);
     if (i0>=0 && crestXs[i0+1] !== undefined && crestXs[i0+1] < SW-10){
       const a = crestXs[i0], b = crestXs[i0+1], y = mid - A - 44;
-      ctx.strokeStyle = C.fg; ctx.lineWidth = 1.2;
+      ctx.strokeStyle = C.ink; ctx.lineWidth = 1.2;
       ctx.beginPath(); ctx.moveTo(a,y-6); ctx.lineTo(a,y+6); ctx.moveTo(b,y-6); ctx.lineTo(b,y+6);
       ctx.moveTo(a,y); ctx.lineTo(b,y); ctx.stroke();
       ctx.fillStyle = getComputedStyle(document.body).backgroundColor;
-      label(ctx,'波長 λ', (a+b)/2, y-11, C.fg);
+      label(ctx,'波長 λ', (a+b)/2, y-11, C.ink);
     }
 
     // buoys
@@ -210,8 +320,8 @@ input[type=range]{width:130px;}
       if (hot) label(ctx, mode==='ideal'?'質點只上下動':'質點畫圓', x0+14, mid+A+30, C.hot, 'left', 12);
     }
     // propagation arrow
-    arrow(ctx, 16, SH-20, 150, SH-20, C.fg, 2.5);
-    label(ctx,'波傳播方向', 160, SH-20, C.fg, 'left', 13);
+    arrow(ctx, 16, SH-20, 150, SH-20, C.ink, 2.5);
+    label(ctx,'波傳播方向', 160, SH-20, C.ink, 'left', 13);
   }
 
   function drawTop(){
@@ -229,16 +339,16 @@ input[type=range]{width:130px;}
       const xt = xc + L/2; ctx.strokeStyle = C.trough; ctx.lineWidth = 1.5; ctx.setLineDash([5,5]);
       ctx.beginPath(); ctx.moveTo(xt,8); ctx.lineTo(xt,TH-8); ctx.stroke(); ctx.setLineDash([]);
     }
-    arrow(ctx, TW-170, TH/2, TW-30, TH/2, C.fg, 2.5);
-    label(ctx,'傳播方向 ⟂ 波前', TW-100, TH/2-16, C.fg, 'center', 12);
-    label(ctx,'實線：波峰波前　虛線：波谷', 10, TH-14, C.fg, 'left', 12);
+    arrow(ctx, TW-170, TH/2, TW-30, TH/2, C.ink, 2.5);
+    label(ctx,'傳播方向 ⟂ 波前', TW-100, TH/2-16, C.ink, 'center', 12);
+    label(ctx,'實線：波峰波前　虛線：波谷', 10, TH-14, C.ink, 'left', 12);
   }
 
   function draw(){ if (SW) { drawSide(); drawTop(); } }
   function loop(now){
     const dt = Math.min(0.05, (now-last)/1000); last = now;
     if (playing) t += dt;
-    draw(); requestAnimationFrame(loop);
+    if (!hid()) draw(); requestAnimationFrame(loop);
   }
   $('play').onclick = () => { playing = !playing; $('play').textContent = playing ? '暫停' : '播放'; };
   $('step').onclick = () => { playing = false; $('play').textContent = '播放'; t += 1/15; };
@@ -247,6 +357,436 @@ input[type=range]{width:130px;}
   resize(); requestAnimationFrame(loop);
 })();
 </script>
+<script>
+(() => {
+  const $ = id => document.getElementById('rp-'+id);
+  const top = $('top'), side = $('side');
+  const tx = top.getContext('2d'), sx = side.getContext('2d');
+  
+  const hid = () => $('sec').hidden, clamp = (v,a,b) => Math.max(a, Math.min(b, Math.round(v)));
+  let playing = true, t = 0, last = performance.now();
+  const drops = []; // {x,y,t0}
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let C = {};
+  const hex = s => { s = s.replace('#',''); return [0,2,4].map(i=>parseInt(s.substr(i,2),16)); };
+  function readColors(){ const s = getComputedStyle(document.documentElement);
+    ['ink','muted','line','water','water2','surface','lake','crest','trough','buoy','hot','stone'].forEach(k => C[k] = s.getPropertyValue('--'+k).trim());
+    C.lakeRGB = hex(C.lake); C.surfRGB = hex(C.surface); C.deepRGB = hex(C.water); }
+  readColors();
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', readColors);
+  new MutationObserver(readColors).observe(document.documentElement, {attributes:true, attributeFilter:['data-theme']});
 
+  function fit(c, ctx, h0){ const d = Math.min(2, devicePixelRatio || 1), w = c.clientWidth; if (!w) return [0, 0];
+    const h = window.FSK ? FSK(c, h0(w)) : h0(w); c.style.height = h + 'px';
+    c.width = Math.round(w*d); c.height = Math.round(h*d); ctx.setTransform(d,0,0,d,0,0); return [w, h]; }
+  let TW, TH, SW, SH, cell = 3, img, off, offx;
+  function resize(){ if (hid()) return; const w0 = TW, h0 = TH; [TW,TH] = fit(top,tx, w => clamp(w*.36, 240, 420)); [SW,SH] = fit(side,sx, w => clamp(w*.2, 170, 250));
+    if (w0 && w0 !== TW) for (const d of drops) d.x *= TW/w0, d.y *= TH/h0;
+    off = document.createElement('canvas'); off.width = Math.ceil(TW/cell); off.height = Math.ceil(TH/cell);
+    offx = off.getContext('2d'); img = offx.createImageData(off.width, off.height); }
+  addEventListener('resize', resize);
+
+  const params = () => { const L = +$('lam').value; return { L, k: 2*Math.PI/L, c: 70 }; };
+  const EMIT = 1.6; // seconds the stone keeps the water oscillating
+
+  // height at distance r from one drop at elapsed time tau
+  function h1(r, tau, P){
+    const front = P.c*tau, back = P.c*(tau-EMIT);
+    if (r > front || r < Math.max(0, back) || tau < 0) return 0;
+    // smooth envelope across the packet
+    const u = (front - r)/(P.c*EMIT);           // 0 at leading edge → 1 at trailing edge
+    const env = Math.sin(Math.PI*Math.min(1,u));
+    const A = 22/Math.sqrt(1 + r/25);
+    const ph = P.k*(r - front);                   // leading edge starts at phase 0
+    return A*env*Math.sin(ph) * Math.exp(-tau*0.08);
+  }
+  function height(x, y, P){ let s = 0; for (const d of drops) s += h1(Math.hypot(x-d.x, y-d.y), t-d.t0, P); return s; }
+
+  function drop(x, y){
+    drops.push({x, y, t0:t});
+    if (drops.length > 6) drops.shift();
+    if (!playing && !reduce) { playing = true; $('play').textContent = '暫停'; }
+  }
+
+  function drawTop(P){
+    const W = off.width, H = off.height, d = img.data, [lr,lg,lb] = C.lakeRGB, [sr,sg,sb] = C.surfRGB, [dr,dg,db] = C.deepRGB;
+    let i = 0;
+    for (let j=0;j<H;j++) for (let q=0;q<W;q++){
+      const v = Math.max(-1, Math.min(1, height(q*cell, j*cell, P)/14));
+      let r=lr,g=lg,b=lb;
+      if (v>0){ r+= (sr-lr)*v*0.0 + (255-lr)*v*0.55; g+=(255-lg)*v*0.55; b+=(255-lb)*v*0.55; }
+      else { const a=-v*0.75; r+=(dr-lr)*a; g+=(dg-lg)*a; b+=(db-lb)*a; }
+      d[i++]=r; d[i++]=g; d[i++]=b; d[i++]=255;
+    }
+    offx.putImageData(img,0,0);
+    tx.imageSmoothingEnabled = true;
+    tx.drawImage(off, 0, 0, W*cell, H*cell);
+
+    // crest circles (wavefronts) for each drop
+    for (const dp of drops){
+      const tau = t - dp.t0, front = P.c*tau, back = Math.max(0, P.c*(tau-EMIT));
+      // crests where k(r-front) = π/2 - 2πn  → r = front - (3L/4) - nL ... phase sin=1 at k(r-front)= -3π/2 - 2πn
+      for (let r = front - 0.75*P.L; r > back; r -= P.L){
+        if (r < 3) continue;
+        const a = Math.min(1, (front - r)/(P.L*0.8)) * Math.min(1, (r-back)/(P.L*0.8));
+        tx.globalAlpha = 0.35 + 0.55*a; tx.strokeStyle = C.crest; tx.lineWidth = 2;
+        tx.beginPath(); tx.arc(dp.x, dp.y, r, 0, 7); tx.stroke();
+      }
+      tx.globalAlpha = 1;
+      if (tau < 0.6){ // splash marker
+        tx.fillStyle = C.stone; tx.globalAlpha = 1 - tau/0.6;
+        tx.beginPath(); tx.arc(dp.x, dp.y, 7, 0, 7); tx.fill(); tx.globalAlpha = 1;
+      }
+    }
+    // slice line
+    const ref = drops.length ? drops[drops.length-1] : {x:TW/2, y:TH/2};
+    tx.setLineDash([6,6]); tx.strokeStyle = C.ink; tx.globalAlpha = .45; tx.lineWidth = 1;
+    tx.beginPath(); tx.moveTo(0, ref.y); tx.lineTo(TW, ref.y); tx.stroke(); tx.setLineDash([]); tx.globalAlpha = 1;
+    // buoy position in top view
+    const bx = ref.x + buoyOffset(P);
+    tx.fillStyle = C.hot; tx.beginPath(); tx.arc(bx, ref.y, 5, 0, 7); tx.fill();
+    if (!drops.length){ label(tx, '點湖面任一處丟石頭', TW/2, TH/2 - 26, C.ink, 'center', 15); }
+    // outward arrows for latest drop
+    if (drops.length){
+      const tau = t - ref.t0, R = P.c*tau;
+      if (R > 60 && R < Math.max(TW,TH)) {
+        for (const ang of [-0.6, 0.6+Math.PI, 2.2]){
+          const r1 = Math.max(18, R-60), r2 = R+10;
+          const x1 = ref.x + r1*Math.cos(ang), y1 = ref.y + r1*Math.sin(ang), x2 = ref.x + r2*Math.cos(ang), y2 = ref.y + r2*Math.sin(ang);
+          if (x2>0&&x2<TW&&y2>0&&y2<TH) arrow(tx,x1,y1,x2,y2,C.ink,2);
+        }
+      }
+    }
+  }
+  const buoyOffset = P => Math.min(160, TW*0.3);
+
+  function arrow(ctx, x1,y1,x2,y2,col,w=2){
+    const a = Math.atan2(y2-y1,x2-x1), h = 8;
+    ctx.strokeStyle = ctx.fillStyle = col; ctx.lineWidth = w;
+    ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x2,y2);
+    ctx.lineTo(x2-h*Math.cos(a-0.45), y2-h*Math.sin(a-0.45));
+    ctx.lineTo(x2-h*Math.cos(a+0.45), y2-h*Math.sin(a+0.45)); ctx.closePath(); ctx.fill();
+  }
+  function label(ctx, s, x, y, col, align='center', size=13){
+    ctx.font = `600 ${size}px ${getComputedStyle(document.body).fontFamily}`;
+    ctx.textAlign = align; ctx.textBaseline = 'middle'; ctx.fillStyle = col; ctx.fillText(s, x, y);
+  }
+
+  function drawSide(P){
+    const ctx = sx, mid = SH*0.5;
+    ctx.clearRect(0,0,SW,SH);
+    const ref = drops.length ? drops[drops.length-1] : {x:TW/2, y:TH/2};
+    const scale = SW/TW; // map top-view x to side-view x
+    const amp = 2.2;
+    const pts = [];
+    for (let X=0; X<=SW; X+=2){ pts.push([X, mid - amp*height(X/scale, ref.y, P)]); }
+    const g = ctx.createLinearGradient(0, mid-40, 0, SH);
+    g.addColorStop(0, C.water); g.addColorStop(1, C.water2);
+    ctx.beginPath(); ctx.moveTo(0,SH); pts.forEach(p=>ctx.lineTo(p[0],p[1])); ctx.lineTo(SW,SH); ctx.closePath();
+    ctx.fillStyle = g; ctx.globalAlpha = .55; ctx.fill(); ctx.globalAlpha = 1;
+    ctx.beginPath(); pts.forEach((p,i)=> i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));
+    ctx.strokeStyle = C.surface; ctx.lineWidth = 2.5; ctx.stroke();
+    ctx.setLineDash([4,6]); ctx.strokeStyle = C.muted; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(0,mid); ctx.lineTo(SW,mid); ctx.stroke(); ctx.setLineDash([]);
+
+    // source marker
+    const cx = ref.x*scale;
+    label(ctx, '落點（波源）', cx, 16, C.muted, 'center', 12);
+    ctx.strokeStyle = C.muted; ctx.beginPath(); ctx.moveTo(cx, 26); ctx.lineTo(cx, mid-30); ctx.stroke();
+    if (drops.length){
+      const tau = t - ref.t0;
+      if (tau < 0.6){ ctx.fillStyle = C.stone; ctx.beginPath(); ctx.arc(cx, mid - 30 + tau*120, 8, 0, 7); ctx.fill(); }
+      // crest/trough labels from latest drop along both sides
+      const front = P.c*tau, back = Math.max(0, P.c*(tau-EMIT));
+      for (let r = front - 0.75*P.L; r > back; r -= P.L){
+        for (const sgn of [1,-1]){
+          const X = (ref.x + sgn*r)*scale, Y = mid - amp*height(ref.x + sgn*r, ref.y, P);
+          if (r > 8 && X>10 && X<SW-10 && mid-Y > 6){ ctx.fillStyle = C.crest; ctx.beginPath(); ctx.arc(X,Y,4.5,0,7); ctx.fill(); label(ctx,'波峰',X,Y-14,C.crest,'center',12); }
+          const rT = r + P.L/2, XT = (ref.x + sgn*rT)*scale, YT = mid - amp*height(ref.x + sgn*rT, ref.y, P);
+          if (rT < front && XT>10 && XT<SW-10 && YT-mid > 6){ ctx.fillStyle = C.trough; ctx.beginPath(); ctx.arc(XT,YT,4.5,0,7); ctx.fill(); label(ctx,'波谷',XT,YT+15,C.trough,'center',12); }
+        }
+      }
+      if (front > 40){
+        const ay = SH - 18;
+        arrow(ctx, cx+20, ay, Math.min(SW-10, cx+110), ay, C.ink, 2);
+        arrow(ctx, cx-20, ay, Math.max(10, cx-110), ay, C.ink, 2);
+        label(ctx, '波向外傳', cx, ay, C.ink, 'center', 12);
+      }
+    }
+    // buoys
+    for (let X = 12; X < SW; X += 26){
+      const Y = mid - amp*height(X/scale, ref.y, P);
+      ctx.beginPath(); ctx.arc(X, Y, 3.5, 0, 7); ctx.fillStyle = C.buoy; ctx.fill();
+      ctx.strokeStyle = C.surface; ctx.lineWidth = 1; ctx.stroke();
+    }
+    const bX = (ref.x + buoyOffset(P))*scale;
+    if (bX < SW-10){
+      const bY = mid - amp*height(ref.x + buoyOffset(P), ref.y, P);
+      ctx.strokeStyle = C.hot; ctx.setLineDash([3,4]); ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(bX, mid-58); ctx.lineTo(bX, mid+58); ctx.stroke(); ctx.setLineDash([]);
+      ctx.beginPath(); ctx.arc(bX, bY, 7, 0, 7); ctx.fillStyle = C.hot; ctx.fill();
+      label(ctx, '浮標只上下動', bX+12, mid+52, C.hot, 'left', 12);
+    }
+  }
+
+  function draw(){ if (!TW) return; const P = params(); drawTop(P); drawSide(P); }
+  function loop(now){
+    const dt = Math.min(0.05, (now-last)/1000); last = now;
+    if (playing) t += dt * (+$('spd').value);
+    if (!hid()) draw(); requestAnimationFrame(loop);
+  }
+  top.addEventListener('pointerdown', e => { const r = top.getBoundingClientRect(); drop(e.clientX - r.left, e.clientY - r.top); });
+  $('drop').onclick = () => drop(TW/2, TH/2);
+  $('play').onclick = () => { playing = !playing; $('play').textContent = playing ? '暫停' : '播放'; };
+  $('clear').onclick = () => { drops.length = 0; };
+  if (reduce) { playing = false; $('play').textContent = '播放'; }
+  let born = false;
+  const start = () => { if (born || hid()) return; resize(); if (!TW) return; born = true; drop(TW/2, TH/2); t = 2.4; drops[0].t0 = 0; };   // 第一次打開就看得到圓形波
+  addEventListener('resize', start); start();
+  requestAnimationFrame(loop);
+})();
+</script>
+<script type="importmap">{"imports":{"three":"../vendor/three/three.module.min.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from '../vendor/three/OrbitControls.js';
+(() => {
+  const $ = id => document.getElementById('d3-'+id);
+  const stage = $('stage'), overlay = $('overlay');
+  const LX = 10, LZ = 6, D = 2.6, HX = LX/2, HZ = LZ/2;
+  let mode = 'plane', playing = true, t = 0, last = performance.now();
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches){ playing = false; $('play').textContent = '播放'; }
+
+  // ---------- renderer / scene ----------
+  const renderer = new THREE.WebGLRenderer({antialias:true, alpha:true});
+  renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1));
+  stage.prepend(renderer.domElement);
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 100);
+  const HOME = new THREE.Vector3(7.5, 7.2, 12.5);
+  camera.position.copy(HOME);
+  const controls = new OrbitControls(camera, renderer.domElement);
+  controls.target.set(0, -0.9, 0); controls.enableDamping = true; controls.maxPolarAngle = Math.PI*0.62;
+  controls.minDistance = 7; controls.maxDistance = 30;
+
+  scene.add(new THREE.HemisphereLight(0xdff6ff, 0x0b3a4f, 1.6));
+  const sun = new THREE.DirectionalLight(0xffffff, 2.2); sun.position.set(-4, 10, 6); scene.add(sun);
+  const rim = new THREE.DirectionalLight(0x9fe8ff, 0.8); rim.position.set(6, 3, -8); scene.add(rim);
+
+  // ---------- wave model ----------
+  const P = () => {
+    const A = +$('amp').value, L = +$('lam').value, k = 2*Math.PI/L, w = 2*Math.PI*(+$('spd').value)*0.5;
+    return {A, L, k, w, c: w/k};
+  };
+  function swellX(p){ const span = LX + 6; return ((p.c*t) % span + span) % span - span/2; }
+  function h(x, z, p){
+    if (mode === 'plane') return p.A*Math.sin(p.k*x - p.w*t);
+    if (mode === 'swell'){ const xc = swellX(p), s = p.L*0.28; return 1.7*p.A*Math.exp(-((x-xc)**2)/(2*s*s)); }
+    const r = Math.hypot(x, z);
+    return p.A*1.3/Math.sqrt(1 + r*0.9) * Math.sin(p.k*r - p.w*t);
+  }
+  function crestList(p){ // returns {type:'line', x} or {type:'circle', r}
+    const out = [];
+    if (mode === 'plane'){
+      const x0 = (p.w*t + Math.PI/2)/p.k; let x = x0 - Math.ceil((x0 + HX)/p.L)*p.L;
+      for (; x <= HX; x += p.L) if (x >= -HX) out.push({type:'line', x});
+    } else if (mode === 'swell'){
+      const xc = swellX(p); if (xc > -HX && xc < HX) out.push({type:'line', x: xc});
+    } else {
+      const r0 = (p.w*t + Math.PI/2)/p.k; let r = r0 % p.L;
+      for (; r < Math.hypot(HX, HZ); r += p.L) if (r > 0.15) out.push({type:'circle', r});
+    }
+    return out;
+  }
+
+  // ---------- surface ----------
+  const NX = 200, NZ = 120;
+  const surfGeo = new THREE.PlaneGeometry(LX, LZ, NX, NZ); surfGeo.rotateX(-Math.PI/2);
+  const sPos = surfGeo.attributes.position;
+  surfGeo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(sPos.count*3), 3));
+  const surf = new THREE.Mesh(surfGeo, new THREE.MeshPhongMaterial({vertexColors:true, shininess:110, specular:0xa8e6ff, transparent:true, opacity:0.94, side:THREE.DoubleSide}));
+  surf.renderOrder = 2; scene.add(surf);
+  const deep = new THREE.Color(0x0b6c93), light = new THREE.Color(0xc4f1ff), tmp = new THREE.Color();
+
+  // ---------- side walls (the cut faces) ----------
+  const wallMat = new THREE.MeshPhongMaterial({vertexColors:true, transparent:true, opacity:0.62, side:THREE.DoubleSide, depthWrite:false, shininess:30});
+  const wallTop = new THREE.Color(0x58c4e2), wallBot = new THREE.Color(0x07405c);
+  function makeWall(n){
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(new Float32Array((n+1)*2*3), 3));
+    g.setAttribute('color', new THREE.BufferAttribute(new Float32Array((n+1)*2*3), 3));
+    const idx = []; for (let i=0;i<n;i++){ const a=i*2, b=a+1, c=a+2, d=a+3; idx.push(a,b,c, c,b,d); }
+    g.setIndex(idx);
+    const m = new THREE.Mesh(g, wallMat); m.renderOrder = 3; scene.add(m);
+    return {g, n};
+  }
+  const walls = [
+    {w:makeWall(NX), fn:(u)=>[ -HX + u*LX,  HZ]},   // front (z+)
+    {w:makeWall(NX), fn:(u)=>[ -HX + u*LX, -HZ]},   // back
+    {w:makeWall(NZ), fn:(u)=>[ -HX, -HZ + u*LZ]},   // left
+    {w:makeWall(NZ), fn:(u)=>[  HX, -HZ + u*LZ]},   // right
+  ];
+  // profile outline along the front cut
+  const profGeo = new THREE.BufferGeometry(); profGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array((NX+1)*3), 3));
+  const profile = new THREE.Line(profGeo, new THREE.LineBasicMaterial({color:0xffffff})); profile.renderOrder = 4; scene.add(profile);
+  // rest level line on front face
+  const restGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-HX,0,HZ+0.01), new THREE.Vector3(HX,0,HZ+0.01)]);
+  const rest = new THREE.Line(restGeo, new THREE.LineDashedMaterial({color:0xffffff, dashSize:0.15, gapSize:0.12, transparent:true, opacity:0.6}));
+  rest.computeLineDistances(); scene.add(rest);
+
+  // ---------- sea floor ----------
+  const floorGeo = new THREE.PlaneGeometry(LX, LZ, 60, 36); floorGeo.rotateX(-Math.PI/2);
+  const fp = floorGeo.attributes.position;
+  for (let i=0;i<fp.count;i++){ const x=fp.getX(i), z=fp.getZ(i);
+    fp.setY(i, -D + 0.18 + 0.12*Math.sin(x*1.3+z*0.7) + 0.08*Math.sin(x*2.9-z*2.1) + 0.05*Math.cos(z*3.7)); }
+  floorGeo.computeVertexNormals();
+  scene.add(new THREE.Mesh(floorGeo, new THREE.MeshLambertMaterial({color:0x2e6f78})));
+  const baseGeo = new THREE.BoxGeometry(LX, 0.22, LZ); const base = new THREE.Mesh(baseGeo, new THREE.MeshLambertMaterial({color:0x1d4a52}));
+  base.position.y = -D - 0.11; scene.add(base);
+
+  // ---------- wavefront lines ----------
+  const MAXSEG = 6000;
+  const wfGeo = new THREE.BufferGeometry(); wfGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(MAXSEG*2*3), 3));
+  const wf = new THREE.LineSegments(wfGeo, new THREE.LineBasicMaterial({color:0xff7a2e})); wf.renderOrder = 5; scene.add(wf);
+
+  // ---------- buoys ----------
+  const buoyGeo = new THREE.SphereGeometry(0.09, 16, 12), hotGeo = new THREE.SphereGeometry(0.16, 20, 14);
+  const buoyMat = new THREE.MeshPhongMaterial({color:0xffffff, shininess:60}), hotMat = new THREE.MeshPhongMaterial({color:0xe0225b, shininess:60});
+  const buoys = []; for (let x=-HX+0.4; x<HX; x+=0.6){ const m = new THREE.Mesh(buoyGeo, buoyMat); m.userData.x = x; scene.add(m); buoys.push(m); }
+  const hot = new THREE.Mesh(hotGeo, hotMat); hot.userData.x = 2.2; scene.add(hot);
+  const guideGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0,-1,0), new THREE.Vector3(0,1,0)]);
+  const guide = new THREE.Line(guideGeo, new THREE.LineDashedMaterial({color:0xe0225b, dashSize:0.08, gapSize:0.06}));
+  guide.renderOrder = 6; scene.add(guide);
+
+  // ---------- arrows ----------
+  const mainArrow = new THREE.ArrowHelper(new THREE.Vector3(1,0,0), new THREE.Vector3(-2.6,0,-HZ-0.5), 5.2, 0x14262e, 0.45, 0.28);
+  scene.add(mainArrow);
+  const radial = [0, Math.PI/2, Math.PI, -Math.PI/2].map(a => { const d = new THREE.Vector3(Math.cos(a),0,Math.sin(a));
+    const ar = new THREE.ArrowHelper(d, d.clone().multiplyScalar(0.9), 1.6, 0x14262e, 0.32, 0.2); scene.add(ar); return ar; });
+  function themeArrows(){
+    const dark = getComputedStyle(document.documentElement).colorScheme.includes('dark') || document.documentElement.dataset.theme === 'dark' ||
+      (!document.documentElement.dataset.theme && matchMedia('(prefers-color-scheme: dark)').matches);
+    const col = dark ? 0xe3eef2 : 0x14262e;
+    [mainArrow, ...radial].forEach(a => a.setColor(new THREE.Color(col)));
+  }
+  themeArrows();
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', themeArrows);
+  new MutationObserver(themeArrows).observe(document.documentElement, {attributes:true, attributeFilter:['data-theme']});
+
+  // ---------- HTML labels ----------
+  const pool = []; let used = 0;
+  function tag(text, cls, x, y, z){
+    if (!$('tags').checked) return;
+    const v = new THREE.Vector3(x,y,z).project(camera);
+    if (v.z > 1) return;
+    let el = pool[used]; if (!el){ el = document.createElement('div'); overlay.appendChild(el); pool.push(el); }
+    used++;
+    el.className = 'tag ' + cls; el.textContent = text; el.hidden = false;
+    el.style.left = ((v.x+1)/2*overlay.clientWidth) + 'px'; el.style.top = ((1-v.y)/2*overlay.clientHeight) + 'px';
+  }
+
+  // ---------- update ----------
+  function update(){
+    const p = P();
+    // surface heights + colors
+    const col = surfGeo.attributes.color, amax = mode === 'swell' ? 1.7*p.A : p.A*1.3;
+    for (let i=0;i<sPos.count;i++){
+      const x = sPos.getX(i), z = sPos.getZ(i), y = h(x,z,p);
+      sPos.setY(i, y);
+      const s = mode === 'swell' ? Math.min(1, y/amax) : Math.max(0, Math.min(1, (y/amax+1)/2));
+      tmp.copy(deep).lerp(light, Math.pow(s, 1.4)); col.setXYZ(i, tmp.r, tmp.g, tmp.b);
+    }
+    sPos.needsUpdate = true; col.needsUpdate = true; surfGeo.computeVertexNormals();
+
+    // walls
+    for (const {w, fn} of walls){
+      const pos = w.g.attributes.position, c = w.g.attributes.color;
+      for (let i=0;i<=w.n;i++){
+        const [x,z] = fn(i/w.n), y = h(x,z,p);
+        pos.setXYZ(i*2, x, y, z); pos.setXYZ(i*2+1, x, -D, z);
+        c.setXYZ(i*2, wallTop.r, wallTop.g, wallTop.b); c.setXYZ(i*2+1, wallBot.r, wallBot.g, wallBot.b);
+      }
+      pos.needsUpdate = true; c.needsUpdate = true; w.g.computeVertexNormals(); w.g.computeBoundingSphere();
+    }
+    const pp = profGeo.attributes.position;
+    for (let i=0;i<=NX;i++){ const x = -HX + i/NX*LX; pp.setXYZ(i, x, h(x,HZ,p)+0.01, HZ+0.01); }
+    pp.needsUpdate = true;
+
+    // wavefronts
+    const wp = wfGeo.attributes.position; let s = 0;
+    const put = (x1,z1,x2,z2) => { if (s >= MAXSEG) return;
+      wp.setXYZ(s*2, x1, h(x1,z1,p)+0.03, z1); wp.setXYZ(s*2+1, x2, h(x2,z2,p)+0.03, z2); s++; };
+    const crests = crestList(p);
+    for (const c of crests){
+      if (c.type === 'line'){ for (let z=-HZ; z<HZ-1e-6; z+=0.1) put(c.x, z, c.x, Math.min(HZ, z+0.1)); }
+      else { const n = Math.max(24, Math.ceil(c.r*40));
+        for (let i=0;i<n;i++){ const a1 = i/n*2*Math.PI, a2 = (i+1)/n*2*Math.PI;
+          const x1=c.r*Math.cos(a1), z1=c.r*Math.sin(a1), x2=c.r*Math.cos(a2), z2=c.r*Math.sin(a2);
+          if (Math.abs(x1)<=HX && Math.abs(x2)<=HX && Math.abs(z1)<=HZ && Math.abs(z2)<=HZ) put(x1,z1,x2,z2); } }
+    }
+    wfGeo.setDrawRange(0, s*2); wp.needsUpdate = true; wfGeo.computeBoundingSphere();
+
+    // buoys (row along z = 0)
+    for (const b of buoys) b.position.set(b.userData.x, h(b.userData.x, 0, p) + 0.04, 0);
+    const hx = hot.userData.x, hy = h(hx, 0, p);
+    hot.position.set(hx, hy + 0.06, 0);
+    const span = (mode === 'swell' ? 1.7*p.A : p.A*1.3) + 0.25;
+    guide.position.set(hx, 0, 0); guide.scale.set(1, span, 1); guide.computeLineDistances();
+
+    // arrows
+    const radialMode = mode === 'ripple';
+    mainArrow.visible = !radialMode; radial.forEach(a => { a.visible = radialMode; a.position.y = p.A*1.3 + 0.5; });
+    mainArrow.position.y = (mode === 'swell' ? 1.7*p.A : p.A) + 0.7;
+
+    // labels
+    used = 0;
+    if (mode === 'ripple'){
+      const rs = crests.map(c => c.r).filter(r => r < HX - 0.2);
+      rs.slice(0, 3).forEach(r => { tag('波峰', 'crest', r, h(r,0,p)+0.32, 0); });
+      rs.slice(0, 2).forEach(r => { const rt = r + p.L/2; if (rt < HX - 0.2) tag('波谷', 'trough', rt, h(rt,0,p)-0.3, 0); });
+      const rw = rs.find(r => r > 1.2 && r < 2.9); if (rw) tag('波前（圓）', 'crest', -rw*0.72, h(-rw*0.72,-rw*0.69,p)+0.3, -rw*0.69);
+      tag('波源', 'fg', 0, p.A*1.3 + 1.0, 0);
+      tag('向外傳播', 'fg', 0, p.A*1.3 + 0.5, -2.8);
+    } else {
+      for (const c of crests){
+        if (c.x > -HX+0.3 && c.x < HX-0.3) tag('波峰', 'crest', c.x, h(c.x,HZ,p)+0.32, HZ);
+        if (mode === 'plane'){ const xt = c.x + p.L/2; if (xt < HX-0.3) tag('波谷', 'trough', xt, h(xt,HZ,p)-0.3, HZ); }
+      }
+      if (mode === 'plane'){ const xt = (crests[0]?.x ?? 0) - p.L/2; if (xt > -HX+0.3) tag('波谷', 'trough', xt, h(xt,HZ,p)-0.3, HZ); }
+      const back = crests.find(c => c.x > -HX+0.5 && c.x < HX-0.5);
+      if (back) tag('波前', 'crest', back.x, h(back.x,-HZ,p)+0.32, -HZ);
+      tag('波傳播方向', 'fg', 0, mainArrow.position.y + 0.32, -HZ-0.5);
+      if (mode === 'swell') tag('單一波峰（脈衝）', 'fg', -HX+1.3, -D*0.5, HZ);
+    }
+    tag('浮標只上下動', 'hot', hx, span + 0.35, 0);
+    tag('平衡位置', 'fg', HX-0.75, 0, HZ+0.05);
+    for (let i = used; i < pool.length; i++) pool[i].hidden = true;
+  }
+
+  // ---------- loop / resize ----------
+  function resize(){ const w = stage.clientWidth; if (!w) return; const h0 = Math.round(Math.max(330, Math.min(620, w*(w < 700 ? .95 : .5)))), hh = window.FSK ? FSK(renderer.domElement, h0) : h0;
+    if (document.fullscreenElement !== stage) stage.style.height = hh + 'px';
+    renderer.setSize(w, hh, false); camera.aspect = w/hh;
+    camera.fov = w < 560 ? 52 : 38; camera.updateProjectionMatrix(); }
+  new ResizeObserver(resize).observe(stage); addEventListener('resize', resize); resize();
+  function loop(now){
+    const dt = Math.min(0.05, (now-last)/1000); last = now;
+    if (playing) t += dt;
+    if (!$('sec').hidden && stage.clientWidth){ controls.update(); update(); renderer.render(scene, camera); }
+    requestAnimationFrame(loop);
+  }
+  t = 1.2; requestAnimationFrame(loop);
+
+  // ---------- controls ----------
+  const modes = {plane:'mPlane', swell:'mSwell', ripple:'mRipple'};
+  Object.entries(modes).forEach(([m,id]) => $(id).onclick = () => {
+    mode = m; Object.entries(modes).forEach(([mm,ii]) => $(ii).setAttribute('aria-pressed', mm === m));
+    if (m === 'swell') t = 0;
+  });
+  $('play').onclick = () => { playing = !playing; $('play').textContent = playing ? '暫停' : '播放'; };
+  $('reset').onclick = () => { camera.position.copy(HOME); controls.target.set(0,-0.9,0); };
+})();
+</script>
 </body>
 </html>

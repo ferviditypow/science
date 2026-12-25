@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>晝夜與四季 3D</title>
+<title>晝夜與四季</title>
 <meta name="description" content="拖曳轉動太空中的視角，看地球怎麼繞太陽公轉、自轉軸怎麼傾斜、哪裡是白天。下方的天空圖、圖表和數據會跟著同步。講義題目在最下方。">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="自然科模擬動畫">
-<meta property="og:title" content="晝夜與四季 3D">
+<meta property="og:title" content="晝夜與四季">
 <meta property="og:description" content="拖曳轉動太空中的視角，看地球怎麼繞太陽公轉、自轉軸怎麼傾斜、哪裡是白天。下方的天空圖、圖表和數據會跟著同步。講義題目在最下方。">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700;900&display=swap">
 <link rel="stylesheet" href="../shared/ui.css">
@@ -78,14 +78,14 @@ table.cause th{background:var(--accent-soft);font-weight:700}
 <div class="wrap">
   <header>
     <div>
-      <div class="eyebrow"><a href="../">自然科模擬動畫</a> · 自然（五）7-2 · <a href="../seasons/">平面版</a></div>
-      <h1>晝夜與四季：3D</h1>
+      <div class="eyebrow"><a href="../">自然科模擬動畫</a> · 自然（五）7-2</div>
+      <h1>晝夜與四季</h1>
     </div>
     <p>拖曳轉動太空中的視角，看地球怎麼繞太陽公轉、自轉軸怎麼傾斜、哪裡是白天。下方的天空圖、圖表和數據會跟著同步。講義題目在最下方。</p>
   </header>
 
   <section class="stage3" id="stage">
-    <canvas id="c3" aria-label="太陽、地球公轉與自轉的 3D 場景，可拖曳轉動"></canvas>
+    <canvas id="c3" data-nofs="1" aria-label="太陽、地球公轉與自轉的 3D 場景，可拖曳轉動"></canvas>
     <div id="labels3"></div>
     <div class="ov top">
       <span class="seg" id="viewSeg"><button data-v="free" aria-pressed="true">自由視角</button><button data-v="top" aria-pressed="false">北極上空</button><button data-v="side" aria-pressed="false">黃道面側看</button><button data-v="follow" aria-pressed="false">跟著地球</button></span>
@@ -157,7 +157,7 @@ table.cause th{background:var(--accent-soft);font-weight:700}
 
   <div class="grid4">
     <section class="panel">
-      <div class="ptitle"><span>③ 觀察者看到的天空</span>
+      <div class="ptitle"><span>① 觀察者看到的天空</span>
         <span class="seg" id="skySeg"><button data-v="sun" aria-pressed="true">太陽與竿影</button><button data-v="stars" aria-pressed="false">北方星空（星軌）</button></span></div>
       <div class="cbox"><canvas id="sky" aria-label="觀察者所在地的天球與太陽軌跡"></canvas></div>
       <div class="toolbar" id="skyOpts" style="padding-top:0">
@@ -171,7 +171,14 @@ table.cause th{background:var(--accent-soft);font-weight:700}
       <div class="hint" id="skyHint">拖曳太陽可改變時刻；在空白處左右拖曳可旋轉視角。</div>
     </section>
     <section class="panel">
-      <div class="ptitle"><span>④ 圖表</span>
+      <div class="ptitle"><span>② 地球受光情形 <small id="globeSub">點或拖曳地球表面換觀察者緯度</small></span>
+        <span class="grp"><span class="seg" id="evSeg"><button data-v="side" aria-pressed="true">側面看</button><button data-v="top" aria-pressed="false">北極上空俯視</button></span>
+        <span class="seg" id="sunSeg"><button data-v="L" aria-pressed="true">太陽在左</button><button data-v="R" aria-pressed="false">太陽在右</button></span></span></div>
+      <div class="cbox"><canvas id="globe" aria-label="地球受太陽光照射的晝夜分布"></canvas></div>
+      <div class="hint" id="globeHint"></div>
+    </section>
+    <section class="panel" style="grid-column:1/-1">
+      <div class="ptitle"><span>③ 圖表</span>
         <span class="grp"><span class="tlabel">比較地點</span><select id="cmpSel"></select></span></div>
       <div class="toolbar" style="padding-bottom:0">
         <span class="seg" id="chartSeg">
@@ -285,7 +292,7 @@ function specialDay(d){const x=Math.round(mod(d,365));const M={79:'春分',172:'
 // ---------------- canvas helpers ----------------
 const dpr=()=>Math.min(window.devicePixelRatio||1,2);
 function mk(id,ratio,maxH,minH){return{c:$(id),ctx:$(id).getContext('2d'),W:0,H:0,ratio,maxH,minH:minH||0};}
-const CV={sky:mk('sky',.72,560,280),chart:mk('chart',.62,480,260),energy:mk('energy',.6,380,220)};
+const CV={globe:mk('globe',.72,560,280),sky:mk('sky',.72,560,280),chart:mk('chart',.62,480,260),energy:mk('energy',.6,380,220)};
 function size(o){const w=o.c.clientWidth;if(!w)return false;const h=Math.max(o.minH,Math.min(o.maxH,Math.round(w*o.ratio)));const r=dpr();
   if(o.W!==w||o.H!==h||o.r!==r){o.c.style.height=h+'px';o.c.width=Math.round(w*r);o.c.height=Math.round(h*r);o.W=w;o.H=h;o.r=r;}
   o.ctx.setTransform(r,0,0,r,0,0);return true;}
@@ -451,6 +458,60 @@ document.querySelectorAll('#viewSeg button').forEach(b=>b.addEventListener('clic
 c3.addEventListener('pointerup',endDrag,{capture:true});c3.addEventListener('pointercancel',endDrag,{capture:true});
 
 // ---------------- ③ sky ----------------
+const LG={};
+function drawGlobePanel(g){
+  const o=CV.globe;if(!size(o))return;const{ctx,W,H}=o;
+  ctx.fillStyle='#14204a';ctx.fillRect(0,0,W,H);starfield(ctx,W,H,.3);
+  const sunL=S.sun==='L';const R=Math.min(H*.4,W*.27),cx=W*(sunL?.42:.58),cy=H*.5;
+  let B;
+  if(S.ev==='side'){const Rv=sunL?sc(g.s,-1):g.s;const U=nrm(sub(g.a,sc(g.s,dot(g.a,g.s))));B={R:Rv,U,V:cross(Rv,U)};}
+  else{const Rv=sunL?sc(g.e1,-1):g.e1;const Vv=g.a;B={R:Rv,U:cross(Vv,Rv),V:Vv};}
+  Object.assign(LG,{cx,cy,R,B,g});
+  // sun rays
+  for(let i=0;i<7;i++){const y=cy-R*.95+i*R*.317;const x1=sunL?10:W-10,x2=sunL?cx-R*1.16:cx+R*1.16;arrowL(ctx,x1+(sunL?0:0),y,x2,y,'rgba(255,190,60,.9)',2.2,9);}
+  ctx.save();ctx.translate(sunL?16:W-16,cy);ctx.rotate(-Math.PI/2);ctx.font=FONT(12,700);ctx.fillStyle='#ffd27a';ctx.textAlign='center';ctx.fillText('太陽光',0,sunL?-2:12);ctx.restore();
+  drawGlobe(ctx,cx,cy,R,B,g,{lines:true,bars:S.ev==='side',lon:S.ev==='top',obsLat:S.lat,lineW:S.ev==='side'?2.2:1.4});
+  ctx.strokeStyle='rgba(255,255,255,.55)';ctx.lineWidth=1;ctx.beginPath();ctx.arc(cx,cy,R,0,Math.PI*2);ctx.stroke();
+  const sideX=sunL?cx+R+8:cx-R-8, al=sunL?'left':'right';
+  if(S.ev==='side'){
+    // axis
+    const[nx,ny]=proj(B,g.a,cx,cy,R);const[sx,sy]=proj(B,sc(g.a,-1),cx,cy,R);
+    ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.setLineDash([5,4]);ctx.beginPath();ctx.moveTo(sx+(sx-cx)*.22,sy+(sy-cy)*.22);ctx.lineTo(nx+(nx-cx)*.22,ny+(ny-cy)*.22);ctx.stroke();ctx.setLineDash([]);
+    ctx.font=FONT(12,700);ctx.fillStyle='#fff';ctx.textAlign='center';ctx.fillText('北極',nx+(nx-cx)*.3,ny+(ny-cy)*.3-2);ctx.fillText('南極',sx+(sx-cx)*.3,sy+(sy-cy)*.3+12);
+    // rotation arrow near north pole (west -> east)
+    {const c=[cx+(nx-cx)*1.12,cy+(ny-cy)*1.12];ctx.strokeStyle='#ff9ab0';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(c[0],c[1],R*.2,R*.06,Math.atan2(ny-cy,nx-cx)+Math.PI/2,Math.PI*.15,Math.PI*.85);ctx.stroke();}
+    // day-length labels per latitude line
+    const nd=nrm(sub(sunL?B.R:sc(B.R,-1),sc(g.a,dot(sunL?B.R:sc(B.R,-1),g.a))));const narrow=W<520;
+    for(const[L,name]of latLines()){const di=dayInfo(L,g.dec);const v=add(sc(g.a,Math.sin(rad(L))),sc(nd,Math.cos(rad(L))));const[px,py]=proj(B,v,cx,cy,R);
+      const hrs=di.polar==='day'?'24':di.polar==='night'?'0':fmt(di.len);
+      const txt=narrow?`${name.replace('北回歸線','北回').replace('南回歸線','南回')} 晝${hrs}時`:`${name}　晝 ${hrs} 時`;
+      tag(ctx,sunL?px+8:px-8,py,txt,L===0?'#fff':'#ffd9b0','rgba(8,14,30,.72)',narrow?10.5:11.5,sunL?'left':'right');}
+    // subsolar point
+    const[ux,uy,uz]=proj(B,g.s,cx,cy,R);ctx.fillStyle='#ffe14a';ctx.beginPath();ctx.arc(ux,uy,6,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#7a4c00';ctx.lineWidth=1.5;ctx.stroke();
+    tag(ctx,ux+(sunL?10:-10),uy-18,'直射 '+(Math.abs(g.dec)<.05?'赤道':latName(g.dec)),'#4a2f00','rgba(255,225,80,.95)',11.5,sunL?'left':'right');
+    ctx.font=FONT(11);ctx.fillStyle='rgba(255,255,255,.8)';ctx.textAlign=sunL?'right':'left';
+    ctx.fillText('緯線上紅色：白天　藍色：夜晚',sunL?W-8:8,H-10);
+  } else {
+    // north-pole view: time labels around rim
+    ctx.font=FONT(11.5,700);ctx.textAlign='center';
+    for(let hh=0;hh<24;hh+=3){const H=(hh-12)*15;const v=add(sc(g.e1,Math.cos(rad(H))),sc(g.e2,Math.sin(rad(H))));const[px,py]=proj(B,v,cx,cy,R*1.12);
+      ctx.fillStyle=hh===12?'#ffe14a':hh===0?'#9fd0ff':'rgba(255,255,255,.85)';ctx.fillText(hh===12?'正午 12時':hh===0?'午夜 0時':String(hh).padStart(2,'0')+' 時',px,py+4);}
+    // rotation arrow (ccw)
+    ctx.strokeStyle='#ff9ab0';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(cx,cy,R*.22,Math.PI*1.2,Math.PI*1.95);ctx.stroke();
+    {const a=Math.PI*1.2,x=cx+R*.22*Math.cos(a),y=cy+R*.22*Math.sin(a);ctx.fillStyle='#ff9ab0';ctx.beginPath();ctx.moveTo(x-6,y+2);ctx.lineTo(x+4,y+6);ctx.lineTo(x+1,y-5);ctx.fill();}
+    ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(cx,cy,3.5,0,Math.PI*2);ctx.fill();ctx.font=FONT(11.5,700);ctx.fillText('北極',cx,cy+16);
+    ctx.font=FONT(11);ctx.fillStyle='rgba(255,255,255,.8)';ctx.textAlign=sunL?'right':'left';
+    ctx.fillText('只看得到北半球；中心是北極，邊緣是赤道',sunL?W-8:8,H-26);ctx.fillText('地球逆時針自轉，經線每小時轉 15°',sunL?W-8:8,H-10);
+  }
+  // observer
+  const Hh=15*(S.t-12),ov=obsVec(g,S.lat,Hh),[ox,oy,oz]=proj(B,ov,cx,cy,R);
+  const front=oz>=-0.02;
+  ctx.fillStyle=front?'#ffd166':'rgba(255,209,102,.35)';ctx.strokeStyle=front?'#3b2a00':'rgba(255,209,102,.9)';ctx.lineWidth=2;
+  ctx.beginPath();ctx.arc(ox,oy,7.5,0,Math.PI*2);ctx.fill();ctx.stroke();
+  tag(ctx,ox+12,oy+18,'觀察者 '+hhmm(S.t)+(front?'':'（在背面）'),'#ffd166','rgba(8,14,30,.78)',11.5,'left');
+  LG.ox=ox;LG.oy=oy;
+}
+
 const SK={};
 function skyCol(alt){const K=[[-18,'#050a1a','#0c1631'],[-6,'#152251','#523e6e'],[0,'#2f4d8e','#e89a6a'],[10,'#3d7fd6','#a6d0f4']];
   if(alt<=K[0][0])return[K[0][1],K[0][2]];if(alt>=K[3][0])return[K[3][1],K[3][2]];
@@ -661,6 +722,8 @@ function drawEnergy(g){
 
 // ---------------- readouts ----------------
 function readouts(g){
+  $('globeHint').textContent=S.ev==='side'?'和課本圖一樣：每條緯線上紅色是白天、藍色是夜晚，旁邊寫出今天晝長。黃線是觀察者的緯度。':'從北極上空往下看：面向太陽的經線是正午，西邊還沒到正午、東邊已過正午。拖曳可以轉動地球（改變時刻）。';
+  $('globeSub').textContent=S.ev==='side'?'點或拖曳地球表面換觀察者緯度':'拖曳地球改變時刻';
   const dec=g.dec,lat=S.lat,di=dayInfo(lat,dec),sp=specialDay(S.d);
   $('rDate').textContent=mdStr(S.d)+(sp?' '+sp:'');$('rClock').textContent=hhmm(S.t);
   $('rSeason').innerHTML=`<span class="pill">北半球 ${seasonOf(S.d,false)}季</span><span class="pill" style="background:transparent;border:1px solid var(--line);color:var(--muted)">南半球 ${seasonOf(S.d,true)}季</span>`;
@@ -692,7 +755,7 @@ function readouts(g){
 }
 
 // ---------------- render loop ----------------
-function render(){const g=geo(S.d);drawSky(g);drawChart(g);if(S.tab==='energy')drawEnergy(g);readouts(g);}
+function render(){const g=geo(S.d);drawSky(g);drawGlobePanel(g);drawChart(g);if(S.tab==='energy')drawEnergy(g);readouts(g);}
 let raf=0;const req=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;render();});};
 let last=0;
 function loop(ts){if(!S.playing){last=0;return;}const dt=last?Math.min(.1,(ts-last)/1000):0;last=ts;
@@ -722,12 +785,14 @@ $('tRef').addEventListener('change',e=>{S.ref=e.target.checked;req();});
 $('tPath').addEventListener('change',e=>{S.path=e.target.checked;req();});
 segBind('skySeg',v=>{S.sky=v;$('skyOpts').hidden=v!=='sun';$('starOpts').hidden=v!=='stars';$('skyHint').textContent=v==='sun'?'拖曳太陽可改變時刻；在空白處左右拖曳可旋轉視角。':'拖曳畫面可改變時刻；調整曝光時間看星軌的圓心角。';});
 segBind('skyView',v=>{S.skyAz=+v;});
+segBind('evSeg',v=>{S.ev=v;});
+segBind('sunSeg',v=>{S.sun=v;});
 segBind('chartSeg',v=>{S.chart=v;});
 segBind('enSeg',v=>{S.en=v;$('enManual').hidden=v!=='manual';});
 $('enR').addEventListener('input',e=>{S.enAlt=+e.target.value;$('enO').textContent=fmt(S.enAlt)+'°';req();});
 function setTab(t){S.tab=t;document.querySelectorAll('[role=tab]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===t)));['q','energy','cause'].forEach(k=>$('pane-'+k).hidden=k!==t);req();}
 document.querySelectorAll('[role=tab]').forEach(b=>b.addEventListener('click',()=>setTab(b.dataset.tab)));
-function syncUI(){segSet('pmSeg',S.pm);segSet('skySeg',S.sky);segSet('skyView',S.skyAz);segSet('viewSeg',S.view);$('tGhost').checked=S.ghost;$('tLabels').checked=S.labels;segSet('chartSeg',S.chart);segSet('enSeg',S.en);
+function syncUI(){segSet('pmSeg',S.pm);segSet('skySeg',S.sky);segSet('skyView',S.skyAz);segSet('viewSeg',S.view);$('tGhost').checked=S.ghost;$('tLabels').checked=S.labels;segSet('evSeg',S.ev);segSet('sunSeg',S.sun);segSet('chartSeg',S.chart);segSet('enSeg',S.en);
   $('skyOpts').hidden=S.sky!=='sun';$('starOpts').hidden=S.sky!=='stars';$('tCode').checked=S.code;$('tRef').checked=S.ref;$('tPath').checked=S.path;$('cmpSel').value=S.cmp;$('enManual').hidden=S.en!=='manual';$('enR').value=S.enAlt;$('enO').textContent=fmt(S.enAlt)+'°';}
 $('resetAll').addEventListener('click',()=>{setPlay(false);Object.assign(S,S0,{tab:S.tab});syncUI();$('story').hidden=true;setView('free');req();});
 $('tGhost').addEventListener('change',e=>{S.ghost=e.target.checked;});
@@ -739,6 +804,10 @@ $('storyBack').addEventListener('click',()=>{setTab('q');$('storyBack').hidden=t
 function pt(cv,ev){const r=cv.getBoundingClientRect();return{x:ev.clientX-r.left,y:ev.clientY-r.top};}
 function dragOn(cv,down,move){let h=null;cv.addEventListener('pointerdown',ev=>{const p=pt(cv,ev);h=down(p);if(!h)return;setPlay(false);cv.setPointerCapture(ev.pointerId);move(h,p);req();ev.preventDefault();});
   cv.addEventListener('pointermove',ev=>{if(h){move(h,pt(cv,ev));req();}});const up=()=>{h=null;};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);}
+dragOn($('globe'),p=>{const dx=p.x-LG.cx,dy=p.y-LG.cy;if(Math.hypot(dx,dy)>LG.R*1.05)return null;return S.ev==='side'?'lat':{type:'rot',a:Math.atan2(dy,dx),t:S.t};},
+  (h,p)=>{const u=(p.x-LG.cx)/LG.R,v=-(p.y-LG.cy)/LG.R;
+    if(h==='lat'){const q=u*u+v*v;const w=Math.sqrt(Math.max(0,1-Math.min(1,q)));const n=nrm(add(add(sc(LG.B.R,u),sc(LG.B.U,v)),sc(LG.B.V,w)));S.lat=Math.round(deg(Math.asin(clamp(dot(n,LG.g.a),-1,1)))*2)/2;}
+    else{const a=Math.atan2(p.y-LG.cy,p.x-LG.cx);const da=deg(a-h.a);S.t=mod(h.t-da/15,24);}});
 dragOn($('sky'),p=>{if(S.sky==='stars')return{type:'st',x:p.x,t:S.t};if(SK.sx!=null&&Math.hypot(p.x-SK.sx,p.y-SK.sy)<SK.sr+22)return 'sun';return{type:'rot',x:p.x,az:S.skyAz};},
   (h,p)=>{if(h==='sun'){const g=geo(S.d);let best=S.t,bd=1e9;for(let t=0;t<24;t+=1/12){const s=altaz(S.lat,g.dec,15*(t-12));if(s.alt<-1)continue;const[x,y]=SK.P([s.E,s.N,s.U]);const dd=Math.hypot(x-p.x,y-p.y);if(dd<bd){bd=dd;best=t;}}S.t=best;}
     else if(h.type==='rot'){S.skyAz=mod(h.az-(p.x-h.x)*.5,360);segSet('skyView','x');}
@@ -792,7 +861,7 @@ const Q=[
 function applyPreset(it){
   setPlay(false);const s=it.s;
   Object.assign(S,S0,{tab:S.tab});
-  if(s.d)S.d=dIdx(s.d);if(s.t!==undefined)S.t=s.t;['lat','tilt','sky','exp','code','ref','path','chart','cmp','skyAz','pm','en','enAlt','view','ghost'].forEach(k=>{if(s[k]!==undefined)S[k]=s[k];});
+  if(s.d)S.d=dIdx(s.d);if(s.t!==undefined)S.t=s.t;['lat','tilt','sky','exp','code','ref','path','chart','cmp','skyAz','pm','en','enAlt','view','ghost','ev','sun'].forEach(k=>{if(s[k]!==undefined)S[k]=s[k];});
   if(s.ev==='top')S.view='top';if(s.ev==='side')S.view='follow';
   syncUI();setTab(s.tab||'q');setView(S.view);
   $('story').hidden=false;$('storyT').textContent=it.n+'（'+it.pg+'）';$('storyP').textContent=it.tx;$('storyBack').hidden=!s.tab;

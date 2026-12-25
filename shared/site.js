@@ -9,9 +9,7 @@
       label: '波動',
       pages: [
         ['wavetype', '橫波與縱波', '國二'],
-        ['wave', '水波側視', '國二'],
-        ['ripple', '漣漪', '國二'],
-        ['wave3d', '3D 水波剖面', '國二'],
+        ['wave', '水波', '國二'],
         ['wavetank', '水波槽實驗', '高一'],
         ['sound', '聲音', '國二'],
         ['doppler', '都卜勒效應', '延伸'],
@@ -27,6 +25,8 @@
   header>p.sitefold.open{display:block}
 }
 header .foldbtn{display:none}
+header .eyebrow b{color:var(--ink)}
+@media (max-width:600px){header .eyebrow{white-space:nowrap;overflow-x:auto;scrollbar-width:none;max-width:calc(100vw - 32px)}}
 @media (max-width:600px){header>p.sitefold:not(.open){display:none}header{gap:4px}}
 @media (max-width:600px){header .foldbtn{display:inline-flex;align-items:center;min-height:32px;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--muted);font-size:.85rem;cursor:pointer;margin-top:2px}}
 .grpnav{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:8px 10px}
@@ -72,7 +72,10 @@ header .foldbtn{display:none}
   .fsbox{position:relative}
   .fsbtn{position:absolute;top:6px;right:6px;z-index:6;width:34px;height:34px;padding:0;border-radius:9px;
     border:1.5px solid var(--line);background:var(--panel);color:var(--ink);font-size:16px;line-height:1;cursor:pointer;opacity:.85}
-  .rotbtn{position:absolute;top:6px;right:46px;z-index:6;height:34px;padding:0 10px;border-radius:9px;display:inline-flex;align-items:center;gap:4px;
+  /* 四季、宇宙全螢幕：下面那排拉桿避開左下的抽屜鈕和右下的浮動鈕 */
+  .stage3:fullscreen .ov.bot,:fullscreen .stage3 .ov.bot{padding:8px 128px 54px 12px}
+  .btn.rotbtn.in{position:static!important;box-shadow:none}
+.rotbtn{position:absolute;top:6px;right:46px;z-index:6;height:34px;padding:0 10px;border-radius:9px;display:inline-flex;align-items:center;gap:4px;
     border:1.5px solid var(--line);background:var(--panel);color:var(--ink);font-size:13px;font-weight:600;line-height:1;cursor:pointer;opacity:.85;white-space:nowrap}
   .rotbtn span{font-size:12px}
   .rotbtn:hover,.rotbtn:focus-visible{opacity:1;border-color:var(--accent)}
@@ -179,6 +182,21 @@ header .foldbtn{display:none}
     requestAnimationFrame(() => { const c = el.querySelector('a.u[aria-current]'); if (c) { const u = el.querySelector('.units'); u.scrollLeft = c.offsetLeft - u.offsetLeft - 12; } });
   }
 
+  /* 頁首小字：首頁 › 年級 主題：同主題的其他頁（資料來自 shared/map.js，只有這一份） */
+  function crumbs() {
+    const eb = document.querySelector('header .eyebrow'); if (!eb || embedded || !me) return;
+    const id = location.pathname.split('/').filter(Boolean).slice(0, location.pathname.endsWith('/') ? undefined : -1).pop();
+    const go = () => {
+      const M = window.SITEMAP; if (!M || !M.PAGES[id]) return;
+      let tp = null; M.TOPICS.forEach(g => g[2].forEach(u => { if (u[1].includes(id)) tp = [g, u]; })); if (!tp) return;
+      const gr = M.GRADES.filter(g => g[2].some(u => u[1].includes(id))).map(g => g[0]).join('、'), bar = document.querySelector('.grpnav,.optnav');
+      const nm = p => M.PAGES[p][1].split('：')[0];
+      eb.innerHTML = `<a href="../">自然科模擬動畫</a> · ${gr} ${tp[1][0]}` + (bar || tp[1][1].length < 2 ? '' : '：' + tp[1][1].map(p => p === id ? `<b>${nm(p)}</b>` : `<a href="../${p}/">${nm(p)}</a>`).join(' · '));
+    };
+    if (window.SITEMAP) return go();
+    const sc = document.createElement('script'); sc.src = new URL('map.js', me.src).href; sc.onload = go; document.head.appendChild(sc);
+  }
+
   // 觸控模式：單指拖曳畫面 ←→ 單指捲動頁面（雙指縮放整頁兩種模式都可以）
   function touchMode() {
     if (embedded || !navigator.maxTouchPoints) return;
@@ -253,7 +271,7 @@ header .foldbtn{display:none}
     if (!cv || cv._rot) return; cv._rot = true;
     const put = () => {
       const box = cv.closest('.cbox') || cv.parentElement; if (!box) return;
-      if (box.querySelector(':scope > .rotbtn')) return;
+      if (box.querySelector(':scope > .rotbtn, :scope > .ov.top .rotbtn')) return;
       box.classList.add('fsbox');
       const b = document.createElement('button'); b.type = 'button'; b.className = 'rotbtn';
       b.addEventListener('click', e => {
@@ -261,7 +279,9 @@ header .foldbtn{display:none}
         try { localStorage.setItem('sci-rot', window.__rotLock ? 'h' : 'free'); } catch (e2) {}
         rotSync(); dispatchEvent(new CustomEvent('rotlock'));
       });
-      box.appendChild(b); rotSync();
+      const slot = box.querySelector(':scope > .ov.top');     // 四季、宇宙：畫面上緣本來就有一排按鈕，放進那一排，不要疊在上面
+      if (slot) { b.className = 'btn rotbtn in'; slot.insertBefore(b, slot.querySelector('#fs') || null); } else box.appendChild(b);
+      rotSync();
     };
     put();
   };
@@ -379,7 +399,7 @@ header .foldbtn{display:none}
       // 較早做的五個頁面（透鏡、針孔、橫波…）畫布不在面板裡，控制項散在頁面各處，
       // 所以改成整頁進全螢幕（標題與說明收起來），不然全螢幕裡沒有東西可以調
       const pg = location.pathname.replace(/index\.html$/, '').split('/').filter(Boolean).pop();
-      if (['lens', 'pinhole', 'wave', 'wavetype', 'ripple'].includes(pg) && !best.closest('.panel')) return document.querySelector('.wrap');
+      if (['lens', 'pinhole', 'wavetype'].includes(pg) && !best.closest('.panel')) return document.querySelector('.wrap');
       return fsTarget(best) || best.closest('.cbox') || best; };
     fx.addEventListener('click', () => {
       if (document.fullscreenElement) { document.exitFullscreen(); return; }
@@ -822,7 +842,7 @@ header .foldbtn{display:none}
     });
     if (n) [0, 120].forEach(t => setTimeout(() => dispatchEvent(new Event('resize')), t));
   }
-  function init() { sideStack(); fold(); nav(); touchMode(); zoomRedraw(); fsBtns(); frameStep(); inkLayer(); fab(); benchScroll(); }
+  function init() { sideStack(); fold(); nav(); crumbs(); touchMode(); zoomRedraw(); fsBtns(); frameStep(); inkLayer(); fab(); benchScroll(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
 

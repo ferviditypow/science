@@ -10,7 +10,7 @@ import hashlib, json, os, re, subprocess, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SKIP_DIR = ('_src/', 'tools/', '.github/', 'note/', 'music/')      # note/ 是老師自己的筆記程式，自成一套（見 tools/note.py）；music/ 是音樂教學頁，不列在首頁、不放進離線清單
 SKIP_FILE = {'sw.js', 'shared/sw.template.js'}
-REDIRECT = {'lens3d', 'mirror'}          # 只是轉址的舊網址，不加安裝標籤
+REDIRECT = {'lens3d', 'mirror', 'wave3d', 'ripple', 'moon3d', 'universe', 'seasons'}          # 只是轉址的舊網址，不加安裝標籤
 MARK0, MARK1 = '<!-- pwa -->', '<!-- /pwa -->'
 
 
