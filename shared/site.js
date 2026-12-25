@@ -72,6 +72,11 @@ header .foldbtn{display:none}
   .fsbox{position:relative}
   .fsbtn{position:absolute;top:6px;right:6px;z-index:6;width:34px;height:34px;padding:0;border-radius:9px;
     border:1.5px solid var(--line);background:var(--panel);color:var(--ink);font-size:16px;line-height:1;cursor:pointer;opacity:.85}
+  .rotbtn{position:absolute;top:6px;right:46px;z-index:6;height:34px;padding:0 10px;border-radius:9px;display:inline-flex;align-items:center;gap:4px;
+    border:1.5px solid var(--line);background:var(--panel);color:var(--ink);font-size:13px;font-weight:600;line-height:1;cursor:pointer;opacity:.85;white-space:nowrap}
+  .rotbtn span{font-size:12px}
+  .rotbtn:hover,.rotbtn:focus-visible{opacity:1;border-color:var(--accent)}
+  @media (max-width:700px){.rotbtn{padding:0 8px;font-size:12px}}
   .fsbtn:hover,.fsbtn:focus-visible{opacity:1;border-color:var(--accent);color:var(--ink)}
   :fullscreen{overflow:auto;scrollbar-gutter:stable}   /* 捲軸固定留位置：不然捲軸一出現就改變寬度→畫布高度→捲軸又消失，畫面會一直晃 */
   .wrap:fullscreen{max-width:none;width:100vw;height:100vh;margin:0;padding:10px 18px 18px;background:var(--bg)}
@@ -128,7 +133,7 @@ header .foldbtn{display:none}
     border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--ink);
     font:500 .84rem/1 var(--f-body);box-shadow:0 2px 10px rgba(0,0,0,.14);cursor:pointer;opacity:.78}
   .fsfix:hover{opacity:1}
-  @media print{.stepbar,.fsbtn,.fsfix,.fabtog{display:none}}
+  @media print{.stepbar,.rotbtn,.fsbtn,.fsfix,.fabtog{display:none}}
   .fabtog{display:none}
   @media (max-width:700px){
     .fabtog{display:block;position:fixed;right:8px;bottom:10px;z-index:61;width:42px;height:42px;padding:0;border-radius:50%;
@@ -209,8 +214,57 @@ header .foldbtn{display:none}
      全螢幕時回傳 h×倍率，倍率由 fsSolve() 量出來：內容比螢幕矮就放大、比螢幕高就縮小，
      讓「工具列＋畫布＋說明」剛好填滿一個螢幕，不留白也不用捲。 */
   const FS = { k: 1, t: 0 };
-  window.__glCap = 6e6;                                    // 3D 畫布最多算這麼多像素，見 vendor/three
-  try { const c = +sessionStorage.getItem('sci-glcap3'); if (c) window.__glCap = c; } catch (e) {}
+  /* ---- 3D 清晰度（全站共用；vendor/three 每次畫之前會呼叫 __glPace）----
+     原則：停著的畫面一定用最清楚的解析度。一直在動、電腦又真的跟不上時才降一級，夠快會自己調回來，
+     而且有下限（不會低於螢幕的約 0.8 倍）。shared/anatomy.js 的 Stage 有自己的一套（cv._aq），規則相同。 */
+  window.__glCap = 9e6;
+  const GLV = [1, .88, .76, .66];
+  window.__glMin = d => d <= 1 ? .9 * d : Math.max(1, d * .72);
+  window.__glPace = function (ren, cv) {
+    if (cv._aq || !cv.isConnected || ren.getRenderTarget()) return;
+    const t = performance.now(), p = ren._pc || (ren._pc = { l: 0, L: [], w: 0, h: 0, t: 0, u: -1e9 }), d = t - p.t;
+    if (d < 3) return;
+    p.t = t;
+    if (d > 250) { p.L = []; p.w = t + 1200; }
+    else if (t > p.w) {
+      p.L.push(d);
+      if (p.L.length >= 24) {
+        const m = p.L.sort((a, b) => a - b)[12]; p.L = [];
+        if (m > 40 && p.l < GLV.length - 1) { if (t - p.u < 9000) p.h = t + 90000; p.l++; p.w = t + 500; }
+        else if (m < 20 && p.l > 0 && t > p.h) { p.l--; p.u = t; p.h = t + 7000; p.w = t + 500; }
+      }
+    }
+    const d0 = ren.__d0 || 1, q = d > 250 ? 1 : Math.max(GLV[p.l], Math.min(1, window.__glMin(Math.min(2, devicePixelRatio || 1)) / d0));
+    if (Math.abs(q - (ren.__q || 1)) > .01) { ren.__q = q; ren.setPixelRatio(d0); }
+    clearTimeout(p.r);
+    if (q < .99) p.r = setTimeout(() => dispatchEvent(new Event('resize')), 280);     // 停下來了，用最清楚的再畫一次
+  };
+
+  /* ---- 3D 旋轉：預設只能水平轉（繞直立軸），按右上角的按鈕改成自由轉。全站共用，會記住 ----
+     各種轉法都看 window.__rotLock：em3d.js 的 freeCtl、OrbitControls、structure／orbital／hybrid 自己的。
+     新的 3D 畫布呼叫 __rotReg(canvas)，右上角就會有切換鈕。 */
+  window.__rotLock = true;
+  try { window.__rotLock = localStorage.getItem('sci-rot') !== 'free'; } catch (e) {}
+  const rotSync = () => document.querySelectorAll('.rotbtn').forEach(b => {
+    const k = window.__rotLock; b.innerHTML = k ? '<span>🔒</span>水平轉' : '<span>🔓</span>自由轉';
+    b.setAttribute('aria-pressed', String(k)); b.title = k ? '現在只會水平轉。按一下改成可以往任何方向轉' : '現在可以往任何方向轉。按一下固定成水平轉';
+  });
+  window.__rotReg = function (cv) {
+    if (!cv || cv._rot) return; cv._rot = true;
+    const put = () => {
+      const box = cv.closest('.cbox') || cv.parentElement; if (!box) return;
+      if (box.querySelector(':scope > .rotbtn')) return;
+      box.classList.add('fsbox');
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'rotbtn';
+      b.addEventListener('click', e => {
+        e.preventDefault(); e.stopPropagation(); window.__rotLock = !window.__rotLock;
+        try { localStorage.setItem('sci-rot', window.__rotLock ? 'h' : 'free'); } catch (e2) {}
+        rotSync(); dispatchEvent(new CustomEvent('rotlock'));
+      });
+      box.appendChild(b); rotSync();
+    };
+    put();
+  };
   window.FSK = function (cv, h) {
     cv._usesFit = true; cv._fsk = true;
     const fe = document.fullscreenElement;
@@ -239,7 +293,9 @@ header .foldbtn{display:none}
     if (last && last.id === FS.id && last.set === set && R < last.R - 4 && last.wh - wh < (last.R - R) * .15) fe._fsSide = set;
     fe._fsLast = { id: FS.id, set, R, wh };
     const spare = fe._fsSide === set ? fe.getBoundingClientRect().top + fe.clientHeight - parseFloat(cs.paddingBottom) - 22 - bot : avail - wh;
-    const k = Math.min(3.2, Math.max(.42, FS.k * (R + spare) / R));
+    /* 手機直拿：控制列本來就比較高，硬要塞進一頁會把圖縮到看不見。圖至少留半個螢幕高，放不下的往下捲 */
+    const lo = innerWidth < 700 && innerHeight > innerWidth ? Math.min(1, Math.max(.42, FS.k * innerHeight * .5 / R)) : .42;
+    const k = Math.min(3.2, Math.max(lo, FS.k * (R + spare) / R));
     /* 只有差得夠多才調整；而且如果這次要調回上上次的值（來回擺盪），就停在比較小的那個 */
     if (Math.abs(k - FS.k) > .02) {
       if (FS.prev && Math.abs(k - FS.prev) < .02) { FS.k = Math.min(k, FS.k); FS.prev = 0; fe._fsk0 = [key, FS.k]; dispatchEvent(new Event('resize')); return; }
@@ -258,18 +314,6 @@ header .foldbtn{display:none}
     FS.t2 = setTimeout(() => { if (fsSolve()) raw(() => fsSolve()); }, 620);
   }
   window.__fsSolve = fsSettle;
-  /* 3D 畫面在這台機器上真的太慢（低於約 22 格／秒）時，一級一級降低 3D 的解析度，之後也記住。
-     anatomy.js 的 Stage 自己會調（還會調回來），這裡不管它（_aq） */
-  function glWatch(fe) {
-    if (window.__glCap < 1.5e6) return;
-    if (![...fe.querySelectorAll('canvas')].some(c => c.dataset.engine && !c._aq && c.clientHeight > 0)) return;
-    const raw = window.__rafRaw || requestAnimationFrame, t = [];
-    const f = now => { if (document.fullscreenElement !== fe || document.hidden) return; t.push(now);
-      if (t.length < 31) { raw(f); return; }
-      const d = t.slice(1).map((x, i) => x - t[i]).sort((a, b) => a - b)[15];
-      if (d > 45) { window.__glCap = window.__glCap > 3.8e6 ? 3.7e6 : window.__glCap > 2.5e6 ? 2.4e6 : 1.4e6; try { sessionStorage.setItem('sci-glcap3', window.__glCap); } catch (e) {} dispatchEvent(new Event('resize')); t.length = 0; if (window.__glCap > 1.5e6) setTimeout(() => raw(f), 900); } };
-    setTimeout(() => raw(f), 2200);
-  }
   // 全螢幕裡切換實驗台、勾選項目都可能改變內容高度，重新算一次
   ['click', 'change'].forEach(t => addEventListener(t, () => { if (document.fullscreenElement) window.__fsSolve(); }, true));
   window.FSH = function (cv, maxH) {       // 舊介面，保留給還沒改的頁面
@@ -512,7 +556,7 @@ header .foldbtn{display:none}
       // 同一塊之前開過就直接用上次的倍率，第一格就是對的大小
       const m = fe && fe._fsk0; FS.k = m && m[0] === innerWidth + 'x' + innerHeight ? m[1] : 1; FS.prev = 0;
       dispatchEvent(new Event('resize'));
-      if (fe) { fsSettle(); glWatch(fe); } else { clearTimeout(FS.t); clearTimeout(FS.t2); FS.id = (FS.id || 0) + 1; setTimeout(() => dispatchEvent(new Event('resize')), 60); }
+      if (fe) fsSettle(); else { clearTimeout(FS.t); clearTimeout(FS.t2); FS.id = (FS.id || 0) + 1; setTimeout(() => dispatchEvent(new Event('resize')), 60); }
     });
   }
 

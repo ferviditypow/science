@@ -893,7 +893,7 @@ async function initGW(){if(GW.ren||GW.loading||GW.fail)return;GW.loading=true;
   catch(e){console.warn('3D 無法啟動',e);GW.fail=true;['refr','refl','two'].forEach(b=>{V3[b]='2d';});UI[bench]&&UI[bench]();kick();}
   GW.loading=false;}
 function hostGW(){if(!GW.ren)return;const st=$('st3'+{refr:'r',refl:'m',two:'t'}[bench]);if(!st)return;
-  if(GW.cv.parentNode!==st)st.insertBefore(GW.cv,st.firstChild);GW.host=st;$('load3'+{refr:'r',refl:'m',two:'t'}[bench]).hidden=true;sizeGW();camGW();}
+  if(GW.cv.parentNode!==st)st.insertBefore(GW.cv,st.firstChild);GW.host=st;GW.cv._rot=false;window.__rotReg&&__rotReg(GW.cv);$('load3'+{refr:'r',refl:'m',two:'t'}[bench]).hidden=true;sizeGW();camGW();}
 function sizeGW(){if(!GW.ren||!GW.host)return;const fs=document.fullscreenElement===GW.host,w=Math.max(200,GW.host.clientWidth);
   let h=fs?Math.min(innerHeight,Math.round(w*.6)):w<600?clamp(Math.round(w*.95),300,520):clamp(Math.round(w*.56),320,620);if(!fs&&window.FSK)h=FSK(GW.cv,h);
   GW.ren.setSize(w,h,false);GW.cv.style.height=h+'px';GW.cam.aspect=w/h;GW.cam.updateProjectionMatrix();GW.w=w;GW.h=h;}

@@ -33,6 +33,7 @@ class OrbitControls extends EventDispatcher {
 
 		this.object = object;
 		this.domElement = domElement;
+		if ( globalThis.__rotReg ) globalThis.__rotReg( domElement );
 		this.domElement.style.touchAction = 'none'; // disable touch scroll
 
 		// Set to false to disable this control
@@ -506,6 +507,8 @@ class OrbitControls extends EventDispatcher {
 		}
 
 		function rotateUp( angle ) {
+
+			if ( globalThis.__rotLock !== false ) return;   // 站上的「水平轉」鎖定（shared/site.js）
 
 			sphericalDelta.phi -= angle;
 

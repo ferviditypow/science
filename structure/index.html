@@ -312,16 +312,16 @@ function makeView(cv){const ren=new THREE.WebGLRenderer({canvas:cv,antialias:tru
   const root=new THREE.Group();scene.add(root);const V_={ren,scene,cam,root,cv,w:0,h:0};V_.ctl=objCtl(V_);return V_;}
 /* 旋轉：拖到哪、分子就往哪轉（轉分子本身，不是繞著固定軸轉相機）；兩指：縮放＋扭轉＋平移；滾輪縮放；右鍵或 Ctrl 拖曳平移 */
 const AX=[new THREE.Vector3(1,0,0),new THREE.Vector3(0,1,0),new THREE.Vector3(0,0,1)];
-function objCtl(v){const cam=v.cam,cv=v.cv,P=new Map();let G=null;const st={update(){},target:new THREE.Vector3()};
+function objCtl(v){const cam=v.cam,cv=v.cv,P=new Map();let G=null;const st={update(){},target:new THREE.Vector3()};window.__rotReg&&__rotReg(cv);const lk=()=>window.__rotLock!==false;
   const rot=(i,a)=>{if(a)v.root.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(AX[i],a));};
   const upp=()=>2*cam.position.z*Math.tan(cam.fov*Math.PI/360)/Math.max(1,cv.clientHeight);
   const anchor=()=>{G=[...P.values()].map(p=>p.slice());};
   cv.addEventListener('pointerdown',e=>{try{cv.setPointerCapture(e.pointerId);}catch(_){}P.set(e.pointerId,[e.clientX,e.clientY,e.button===2||e.ctrlKey||e.shiftKey]);anchor();e.preventDefault();});
   cv.addEventListener('pointermove',e=>{const p0=P.get(e.pointerId);if(!p0||!G)return;P.set(e.pointerId,[e.clientX,e.clientY,p0[2]]);const a=[...P.values()];
     const k=Math.PI*1.1/Math.max(160,Math.min(cv.clientWidth,cv.clientHeight));
-    if(a.length===1&&G.length===1){const dx=a[0][0]-G[0][0],dy=a[0][1]-G[0][1];if(a[0][2]){const u=upp();cam.position.x-=dx*u;cam.position.y+=dy*u;}else{rot(1,dx*k);rot(0,dy*k);}}
+    if(a.length===1&&G.length===1){const dx=a[0][0]-G[0][0],dy=a[0][1]-G[0][1];if(a[0][2]){const u=upp();cam.position.x-=dx*u;cam.position.y+=dy*u;}else{rot(1,dx*k);if(!lk())rot(0,dy*k);}}
     else if(a.length>=2&&G.length>=2){const[g0,g1]=G,[a0,a1]=a;const d0=Math.hypot(g1[0]-g0[0],g1[1]-g0[1])||1,d1=Math.hypot(a1[0]-a0[0],a1[1]-a0[1])||1;
-      const ph=Math.atan2(a1[1]-a0[1],a1[0]-a0[0])-Math.atan2(g1[1]-g0[1],g1[0]-g0[0]);rot(2,-ph);
+      const ph=Math.atan2(a1[1]-a0[1],a1[0]-a0[0])-Math.atan2(g1[1]-g0[1],g1[0]-g0[0]);if(!lk())rot(2,-ph);
       cam.position.z=Math.max(1.5,Math.min(200,cam.position.z*d0/d1));const u=upp();cam.position.x-=((a0[0]+a1[0])-(g0[0]+g1[0]))/2*u;cam.position.y+=((a0[1]+a1[1])-(g0[1]+g1[1]))/2*u;}
     anchor();kick();e.preventDefault();});
   const up=e=>{if(P.delete(e.pointerId))anchor();};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);

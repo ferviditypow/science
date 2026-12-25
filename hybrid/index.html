@@ -136,14 +136,14 @@ const G3={begin(){used={};for(const k in pool)pool[k].forEach(m=>m.visible=false
   arrow(a,b,r,c){const d=b.clone().sub(a),L=d.length();if(L<.05)return;d.normalize();const h=Math.min(L*.5,r*5);this.stick(a,b.clone().addScaledVector(d,-h),r,c,1);const m=M('cone',c,1);m.position.copy(b).addScaledVector(d,-h/2);m.quaternion.setFromUnitVectors(Y,d);m.scale.set(r*2.6,h,r*2.6);},
   ring(p,n,R,c,op){const m=M('tor',c,op);m.position.copy(p);m.quaternion.setFromUnitVectors(V(0,0,1),n);m.scale.set(R,R,R*1.5);}};
 /* 視角：每個實驗台一個 */
-function view(id,rx,ry,R){const cv=$(id),o={cv,q:new THREE.Quaternion().setFromEuler(new THREE.Euler(rx,ry,0,'XYZ')),zoom:1,R,box:null};o.q0=o.q.clone();const P=new Map();let pd=0;
+function view(id,rx,ry,R){const cv=$(id),o={cv,q:new THREE.Quaternion().setFromEuler(new THREE.Euler(rx,ry,0,'XYZ')),zoom:1,R,box:null};o.q0=o.q.clone();window.__rotReg&&__rotReg(cv);const P=new Map();let pd=0;
   cv.addEventListener('pointerdown',e=>{P.set(e.pointerId,[e.clientX,e.clientY]);try{cv.setPointerCapture(e.pointerId);}catch(_){}pd=0;});
   cv.addEventListener('pointermove',e=>{const l=P.get(e.pointerId);if(!l)return;const dx=e.clientX-l[0],dy=e.clientY-l[1];P.set(e.pointerId,[e.clientX,e.clientY]);
-    if(P.size===1){const k=.009;o.q.premultiply(new THREE.Quaternion().setFromAxisAngle(V(0,1,0),dx*k)).premultiply(new THREE.Quaternion().setFromAxisAngle(V(1,0,0),dy*k)).normalize();}
+    if(P.size===1){const k=.009;o.q.premultiply(new THREE.Quaternion().setFromAxisAngle(V(0,1,0),dx*k));if(window.__rotLock===false)o.q.premultiply(new THREE.Quaternion().setFromAxisAngle(V(1,0,0),dy*k));o.q.normalize();}
     else{const a=[...P.values()],d=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]);if(pd)o.zoom=clamp(o.zoom*d/pd,.5,3);pd=d;}kick();});
   const up=e=>{P.delete(e.pointerId);pd=0;};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
   cv.addEventListener('wheel',e=>{e.preventDefault();o.zoom=clamp(o.zoom*Math.exp(-e.deltaY*.0012),.5,3);kick();},{passive:false});cv.addEventListener('dblclick',()=>{o.q.copy(o.q0);o.zoom=1;kick();});return o;}
-function render(o,g,x,y,w,h){const d=DPR(),cap=Math.min(1,Math.sqrt((window.__glCap||3.7e6)/(w*h*d*d))),pw=Math.round(w*d*cap),ph=Math.round(h*d*cap);if(GL.domElement.width!==pw||GL.domElement.height!==ph)GL.setSize(pw,ph,false);
+function render(o,g,x,y,w,h){const d=DPR(),cap=Math.min(1,Math.sqrt((window.__glCap||9e6)/(w*h*d*d))),pw=Math.round(w*d*cap),ph=Math.round(h*d*cap);if(GL.domElement.width!==pw||GL.domElement.height!==ph)GL.setSize(pw,ph,false);
   const asp=w/h;cam.aspect=asp;const f=Math.tan(14*D2R);cam.position.set(0,0,o.R/(f*Math.min(1,asp/(o.wide||1)))/o.zoom+0);cam.updateProjectionMatrix();cam.lookAt(0,0,0);cam.updateMatrixWorld();root.quaternion.copy(o.q);root.updateMatrixWorld(true);GL.render(scene,cam);g.drawImage(GL.domElement,x,y,w,h);o.box=[x,y,w,h];
   o.pj=p=>{const v=p.clone().applyQuaternion(o.q).project(cam);return[x+(v.x+1)/2*w,y+(1-v.y)/2*h];};}
 let FS=16;const tx=(g,s,x,y,o={})=>{const z=Math.max(10.5,(o.size||1)*FS);g.font=(o.bold===false?500:700)+' '+z+'px '+KIT.FONT;g.textAlign=o.align||'left';g.textBaseline='middle';if(o.bg){const w=g.measureText(s).width,px=g.textAlign==='center'?x-w/2:g.textAlign==='right'?x-w:x;g.globalAlpha=o.bga||.82;g.fillStyle=o.bg;g.beginPath();g.roundRect(px-z*.35,y-z*.72,w+z*.7,z*1.44,z*.35);g.fill();g.globalAlpha=1;}g.fillStyle=o.col||C.ink;g.fillText(s,x,y);};

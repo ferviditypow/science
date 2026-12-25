@@ -60,7 +60,6 @@
         <span class="seg" id="moSeg"><button data-v="guide" aria-pressed="true">一步一步看</button><button data-v="free" aria-pressed="false">自由操作</button></span>
         <span id="gBar" style="display:contents"><button class="btn" id="gPrev">◀ 上一步</button><button class="btn primary" id="gNext">下一步 ▶</button><span class="gN" id="gN"></span><button class="btn" id="gAgain">↻ 再看一次</button><span class="gT" id="gT"></span></span>
         <span id="fBar" style="display:contents" hidden>
-          <label class="tog" id="cSw"><input type="checkbox" id="swc" checked> 開關合上</label>
           <span class="slider" id="cI" style="min-width:170px"><span class="tlabel">電流</span><input type="range" id="iR" min="0.5" max="1.5" step="0.1" value="1"><output id="iRo"></output></span>
           <span class="slider" id="cW" style="min-width:190px"><span class="tlabel" id="wL">每秒轉</span><input type="range" id="wR" min="0.1" max="0.8" step="0.05" value="0.3"><output id="wRo"></output></span>
           <span class="seg" id="cDir"><span id="dirS" style="display:contents"><button data-v="1" aria-pressed="true">逆時針</button><button data-v="-1">順時針</button></span></span>
@@ -77,7 +76,9 @@
         <span class="seg" id="cams"><button data-c="main">全部</button><button data-c="front">正前方</button><button data-c="coil">線圈</button><button data-c="comm">銅環</button><button data-c="back">後面</button></span>
       </div>
       <div class="toolbar">
-        <label class="tog"><input type="checkbox" id="vB"> 磁力線</label><label class="tog"><input type="checkbox" id="vBB"> 磁鐵＋線圈的磁力線</label><label class="tog"><input type="checkbox" id="vI"> 電流</label><label class="tog"><input type="checkbox" id="vF"> 受力</label><label class="tog"><input type="checkbox" id="vH"> 右手開掌</label><label class="tog"><input type="checkbox" id="vL"> 零件名稱</label><label class="tog"><input type="checkbox" id="vS"> 正面圖</label><label class="tog"><input type="checkbox" id="vG"> 曲線圖</label>
+        <span class="tlabel">電路</span><span class="seg" id="swSeg"><button data-v="1" aria-pressed="true">接通</button><button data-v="0" aria-pressed="false">斷開</button></span>
+        <span class="tlabel">電流流向</span><span class="seg" id="ciSeg"><button data-v="1" aria-pressed="false">顯示</button><button data-v="0" aria-pressed="true">不顯示</button></span>
+        <label class="tog"><input type="checkbox" id="vB"> 磁力線</label><label class="tog"><input type="checkbox" id="vBB"> 磁鐵＋線圈的磁力線</label><label class="tog"><input type="checkbox" id="vF"> 受力</label><label class="tog"><input type="checkbox" id="vH"> 右手開掌</label><label class="tog"><input type="checkbox" id="vL"> 零件名稱</label><label class="tog"><input type="checkbox" id="vS"> 正面圖</label><label class="tog"><input type="checkbox" id="vG"> 曲線圖</label>
       </div>
     </section>
     <section class="panel pic"><div class="cbox three3d stage3"><canvas id="cv3" aria-label="電動機與發電機立體模型"></canvas><canvas id="hud" aria-hidden="true"></canvas></div></section>
@@ -115,7 +116,7 @@ const S={m:'dcm',mode:'guide',step:0,phi:0,om:0,omv:0,run:false,sw:true,I:1,pol:
 const isM=()=>S.m[2]==='m',isDC=()=>S.m[0]==='d',split=()=>isDC()&&!S.noc;
 const bOn=p=>{const c=Math.cos(p);return Math.abs(c)<Math.sin(GAP)?0:c>0?1:-1;};
 const omNow=()=>S.grab||!S.freeze&&!S.run?S.omv:S.dir*S.w*TAU;
-function Ia(p=S.phi,om){if(isM()){if(!S.sw)return 0;if(isDC())return S.noc?S.pol*S.I:S.pol*S.I*bOn(p);return S.pol*S.I*Math.cos(p);}
+function Ia(p=S.phi,om){if(!S.sw)return 0;if(isM()){if(isDC())return S.noc?S.pol*S.I:S.pol*S.I*bOn(p);return S.pol*S.I*Math.cos(p);}
   return clamp(-S.mp*(om??omNow())/(TAU*.5)*Math.cos(p),-1.6,1.6);}
 const Iext=(p=S.phi,om)=>{const i=Ia(p,om);return split()?i*bOn(p):i;};
 const tau=(p=S.phi)=>S.mp*Ia(p)*Math.cos(p);
@@ -207,8 +208,8 @@ const BZ=()=>split()?[4.75,4.75]:[4.25,5.3];
   const hb=mesh(cylZ(.46,.8),MT.plast(0x343a40),0,0,-6.35);g.add(hb);const nose=mesh(new THREE.SphereGeometry(.46,28,18),MT.plast(0x343a40),0,0,-6.75);nose.scale.z=.6;g.add(nose);}
 { const g=grp('crank',rot);g.add(mesh(rbox(.62,3.5,.3,.1),MT.steel(),0,1.35,-6.35),mesh(cylZ(.42,.55),MT.steel(),0,0,-6.35));const h=new THREE.LatheGeometry([[0,0],[.2,0],[.3,.12],[.27,.5],[.36,1.1],[.38,1.5],[.3,1.86],[.12,2],[0,2]].map(p=>new THREE.Vector2(...p)),36);h.rotateX(-Math.PI/2);g.add(mesh(h,MT.wood(WH),0,2.75,-6.6));g.add(mesh(cylZ(.13,.5),MT.brass(),0,2.75,-6.45));}
 /* 電源：乾電池＋閘刀開關、交流電源供應器 */
-const batTex=cvTex(1024,1652,(g,w,h)=>{const q=g.createLinearGradient(0,0,w,0);q.addColorStop(0,'#1b1f24');q.addColorStop(.74,'#1b1f24');q.addColorStop(.741,'#b8691a');q.addColorStop(1,'#e2a03a');g.fillStyle=q;g.fillRect(0,0,w,h);g.fillStyle='rgba(255,255,255,.85)';g.fillRect(.735*w,0,9,h);g.textBaseline='middle';g.textAlign='center';for(let i=0;i<4;i++){const y=h/8+i*h/4;g.fillStyle='#fff';g.font='700 128px '+FONT;g.fillText('乾電池',400,y-62);g.font='700 112px Arial';g.fillText('1.5 V',400,y+82);g.font='900 230px Arial';g.fillText('＋',882,y+6);g.fillText('－',92,y+6);}});
-{ const g=grp('bat');const y=YB+1.28;const b=new THREE.Group();G.batSpin=b;b.position.set(0,y,10.6);const lm=mt({map:batTex,metalness:.35,roughness:.32,clearcoat:.8});const cg=cyl(.95,3.7,56);cg.rotateZ(-Math.PI/2);const body=mesh(new THREE.CylinderGeometry(.95,.95,3.7,56,1,true),lm);
+const batTexs=[0,1].map(L=>cvTex(1024,1652,(g,w,h)=>{const X=x=>L?w-x:x;const q=g.createLinearGradient(X(0),0,X(w),0);q.addColorStop(0,'#1b1f24');q.addColorStop(.74,'#1b1f24');q.addColorStop(.741,'#b8691a');q.addColorStop(1,'#e2a03a');g.fillStyle=q;g.fillRect(0,0,w,h);g.fillStyle='rgba(255,255,255,.85)';g.fillRect(X(.735*w)-(L?9:0),0,9,h);g.textBaseline='middle';g.textAlign='center';for(let i=0;i<4;i++){const y=h/8+i*h/4;g.fillStyle='#fff';g.font='700 128px '+FONT;g.fillText('乾電池',X(400),y-62);g.font='700 112px Arial';g.fillText('1.5 V',X(400),y+82);g.font='900 230px Arial';g.fillText('＋',X(882),y+6);g.fillText('－',X(92),y+6);}}));
+{ const g=grp('bat');const y=YB+1.28;const b=new THREE.Group();G.batSpin=b;b.position.set(0,y,10.6);const lm=mt({map:batTexs[1],metalness:.35,roughness:.32,clearcoat:.8});const cg=cyl(.95,3.7,56);cg.rotateZ(-Math.PI/2);const body=G.batBody=mesh(new THREE.CylinderGeometry(.95,.95,3.7,56,1,true),lm);
   body.geometry.rotateY(Math.PI/2);body.geometry.rotateZ(Math.PI/2);/* 貼圖的 u 繞圓周、v 沿長度：改成 u 沿長度 */{const uv=body.geometry.attributes.uv;for(let i=0;i<uv.count;i++){const u=uv.getX(i),v=uv.getY(i);uv.setXY(i,v,1-u);}}
   b.add(body);[-1,1].forEach(s=>b.add(mesh(cylX(.93,.1,48),MT.steel(),s*1.88,0,0)));G.batPos=mesh(cylX(.3,.24),MT.steel(),2.02,0,0);b.add(G.batPos);g.add(b);
   const h=MT.black();g.add(mesh(rbox(5.3,.34,2.2,.1),h,0,YB+.18,10.6));[-1,1].forEach(s=>{g.add(mesh(rbox(.18,1.9,1.5,.06),h,s*2.5,YB+1.1,10.6));g.add(mesh(rbox(.07,1.1,.9,.03),MT.brass(),s*2.24,YB+1.25,10.6));g.add(screw(MT.brass(),s*2.58,YB+1.6,10.6,'x',.14));});}
@@ -261,9 +262,20 @@ function through(){const ax=Math.cos(S.phi),ay=Math.sin(S.phi);return SL.map(p=>
 const AR={fa:arrowObj(0xe03131,.15),fb:arrowObj(0xe03131,.15),va:arrowObj(0x2f9e44,.12),vb:arrowObj(0x2f9e44,.12),ind:arrowObj(0x9c36b5,.17),hb:arrowObj(0x2f7fe0,.12),hi:arrowObj(0xf08c00,.12)};Object.values(AR).forEach(a=>{a.userData.m.toneMapped=false;a.userData.m.emissiveIntensity=.45;root.add(a);});
 const armM=new THREE.Mesh(cylX(.07,1,12),new THREE.MeshBasicMaterial({color:0x7048e8,toneMapped:false,depthTest:false,transparent:true}));armM.renderOrder=20;root.add(armM);
 const rod=mesh(cylZ(.2,5.6,30),new THREE.MeshPhysicalMaterial({color:0xd9752f,metalness:.8,roughness:.25,clearcoat:1}));root.add(rod);
-const dotM=new THREE.MeshStandardMaterial({color:0xf76707,emissive:0xe85d04,emissiveIntensity:.35,roughness:.4}),dotG=new THREE.ConeGeometry(.74,1.05,30),dotG2=new THREE.ConeGeometry(.27,.56,20);
-const CD=[],ED=[];for(let i=0;i<16;i++){const m=new THREE.Mesh(dotG,dotM);rot.add(m);CD.push(m);}for(let i=0;i<34;i++){const m=new THREE.Mesh(dotG2,dotM);root.add(m);ED.push(m);}
+const dotM=new THREE.ShaderMaterial({transparent:true,vertexShader:'varying vec3 n,v;void main(){vec4 q=modelViewMatrix*vec4(position,1.);n=normalMatrix*normal;v=-q.xyz;gl_Position=projectionMatrix*q;}',fragmentShader:`varying vec3 n,v;void main(){vec3 N=normalize(n),E=normalize(v);float d=.5+.5*dot(N,normalize(vec3(-.35,.8,.55))),r=pow(1.-max(dot(N,E),0.),3.);gl_FragColor=vec4(mix(vec3(.62,.05,.0),vec3(1.,.19,.01),d)+pow(max(dot(N,normalize(vec3(-.3,.6,.8))),0.),24.)*.35+r*.06,1.);
+#include <colorspace_fragment>
+}`}),dotG=new THREE.ConeGeometry(.84,1.35,32),dotG2=new THREE.ConeGeometry(.4,.92,24);
+const CD=[],ED=[];for(let i=0;i<16;i++){const m=new THREE.Mesh(dotG,dotM);m.renderOrder=33;rot.add(m);CD.push(m);}for(let i=0;i<34;i++){const m=new THREE.Mesh(dotG2,dotM);m.renderOrder=33;root.add(m);ED.push(m);}
 const cPath=(()=>{const r=.62,p=[V(R,0,L/2-r),V(R,0,-L/2+r),V(R-r*.3,0,-L/2+r*.3),V(R-r,0,-L/2),V(-R+r,0,-L/2),V(-R+r*.3,0,-L/2+r*.3),V(-R,0,-L/2+r),V(-R,0,L/2-r)];const c=new THREE.CurvePath();for(let i=0;i<p.length-1;i++)c.add(new THREE.LineCurve3(p[i],p[i+1]));return c;})();const cLen=cPath.getLength();
+/* 電流流向：線圈和導線外面套一層會流動的「人字紋」。xr＝被零件擋住時也看得到（淡一點） */
+const flU={ph:{value:0}},flowM=(len,off,gap,xr,ext)=>new THREE.ShaderMaterial({transparent:true,depthWrite:false,depthTest:!xr,side:THREE.FrontSide,uniforms:{ph:ext?flE.ph:flU.ph,dir:ext?flE.dir:flC.dir,len:{value:len},off:{value:off},gap:{value:gap},al:{value:xr?.3:1},n:{value:ext?2:4}},vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:`varying vec2 u;uniform float ph,dir,len,off,gap,al,n;void main(){float s=u.x*len+off;float t=fract((s-ph)*dir/gap);float b=smoothstep(0.,.55,t)*(1.-smoothstep(.86,1.,t));gl_FragColor=vec4(mix(vec3(.95,.22,.0),vec3(1.,.52,.04),b),(.42+.5*b)*al);
+#include <colorspace_fragment>
+}`});
+const flC={dir:{value:1}},flE={ph:{value:0},dir:{value:1}};
+const flowTube=(cu,len,off,r,seg,gap,ext,par)=>[true,false].map(xr=>{const m=new THREE.Mesh(new THREE.TubeGeometry(cu,seg,r,20,false),flowM(len,off,gap,xr,ext));m.renderOrder=xr?30:31;par.add(m);return m;});
+const coilCu=new THREE.CatmullRomCurve3([V(.86,.02,3.95),V(1.12,.34,3.7),V(1.5,.3,3.4),V(1.7,.05,3.05),V(R-.45,0,L/2),V(R-.08,0,L/2-.32),V(R,0,L/2-.8),V(R,0,1.2),V(R,0,-1.2),V(R,0,-L/2+.8),V(R-.08,0,-L/2+.32),V(R-.5,0,-L/2),V(.9,0,-L/2),V(-.9,0,-L/2),V(-R+.5,0,-L/2),V(-R+.08,0,-L/2+.32),V(-R,0,-L/2+.8),V(-R,0,-1.2),V(-R,0,1.2),V(-R,0,L/2-.8),V(-R+.08,0,L/2-.32),V(-R+.45,0,L/2),V(-1.7,.05,3.05),V(-1.5,.3,3.4),V(-1.12,.34,3.7),V(-.86,.02,3.95)],false,'centripetal');
+const FLC=flowTube(coilCu,coilCu.getLength(),0,.5,260,3.3,false,rot),FLX={};
+const flowExt=k=>{if(!FLX[k]){let o=0;FLX[k]=[];WP[k].forEach(q=>{const l=q.getLength();FLX[k].push(...flowTube(q,l,o,.18,Math.max(20,Math.round(l*14)),2.3,true,root));o+=l;});}return FLX[k];};
 /* 右手：用距離場把手指、手掌、手腕融合成一整塊，再轉成網格。手指＝+x、掌心＝+y、拇指＝+z（右手） */
 const hand=(()=>{const cap=(a,b,r1,r2)=>{const ab=b.map((v,i)=>v-a[i]),l=ab[0]**2+ab[1]**2+ab[2]**2;return(x,y,z)=>{const t=clamp(((x-a[0])*ab[0]+(y-a[1])*ab[1]+(z-a[2])*ab[2])/l,0,1);return Math.hypot(x-a[0]-ab[0]*t,y-a[1]-ab[1]*t,z-a[2]-ab[2]*t)-lerp(r1,r2,t);};};
   const pr=[],fin=(z0,z1,l,r)=>{pr.push([cap([.62,-.02,z0],[.62+l*.52,.0,lerp(z0,z1,.5)],r*1.06,r)]);pr.push([cap([.62+l*.52,0,lerp(z0,z1,.5)],[.62+l,.07,z1],r,r*.84)]);};fin(.6,.68,1.5,.2);fin(.2,.23,1.72,.205);fin(-.2,-.22,1.6,.2);fin(-.58,-.66,1.25,.175);
@@ -283,15 +295,15 @@ const hand=(()=>{const cap=(a,b,r1,r2)=>{const ab=b.map((v,i)=>v-a[i]),l=ab[0]**
 const grabs=[];{const m=new THREE.MeshBasicMaterial({visible:false});const add=(g,x,y,z)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);rot.add(o);grabs.push(o);return o;};add(new THREE.BoxGeometry(1.5,1.5,L+1),R,0,0);add(new THREE.BoxGeometry(1.5,1.5,L+1),-R,0,0);add(new THREE.BoxGeometry(5.2,1.4,1.2),0,0,-L/2);add(new THREE.BoxGeometry(5.2,1.4,1.2),0,0,L/2);G.gFan=add(cylZ(3.1,.9),0,0,-6.4);G.gCr=add(new THREE.BoxGeometry(1.5,4.2,2.8),0,1.5,-7.2);}
 
 /* ===================== 尺寸、視角 ===================== */
-/* 電腦比較慢時自動降畫質：連續 12 格平均超過 42 毫秒就降一級 */
+/* 電腦比較慢時只降陰影，解析度交給 site.js 的 __glPace（停下來一定是最清楚的） */
 let QL=0,qT=0,qN=0,qS=0;function perf(){const t=performance.now(),d=t-qT;qT=t;if(d>900||d<1){qN=qS=0;return;}qN++;qS+=d;if(qN>=12){const a=qS/qN;qN=qS=0;if(a>42&&QL<3){QL++;const z=QL===1?1024:512;sun.shadow.mapSize.setScalar(z);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null;}if(QL===3)sun.castShadow=false;}}}
-const ctl=freeCtl(cam,cv,()=>kick(),()=>{S.camT=null;});const tgt=V(0,-1,2);let A={w:1,h:1,W:1,H:1};
-const CAMS={main:[[.62,.4,1],[0,-2.0,2.3],39.5],mach:[[.6,.42,1],[0,-.4,1.4],29],front:[[.0,.1,1],[0,-.25,0],23],coil:[[.6,.62,1],[0,-.1,0],22],comm:[[.36,.5,1],[0,.05,4.75],10.5],commF:[[.05,.14,1],[0,0,4.75],10.5],a:[[.5,.62,1],[2.0,.5,.3],16.5],b:[[-.34,.34,1],[-2.0,-.5,.3],16.5],ex:[[.62,.46,1],[0,-1.3,2.8],51],src:[[.45,.6,1],[.4,-2.6,8.6],20],back:[[.95,.4,-.75],[0,-.6,-1.5],29],bulb:[[.35,.45,1],[.4,-2.4,9.2],17]};
+const ctl=freeCtl(cam,cv,()=>kick(),()=>{S.camT=null;});ctl.up=true;const tgt=V(0,-1,2);let A={w:1,h:1,W:1,H:1};
+const CAMS={main:[[.52,.6,1],[0,-1.75,2.2],37.5],mach:[[.6,.42,1],[0,-.4,1.4],29],front:[[.0,.1,1],[0,-.25,0],23],coil:[[.6,.62,1],[0,-.1,0],22],comm:[[.36,.5,1],[0,.05,4.75],10.5],commF:[[.05,.14,1],[0,0,4.75],10.5],a:[[.5,.62,1],[2.0,.5,.3],16.5],b:[[-.34,.34,1],[-2.0,-.5,.3],16.5],ex:[[.62,.46,1],[0,-1.3,2.8],51],src:[[.45,.6,1],[.4,-2.6,8.6],20],back:[[.95,.4,-.75],[0,-.6,-1.5],29],bulb:[[.35,.45,1],[.4,-2.4,9.2],17]};
 const qFor=d=>{const m=new THREE.Matrix4().lookAt(V(...d),V(0,0,0),V(0,1,0));return new THREE.Quaternion().setFromRotationMatrix(m);};
 const fitD=d=>{const asp=A.w/A.h;return d*Math.max(1,1.28/asp);};
 function goCam(k,now){const c=CAMS[k];S.cam=k;const T={q:qFor(c[0]),d:fitD(c[2]),t:V(...c[1])};if(now){ctl.q.copy(T.q);ctl.d=T.d;ctl.px=ctl.py=0;tgt.copy(T.t);S.camT=null;}else S.camT={q0:ctl.q.clone(),d0:ctl.d,x0:ctl.px,y0:ctl.py,t0:tgt.clone(),u:0,...T};kick();}
 function size(){const nar=(cv.parentElement.clientWidth||900)<700,w=cv.parentElement.clientWidth;if(!w)return false;const full=document.fullscreenElement===cv.parentElement;let h=full?innerHeight:Math.round(clamp(w*(nar?1.36:.6),360,760));if(!full&&window.FSK)h=FSK(cv,h);
-  const strip=nar&&(S.show.front||S.show.graph)?Math.round(w*.5):0;const d0=Math.min(2,devicePixelRatio||1),cap=Math.min(1,Math.sqrt((window.__glCap||3.7e6)/(w*h*d0*d0))),pr=d0*cap*[1,.78,.6,.45][QL];
+  const strip=nar&&(S.show.front||S.show.graph)?Math.round(w*.5):0;const d0=Math.min(2,devicePixelRatio||1),pr=d0;
   if(A.W!==w||A.H!==h||A.strip!==strip||A.pr!==pr){const first=A.W===1,oa=A.w/A.h;A={W:w,H:h,w,h:h-strip,strip,pr,nar};ren.setPixelRatio(pr);ren.setSize(w,h,false);cv.style.height=hud.style.height=h+'px';hud.width=Math.round(w*d0);hud.height=Math.round(h*d0);A.d=d0;cam.aspect=A.w/A.h;cam.updateProjectionMatrix();
     if(!first){const k=Math.max(1,1.28/(A.w/A.h))/Math.max(1,1.28/oa);ctl.d*=k;if(S.camT)S.camT.d*=k;}else goCam(S.cam||'main',true);}
   return true;}
@@ -309,7 +321,7 @@ cv.addEventListener('pointermove',e=>{const g=S.grab;if(g&&g.id===e.pointerId){c
   else if(!e.buttons&&e.pointerType==='mouse')cv.style.cursor=hitRot(e)?'grab':'';});
 const rel=e=>{const tap=down&&Math.hypot(e.clientX-down.x,e.clientY-down.y)<6&&performance.now()-down.t<400;if(S.grab&&S.grab.id===e.pointerId){S.grab=null;S.freeze=false;S.omv=0;S.phi=mod(S.phi);cv.style.cursor='';ui();kick();}if(tap&&e.type==='pointerup')tapPart(e);down=null;};
 cv.addEventListener('pointerup',rel);cv.addEventListener('pointercancel',rel);
-function tapPart(e){const n=ndc(e);if(n.y<-1)return;ray.setFromCamera(n,cam);const vis=[];root.traverseVisible(o=>{if(o.isMesh&&!grabs.includes(o)){let q=o;while(q&&!q.userData.part)q=q.parent;if(q&&INFO[NM(q.userData.part)])vis.push(o);}});const h=ray.intersectObjects(vis,false)[0];let k=null;if(h){let q=h.object;while(!q.userData.part)q=q.parent;k=NM(q.userData.part);}S.part=S.part===k?null:k;ui();kick();}
+function tapPart(e){const n=ndc(e);if(n.y<-1)return;ray.setFromCamera(n,cam);const vis=[];root.traverseVisible(o=>{if(o.isMesh&&!grabs.includes(o)){let q=o;while(q&&!q.userData.part)q=q.parent;if(q&&INFO[NM(q.userData.part)])vis.push(o);}});const h=ray.intersectObjects(vis,false)[0];let k=null;if(h){let q=h.object;while(!q.userData.part)q=q.parent;k=NM(q.userData.part);}if(k==='sw'){S.sw=!S.sw;S.part=null;if(S.sw&&S.run&&!S.om)S.om=S.mp*S.pol*1.4;ui();kick();return;}S.part=S.part===k?null:k;ui();kick();}
 
 /* ===================== 零件名稱 ===================== */
 const NM=k=>({magL:'mag',magR:'mag',brushL:'brush',brushR:'brush',commS:'comm',commR:'ring',standF:'stand',standB:'stand'}[k]||k);
@@ -378,24 +390,24 @@ const G_ACG=[...gen0(false),
  {t:'發電廠',s:'原理相同，用水、風、蒸氣推動。大型發電機通常是<b>磁鐵在中間轉、線圈在外面不動</b>，家裡的插座就是交流電。',cam:'main',run:1,I:1,front:1}];
 const GUIDE={dcm:G_DCM,acm:G_ACM,dcg:G_DCG,acg:G_ACG};
 function applyStep(i,now){const L0=GUIDE[S.m];S.step=clamp(i,0,L0.length-1);const q=L0[S.step];S.pol=S.mp=1;S.I=1;S.dir=1;S.w=q.w||.3;S.sw=true;S.noc=!!q.noc;S.part=null;S.grab=null;S.freeze=!q.free;S.omv=0;
-  S.show={B:!!q.B&&!q.BB,BB:!!q.BB,I:!!q.I,F:!!q.F,hand:q.hand||null,arm:!!q.arm,ind:!!q.ind,v:!!q.v,cnt:!!q.cnt,lab:!!q.lab,front:!!q.front,graph:!!q.graph};S.hl=q.hl||null;S.ghost=q.ghost||[];S.exT=q.ex||0;S.run=!!q.run;S.om=S.run?(isM()&&isDC()&&!S.noc?2.2:0):0;S.sweep=null;
+  S.show={B:!!q.B&&!q.BB,BB:!!q.BB,I:S.uI??!!q.I,F:!!q.F,hand:q.hand||null,arm:!!q.arm,ind:!!q.ind,v:!!q.v,cnt:!!q.cnt,lab:!!q.lab,front:!!q.front,graph:!!q.graph};S.hl=q.hl||null;S.ghost=q.ghost||[];S.exT=q.ex||0;S.run=!!q.run;S.om=S.run?(isM()&&isDC()&&!S.noc?2.2:0):0;S.sweep=null;
   if(q.sweep){S.sweep={a:q.sweep[0]*D,b:q.sweep[1]*D,T:q.sweep[2],u:-.25};near(q.sweep[0]*D);}else if(q.a!=null)near(q.a*D);goCam(q.cam,now);ui();kick();}
 function near(a){/* 從現在的角度平順轉到指定角度 */const d=mod(a-S.phi+Math.PI)-Math.PI;S.go={a:S.phi,b:S.phi+d,u:0};}
 
 /* ===================== 介面 ===================== */
-const TG=[['vB','B'],['vBB','BB'],['vI','I'],['vF','F'],['vH','hand'],['vL','lab'],['vS','front'],['vG','graph']];
+const TG=[['vB','B'],['vBB','BB'],['vF','F'],['vH','hand'],['vL','lab'],['vS','front'],['vG','graph']];
 function ui(){segSet($('mSeg'),S.m);segSet($('moSeg'),S.mode);const gd=S.mode==='guide',L0=GUIDE[S.m],q=L0[S.step],m=isM();$('gBar').hidden=!gd;$('fBar').hidden=gd;$('gPrev').disabled=S.step===0;$('gNext').disabled=S.step===L0.length-1;$('gN').textContent=(S.step+1)+'／'+L0.length;$('gT').textContent=q.t;$('gAgain').hidden=!q.sweep;
   $('run').textContent=S.run?'⏸ 停在這裡':m?'▶ 通電轉動':'▶ 自動轉';$('run').classList.toggle('primary',!S.run);$('ang').value=degOf(S.phi);$('ango').textContent=degOf(S.phi)+'°';
   TG.forEach(([i,k])=>$(i).checked=!!S.show[k]);$('vBB').closest('label').hidden=!m;$('ex').value=S.exT;
-  $('cI').hidden=!m;$('cSw').hidden=!m;$('cPol').hidden=!m;$('cNoc').hidden=!(m&&isDC());$('cDir').hidden=m;$('cW').hidden=m&&isDC();$('wL').textContent=m?'電源頻率':'每秒轉';segSet($('dirS'),S.dir);$('noc').checked=S.noc;$('swc').checked=S.sw;$('iR').value=S.I;$('iRo').textContent=S.I.toFixed(1)+' A';$('wR').value=S.w;$('wRo').textContent=S.w.toFixed(2)+(m?' 次':' 圈');
+  $('cI').hidden=!m;segSet($('swSeg'),S.sw?1:0);segSet($('ciSeg'),S.show.I?1:0);$('cPol').hidden=!m;$('cNoc').hidden=!(m&&isDC());$('cDir').hidden=m;$('cW').hidden=m&&isDC();$('wL').textContent=m?'電源頻率':'每秒轉';segSet($('dirS'),S.dir);$('noc').checked=S.noc;$('iR').value=S.I;$('iRo').textContent=S.I.toFixed(1)+' A';$('wR').value=S.w;$('wRo').textContent=S.w.toFixed(2)+(m?' 次':' 圈');
   if(S.part)$('say').innerHTML=`<b>${INFO[S.part][0]}</b>　${INFO[S.part][1]}`;else $('say').innerHTML=gd?`<b>${S.step+1}／${L0.length}　${q.t}</b>　${q.s}`:freeSay();
   $('list').innerHTML=L0.map((e,i)=>`<button data-i="${i}" aria-current="${gd&&i===S.step}"><b>${i+1}</b><span>${e.t}</span></button>`).join('');
   $('lt').textContent={dcm:'直流電動機',acm:'交流電動機',dcg:'直流發電機',acg:'交流發電機'}[S.m]+'：一步一步看';}
 const posN=p=>['右邊','右上','上面','左上','左邊','左下','下面','右下'][Math.round(degOf(p)/45)%8],io=s=>s>0?'朝外面 ⊙':'往裡面 ⊗';
 function freeSay(){const i=Ia(),d=degOf(S.phi),c=Math.cos(S.phi);let s=`<b>${d}°</b>　a 邊在${posN(S.phi)}。`;if(isM()){if(!S.sw)return s+'開關打開，沒有電流，線圈不受力。';if(split()&&!bOn(S.phi))return s+'電刷在換向器的縫上，<b>沒有電流</b>，靠慣性轉過去。';if(Math.abs(i)<.03)return s+'交流電剛好變成 0，準備反向。';const f=S.mp*i,t=tau();s+=`a 邊電流${io(i)}，受力<b>${f>0?'向上':'向下'}</b>；b 邊相反。`;return s+(Math.abs(c)<.06?'兩個力在同一直線上，<b>力臂是 0</b>，沒有轉動效果。':`線圈往<b>${t>0?'逆時針':'順時針'}</b>轉，力臂是最長時的 ${Math.round(Math.abs(c)*100)}%。`);}
-  const n=through().filter(Boolean).length,w=omNow();s+=`穿過線圈的磁力線有 <b>${n} 條</b>。`;if(Math.abs(w)<.15)return s+'線圈<b>停住了</b>，條數沒有改變，<b>沒有感應電流</b>。';if(Math.abs(i)<.04)return s+'這一瞬間條數沒有變化，<b>電流是 0</b>。';const inc=Math.sin(S.phi)*Math.cos(S.phi)*w>0;return s+`${Math.abs(Math.sin(S.phi))<.06?'這時條數<b>變化最快</b>':'條數正在'+(inc?'增加':'減少')}，a 邊電流${io(i)}，從<b>${Iext()>0?'右':'左'}電刷</b>流出。`;}
+  if(!S.sw)return s+'電路斷開，<b>沒有電流</b>，燈不會亮，搖起來也比較輕。';const n=through().filter(Boolean).length,w=omNow();s+=`穿過線圈的磁力線有 <b>${n} 條</b>。`;if(Math.abs(w)<.15)return s+'線圈<b>停住了</b>，條數沒有改變，<b>沒有感應電流</b>。';if(Math.abs(i)<.04)return s+'這一瞬間條數沒有變化，<b>電流是 0</b>。';const inc=Math.sin(S.phi)*Math.cos(S.phi)*w>0;return s+`${Math.abs(Math.sin(S.phi))<.06?'這時條數<b>變化最快</b>':'條數正在'+(inc?'增加':'減少')}，a 邊電流${io(i)}，從<b>${Iext()>0?'右':'左'}電刷</b>流出。`;}
 segOn($('mSeg'),v=>{S.m=v;S.noc=false;if(S.mode==='guide'){S.phi=0;applyStep(0);}else{S.run=false;S.om=0;S.omv=0;S.freeze=isM();S.part=null;S.ghost=[];S.hl=null;S.show.F=isM();S.show.BB=false;S.show.hand=null;goCam('main');ui();}kick();});
-segOn($('moSeg'),v=>{S.mode=v;if(v==='guide')applyStep(S.step);else{S.run=false;S.sweep=S.go=null;S.ghost=[];S.hl=null;S.exT=0;S.noc=false;S.part=null;S.freeze=isM();S.omv=0;S.show={B:true,BB:false,I:false,F:isM(),hand:null,arm:false,ind:false,v:false,cnt:true,lab:false,front:true,graph:true};goCam('main');ui();}kick();});
+segOn($('moSeg'),v=>{S.mode=v;if(v==='guide')applyStep(S.step);else{S.run=false;S.sweep=S.go=null;S.ghost=[];S.hl=null;S.exT=0;S.noc=false;S.part=null;S.freeze=isM();S.omv=0;S.show={B:true,BB:false,I:S.uI??false,F:isM(),hand:null,arm:false,ind:false,v:false,cnt:true,lab:false,front:true,graph:true};goCam('main');ui();}kick();});
 $('gPrev').onclick=()=>applyStep(S.step-1);$('gNext').onclick=()=>applyStep(S.step+1);$('gAgain').onclick=()=>applyStep(S.step);
 $('list').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.mode='guide';applyStep(+b.dataset.i);});
 $('run').onclick=()=>{S.run=!S.run;S.sweep=S.go=null;S.freeze=true;S.grab=null;if(S.run){S.sw=true;if(isM()&&isDC())S.om=Math.abs(Math.cos(S.phi))<.12&&!S.noc?S.mp*S.pol*1.4:0;}ui();kick();};
@@ -404,7 +416,7 @@ $('ang').oninput=e=>{S.run=false;S.sweep=S.go=null;S.freeze=true;S.phi=+e.target
 TG.forEach(([i,k])=>$(i).onchange=e=>{const on=e.target.checked;if(k==='hand')S.show.hand=on?'a':null;else S.show[k]=on;if(k==='B'&&on)S.show.BB=false;if(k==='BB'&&on)S.show.B=false;if(k==='hand'&&on){S.show.I=true;S.show.F=isM();S.show.v=!isM();}ui();kick();});
 $('ex').oninput=e=>{S.exT=+e.target.value;kick();};
 document.querySelectorAll('#cams [data-c]').forEach(b=>b.onclick=()=>goCam(b.dataset.c));
-$('iR').oninput=e=>{S.I=+e.target.value;ui();kick();};$('wR').oninput=e=>{S.w=+e.target.value;ui();kick();};$('swc').onchange=e=>{S.sw=e.target.checked;ui();kick();};$('noc').onchange=e=>{S.noc=e.target.checked;S.om=0;ui();kick();};
+$('iR').oninput=e=>{S.I=+e.target.value;ui();kick();};$('wR').oninput=e=>{S.w=+e.target.value;ui();kick();};segOn($('swSeg'),v=>{S.sw=v==='1';if(S.sw&&isM()&&isDC()&&S.run&&!S.om)S.om=S.mp*S.pol*1.4;ui();kick();});segOn($('ciSeg'),v=>{S.uI=S.show.I=v==='1';ui();kick();});$('noc').onchange=e=>{S.noc=e.target.checked;S.om=0;ui();kick();};
 $('cPol').onclick=()=>{S.pol*=-1;S.om*=.3;ui();kick();};$('mpB').onclick=()=>{S.mp*=-1;S.om*=.3;ui();kick();};segOn($('dirS'),v=>{S.dir=+v;ui();kick();});
 addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)&&e.target.type!=='checkbox')return;if(S.mode==='guide'&&(e.key==='ArrowRight'||e.key==='PageDown')){applyStep(S.step+1);e.preventDefault();}else if(S.mode==='guide'&&(e.key==='ArrowLeft'||e.key==='PageUp')){applyStep(S.step-1);e.preventDefault();}});
 
@@ -430,7 +442,7 @@ function update(){if(G.plate.material.map!==plate(S.m)){G.plate.material.map=pla
   G.fan.visible=m;G.crank.visible=!m;G.bat.visible=m&&dc;G.sw.visible=m&&dc;G.acs.visible=m&&!dc;G.bulb.visible=G.meter.visible=!m;G.commS.visible=G.leadS.visible=sp;G.commR.visible=G.leadR.visible=!sp;['dcm','acm','dcg','acg'].forEach(k=>G['w'+k].visible=k===S.m&&e<.03);
   root.position.copy(tgt).negate();rot.rotation.z=p;const bz=BZ();G.brushR.position.set(e*2.6,0,bz[0]);G.brushL.position.set(-e*2.6,0,bz[1]);G.magL.position.x=-e*3.6;G.magR.position.x=e*3.6;G.yoke.position.y=0;[G.commS,G.commR].forEach(o=>o.position.z=e*1.5);[G.leadS,G.leadR].forEach(o=>{o.scale.z=1+e*.0;o.position.z=e*.5;});G.standF.position.z=6.95+e*4;G.axle.position.z=e*3.2;G.fan.position.z=G.crank.position.z=-e*2.2;['bat','sw','acs','bulb','meter'].forEach(k=>G[k].position.z=e*4.2);G.base.scale.set(1+e*.42,1,1+e*.36);G.base.position.z=e*1.2;
   [['magL',S.mp],['magR',-S.mp]].forEach(([k,s])=>{const g=G[k];g.userData.paint.color.setHex(s>0?0xc81e2b:0x1a4fa8);const t=s>0?LT.N:LT.S;g.userData.let.forEach(l=>{if(l.map!==t){l.map=t;l.needsUpdate=true;}});});
-  G.batSpin.rotation.y=S.pol>0?Math.PI:0;G.lever.rotation.x=-S.lev*1.0;
+  G.batSpin.rotation.y=Math.PI;G.batPos.position.x=S.pol*2.02;G.batBody.material.map=batTexs[S.pol>0?1:0];/* ＋極印在凸起的那一端：pol>0 在左邊，電流由左電刷流進線圈 */G.lever.rotation.x=-S.lev*1.0;
   /* 透明與高亮 */
   const hl=S.part||S.hl;for(const k in PM){const gh=S.ghost.includes(k)&&!(S.part&&NM(k)===S.part),on=hl&&NM(k)===hl;PM[k].forEach(q=>{const u=q.userData,o=gh?u.op*.13:u.op,tr=gh||u.tr;if(q.opacity!==o||q.transparent!==tr){q.opacity=o;q.transparent=tr;q.depthWrite=!gh&&!(u.tr&&u.op<.5);q.needsUpdate=true;}if(q.emissive&&q!==G.fil.material&&q!==G.led.material){if(on&&k.startsWith('mag')){q.emissive.copy(q.color);q.emissiveIntensity=.38;}else{q.emissive.setHex(on?0xff7a00:u.em);q.emissiveIntensity=on?.16:u.ei;}}});}
   for(const k in G){const g=G[k];if(g.isGroup&&g.userData.part){const gh=S.ghost.includes(k);if(g.userData.gh!==gh){g.userData.gh=gh;g.traverse(o=>{if(o.isMesh&&o!==G.glass&&o.material.isMeshPhysicalMaterial)o.castShadow=!gh;});}}}
@@ -444,9 +456,9 @@ function update(){if(G.plate.material.map!==plate(S.m)){G.plate.material.map=pla
   if(S.show.arm&&Math.abs(a.x)>.12){armM.visible=true;armM.scale.x=Math.abs(a.x);armM.position.set(a.x/2,a.y*0,.0);}
   /* 右手 */
   hand.visible=!!S.show.hand&&e<.05&&Math.abs(m?ia:omNow())>.03;if(hand.visible){const h=S.show.hand,q=h==='a'?a:b,f=V(S.mp,0,0),t=m?V(0,0,SG(ia)*(h==='a'?1:-1)):V(-Math.sin(p),Math.cos(p),0).multiplyScalar(SG(omNow())*(h==='a'?1:-1));if(Math.abs(t.dot(f))>.98)hand.visible=false;else{t.addScaledVector(f,-t.dot(f)).normalize();const n=t.clone().cross(f);hand.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(f,n,t));hand.position.copy(q).addScaledVector(n,m?-.66:-3.45).addScaledVector(f,m?-.62:-.35);if(!m)hand.position.addScaledVector(t,-.2);rod.position.copy(q);S.hv={f,n,t,o:hand.position.clone()};}}
-  rod.visible=hand.visible;CD.forEach(o=>o.scale.setScalar(hand.visible?.62:1));
+  rod.visible=hand.visible;CD.forEach(o=>o.scale.setScalar(hand.visible?.62:1.08));
   /* 電流 */
-  const si=S.show.I&&Math.abs(ia)>.03&&e<.05,pos=-SG(ia);if(si)placeDots(CD,cPath,cLen,S.show.hand?1.6:2.05,S.ph,pos);else CD.forEach(o=>o.visible=false);const see=S.show.I&&Math.abs(ie)>.03&&e<.03&&!S.ghost.includes(m?(dc?'bat':'acs'):'bulb');if(see){const E=extPath(S.m),n=Math.min(ED.length,Math.floor(E.n/1.15)),g=E.n/n,s=-SG(ie);ED.forEach((o,i)=>{if(i>=n){o.visible=false;return;}o.visible=true;const u=((i*g+S.pe)%E.n+E.n)%E.n,[c,v]=E.at(u);o.position.copy(c.getPointAt(v));o.quaternion.setFromUnitVectors(_y,c.getTangentAt(v).multiplyScalar(s));});}else ED.forEach(o=>o.visible=false);
+  const si=S.show.I&&Math.abs(ia)>.03&&e<.05,pos=-SG(ia);flC.dir.value=pos;flU.ph.value=S.ph;FLC.forEach(o=>o.visible=si);if(si)placeDots(CD,cPath,cLen,S.show.hand?1.6:3.3,S.ph,pos);else CD.forEach(o=>o.visible=false);const see=S.show.I&&Math.abs(ie)>.03&&e<.03&&!S.ghost.includes(m?(dc?'bat':'acs'):'bulb');flE.dir.value=-SG(ie);flE.ph.value=S.pe;for(const k in FLX)FLX[k].forEach(o=>o.visible=false);if(see)flowExt(S.m).forEach(o=>o.visible=true);if(see){const E=extPath(S.m),n=Math.min(ED.length,Math.floor(E.n/2.3)),g=E.n/n,s=-SG(ie);ED.forEach((o,i)=>{if(i>=n){o.visible=false;return;}o.visible=true;const u=((i*g+S.pe)%E.n+E.n)%E.n,[c,v]=E.at(u);o.position.copy(c.getPointAt(v));o.quaternion.setFromUnitVectors(_y,c.getTangentAt(v).multiplyScalar(s));});}else ED.forEach(o=>o.visible=false);
   /* 燈泡與指針 */
   if(!m){const k=clamp(Math.abs(ie)*1.35,0,1.6),g=k*k;G.fil.material.emissiveIntensity=g*9;G.glow.intensity=g*70;G.halo.material.opacity=clamp(g*1.1,0,1);G.halo.visible=g>.01&&!S.ghost.includes('bulb');G.halo.scale.setScalar(2.4+3.4*Math.min(1,k));G.needle.rotation.z=clamp(-ie*1.25,-1.5,1.5)*.58;/* 指針偏向電流流進來的那一邊 */}
   if(G.led.visible)G.led.material.emissiveIntensity=.5+Math.abs(ie)*2;}
@@ -468,7 +480,7 @@ function drawHud(){const g=hud.getContext('2d');g.setTransform(A.d,0,0,A.d,0,0);
   if(!m&&!S.freeze&&!S.run&&!S.sweep){y+=FS*2.1;tx(g,Math.abs(S.omv)<.15?'停住：沒有感應電流':'轉動中',FS*1.2,y,{col:Math.abs(S.omv)<.15?C.muted:'#2f9e44'});}
   if(isDC()&&!S.noc&&bOn(p)===0&&(S.show.I||S.mode==='free')){y+=FS*2.1;tx(g,'電刷在縫上：沒有電流',FS*1.2,y,{col:'#d6232f'});}
   if(!m&&S.freeze&&!S.run&&!S.sweep&&!S.go&&!S.camT&&Math.abs(ia)>.03){y+=FS*2.1;tx(g,'定格：當作正在轉',FS*1.2,y,{col:C.muted});}
-  if(!S.touched&&!hand.visible&&e<.05&&(S.mode==='free'||S.step<2)){const t='👆 用手指抓住線圈，就能轉動它';if(S.run)tx(g,t,A.w*.5,FS*1.8,{align:'center',col:'#c25b00',ring:'#f08c00',bga:.95});else{const q=pj(V(R,0,L/2-.8),rot);g.strokeStyle='#f08c00';g.lineWidth=3;g.beginPath();g.arc(q[0],q[1],FS*1.7,0,TAU);g.stroke();tx(g,t,clamp(q[0]+FS*1.2,FS*9,A.w-FS*9),q[1]+FS*2.9,{align:'center',col:'#c25b00',ring:'#f08c00',bga:.95});}}
+  if(!S.touched&&!hand.visible&&e<.05&&(S.mode==='free'||S.step<2)){const t='👆 用手指抓住線圈，就能轉動它';tx(g,t,A.w*.5,A.nar?A.h-FS*1.6:FS*1.8,{align:'center',col:'#c25b00',ring:'#f08c00',bga:.95});if(!S.run){const q=pj(V(R,0,L/2-.8),rot);g.strokeStyle='#f08c00';g.lineWidth=3;g.beginPath();g.arc(q[0],q[1],FS*1.7,0,TAU);g.stroke();}}
   /* 零件名稱：分左右兩排，引線不交叉 */
   if(S.show.lab||S.part){const it=(S.show.lab?partList():[S.part]).filter(k=>ANC[k]).map(k=>{const a=ANC[k]();let v=a[1].clone();if(a[0]===rot){const w=v.clone().applyAxisAngle(V(0,0,1),p);if(a[2])w.copy(a[1]).add(a[2]);if(k==='comm'||k==='ring')w.z+=e*1.5;if(k==='axle')w.z+=e*3.2;if(k==='fan'||k==='crank')w.z-=e*2.2;v=w;return{k,q:pj(v)};}return{k,q:pj(v,a[0])};});
     const wide=A.w>640,xl=A.w*(wide?.14:.17),xr=A.w*(wide?.86:.84);[0,1].forEach(sd=>{const l=it.filter(o=>(o.q[0]>A.w/2)===!!sd).sort((a,b)=>a.q[1]-b.q[1]);let py=-99;const ys=l.map(o=>{py=Math.max(py+FS*2.05,o.q[1]-FS*1.2,FS*(sd?1.8:7));return py;});let lim=A.h-FS*(A.strip?1.6:(sd?S.show.graph:S.show.front)?14:2);for(let i=ys.length-1;i>=0;i--){ys[i]=Math.min(ys[i],lim);lim=ys[i]-FS*2.05;}l.forEach((o,i)=>{const yy=ys[i],x=sd?xr:xl;g.strokeStyle='#f08c00';g.lineWidth=1.8;g.beginPath();g.moveTo(x,yy);g.lineTo(...o.q.slice(0,2));g.stroke();g.fillStyle='#f08c00';g.beginPath();g.arc(o.q[0],o.q[1],FS*.24,0,TAU);g.fill();tx(g,INFO[o.k][0],x,yy,{align:'center',ring:'#f08c00',bga:.95,size:1.05});});});}
