@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>細胞分裂與減數分裂</title>
+<meta name="description" content="用立體的細胞一步一步看：染色體複製、排到中央、分開、細胞一分為二；減數分裂多了成對的染色體分離，得到染色體減半的配子。兩種分裂並排比較，還可以看圖判斷。">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="自然科模擬動畫">
+<meta property="og:title" content="細胞分裂與減數分裂">
+<meta property="og:description" content="染色體複製、分離，細胞分裂和減數分裂哪裡不一樣。">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700;800&family=Noto+Serif+TC:wght@700;900&display=swap">
+<link rel="stylesheet" href="../shared/ui.css">
+<link rel="stylesheet" href="../shared/kit.css">
+<style>
+.wrap{max-width:1500px}
+.stage3{position:relative;padding:0!important;border-radius:18px;overflow:hidden;background:radial-gradient(85% 75% at 50% 36%,#2a5180 0%,#15304f 42%,#091729 82%,#060f1c 100%);box-shadow:inset 0 0 0 1px rgba(150,200,255,.14),0 18px 50px -22px rgba(8,24,48,.6)}
+.stage3 canvas{display:block;width:100%;touch-action:none}
+.stage3 .hud{position:absolute;left:0;top:0;pointer-events:none}
+.stage3.white{background:#fff;box-shadow:inset 0 0 0 1px var(--line)}
+.pic{padding:0!important;border:0!important;background:none!important;box-shadow:none!important}
+.tgrp{display:contents}.tgrp[hidden],.toolbar[hidden]{display:none!important}
+.btn[aria-pressed="true"]{background:var(--ink);color:var(--panel);border-color:var(--ink)}.btn:disabled{opacity:.4}
+.wide{grid-column:1/-1}.tbw{overflow-x:auto}.tbw .tb td,.tbw .tb th{white-space:nowrap}@media(max-width:700px){.tbw .tb{font-size:.84em}}
+</style>
+<!-- pwa -->
+<link rel="manifest" href="../manifest.webmanifest">
+<meta name="theme-color" content="#c2410c">
+<link rel="icon" type="image/png" href="../icons/favicon-64.png">
+<link rel="apple-touch-icon" href="../icons/apple-180.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="自然科動畫">
+<script src="../shared/pwa.js" defer></script>
+<!-- /pwa -->
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <div class="eyebrow"><a href="../">自然科模擬動畫</a> · 國1 生物</div>
+      <h1>細胞分裂與減數分裂</h1>
+    </div>
+    <p>按「下一步」看染色體怎麼複製、怎麼分開；也可以用手指拖時間軸，停在任何一刻。</p>
+  </header>
+  <nav class="panel benchbar" aria-label="實驗台">
+    <span class="tlabel">實驗台</span>
+    <span class="seg" id="benchSeg" role="group">
+      <button data-v="mit" aria-pressed="true"><span class="n">1</span>細胞分裂</button>
+      <button data-v="mei" aria-pressed="false"><span class="n">2</span>減數分裂</button>
+      <button data-v="cmp" aria-pressed="false"><span class="n">3</span>比一比、判斷</button>
+    </span>
+  </nav>
+
+  <section class="bench" id="b-mit">
+    <section class="panel">
+      <div class="toolbar"><button class="btn" id="iBk">◀ 上一步</button><button class="btn primary" id="iNx">下一步</button><button class="btn" id="iGo">▶ 連續播放</button><button class="btn" id="iRe">⟲ 重來</button><span class="tlabel">速度</span><span class="seg" id="iV"><button data-v="0.5" aria-pressed="false">慢</button><button data-v="1" aria-pressed="true">正常</button><button data-v="2" aria-pressed="false">快</button></span><span class="tlabel">染色體</span><span class="seg" id="iN"><button data-v="1" aria-pressed="false">1 對</button><button data-v="2" aria-pressed="true">2 對</button><button data-v="3" aria-pressed="false">3 對</button></span><label class="tog"><input type="checkbox" id="iG"> 標出基因</label></div>
+      <div class="toolbar"><div class="slider" style="min-width:520px"><span class="tlabel">拖曳時間</span><input type="range" id="iP" min="0" max="5" step="0.01" value="0"><output id="iPo"></output></div></div>
+    </section>
+    <section class="panel pic"><div class="cbox three3d stage3" id="stgI"><canvas id="cvI" aria-label="細胞分裂"></canvas><canvas class="hud" id="hudI" aria-hidden="true"></canvas></div></section>
+    <div class="verdict" id="iSay"></div>
+    <div class="grid2 even">
+      <section class="panel box"><h3>細胞分裂</h3><ul><li>發生在<b>體細胞</b>：生長、修補傷口、無性生殖。</li><li>染色體<b>複製一次</b>，細胞<b>分裂一次</b>，得到 2 個子細胞。</li><li>分開的是<b>複製的染色體</b>，所以子細胞和母細胞的染色體完全一樣。</li><li>人的體細胞有 23 對（46 條）染色體，分裂後還是 23 對。</li></ul></section>
+      <section class="panel box"><h3>染色體</h3><ul><li>染色體在細胞核裡，上面有許多基因。</li><li>大小、形狀一樣的兩條是一對，叫<b>同源染色體</b>，一條來自爸爸，一條來自媽媽。</li><li>複製後的兩條還連在一起，看起來像 X。</li><li>右邊的圖照課堂上的算法：複製後數目算兩倍。</li></ul></section>
+    </div>
+  </section>
+
+  <section class="bench" id="b-mei" hidden>
+    <section class="panel">
+      <div class="toolbar"><button class="btn" id="eBk">◀ 上一步</button><button class="btn primary" id="eNx">下一步</button><button class="btn" id="eGo">▶ 連續播放</button><button class="btn" id="eRe">⟲ 重來</button><span class="tlabel">速度</span><span class="seg" id="eV"><button data-v="0.5" aria-pressed="false">慢</button><button data-v="1" aria-pressed="true">正常</button><button data-v="2" aria-pressed="false">快</button></span><span class="tlabel">染色體</span><span class="seg" id="eN"><button data-v="1" aria-pressed="false">1 對</button><button data-v="2" aria-pressed="true">2 對</button><button data-v="3" aria-pressed="false">3 對</button></span><span class="tlabel">排法</span><span class="seg" id="eA"><button data-v="0" aria-pressed="true">第一種</button><button data-v="1" aria-pressed="false">第二種</button></span><label class="tog"><input type="checkbox" id="eG"> 標出基因</label></div>
+      <div class="toolbar"><div class="slider" style="min-width:520px"><span class="tlabel">拖曳時間</span><input type="range" id="eP" min="0" max="7" step="0.01" value="0"><output id="ePo"></output></div></div>
+    </section>
+    <section class="panel pic"><div class="cbox three3d stage3" id="stgE"><canvas id="cvE" aria-label="減數分裂"></canvas><canvas class="hud" id="hudE" aria-hidden="true"></canvas></div></section>
+    <div class="verdict" id="eSay"></div>
+    <div class="grid2 even">
+      <section class="panel box"><h3>減數分裂</h3><ul><li>只發生在<b>生殖細胞</b>：睪丸、卵巢；花的雄蕊、雌蕊。</li><li>染色體<b>複製一次</b>，細胞<b>連續分裂兩次</b>，得到 4 個細胞。</li><li>第一次：<b>成對的染色體分離</b>。第二次：複製的染色體分離。</li><li>配子的染色體只有體細胞的一半，而且不成對。人的精子、卵各有 23 條。</li></ul></section>
+      <section class="panel box"><h3>為什麼要減半</h3><ul><li>精子和卵結合成受精卵，染色體又變回成對：23＋23＝46。</li><li>如果不先減半，每一代的染色體都會加倍。</li><li>打開「標出基因」，換一種排法：成對的染色體往哪邊走是隨機的，所以同一個人可以做出不同的配子。</li></ul></section>
+    </div>
+  </section>
+
+  <section class="bench" id="b-cmp" hidden>
+    <section class="panel">
+      <div class="toolbar"><span class="tlabel">看什麼</span><span class="seg" id="cM"><button data-v="cmp" aria-pressed="true">並排比較</button><button data-v="quiz" aria-pressed="false">看圖判斷</button></span><span class="tgrp" id="c1"><button class="btn" id="cBk">◀ 上一步</button><button class="btn primary" id="cNx">下一步</button><button class="btn" id="cGo">▶ 連續播放</button><button class="btn" id="cRe">⟲ 重來</button><span class="tlabel">速度</span><span class="seg" id="cV"><button data-v="0.5" aria-pressed="false">慢</button><button data-v="1" aria-pressed="true">正常</button><button data-v="2" aria-pressed="false">快</button></span></span><span class="tgrp" id="c2" hidden><button class="btn primary" id="cNew">換一題</button><span class="tlabel">我的答案</span><span class="seg" id="cAn"><button data-v="0" aria-pressed="false">細胞分裂</button><button data-v="1" aria-pressed="false">減數：第一次</button><button data-v="2" aria-pressed="false">減數：第二次</button></span></span></div>
+    </section>
+    <section class="panel pic"><div class="cbox three3d stage3" id="stgC"><canvas id="cvC" aria-label="兩種分裂比較"></canvas><canvas class="hud" id="hudC" aria-hidden="true"></canvas></div></section>
+    <div class="verdict" id="cSay"></div>
+    <div class="grid2 even">
+      <section class="panel box wide"><h3>兩種分裂的比較</h3><div class="tbw"><table class="tb"><tr><th></th><th>細胞分裂</th><th>減數分裂</th></tr><tr><td>發生在</td><td>體細胞</td><td>生殖細胞</td></tr><tr><td>染色體複製</td><td>1 次</td><td>1 次</td></tr><tr><td>細胞分裂</td><td>1 次</td><td>2 次</td></tr><tr><td>成對的染色體分離</td><td>沒有</td><td>有（第一次分裂）</td></tr><tr><td>子細胞</td><td>2 個</td><td>4 個</td></tr><tr><td>子細胞的染色體</td><td>和母細胞一樣，成對</td><td>減半，不成對</td></tr></table></div></section>
+      <section class="panel box wide"><h3>看圖判斷的方法</h3><ul><li>成對的染色體靠在一起，或成對的正在分開：減數分裂的第一次分裂。</li><li>細胞裡找不到成對的染色體，複製的染色體正在分開：減數分裂的第二次分裂。</li><li>細胞裡有成對的染色體，複製的染色體正在分開：細胞分裂。</li></ul></section>
+    </div>
+  </section>
+</div>
+<script src="../shared/site.js"></script>
+<script src="../shared/kit.js"></script>
+<script type="importmap">{"imports":{"three":"../vendor/three/three.module.min.js"}}</script>
+<script type="module">
+/*MAIN*/
+import * as A from '../shared/anatomy.js';
+import * as U from '../shared/studio.js';
+const {THREE,V,lerp,clamp,ease,Stage,spark}=A,{INK,SUB,GOLD,GOOD,BAD,fs,setF,tx,loading,std,msh,lathe,reG,glassM,card,title,busyOn,ready,plot,arr}=U,{$,segOn,segSet,FONT}=KIT,TAU=Math.PI*2,D2R=Math.PI/180;
+const B=KIT.benches(['mit','mei','cmp'],[]);const {DRAW,TICK,UI,kick}=B;
+const wait=st=>{const g=st.draw();if(g){setF(st.A);loading(g,st,'正在準備細胞…');}};
+/* 手機直式：物體的世界範圍 → 剛好放進畫面的 f0–f1 高度 */const nC=(st,dir,x,y0,y1,w,f0,f1,pv)=>{const T=Math.tan(st.o.fov*Math.PI/360),asp=1/2.1,H=Math.max((y1-y0)/(f1-f0),w*1.05/asp);return[dir,[x,(y0+y1)/2-(.5-(f0+f1)/2)*H,0],H/2/T,asp,pv];};
+/* ============ 共用：會分裂的細胞 ============ */
+const PC=[0x2f6ff2,0xf23d60],PCS=['#6fa6ff','#ff7a90'],PL=[1.18,.8,.56],GN=[['A','a'],['B','b'],['D','d']];
+const R0=2.3,C1=2.45,RA=R0*.794,C2=1.95,RB=RA*.794;
+/* 單條染色體：著絲點在原點，上臂比下臂長 */
+const ctGeo=L=>{const R=.118,up=.6*L,dn=.4*L,P=[],N=44;for(let i=0;i<=N;i++){const y=lerp(-dn,up,i/N);let r=R*(1-.4*Math.exp(-((y/.1)**2)));const e=Math.min(y+dn,up-y);if(e<R)r*=Math.sqrt(Math.max(0,1-(1-e/R)**2));P.push([Math.max(r,1e-4),y]);}return lathe(P,22);};
+/* 細胞膜：兩顆黏在一起的球，d 是半距離；d 變大就凹進去、分開 */
+const blobG=(Rm,d,dm)=>{const r=Rm*lerp(.8409,.794,ease(clamp(d/dm,0,1))),r4=r**4,F=(s,u)=>r4/((s-d)**2+u)**2+r4/((s+d)**2+u)**2,U=s=>{if(F(s,0)<1)return-1;let lo=0,hi=4*Rm*Rm;for(let i=0;i<26;i++){const m=(lo+hi)/2;F(s,m)>1?lo=m:hi=m;}return lo;};let lo=d,hi=d+2.2*Rm;for(let i=0;i<30;i++){const m=(lo+hi)/2;F(m,0)>1?lo=m:hi=m;}/* 快分開時慢慢變回正圓，不留尖角 */const w=ease(clamp((d/dm-.78)/.22,0,1)),lim=lerp(lo,d+r,w),P=[],N=88;for(let i=0;i<=N;i++){const s=-lim*Math.cos(Math.PI*i/N),v=U(s),m=v>0?Math.sqrt(v):0,c=Math.sqrt(Math.max(0,r*r-(Math.abs(s)-d)**2));P.push([Math.max(1e-4,lerp(m,c,w)),s]);}P[0][0]=1e-4;P[N][0]=1e-4;return lathe(P,60);};
+const SLOT=[[-.46,.3,.22,24],[.5,.34,-.2,-22],[-.34,-.5,-.16,-52],[.46,-.46,.24,40],[.02,.02,.4,84],[.0,-.04,-.42,-78]];
+const KN={mit:6,mei:8};
+class Div{
+  constructor(root,kind){this.kind=kind;this.g=new THREE.Group();root.add(this.g);this.alt=0;this.np=0;this.ld=[-1,-1,-1];
+    const mm=()=>glassM({rim:0xdcf4ff,body:0x4f9fd0,a0:.07,a1:.9,pw:2.3});
+    this.blob=[0,1,2].map(i=>{const m=msh(new THREE.BufferGeometry(),mm());m.renderOrder=20;this.g.add(m);return m;});this.blob[0].rotation.z=-Math.PI/2;
+    const ng=new THREE.SphereGeometry(1,48,32);this.nuc=[0,1,2,3,4].map(()=>{const m=msh(ng,glassM({rim:0xffe6bd,body:0xb07c3c,a0:.1,a1:.62,pw:1.7}));m.renderOrder=10;this.g.add(m);return m;});
+    const fg=new THREE.CylinderGeometry(1,1,1,8),fm=new THREE.MeshBasicMaterial({color:0xfff0a8,transparent:true,opacity:.5,depthWrite:false});this.fm=fm;this.fib=[];for(let i=0;i<12;i++){const m=msh(fg,fm);m.renderOrder=5;this.g.add(m);this.fib.push(m);}
+    /* 細胞質裡的小顆粒，跟著細胞分到兩邊 */this.sp=[];const sgm=new THREE.SphereGeometry(1,12,8),sm_=[0xffb46a,0x9fe0b0,0xffd98a].map(c=>new THREE.MeshPhysicalMaterial({color:c,roughness:.45,emissive:c,emissiveIntensity:.45,transparent:true,opacity:.62,depthWrite:false}));for(let i=0;i<34;i++){const a=Math.random()*TAU,b=Math.acos(2*Math.random()-1),rr=lerp(1.5,1.98,Math.random()),o=V(rr*Math.sin(b)*Math.cos(a),rr*Math.cos(b),rr*Math.sin(b)*Math.sin(a)*.8),m=msh(sgm,sm_[i%3]);m.scale.setScalar(lerp(.05,.1,Math.random()));m.renderOrder=6;this.g.add(m);this.sp.push({m,o,ph:Math.random()*TAU});}
+    this.pole=[0,1,2,3].map(()=>{const s=spark(0xfff2b0,.9,false);this.g.add(s);return s;});this.ch=[];this.build(2);}
+  build(np){if(np===this.np)return;this.np=np;this.ch.forEach(c=>{this.g.remove(c.m);c.m.geometry.dispose();});this.ch=[];
+    for(let p=0;p<np;p++)for(let o=0;o<2;o++)for(let c=0;c<2;c++){const L=PL[p],m=msh(ctGeo(L),new THREE.MeshPhysicalMaterial({color:PC[o],roughness:.34,clearcoat:.75,clearcoatRoughness:.25,emissive:PC[o],emissiveIntensity:.1}));
+      const bd=msh(new THREE.CylinderGeometry(.134,.134,.1,24),new THREE.MeshPhysicalMaterial({color:o?0xf3f6fb:0xffd24a,roughness:.3,emissive:o?0x8a93a0:0xa87800,emissiveIntensity:.4}),0,.34*L,0);bd.visible=false;m.add(bd);
+      if(!c){const ce=msh(new THREE.SphereGeometry(.1,20,14),std({color:o?0x9c2740:0x24458f,roughness:.4}));m.add(ce);}this.g.add(m);this.ch.push({p,o,c,m,bd,L,i:p*2+o});}}
+  /* 第 k 個關鍵畫面時，這條染色體在哪裡：[x,y,z,傾斜角,粗細] */
+  pose(h,k){const {p,o,c,i}=h,np=this.np,nc=np*2,s=SLOT[i],sg=c?-1:1,X=16;
+    if(k<=1)return[s[0],s[1],s[2],s[3]+(k?sg*X:0),c&&!k?0:1];
+    if(this.kind==='mit'){const gp=Math.min(.82,3/nc),y=((nc-1)/2-i)*gp,z=(i%2?-.24:.24);
+      if(k===2)return[0,y,z,sg*X,1];if(k===3)return[-sg*1.25,y*.86,z,sg*30,1];if(k===4)return[-sg*1.98,y*.62,z,sg*34,1];
+      return[-sg*C1+s[0]*.74,s[1]*.74,s[2]*.74,s[3]*sg,1];}
+    const sd=(o?1:-1)*(this.alt&&p%2?-1:1),gp=np>2?1.3:1.5,y=((np-1)/2-p)*gp;
+    if(k===2)return[sd*.36,y,0,sg*X,1];if(k===3)return[sd*1.3,y*.9,0,sg*X,1];if(k===4)return[sd*C1,y*.86,0,sg*X,1];
+    const x5=sd*C1+((np-1)/2-p)*-1.1+(np>1?.1:0);if(k===5)return[x5,0,0,90+sg*X,1];if(k===6)return[x5,sg*1.12,0,90+sg*28,1];
+    return[sd*C1+((np-1)/2-p)*-.5,sg*C2+(p%2?-.12:.12),p%2?-.2:.2,(p%2?-38:34)*sg,1];}
+  /* 每個關鍵畫面的細胞形狀 */
+  cell(k){const m=this.kind==='mit';return m?{d:[0,0,0,.62,1.5,C1][k],n0:[1,1,0,0,0,0][k],nd:[0,0,0,0,0,1][k],sp:[0,0,1,1,0,0][k],px:[1.6,1.6,1.95,2.25,2.6,2.6][k]}
+    :{d:[0,0,0,.62,C1,C1,C1,C1][k],d2:[0,0,0,0,0,0,.72,C2][k],n0:[1,1,0,0,0,0,0,0][k],nd:[0,0,0,0,0,0,0,1][k],sp:[0,0,1,1,0,0,0,0][k],px:[1.6,1.6,1.95,2.25,2.6,2.6,2.6,2.6][k],sp2:[0,0,0,0,0,1,1,0][k],py:[1.3,1.3,1.3,1.3,1.3,1.45,1.75,2][k]};}
+  set(t,gene){const n=KN[this.kind]-1;t=clamp(t,0,n);const k=Math.min(n-1,Math.floor(t)),u=ease(t-k),a=this.cell(k),b=this.cell(k+1),L=q=>lerp(a[q],b[q],u),mit=this.kind==='mit';this.t=t;
+    for(const h of this.ch){const A_=this.pose(h,k),B_=this.pose(h,k+1),m=h.m;m.position.set(lerp(A_[0],B_[0],u),lerp(A_[1],B_[1],u),lerp(A_[2],B_[2],u));m.rotation.z=lerp(A_[3],B_[3],u)*D2R;const v=lerp(A_[4],B_[4],u);m.visible=v>.02;m.scale.set(Math.max(.02,v),1,Math.max(.02,v));h.bd.visible=!!gene;}
+    /* 細胞膜 */const d=L('d'),two=!mit&&t>=4;const sh=(i,Rm,dd,dm)=>{const key=Math.round(dd*400);if(this.ld[i]!==key){this.ld[i]=key;reG(this.blob[i],blobG(Rm,dd,dm));}};
+    this.blob[0].visible=!two;if(!two)sh(0,R0,d,C1);for(const i of[1,2]){this.blob[i].visible=two;if(two){sh(i,RA,L('d2'),C2);this.blob[i].position.x=(i===1?-1:1)*C1;}}
+    /* 小顆粒 */{const d2=mit?0:L('d2'),rs=(two?lerp(RA,RB,ease(clamp(d2/C2,0,1))):lerp(R0,RA,ease(clamp(d/C1,0,1))))/R0,T=this.T||0;for(const q of this.sp){const o=q.o;q.m.position.set((o.x<0?-1:1)*d+o.x*rs+Math.sin(T*.5+q.ph)*.05,(o.y<0?-1:1)*d2+o.y*rs+Math.cos(T*.43+q.ph)*.05,o.z*rs);}}
+    /* 細胞核 */const n0=L('n0'),nd=L('nd');this.nuc[0].visible=n0>.02;this.nuc[0].scale.setScalar(1.32*Math.max(.02,n0));
+    for(let i=1;i<5;i++){const m=this.nuc[i],on=nd>.02&&(mit?i<3:true);m.visible=on;if(!on)continue;if(mit){m.position.set(i===1?-C1:C1,0,0);m.scale.setScalar(1.02*nd);}else{m.position.set(i<3?-C1:C1,i%2?C2:-C2,0);m.scale.setScalar(.8*nd);}}
+    /* 紡錘絲 */const s1=L('sp'),s2=mit?0:L('sp2'),px=L('px'),py=mit?0:L('py');let f=0;const fib=(a_,b_,op)=>{const m=this.fib[f++];if(!m)return;const dv=b_.clone().sub(a_),len=dv.length();m.visible=true;m.position.copy(a_).addScaledVector(dv,.5);m.scale.set(.017,len,.017);m.quaternion.setFromUnitVectors(V(0,1,0),dv.normalize());};
+    this.fm.opacity=.5*Math.max(s1,s2);
+    if(s1>.02)for(const h of this.ch){const sg=h.c?-1:1,sd=mit?-sg:(h.o?1:-1)*(this.alt&&h.p%2?-1:1);if(!mit&&h.c)continue;fib(V(sd*px,0,0),h.m.position,s1);}
+    if(s2>.02)for(const h of this.ch){const sd=(h.o?1:-1)*(this.alt&&h.p%2?-1:1);fib(V(sd*C1,(h.c?-1:1)*py,0),h.m.position,s2);}
+    for(;f<this.fib.length;f++)this.fib[f].visible=false;
+    this.pole.forEach((s,i)=>{const on=i<2?s1>.02:s2>.02;s.visible=on;if(!on)return;if(i<2&&s1>.02){s.position.set((i?1:-1)*px,0,0);s.material.opacity=s1;}if(s2>.02){s.position.set((i%2?1:-1)*C1,(i<2?1:-1)*py,0);s.material.opacity=s2;}s.scale.setScalar(.75);});
+    if(s2>.02)this.pole.forEach((s,i)=>{s.visible=true;s.position.set((i%2?1:-1)*C1,(i<2?1:-1)*py,0);s.material.opacity=s2;});}
+  /* 目前有哪些細胞：[中心x, 中心y, 半徑] */
+  cells(){const t=this.t,mit=this.kind==='mit';if(mit)return t<4.5?[[0,0,R0]]:[[-C1,0,RA],[C1,0,RA]];if(t<3.5)return[[0,0,R0]];if(t<6.5)return[[-C1,0,RA],[C1,0,RA]];return[[-C1,C2,RB],[C1,C2,RB],[-C1,-C2,RB],[C1,-C2,RB]];}
+  /* 配子裡的基因 */
+  gam(){const o=[];for(const sd of[-1,1]){let s='';for(let p=0;p<this.np;p++){const oo=(sd*(this.alt&&p%2?-1:1))>0?1:0;s+=GN[p][oo];}o.push(s);}return o;}}
+/* ============ 1、2 細胞分裂、減數分裂 ============ */
+const STEP={mit:[[0,'母細胞'],[1,'染色體複製'],[2,'排在細胞中央'],[3,'複製的染色體分離'],[4,'細胞從中間凹進去'],[5,'兩個子細胞']],
+  mei:[[0,'生殖細胞'],[1,'染色體複製'],[2,'成對的染色體靠在一起'],[3,'第一次分裂：成對的染色體分離'],[4,'變成兩個細胞'],[6,'第二次分裂：複製的染色體分離'],[7,'四個配子']]};
+const SAY={mit:['體細胞裡的染色體<b>兩兩成對</b>：藍色來自爸爸、紅色來自媽媽，一樣長的兩條是一對。','分裂之前，每一條染色體都先<b>複製</b>出一模一樣的一條，兩條還連在一起，看起來像 X。','複製好的染色體排到細胞中央。','<b>複製的染色體分開</b>，各往一邊走。成對的染色體沒有分開，所以兩邊拿到的一模一樣。','細胞從中間凹進去，準備分成兩個。','兩個子細胞的染色體和母細胞<b>完全一樣</b>。生長、修補傷口、無性生殖，都靠細胞分裂。'],
+  mei:['睪丸、卵巢裡的生殖細胞，一開始和體細胞一樣，染色體兩兩成對。','每一條染色體先複製一次。整個減數分裂<b>只複製這一次</b>。','<b>成對的染色體靠在一起</b>，一對一對排在中央。這是細胞分裂沒有的。','第一次分裂：<b>成對的染色體分開</b>，各往一邊。這是和細胞分裂最大的不同。','變成兩個細胞，每個細胞裡每一對只剩其中一條（還是複製過的 X）。','第二次分裂不再複製：<b>複製的染色體分開</b>，和細胞分裂那一步一樣。','得到四個配子，染色體只有母細胞的<b>一半</b>，而且不成對。精子和卵結合後，又變回成對。']};
+/* 染色體數目（照講義：複製後算兩倍） */
+const CNT={mit:[1,2,2,2,2,1],mei:[1,2,2,2,1,1,1,.5]};
+function mk(kind,pf,cv){const S={np:2,alt:0,t:0,to:0,auto:false,gene:false,sp:1,w:0},steps=STEP[kind],keys=steps.map(s=>s[0]),KM=KN[kind]-1;let st=null,E=null,ok=false;
+  const si=()=>{let i=0;keys.forEach((k,j)=>{if(S.t>=k-1e-3)i=j;});return i;},nxK=()=>{const k=keys.find(k=>k>S.to+1e-3);return k==null?KM:k;},pvK=()=>{const k=[...keys].reverse().find(k=>k<S.t-.02);return k==null?0:k;},go=k=>{S.to=k;kick();ui();};
+  const ui=()=>{const i=si(),end=S.to>=KM;$(pf+'Nx').textContent=end?'⟲ 從頭再看':'下一步：'+steps[keys.indexOf(nxK())][1];$(pf+'Bk').disabled=S.t<=.02;$(pf+'Go').textContent=S.auto?'❚❚ 暫停':'▶ 連續播放';segSet($(pf+'N'),String(S.np));segSet($(pf+'V'),String(S.sp));$(pf+'G').checked=S.gene;if(kind==='mei')segSet($('eA'),String(S.alt));$(pf+'P').value=S.t;$(pf+'Po').textContent='第 '+(i+1)+' 步';
+    $(pf+'Say').innerHTML=SAY[kind][i];};
+  $(pf+'Nx').onclick=()=>{S.auto=false;if(S.to>=KM){S.t=0;S.to=0;}else go(nxK());kick();ui();};$(pf+'Bk').onclick=()=>{S.auto=false;go(pvK());};
+  $(pf+'Go').onclick=()=>{S.auto=!S.auto;if(S.auto){if(S.to>=KM&&S.t>=KM){S.t=0;S.to=0;}S.w=.2;}kick();ui();};$(pf+'Re').onclick=()=>{S.auto=false;S.t=0;S.to=0;kick();ui();};
+  segOn($(pf+'N'),v=>{S.np=+v;S.t=0;S.to=0;S.auto=false;if(E)E.build(S.np);cam(true);kick();ui();});segOn($(pf+'V'),v=>{S.sp=+v;ui();});$(pf+'G').onchange=e=>{S.gene=e.target.checked;kick();ui();};
+  if(kind==='mei')segOn($('eA'),v=>{S.alt=+v;if(E)E.alt=S.alt;kick();ui();});
+  KIT.slider(pf+'P',v=>{S.auto=false;S.t=v;S.to=v;/* 拖到哪就停在哪 */kick();ui();},()=>'第 '+(si()+1)+' 步');
+  const cam=now=>{if(!st)return;const mei=kind==='mei';st.go(st.A.nar?nC(st,[-.02,.1,1],0,mei?-3.8:-2.6,mei?3.8:2.6,9,.11,mei?.5:.4,[0,0]):[[-.02,.1,1],[mei?3.75:3.25,mei?-.15:-.1,0],mei?21.5:18.2,1.75,[0,0]],now);};
+  async function init(){if(st)return;busyOn();st=new Stage($('cv'+cv),$('hud'+cv),kick,{ratio:.52,max:880,nar:2.1});st.size();cam(true);kick();await 0;E=new Div(st.root,kind);E.alt=S.alt;E.build(S.np);E.set(0,S.gene);ok=true;cam(true);ui();kick();ready();}
+  UI[kind]=()=>{init();ui();};
+  TICK[kind]=dt=>{if(!ok)return false;st.tick(dt);E.T=(E.T||0)+Math.min(.05,dt);const d=S.to-S.t;if(Math.abs(d)>1e-3){const v=Math.min(.05,dt)/1.5*S.sp*(d<0?2.2:1);S.t+=Math.sign(d)*Math.min(Math.abs(d),v);if(Math.abs(S.to-S.t)<=1e-3){S.t=S.to;S.w=.9;}$(pf+'P').value=S.t;const i=si();if(i!==S.li){S.li=i;ui();}return true;}
+    if(S.auto){S.w-=dt;if(S.w<=0){if(S.to>=KM){S.auto=false;ui();}else go(nxK());}return true;}return true;};
+  DRAW[kind]=()=>{if(!st)return;if(!ok)return wait(st);if(!st.size())return;E.set(S.t,S.gene);const g=st.draw();if(!g)return;const a=st.A;setF(a);hud(g,a,st,E,S,kind,si());};
+  return{S,get E(){return E;},get st(){return st;}};}
+/* 圖上的字 */
+function hud(g,a,st,E,S,kind,i){const f=fs(),nar=a.nar,q=(x,y,z=0)=>st.pj(V(x,y,z)),steps=STEP[kind],mit=kind==='mit',np=E.np,n=np*2;title(g,mit?'細胞分裂':'減數分裂',steps[i][1],{nar});
+  /* 每個細胞下面：幾條 */const cs=E.cells(),k=Math.round(clamp(S.t,0,KN[kind]-1)),c=CNT[kind][k]*n,rep=k>=1&&(mit?k<=4:k<=6);cs.forEach(([x,y,r],j)=>{const p=q(x,y-r),lowRow=!mit&&cs.length===4&&j<2;if(lowRow)return;const s=cs.length===1?(k===0?n+' 條（'+np+' 對）':'複製後 '+c+' 條'):cs.length===2?(mit?(S.t>=5?n+' 條（'+np+' 對）':''):(c+' 條'+(S.t>=4&&S.t<5.5?'，不成對':''))):(np+' 條，不成對');if(s)tx(g,s,p[0],p[1]+f*1.5,{size:nar?1:1.2,align:'center',w:800,col:GOLD});});
+  if(!mit&&cs.length===4){const p=q(0,C2+RB+.1);tx(g,'每個配子 '+np+' 條',p[0],p[1]-f*1.2,{size:nar?1:1.2,align:'center',w:800,col:GOLD});}
+  /* 提示箭頭 */if(Math.abs(S.t-S.to)<.02){const lab=(x,y,s,c=INK)=>{const p=q(x,y);tx(g,s,p[0],p[1],{size:nar?.92:1.08,align:'center',w:700,col:c,pill:'rgba(8,24,46,.7)'});};
+    if(k===1)lab(0,-1.75,'一條變兩條，連在一起');if(!mit&&k===2){lab(0,(np>2?1.3:np>1?.75:0)+1.05,'這兩條是一對','#bfe3ff');}if(k===3)lab(0,mit?2.05:2.0,mit?'複製的染色體分開':'成對的染色體分開','#ffe7a8');if(!mit&&k===6)lab(0,0,'複製的染色體分開','#ffe7a8');}
+  /* 基因 */if(S.gene)for(const h of E.ch){if(!h.m.visible||h.m.scale.x<.5)continue;const w=h.bd.getWorldPosition(V(0,0,0));st.root.worldToLocal(w);const p=st.pj(w),an=h.m.rotation.z,ox=Math.cos(an)*(h.c?1:-1),oy=-Math.sin(an)*(h.c?1:-1);tx(g,GN[h.p][h.o],p[0]+ox*f*1.25,p[1]+oy*f*1.25,{size:nar?.95:1.12,align:'center',w:800,col:h.o?'#ffffff':'#ffd24a'});}
+  /* 圖例 */{const p=nar?[f*1,a.H*(mit?.43:.53)]:[f*1.2,a.H-f*2.2];g.fillStyle=PCS[0];g.beginPath();g.arc(p[0]+f*.5,p[1],f*.42,0,TAU);g.fill();const w=tx(g,'來自爸爸',p[0]+f*1.3,p[1],{size:.98,col:SUB});g.fillStyle=PCS[1];g.beginPath();g.arc(p[0]+f*2.6+w,p[1],f*.42,0,TAU);g.fill();tx(g,'來自媽媽',p[0]+f*3.4+w,p[1],{size:.98,col:SUB});}
+  /* 右邊：步驟 */const X0=nar?f*.6:a.W*.61,W=nar?a.W-f*1.2:a.W*.37;let y=nar?a.H*(mit?.455:.555):Math.max(54,a.H*.07);const rh=f*(nar?1.85:2.55),h1=rh*steps.length+f*1.3;card(g,X0,y,W,h1);
+  steps.forEach(([kk,name],j)=>{const yy=y+f*.65+rh*(j+.5),on=j===i,done=j<i;g.fillStyle=on?'#ffd27a':done?'rgba(150,200,255,.5)':'rgba(150,190,230,.16)';g.beginPath();g.arc(X0+f*1.8,yy,f*.82,0,TAU);g.fill();tx(g,String(j+1),X0+f*1.8,yy+f*.04,{size:.95,align:'center',w:800,col:on||done?'#0b1d33':SUB});tx(g,name,X0+f*3.2,yy,{size:nar?.98:1.28,w:on?800:600,col:on?'#ffe7a8':done?INK:'rgba(180,202,230,.55)'});});y+=h1+f*(nar?3.4:4.2);
+  /* 染色體數目變化 */const KM=KN[kind]-1,C=CNT[kind],pts=[];for(let j=0;j<=KM;j++){if(j)pts.push([j-.5>0&&C[j]!==C[j-1]?j-.5:j,C[j-1]*n]);if(j&&C[j]!==C[j-1]){pts.push([j-.5,C[j]*n]);}pts.push([j,C[j]*n]);}
+  const px=X0+f*3.4,pw=W-f*5,ph=Math.max(f*5,Math.min(f*13,(nar?a.H-f*6.2:a.H-f*8.4)-y));const cur=(()=>{const t=S.t,j=Math.min(KM-1,Math.floor(t)),u=t-j;return(C[j]!==C[j+1]?(u<.5?C[j]:C[j+1]):C[j])*n;})();
+  plot(g,px,y,pw,ph,{x:[0,KM+.2],y:[0,n*2.3],xt:[],yt:[n/2,n,n*2].filter((v,ix)=>mit?ix>0:true),xl:'時間',yl:'一個細胞裡的染色體（條）',pl:3,L:[{p:pts,c:'#ffd27a',w:.22,a:.9}],D:[{x:S.t,y:cur,c:'#fff',r:.5}]});
+  tx(g,mit?'複製一次、分裂一次：'+n+' → '+n*2+' → '+n:'複製一次、分裂兩次：'+n+' → '+n*2+' → '+n+' → '+np,X0+W/2,y+ph+f*3.6,{size:nar?.95:1.1,align:'center',w:800,col:GOOD});
+  if(!mit&&S.gene&&!nar){const G=E.gam();tx(g,'配子的基因：'+G[0]+'、'+G[0]+'、'+G[1]+'、'+G[1],X0+W/2,y+ph+f*5.6,{size:1.1,align:'center',w:800,col:'#ffd24a'});}}
+const BM=mk('mit','i','I'),BE=mk('mei','e','E');
+/* ============ 3 兩種分裂比一比、判斷 ============ */
+const S3={m:'cmp',T:0,to:0,auto:false,w:0,sp:1,q:null,ans:null,n:0,okN:0};let st3=null,EM=null,EE=null,ok3=false;
+const K3=[0,1,2,3,5,7],N3=['一開始','複製一次','排到中央','分開','分成兩個細胞','減數分裂再分一次'];
+const SAY3=['上面是體細胞，下面是生殖細胞。一開始兩個細胞的染色體一樣，都是兩兩成對。','兩種分裂都<b>只複製一次</b>。','細胞分裂：一條一條排在中央。減數分裂：<b>成對的靠在一起</b>再排。','細胞分裂分開的是<b>複製的染色體</b>；減數分裂先分開的是<b>成對的染色體</b>。','細胞分裂到這裡結束，兩個子細胞和母細胞一樣。減數分裂還要再分一次。','減數分裂第二次才把複製的染色體分開，得到四個細胞，染色體只剩一半。'];
+const ROW=[['發生在','體細胞','睪丸、卵巢的生殖細胞',0],['染色體複製','1 次','1 次',1],['排在中央時','一條一條排','成對的靠在一起',2],['先分開的是','複製的染色體','成對的染色體',3],['分裂次數','1 次','2 次',5],['子細胞','2 個','4 個',5],['子細胞的染色體','和母細胞一樣','只剩一半、不成對',5],['用來','生長、修補、無性生殖','產生精子和卵',5]];
+const QZ=[['mit',2,0,'每一條都單獨排在中央，成對的沒有靠在一起，所以是細胞分裂。'],['mit',3,0,'分開的是複製的染色體，兩邊都還有成對的（一藍一紅），所以是細胞分裂。'],['mit',5,0,'兩個細胞裡的染色體都還成對，和母細胞一樣，是細胞分裂的結果。'],['mei',2,1,'成對的染色體靠在一起，是減數分裂的第一次分裂。'],['mei',3,1,'成對的染色體分開，每一條都還是 X，是減數分裂的第一次分裂。'],['mei',4,1,'每個細胞裡沒有成對的，而且都還是 X：第一次分裂剛結束。'],['mei',6,2,'細胞裡沒有成對的染色體，分開的是複製的染色體，是第二次分裂。'],['mei',7,2,'四個細胞、染色體只剩一半，是第二次分裂結束。']];
+const si3=()=>{let i=0;K3.forEach((k,j)=>{if(S3.T>=k-1e-3)i=j;});return i;},go3=i=>{S3.to=K3[clamp(i,0,K3.length-1)];kick();cUI();};
+const newQ=()=>{let q;do{q=QZ[Math.floor(Math.random()*QZ.length)];}while(S3.q&&q===S3.q.q);S3.q={q,alt:Math.random()<.5?1:0};S3.ans=null;if(EE)EE.alt=S3.q.alt;kick();cUI();};
+function cUI(){segSet($('cM'),S3.m);$('c1').hidden=S3.m!=='cmp';$('c2').hidden=S3.m!=='quiz';segSet($('cV'),String(S3.sp));const i=si3(),end=S3.to>=7;$('cNx').textContent=end?'⟲ 從頭再看':'下一步：'+N3[Math.min(5,K3.indexOf(S3.to)+1)];$('cBk').disabled=S3.to<=0;$('cGo').textContent=S3.auto?'❚❚ 暫停':'▶ 連續播放';segSet($('cAn'),S3.ans==null?'x':String(S3.ans));
+  $('cSay').innerHTML=S3.m==='cmp'?SAY3[i]:S3.ans==null?'這個細胞正在進行哪一種分裂？先看<b>成對的染色體有沒有在一起</b>，再看分開的是哪一種。':(S3.ans===S3.q.q[2]?'<b>答對了。</b>':'<b>再看一次。</b>')+S3.q.q[3];}
+segOn($('cM'),v=>{S3.m=v;S3.auto=false;if(v==='quiz'&&!S3.q)newQ();if(v==='cmp'&&EE)EE.alt=0;cam3();cUI();kick();});segOn($('cV'),v=>{S3.sp=+v;cUI();});
+$('cNx').onclick=()=>{S3.auto=false;if(S3.to>=7){S3.T=0;S3.to=0;}else go3(K3.indexOf(S3.to)+1);kick();cUI();};$('cBk').onclick=()=>{S3.auto=false;go3(K3.indexOf(S3.to)-1);};$('cGo').onclick=()=>{S3.auto=!S3.auto;if(S3.auto){if(S3.T>=7){S3.T=0;S3.to=0;}S3.w=.2;}kick();cUI();};$('cRe').onclick=()=>{S3.auto=false;S3.T=0;S3.to=0;kick();cUI();};
+$('cNew').onclick=newQ;segOn($('cAn'),v=>{if(v==='x')return;S3.ans=+v;S3.n++;if(S3.ans===S3.q.q[2])S3.okN++;kick();cUI();});
+const cam3=now=>{if(!st3)return;const c=S3.m==='cmp';st3.go(st3.A.nar?(c?nC(st3,[-.02,.1,1],0,-3.4,4.1,5.4,.11,.47,[0,0]):nC(st3,[-.02,.1,1],0,-3.6,3.6,9.4,.11,.5,[0,0])):[[-.02,.1,1],[c?3.55:3.75,c?.45:-.15,0],c?19.2:21.5,1.75,[0,0]],now);};
+async function init3(){if(st3)return;busyOn();st3=new Stage($('cvC'),$('hudC'),kick,{ratio:.52,max:880,nar:2.1});st3.size();cam3(true);kick();await 0;EM=new Div(st3.root,'mit');EE=new Div(st3.root,'mei');ok3=true;cam3(true);cUI();kick();ready();}
+UI.cmp=()=>{init3();cUI();};
+TICK.cmp=dt=>{if(!ok3)return false;st3.tick(dt);EM.T=EE.T=(EM.T||0)+Math.min(.05,dt);if(S3.m!=='cmp')return true;const d=S3.to-S3.T;if(Math.abs(d)>1e-3){const v=Math.min(.05,dt)/1.5*S3.sp*(d<0?2.2:1);S3.T+=Math.sign(d)*Math.min(Math.abs(d),v);if(Math.abs(S3.to-S3.T)<=1e-3){S3.T=S3.to;S3.w=1.1;}const i=si3();if(i!==S3.li){S3.li=i;cUI();}return true;}
+  if(S3.auto){S3.w-=dt;if(S3.w<=0){if(S3.to>=7){S3.auto=false;cUI();}else go3(K3.indexOf(S3.to)+1);}}return true;};
+DRAW.cmp=()=>{if(!st3)return;if(!ok3)return wait(st3);if(!st3.size())return;const c=S3.m==='cmp';
+  if(c){EM.g.visible=EE.g.visible=true;EM.g.scale.setScalar(.6);EE.g.scale.setScalar(.6);EM.g.position.set(0,2.6,0);EE.g.position.set(0,-1.3,0);EM.set(Math.min(S3.T,5),false);EE.set(S3.T,false);}
+  else{const q=S3.q.q,mit=q[0]==='mit';EM.g.visible=mit;EE.g.visible=!mit;const E_=mit?EM:EE;E_.g.scale.setScalar(1);E_.g.position.set(0,0,0);E_.set(q[1],false);}
+  const g=st3.draw();if(!g)return;const a=st3.A;setF(a);const f=fs(),nar=a.nar,q=(x,y,z=0)=>st3.pj(V(x,y,z));
+  if(!c){title(g,'判斷','這是哪一種分裂？',{nar});const X0=nar?f*.6:a.W*.6,W=nar?a.W-f*1.2:a.W*.38,y=nar?a.H*.56:a.H*.2,O=['細胞分裂','減數分裂：第一次分裂','減數分裂：第二次分裂'],hh=f*(nar?10.5:14.4);card(g,X0,y,W,hh);tx(g,'看圖判斷',X0+f*1.2,y+f*1.7,{size:1.1,col:SUB});
+    O.forEach((s,j)=>{const yy=y+f*(nar?4:5)+j*f*(nar?2.1:3.1),pick=S3.ans===j,right=S3.ans!=null&&j===S3.q.q[2];tx(g,(right?'✔ ':pick?'✘ ':'・')+s,X0+f*1.4,yy,{size:nar?1.1:1.5,w:right||pick?800:600,col:right?GOOD:pick?BAD:INK});});
+    tx(g,'答對 '+S3.okN+'／'+S3.n+' 題',X0+W-f*1.2,y+f*1.7,{size:1.05,align:'right',col:GOLD,w:700});
+    if(S3.ans==null){const p=q(0,-(S3.q.q[0]==='mei'&&S3.q.q[1]===7?3.4:2.5));tx(g,'用上面的按鈕回答',p[0],p[1]+f*1.6,{size:1.05,align:'center',col:SUB});}return;}
+  const i=si3();title(g,'兩種分裂比一比',N3[i],{nar});
+  for(const[yy,s,t]of[[2.6,'細胞分裂','體細胞'],[-1.3,'減數分裂','生殖細胞']]){const p=nar?q(0,yy+(yy>0?1.62:2.15)):q(-2.75,yy);if(nar){tx(g,s+'（'+t+'）',p[0],p[1],{size:1.05,align:'center',w:800,col:'#bfe3ff'});}else{tx(g,s,p[0],p[1]-f*.7,{size:1.35,align:'right',w:800,col:'#bfe3ff'});tx(g,t,p[0],p[1]+f*1,{size:1.02,align:'right',col:SUB});}}
+  /* 比較表 */const X0=nar?f*.6:a.W*.535,W=nar?a.W-f*1.2:a.W*.45,y=nar?a.H*.5:Math.max(54,a.H*.09),rh=f*(nar?2.3:3.3),c0=X0+f*1,c1=X0+W*(nar?.3:.29),c2=X0+W*(nar?.63:.62),hh=rh*(ROW.length+1)+f*1;card(g,X0,y,W,hh);tx(g,'細胞分裂',c1,y+f*.5+rh*.5,{size:nar?1:1.3,w:800,col:'#bfe3ff'});tx(g,'減數分裂',c2,y+f*.5+rh*.5,{size:nar?1:1.3,w:800,col:'#ffd9a0'});
+  ROW.forEach(([n,a_,b_,k],j)=>{const yy=y+f*.5+rh*(j+1.5),on=S3.T>=k-1e-3,dif=a_!==b_;g.strokeStyle='rgba(150,200,255,.14)';g.lineWidth=1;g.beginPath();g.moveTo(X0+f*.8,yy-rh/2);g.lineTo(X0+W-f*.8,yy-rh/2);g.stroke();tx(g,n,c0,yy,{size:nar?.86:1.12,col:SUB});tx(g,on?a_:'？',c1,yy,{size:nar?.88:1.22,w:700,col:on?INK:'rgba(180,202,230,.4)'});tx(g,on?b_:'？',c2,yy,{size:nar?.88:1.22,w:700,col:on?(dif?'#ffe7a8':INK):'rgba(180,202,230,.4)'});});};
+B.start();
+
+</script>
+</body>
+</html>

@@ -6,6 +6,7 @@ SUBJ: { p: ['物理', 'phy'], c: ['化學', 'chem'], e: ['地科', 'earth'], b: 
 PAGES: {
   /* 生物 */
   circulation: ['b', '人體的循環系統', '跟著血液走一圈，看瓣膜什麼時候開、什麼時候關。', [['heart', '心臟'], ['vessel', '血管與物質交換'], ['fish', '魚尾鰭'], ['blood', '血液'], ['body', '全身循環路徑'], ['lymph', '淋巴'], ['wbc', '白血球'], ['immune', '防禦作用']], '心房 心室 動脈 靜脈 微血管 紅血球 血小板 疫苗 抗體 變形蟲運動'],
+  repro: ['b', '細胞分裂與減數分裂', '染色體怎麼複製、怎麼分開？一步一步看，還能拖時間軸。', [['mit', '細胞分裂'], ['mei', '減數分裂'], ['cmp', '比一比、判斷']], '染色體 同源染色體 複製 配子 精子 卵 體細胞 生殖細胞 染色體數目 減半 基因 生殖'],
   coord: ['b', '協調作用：神經、內分泌與植物', '碰到熱杯縮手走哪條路？一步一步看訊息怎麼跑。', [['path', '神經傳導路徑'], ['ruler', '接尺反應時間'], ['sense', '感覺與後像'], ['gland', '內分泌'], ['plant', '植物的感應']], '反射 脊髓 大腦 小腦 腦幹 感覺神經 運動神經 膝跳 視覺暫留 激素 胰島素 升糖素 腎上腺素 甲狀腺 腦垂腺 向光性 向地性 向觸性 含羞草 捕蠅草 睡眠運動 生長素'],
   homeo: ['b', '恆定性：呼吸、排泄、水分、體溫、血糖', '吸氣時橫膈往哪動？吃完飯血糖怎麼降回來？', [['breath', '呼吸運動'], ['resp', '呼吸作用實驗'], ['exc', '排泄'], ['water', '水分'], ['temp', '體溫'], ['sugar', '血糖']], '橫膈 肋骨 肺泡 萌發種子 石灰水 氯化亞鈷 腎臟 尿素 尿酸 氨 輸尿管 膀胱 口渴 內溫動物 外溫動物 胰島素 升糖素 肝糖 糖尿病'],
   /* 波動與聲音 */
@@ -63,7 +64,7 @@ PAGES: {
 },
 /* 依年級：[年級, 代號, [[單元名稱, [資料夾…]]…]]，順序＝上課順序 */
 GRADES: [
-  ['國1', 'j1', [['第 4 章　運輸與防禦', ['circulation']], ['第 5 章　協調作用', ['coord']], ['第 6 章　恆定性', ['homeo']]]],
+  ['國1', 'j1', [['第 4 章　運輸與防禦', ['circulation']], ['第 5 章　協調作用', ['coord']], ['第 6 章　恆定性', ['homeo']], ['下學期　第 1 章　生殖', ['repro']]]],
   ['國2', 'j2', [['第 3 章　波動與聲音', ['wavetype', 'wave', 'sound', 'doppler']], ['第 4 章　光、影像與顏色', ['pinhole', 'reflection', 'refraction', 'lens', 'color']], ['第 5 章　溫度與熱', ['thermo']], ['第 6 章　元素與化合物', ['atom']], ['下學期　反應速率', ['rate']], ['下學期　力與壓力', ['pressure', 'buoyancy']]]],
   ['國3', 'j3', [['力學與能量', ['torque', 'energy']], ['靜電與電路', ['static', 'circuit']], ['第 7 章　天文', ['universe3d', 'seasons3d', 'moon']], ['下學期　電的應用', ['power', 'echem']], ['下學期　電與磁', ['magnet', 'motor', 'induction']]]],
   ['高1', 's1', [['物理　電磁波與光', ['emwave', 'reflection', 'refraction', 'interference']], ['物理　波動', ['wavetank', 'doppler']], ['物理　電與磁', ['magnet', 'motor', 'induction']], ['物理　能量', ['energy', 'nuclear']], ['物理　量子現象', ['quantum', 'spectrum']], ['化學　物質的組成與結構', ['structure', 'combustion', 'periodic']], ['化學　水溶液中的反應', ['acidbase', 'redox']], ['化學　化學與生活', ['chemlife']]]],
@@ -74,6 +75,6 @@ TOPICS: [
   ['物理', 'phy', [['波動與聲音', ['wavetype', 'wave', 'wavetank', 'sound', 'doppler']], ['光學', ['pinhole', 'reflection', 'refraction', 'lens', 'color', 'emwave', 'interference']], ['力與能量', ['torque', 'energy', 'pressure', 'buoyancy']], ['溫度與熱', ['thermo']], ['電學', ['static', 'circuit', 'power']], ['電與磁', ['magnet', 'motor', 'induction']], ['近代物理', ['quantum', 'nuclear']]]],
   ['化學', 'chem', [['原子與週期表', ['atom', 'spectrum', 'orbital', 'periodic']], ['化學鍵與分子', ['structure', 'hybrid', 'imf']], ['化學反應', ['combustion', 'rate', 'kinetics', 'acidbase', 'redox', 'echem']], ['氣體與溶液', ['gas', 'gasmix', 'colligative']], ['化學與生活', ['chemlife']]]],
   ['地科', 'earth', [['天文', ['universe3d', 'seasons3d', 'moon']]]],
-  ['生物', 'bio', [['人體與植物', ['circulation', 'coord', 'homeo']]]]
+  ['生物', 'bio', [['人體與植物', ['circulation', 'coord', 'homeo']], ['生殖與遺傳', ['repro']]]]
 ]
 };
