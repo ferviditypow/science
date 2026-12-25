@@ -13,10 +13,10 @@ SPEC.update({
  'nuclear':('#chain','',4500,1,.5,.5),'orbital':('#shape',T('3d'),4500,1.1,.5,.5),'periodic':('#size','',2500,1,.5,.5),'pressure':('#link','',2500,1,.5,.5),
  'quantum':('#pe','',4000,1,.5,.5),'rate':('#area','',3500,1,.5,.5),'sound':('#scope','',3000,1,.5,.5),'thermo':('#spread','',3500,1,.5,.5),
  'torque':('#lev','',2500,1.1,.5,.5),'wavetype':('',"document.querySelector('#play')&&document.querySelector('#play').click()",9000,1,.35,.45),
- 'hybrid':('#vsepr','',3000,1.2,.5,.52),'colligative':('#os','',3000,1,.5,.5),'imf':('#hb','',3500,1,.5,.5),'induction':('#coil','',2500,1,.5,.5),
+ 'kinetics':('#col',C('#cM [data-v=pe]')+';'+C('#eX [data-v=o3]'),4500,1.42,.31,.42),'hybrid':('#vsepr','',3000,1.2,.5,.52),'colligative':('#os','',3000,1,.5,.5),'imf':('#hb','',3500,1,.5,.5),'induction':('#coil','',2500,1,.5,.5),
  'lens':('','',2500,1.15,.5,.45),'power':('#bulb','',3000,1,.5,.5),'redox':('#e','',3000,1.1,.42,.5),'pinhole':('','',2500,1,.5,.5),'echem':('#cell','',3000,1,.5,.5),
  'color':('#mix','',3000,1,.5,.5),'static':('#ind','',3000,1,.5,.5),'refraction':('#depth','',2500,1,.5,.5),'reflection':('#mirror','',4000,1,.5,.5)})
-PAGES='acidbase atom buoyancy chemlife circuit circulation colligative color combustion coord doppler echem emwave energy gas gasmix homeo hybrid imf induction interference lens magnet moon motor nuclear orbital periodic pinhole power pressure quantum rate redox reflection refraction seasons3d sound spectrum static structure thermo torque universe3d wave wavetank wavetype'.split()
+PAGES='acidbase atom buoyancy chemlife circuit circulation colligative color combustion coord doppler echem emwave energy gas gasmix homeo hybrid imf induction interference kinetics lens magnet moon motor nuclear orbital periodic pinhole power pressure quantum rate redox reflection refraction seasons3d sound spectrum static structure thermo torque universe3d wave wavetank wavetype'.split()
 class H(http.server.SimpleHTTPRequestHandler):
   def log_message(self,*a):pass
 srv=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(H,directory=R));threading.Thread(target=srv.serve_forever,daemon=True).start()

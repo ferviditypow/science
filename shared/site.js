@@ -314,7 +314,8 @@ header .eyebrow b{color:var(--ink)}
     fe._fsLast = { id: FS.id, set, R, wh };
     const spare = fe._fsSide === set ? fe.getBoundingClientRect().top + fe.clientHeight - parseFloat(cs.paddingBottom) - 22 - bot : avail - wh;
     /* 手機直拿：控制列本來就比較高，硬要塞進一頁會把圖縮到看不見。圖至少留半個螢幕高，放不下的往下捲 */
-    const lo = innerWidth < 700 && innerHeight > innerWidth ? Math.min(1, Math.max(.42, FS.k * innerHeight * .5 / R)) : .42;
+    /* 圖表和數字都畫在畫布裡的頁面（cv._keep）：縮小會擠在一起，所以維持原本大小、往下捲 */
+    const ph = innerWidth < 700 && innerHeight > innerWidth, lo = cvs.some(c => c._keep) && (ph || innerHeight < 520) ? 1 : ph ? Math.min(1, Math.max(.42, FS.k * innerHeight * .5 / R)) : .42;
     const k = Math.min(3.2, Math.max(lo, FS.k * (R + spare) / R));
     /* 只有差得夠多才調整；而且如果這次要調回上上次的值（來回擺盪），就停在比較小的那個 */
     if (Math.abs(k - FS.k) > .02) {

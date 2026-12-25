@@ -52,6 +52,7 @@ PAGES: {
   echem: ['c', '電池、電解與電鍍', '鋅銅電池怎麼放電、鑰匙怎麼鍍上銅。', [['cell', '鋅銅電池'], ['water', '電解水'], ['cu', '電解硫酸銅與電鍍'], ['pb', '鉛蓄電池']], '鹽橋 正極 負極 伏打 電流的化學效應 充電 比重'],
   rate: ['c', '反應速率與化學平衡', '顆粒、濃度、溫度、催化劑怎麼影響快慢。', [['col', '粒子碰撞'], ['area', '顆粒大小'], ['temp', '溫度'], ['cat', '催化劑'], ['eq', '可逆反應與平衡']], '有效碰撞 接觸面積 大理石 硫代硫酸鈉 二氧化錳 動態平衡 鉻酸鉀'],
   gas: ['c', '氣體定律', '水銀壓力計、壓針筒、熱氣球，到 PV＝nRT。', [['mano', '壓力計'], ['boyle', '波以耳定律'], ['charles', '查理定律'], ['ideal', 'PV＝nRT']], '托里切利 開口式 閉口式 水銀柱 cmHg atm 絕對零度 液態氮 亞佛加厥 理想氣體'],
+  kinetics: ['c', '反應速率定律與碰撞理論', '改濃度求級數、三種級數並排比、轉動分子去撞、碘鐘瞬間變藍。', [['law', '速率定律式'], ['order', '零、一、二級反應'], ['col', '碰撞與低限能'], ['clock', '秒錶反應']], '反應級數 半生期 速率常數 總壓 活化能 活化錯合物 反應機構 瓶頸反應 動能分布 有效碰撞 放射性定年 碘酸鉀 碘鐘 硫代硫酸鈉'],
   gasmix: ['c', '混合氣體：分壓、真實氣體、蒸氣壓', '打開活栓看氣體混合，2～4 個瓶子自己選。', [['mix', '分壓'], ['real', '真實氣體'], ['vap', '飽和蒸氣壓']], '道耳頓 莫耳分率 凡得瓦 液化 臨界溫度 壓縮因子 相對溼度 排水集氣法'],
   colligative: ['c', '溶液的依數性質', '加了糖，水為什麼比較難滾、比較難結冰？', [['vp', '蒸氣壓下降'], ['bp', '沸點上升'], ['fp', '凝固點下降'], ['sc', '過冷現象'], ['os', '滲透壓']], '拉午耳 莫耳濃度 冰核 逆滲透 半透膜'],
   chemlife: ['c', '化學與生活', '醣類、蛋白質、肥皂去污、藥物、奈米。', [['sugar', '醣類'], ['pf', '蛋白質與油脂'], ['soap', '肥皂與清潔劑'], ['drug', '藥物'], ['nano', '奈米與聚合物']], '葡萄糖 澱粉 纖維素 本氏液 胺基酸 反式脂肪 皂化 微胞 硬水 制酸劑 抗生素'],
@@ -66,12 +67,12 @@ GRADES: [
   ['國2', 'j2', [['第 3 章　波動與聲音', ['wavetype', 'wave', 'sound', 'doppler']], ['第 4 章　光、影像與顏色', ['pinhole', 'reflection', 'refraction', 'lens', 'color']], ['第 5 章　溫度與熱', ['thermo']], ['第 6 章　元素與化合物', ['atom']], ['下學期　反應速率', ['rate']], ['下學期　力與壓力', ['pressure', 'buoyancy']]]],
   ['國3', 'j3', [['力學與能量', ['torque', 'energy']], ['靜電與電路', ['static', 'circuit']], ['第 7 章　天文', ['universe3d', 'seasons3d', 'moon']], ['下學期　電的應用', ['power', 'echem']], ['下學期　電與磁', ['magnet', 'motor', 'induction']]]],
   ['高1', 's1', [['物理　電磁波與光', ['emwave', 'reflection', 'refraction', 'interference']], ['物理　波動', ['wavetank', 'doppler']], ['物理　電與磁', ['magnet', 'motor', 'induction']], ['物理　能量', ['energy', 'nuclear']], ['物理　量子現象', ['quantum', 'spectrum']], ['化學　物質的組成與結構', ['structure', 'combustion', 'periodic']], ['化學　水溶液中的反應', ['acidbase', 'redox']], ['化學　化學與生活', ['chemlife']]]],
-  ['高2', 's2', [['化學　原子結構', ['spectrum', 'orbital', 'periodic']], ['化學　化學鍵與分子', ['hybrid', 'structure', 'imf']], ['化學　氣體', ['gas', 'gasmix']], ['化學　溶液', ['colligative']]]]
+  ['高2', 's2', [['化學　原子結構', ['spectrum', 'orbital', 'periodic']], ['化學　化學鍵與分子', ['hybrid', 'structure', 'imf']], ['化學　氣體', ['gas', 'gasmix']], ['化學　溶液', ['colligative']], ['化學　反應速率', ['kinetics', 'rate']]]]
 ],
 /* 依主題：同一個主題不分年級放在一起 */
 TOPICS: [
   ['物理', 'phy', [['波動與聲音', ['wavetype', 'wave', 'wavetank', 'sound', 'doppler']], ['光學', ['pinhole', 'reflection', 'refraction', 'lens', 'color', 'emwave', 'interference']], ['力與能量', ['torque', 'energy', 'pressure', 'buoyancy']], ['溫度與熱', ['thermo']], ['電學', ['static', 'circuit', 'power']], ['電與磁', ['magnet', 'motor', 'induction']], ['近代物理', ['quantum', 'nuclear']]]],
-  ['化學', 'chem', [['原子與週期表', ['atom', 'spectrum', 'orbital', 'periodic']], ['化學鍵與分子', ['structure', 'hybrid', 'imf']], ['化學反應', ['combustion', 'rate', 'acidbase', 'redox', 'echem']], ['氣體與溶液', ['gas', 'gasmix', 'colligative']], ['化學與生活', ['chemlife']]]],
+  ['化學', 'chem', [['原子與週期表', ['atom', 'spectrum', 'orbital', 'periodic']], ['化學鍵與分子', ['structure', 'hybrid', 'imf']], ['化學反應', ['combustion', 'rate', 'kinetics', 'acidbase', 'redox', 'echem']], ['氣體與溶液', ['gas', 'gasmix', 'colligative']], ['化學與生活', ['chemlife']]]],
   ['地科', 'earth', [['天文', ['universe3d', 'seasons3d', 'moon']]]],
   ['生物', 'bio', [['人體與植物', ['circulation', 'coord', 'homeo']]]]
 ]
