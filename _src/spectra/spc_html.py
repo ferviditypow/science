@@ -2,8 +2,8 @@ exec(open('/home/claude/build/gas_html.py').read().split("T='氣體定律")[0])
 T='三種光譜：連續、發射、吸收（平面版與 3D 版）'
 D='一步一步看：燈絲為什麼發出連續光譜、電子從高能階跳下來怎麼變成亮線、白光穿過低溫氣體為什麼出現暗線（但不是 0）。'
 def ctl(p,home=''):
-    return f'''<div class="toolbar"><button class="btn" id="{p}Bk">◀ 上一步</button><button class="btn primary" id="{p}Nx">下一步</button><button class="btn" id="{p}Go">▶ 一直跑</button><button class="btn" id="{p}Re">⟲ 重來</button><span class="tlabel">速度</span>{seg(p+'V',[('0.35','慢'),('1','正常'),('2.5','快')],1)}<label class="tog"><input type="checkbox" class="txtTog" checked> 顯示文字</label></div>
-      <div class="toolbar"><span class="tlabel">看</span>{seg(p+'A',[('0','連續光譜'),('1','發射光譜'),('2','吸收光譜'),('3','三種一起比較')])}<span class="tlabel">原子</span>{seg(p+'El',[('Na','鈉'),('H','氫'),('T','三能階（0、3、4 eV）')])}</div>
+    return f'''<div class="toolbar"><button class="btn" id="{p}Bk">◀ 上一步</button><button class="btn primary" id="{p}Nx">下一步</button><button class="btn" id="{p}Go">▶ 一直跑</button><button class="btn" id="{p}Rp">↻ 再看這一步</button><button class="btn" id="{p}Re">⟲ 重來</button><span class="tlabel">速度</span>{seg(p+'V',[('0.13','超慢'),('0.35','慢'),('1','正常'),('2.5','快')],1)}<label class="tog"><input type="checkbox" class="txtTog" checked> 顯示文字</label></div>
+      <div class="toolbar"><span class="tlabel">看</span>{seg(p+'A',[('0','連續光譜'),('1','發射光譜'),('2','吸收光譜'),('3','三種一起比較')])}<button class="btn" id="{p}Sm" hidden>慢動作：一顆電子撞上去</button><span class="tlabel">原子</span>{seg(p+'El',[('Na','鈉'),('H','氫'),('T','三能階（0、3、4 eV）')])}</div>
       <div class="toolbar"><span class="tgrp" id="{p}G2"><span class="slider" style="min-width:230px"><span class="tlabel">氣體濃度</span><input type="range" id="{p}C" min="5" max="100" step="5" value="65"><output id="{p}Co"></output></span><span class="tgrp" id="{p}Sl"><span class="tlabel">白光燈</span></span>{seg(p+'Sd',[('0','正對稜鏡'),('1','移到旁邊')])}</span><label class="tog"><input type="checkbox" id="{p}Cv" checked> 強度曲線</label><label class="tog"><input type="checkbox" id="{p}Lm" checked> 標示波長</label>{home}</div>'''
 H=f'''<!doctype html>
 <html lang="zh-Hant">
