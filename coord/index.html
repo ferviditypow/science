@@ -101,8 +101,8 @@
   <!-- 2 -->
   <section class="bench" id="b-ruler" hidden>
     <section class="panel"><div class="toolbar">
-      <button class="btn primary" id="rGo" style="min-width:11em">準備接尺</button><button class="btn" id="rClr">清除紀錄</button>
-      <span class="hint">按「準備」後，尺會在 1～4 秒內突然掉下來。一看到它動，就點畫面（或按空白鍵）夾住。</span></div></section>
+      <button class="btn primary" id="rGo" style="min-width:11em">準備接尺</button><button class="btn" id="rClr">清除紀錄</button><button class="btn" id="rCal">校正螢幕延遲</button><span class="tlabel" id="rLag"></span>
+      <span class="hint">按「準備」後，尺會在 1～4 秒內突然掉下來。一看到它動，就點畫面任何地方（或按空白鍵）夾住。</span></div></section>
     <section class="panel pic"><div class="cbox three3d stage3"><canvas id="cvR" aria-label="接尺實驗"></canvas><canvas class="hud" id="hudR" aria-hidden="true"></canvas></div></section>
     <div class="verdict" id="rSay"></div>
     <div class="grid2 even">
@@ -111,7 +111,7 @@
         <li>尺滑落的距離越<b>短</b>，反應時間越<b>短</b>。</li>
         <li>接尺是<b>意識行為</b>：眼睛 → 感覺神經元 → 大腦 → 脊髓 → 運動神經元 → 手部肌肉。</li>
         <li>多練幾次會變快，但不可能變成反射，也不可能變成 0。</li>
-        <li>螢幕與滑鼠、觸控本身也會慢一點點，所以這裡測到的時間會比真的接尺長一些。</li></ul></section>
+        <li>螢幕、觸控、滑鼠本身也會慢一點，這段時間不是你的反應時間，已經先扣掉。換一台螢幕時，按「校正螢幕延遲」重新量一次會更準。</li></ul></section>
     </div>
   </section>
 
@@ -350,34 +350,45 @@ function eyeInset(g,A_,r){const R=Math.min(A_.W*(A_.nar?.17:.135),A_.H*.24),x=A_
   g.strokeStyle='rgba(190,226,255,.8)';g.lineWidth=2.5;g.beginPath();g.arc(x,y,R,0,TAU);g.stroke();tx(g,r>.5?'瞳孔縮小':'瞳孔',x-R*.8-FS*.6,y+R*.8,{align:'right',size:1.15,col:r>.5?MOT:INK});}
 
 /* ============ 2 接尺 ============ */
-const R={st:'idle',t0:0,d:0,rec:[],to:0,g:0,fl:0,t:0};const GR=980;let M2=null,st2=null;
+/* lag：螢幕顯示＋觸控的延遲（秒），從反應時間裡扣掉；可以用跟拍子的方式校正 */const LEN=100,LAG0=.06;
+const R={lag:LAG0,cal:null,st:'idle',t0:0,d:0,rec:[],to:0,g:0,fl:0,t:0};const GR=980;let M2=null,st2=null;
 const sleeve=(c=0x2c5fa8)=>{const g=new THREE.Group(),m=std({color:c,roughness:.9,sheen:1,sheenColor:new THREE.Color(0x9cc4ff),sheenRoughness:.5,side:THREE.DoubleSide});const p=[];for(let i=0;i<=60;i++){const t=i/60;p.push([.415+.32*t+.012*Math.sin(t*95)*(1-t*.5),.92+t*9]);}const o=msh(lathe([[.385,1.02],[.405,.93],...p]),m);o.scale.z=.86;g.add(o);return g;};
 async function init2(){if(M2)return;M2={};busyOn();st2=new Stage($('cvR'),$('hudR'),kick,{ratio:.5,max:820,fov:30,shadow:true});st2.go([[-.34,.1,1],[-.35,.62,0],8.6,1.35],true);kick();const pk=await A.pack('hand'),X=st2.root;const h=new A.Hand(pk,A.skin());const w=new THREE.Group();w.add(h.g);X.add(w);h.g.rotation.set(0,0,-Math.PI/2);w.rotation.set(.12,.16,.05);w.position.set(1.22,-.62,-.02);const sl=sleeve();h.g.add(sl);sl.position.set(-.02,0,-.07);sl.quaternion.setFromUnitVectors(V(0,1,0),V(.11,1,-.08).normalize());
-  const r=new THREE.Group();X.add(r);const body=msh(new THREE.BoxGeometry(.36,6.3,.045),std({color:0xffd84a,roughness:.22,clearcoat:1}),0,2.99,0);r.add(body);for(let k=0;k<6;k++){const t=cvT(360,1000,(c,W,H)=>{c.clearRect(0,0,W,H);c.strokeStyle=c.fillStyle='#3c2c00';for(let i=0;i<100;i++){const y=H-i*10-.5,l=i%10===0?150:i%5===0?104:64;c.lineWidth=i%10===0?5:2.4;c.beginPath();c.moveTo(0,y);c.lineTo(l,y);c.stroke();}c.font='700 78px '+FONT;c.textAlign='right';c.textBaseline='middle';for(let i=1;i<10;i++)if(k*10+i>0){c.font=(i===5?'700 74px ':'600 58px ')+FONT;c.fillText(String(k*10+i),W-26,H-i*100);}});const m=msh(new THREE.PlaneGeometry(.36,1),new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false,toneMapped:false}),0,k+.5,.0245);r.add(m);}
-  for(let k=0;k<=6;k++){const t=cvT(360,160,(c)=>{c.fillStyle='#b3261e';c.font='800 96px '+FONT;c.textAlign='right';c.textBaseline='middle';c.fillText(String(k*10),336,80);c.fillStyle='#3c2c00';c.fillRect(0,76,170,8);});r.add(msh(new THREE.PlaneGeometry(.36,.16),new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false,toneMapped:false}),0,k,.0255));}
+  const r=new THREE.Group();X.add(r);const body=msh(new THREE.BoxGeometry(.36,10.3,.045),std({color:0xffd84a,roughness:.22,clearcoat:1}),0,4.99,0);r.add(body);for(let k=0;k<10;k++){const t=cvT(360,1000,(c,W,H)=>{c.clearRect(0,0,W,H);c.strokeStyle=c.fillStyle='#3c2c00';for(let i=0;i<100;i++){const y=H-i*10-.5,l=i%10===0?150:i%5===0?104:64;c.lineWidth=i%10===0?5:2.4;c.beginPath();c.moveTo(0,y);c.lineTo(l,y);c.stroke();}c.font='700 78px '+FONT;c.textAlign='right';c.textBaseline='middle';for(let i=1;i<10;i++)if(k*10+i>0){c.font=(i===5?'700 74px ':'600 58px ')+FONT;c.fillText(String(k*10+i),W-26,H-i*100);}});const m=msh(new THREE.PlaneGeometry(.36,1),new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false,toneMapped:false}),0,k+.5,.0245);r.add(m);}
+  for(let k=0;k<=10;k++){const t=cvT(360,160,(c)=>{c.fillStyle='#b3261e';c.font='800 96px '+FONT;c.textAlign='right';c.textBaseline='middle';c.fillText(String(k*10),336,80);c.fillStyle='#3c2c00';c.fillRect(0,76,170,8);});r.add(msh(new THREE.PlaneGeometry(.36,.16),new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false,toneMapped:false}),0,k,.0255));}
   r.traverse(o=>{if(o.isMesh)o.castShadow=true;});h.m.castShadow=h.m.receiveShadow=true;body.receiveShadow=true;
   const ln=spark(0xffa94d,1);ln.scale.set(1.5,.16,1);X.add(ln);grip(h,1);X.updateMatrixWorld(true);const md=X.worldToLocal(h.tip(0).lerp(h.tip(1),.5));w.position.sub(md);w.position.y+=.02;M2={ok:1,h,w,r,ln,sl};kick();refs();}
 function grip(h,k){/* k：0 張開、1 夾住（拇指與食指指腹相對） */const l=(a,b)=>lerp(a,b,k);h.curl('thumb',l(-6,9),l(-4,16),l(-2,18),l(-8,1));h.curl('index',l(22,34),l(30,45),l(12,20));h.curl('middle',l(32,42),l(38,50),l(20,28));h.curl('ring',l(42,52),l(46,56),l(24,30));h.curl('little',l(50,60),l(50,60),l(26,34));}
-function rArm(){if(R.st==='drop'){rCatch();return;}if(R.st==='wait'){clearTimeout(R.to);R.st='foul';rUI();kick();return;}R.st='wait';R.d=0;R.g=0;rUI();kick();R.to=setTimeout(()=>{R.st='drop';R.t0=performance.now();rUI();kick();},1000+Math.random()*3000);}
-function rCatch(){const t=(performance.now()-R.t0)/1000;R.d=.5*GR*t*t;if(R.d>60){R.d=60;R.st='miss';}else{R.st='got';R.fl=1;R.rec.push(R.d);if(R.rec.length>10)R.rec.shift();}rUI();kick();}
-$('rGo').addEventListener('pointerdown',e=>{e.preventDefault();rArm();});$('rGo').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();rArm();}});
-$('cvR').addEventListener('pointerdown',e=>{e.preventDefault();e.stopImmediatePropagation();rArm();},true);
-addEventListener('keydown',e=>{if(e.code==='Space'&&B.cur==='ruler'){e.preventDefault();if(!e.repeat)rArm();}});
+/* 尺開始掉的時間從「第一個真的畫出來的畫面」算起；手指按下的時間用事件本身的時間，電腦忙著畫圖也不會多算 */
+try{const v=+localStorage.getItem('ruler-lag');if(v>0&&v<.4){R.lag=v;R.okC=1;}}catch(e){}
+const lagUI=()=>{$('rLag').textContent=R.cal?'':'已扣掉螢幕延遲 '+R.lag.toFixed(2)+' 秒';$('rCal').textContent=R.cal?'取消校正':'校正螢幕延遲';};
+/* 沒校正過而且電腦畫得慢：多出來的那幾格時間也扣掉 */const rLagT=()=>R.lag+(R.okC?0:clamp((R.fr||.016)-.02,0,.25));
+const evT=e=>{const n=performance.now(),t=e&&e.timeStamp;return t&&t<=n&&n-t<500?t:n;};
+function rArm(e){if(R.cal){calTap(e);return;}if(R.st==='drop'){rCatch(e);return;}if(R.st==='wait'){clearTimeout(R.to);R.st='foul';rUI();kick();return;}R.st='wait';R.d=0;R.g=0;rUI();kick();R.to=setTimeout(()=>{R.st='drop';R.t0=0;kick();},1000+Math.random()*3000);}
+function rCatch(e){if(R.t0<=0){R.st='foul';rUI();kick();return;}const t=(evT(e)-R.t0)/1000-rLagT();if(t<.08){R.st='foul';R.d=0;rUI();kick();return;}R.d=.5*GR*t*t;if(R.d>LEN){R.d=LEN;R.st='miss';}else{R.st='got';R.fl=1;R.rec.push(R.d);if(R.rec.length>10)R.rec.shift();}rUI();kick();}
+/* 校正：圓圈每 0.8 秒閃一次，跟著拍子點 10 下，取中間值 */
+function calTap(e){const c=R.cal,t=(evT(e)-c.t0)/1000,k=Math.round((t-.06)/.8),d=t-k*.8;if(k<1)return;c.n++;c.tap=performance.now();if(c.n>2)c.L.push(d);if(c.n>=10){const s=c.L.sort((a,b)=>a-b);R.lag=clamp(s[s.length>>1],.02,.3);R.okC=1;try{localStorage.setItem('ruler-lag',String(R.lag));}catch(_){}R.cal=null;R.st='idle';rUI();}lagUI();kick();}
+$('rCal').onclick=()=>{clearTimeout(R.to);R.st='idle';R.d=0;R.cal=R.cal?null:{t0:performance.now(),n:0,L:[],tap:0};lagUI();rUI();kick();};
+$('rGo').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();rArm(e);});$('rGo').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();rArm(e);}});
+$('cvR').addEventListener('pointerdown',e=>{e.preventDefault();e.stopImmediatePropagation();rArm(e);},true);
+/* 尺在掉的時候，點畫面任何地方都算 */document.addEventListener('pointerdown',e=>{if(B.cur!=='ruler'||e.target===$('cvR')||e.target===$('rGo'))return;if(R.st==='drop'&&!R.cal)rCatch(e);else if(R.cal&&e.target!==$('rCal'))calTap(e);},true);
+addEventListener('keydown',e=>{if(e.code==='Space'&&B.cur==='ruler'){e.preventDefault();if(!e.repeat)rArm(e);}});
 $('rClr').onclick=()=>{R.rec=[];R.st='idle';R.d=0;clearTimeout(R.to);rUI();kick();};
 const tOf=d=>Math.sqrt(2*d/GR);
-function rUI(){$('rGo').textContent=R.st==='wait'?'注意看尺…':R.st==='drop'?'夾住！':R.rec.length?'再來一次':'準備接尺';
+function rUI(){lagUI();$('rGo').textContent=R.cal?'跟著閃光點':R.st==='wait'?'注意看尺…':R.st==='drop'?'夾住！':R.rec.length?'再來一次':'準備接尺';
   const n=R.rec.length,av=n?R.rec.reduce((a,b)=>a+b,0)/n:0,mt=n?R.rec.reduce((a,b)=>a+tOf(b),0)/n:0;
   $('rTab').innerHTML='<tr><th>次數</th><th>滑落距離（公分）</th><th>反應時間（秒）</th></tr>'+(n?R.rec.map((d,i)=>`<tr><td>${i+1}</td><td>${d.toFixed(1)}</td><td>${tOf(d).toFixed(2)}</td></tr>`).join('')+`<tr class="on"><td>平均</td><td>${av.toFixed(1)}</td><td>${mt.toFixed(2)}</td></tr>`:'<tr><td colspan="3" style="font-weight:400">還沒有紀錄，做 5 次再看平均。</td></tr>');
-  $('rSay').innerHTML={idle:'點「準備接尺」或直接點畫面開始。',wait:'<b>盯著尺……</b>還不能夾。',drop:'<b>夾住！</b>',foul:'<span class="no">太早夾了</span>：尺還沒掉你就動手，這叫「猜」，不算反應時間。再來一次。',miss:'<span class="no">沒接到</span>：尺已經掉超過 60 公分。',got:`滑落 <b>${R.d.toFixed(1)} 公分</b>，反應時間約 <b>${tOf(R.d).toFixed(2)} 秒</b>。${n>=5?`${n} 次平均約 ${mt.toFixed(2)} 秒。`:`再做 ${5-n} 次就能算平均。`}`}[R.st];}
+  $('rSay').innerHTML=R.cal?'<b>校正</b>：圓圈<b>每次閃亮的瞬間</b>就點一下畫面，跟著拍子點 10 下。這樣就能量出螢幕和觸控慢了多少。':{idle:'點「準備接尺」或直接點畫面開始。',wait:'<b>盯著尺……</b>還不能夾。',drop:'<b>夾住！</b>',foul:'<span class="no">太早夾了</span>：尺還沒掉（或才剛要掉）你就動手，這叫「猜」，不算反應時間。再來一次。',miss:'<span class="no">沒接到</span>：1 公尺的尺已經掉完了。',got:`滑落 <b>${R.d.toFixed(1)} 公分</b>，反應時間約 <b>${tOf(R.d).toFixed(2)} 秒</b>。${n>=5?`${n} 次平均約 ${mt.toFixed(2)} 秒。`:`再做 ${5-n} 次就能算平均。`}`}[R.st];}
 UI.ruler=()=>{init2();rUI();};
-TICK.ruler=dt=>{if(!M2||!M2.ok)return false;let go=st2.tick(dt);R.t+=dt;const w=R.st==='got'||R.st==='foul'?1:0;if(R.g!==w){R.g=w?Math.min(1,R.g+dt*14):Math.max(0,R.g-dt*5);go=true;}if(R.fl>0){R.fl=Math.max(0,R.fl-dt*.6);go=true;}if(R.st==='drop'){const t=(performance.now()-R.t0)/1000;R.d=Math.min(60,.5*GR*t*t);if(R.d>=60){R.st='miss';rUI();}go=true;}return go||R.st==='wait';};
-DRAW.ruler=()=>{if(!st2)return;if(!M2.ok){const g=st2.draw();if(g){setF(st2.A);loading(g,st2);}return;}if(!st2.size())return;const m=M2;grip(m.h,ease(R.g));m.r.position.y=-R.d/10;m.r.visible=!(R.st==='miss');m.ln.visible=R.st==='got';m.ln.material.opacity=.35+.65*R.fl;m.ln.position.set(-.05,0,.06);const g=st2.draw(),a=st2.A;if(!g)return;setF(a);const nar=a.nar;
+TICK.ruler=dt=>{if(!M2||!M2.ok)return false;let go=st2.tick(dt);R.t+=dt;const w=R.st==='got'||R.st==='foul'?1:0;if(R.g!==w){R.g=w?Math.min(1,R.g+dt*14):Math.max(0,R.g-dt*5);go=true;}if(R.fl>0){R.fl=Math.max(0,R.fl-dt*.6);go=true;}if(R.st==='drop'){const n=performance.now(),fr=clamp(n-(R.n0||n),8,250)/1000;R.n0=n;if(!R.t0){/* 先畫一張還沒動的 */R.t0=-1;R.d=0;rUI();}else{if(R.t0<0)R.t0=n;/* 畫的是「這張圖出現在螢幕上那一刻」的位置 */R.fr=lerp(R.fr||fr,fr,.5);const t=(n-R.t0)/1000+Math.min(.1,fr);R.d=Math.min(LEN,.5*GR*t*t);if(t>Math.sqrt(2*LEN/GR)+rLagT()+.1){R.st='miss';rUI();}}go=true;}return go||R.st==='wait'||!!R.cal;};
+DRAW.ruler=()=>{if(!st2)return;if(!M2.ok){const g=st2.draw();if(g){setF(st2.A);loading(g,st2);}return;}if(!st2.size())return;const m=M2;grip(m.h,ease(R.g));m.r.position.y=-R.d/10;m.r.visible=!(R.st==='miss')&&!(R.st==='drop'&&R.d>=LEN);st2.ren.shadowMap.autoUpdate=R.st!=='drop';/* 掉落時先不重算影子，畫面才跟得上 */m.ln.visible=R.st==='got';m.ln.material.opacity=.35+.65*R.fl;m.ln.position.set(-.05,0,.06);const g=st2.draw(),a=st2.A;if(!g)return;setF(a);const nar=a.nar;
   tx(g,'意識行為',FS*1.6,FS*1.9,{size:.95,col:'#ffd58a',pill:'rgba(140,96,24,.42)'});tx(g,'接尺反應時間',FS*1.1,FS*4.4,{size:nar?1.5:1.85,serif:1,w:900});
   const X=nar?FS*1.2:a.W*.07,y=a.H*(nar?.26:.43);
+  if(R.cal){const c=R.cal,t=(performance.now()-c.t0)/1000,u=(t/.8)%1,on=u<.16,cx=X+FS*8,cy=y+FS*1,r=FS*5;g.fillStyle=on?'#ffd24a':'rgba(120,160,210,.14)';if(on){g.shadowColor='#ffd24a';g.shadowBlur=FS*3;}g.beginPath();g.arc(cx,cy,r*.62,0,7);g.fill();g.shadowBlur=0;g.strokeStyle='rgba(255,210,74,.75)';g.lineWidth=3;g.beginPath();g.arc(cx,cy,r*(.62+1.1*(1-u)),0,7);g.stroke();tx(g,c.n+'／10',cx,cy,{size:1.5,align:'center',w:800,col:on?'#1b2a40':INK});tx(g,'閃亮的瞬間點一下',cx,cy+r*1.95,{size:1.3,align:'center',col:SUB});return;}
   if(R.st==='got'){const q=st2.pj(V(0,0,0));lead(g,X+FS*(nar?9:12.5),y+FS*.2,q[0]-FS*.5,q[1],GOLD);tx(g,R.d.toFixed(1),X,y,{size:nar?3:4.6,w:700,col:GOLD});g.font=`700 ${FS*(nar?3:4.6)}px ${FONT}`;const w=g.measureText(R.d.toFixed(1)).width;tx(g,'公分',X+w+FS*.5,y+FS*(nar?.6:1),{size:1.3,col:GOLD});tx(g,'反應時間 約 '+tOf(R.d).toFixed(2)+' 秒',X,y+FS*(nar?2.8:3.9),{size:nar?1.2:1.5});}
   else tx(g,{idle:'點畫面開始',wait:'盯著尺…',drop:'夾住！',foul:'太早了！',miss:'沒接到'}[R.st],X,y,{size:nar?1.9:2.8,w:800,col:R.st==='drop'?'#ff8f7f':R.st==='foul'||R.st==='miss'?'#ff9d8f':INK});
   if(R.st==='idle'||R.st==='wait')tx(g,'尺的 0 對準手指',X,y+FS*(nar?2:3),{size:1.15,col:SUB});
-  if(R.rec.length){const x0=X,x1=X+Math.min(a.W*.3,FS*17),yy=a.H-FS*(nar?3.6:4.6),mx=.35;g.strokeStyle='rgba(200,225,255,.45)';g.lineWidth=1.5;g.beginPath();g.moveTo(x0,yy);g.lineTo(x1,yy);for(let i=0;i<=7;i++){const x=lerp(x0,x1,i/7);g.moveTo(x,yy);g.lineTo(x,yy+FS*(i%2?.3:.55));}g.stroke();for(let i=0;i<=7;i+=2)tx(g,(i*.05).toFixed(1),lerp(x0,x1,i/7),yy+FS*1.4,{size:.8,col:SUB,align:'center'});tx(g,'秒',x1+FS*.8,yy,{size:.85,col:SUB});let av=0;R.rec.forEach((d,i)=>{const t=tOf(d);av+=t;const x=lerp(x0,x1,clamp(t/mx,0,1)),l=i===R.rec.length-1;g.fillStyle=l?GOLD:'rgba(120,205,255,.85)';if(l){g.shadowColor=GOLD;g.shadowBlur=14;}g.beginPath();g.arc(x,yy-FS*.75,FS*(l?.5:.38),0,TAU);g.fill();g.shadowBlur=0;});av/=R.rec.length;if(R.rec.length>1){const x=lerp(x0,x1,av/mx);g.strokeStyle='#ff9d8f';g.lineWidth=2;g.beginPath();g.moveTo(x,yy-FS*1.9);g.lineTo(x,yy);g.stroke();tx(g,'平均 '+av.toFixed(2),x,yy-FS*2.6,{size:.95,col:'#ffb3a8',align:'center'});}}};
+  if(R.rec.length){const x0=X,x1=X+Math.min(a.W*.3,FS*17),yy=a.H-FS*(nar?3.6:4.6),mx=.45;g.strokeStyle='rgba(200,225,255,.45)';g.lineWidth=1.5;g.beginPath();g.moveTo(x0,yy);g.lineTo(x1,yy);for(let i=0;i<=9;i++){const x=lerp(x0,x1,i/9);g.moveTo(x,yy);g.lineTo(x,yy+FS*(i%2?.3:.55));}g.stroke();for(let i=0;i<=9;i+=2)tx(g,(i*.05).toFixed(1),lerp(x0,x1,i/9),yy+FS*1.4,{size:.8,col:SUB,align:'center'});tx(g,'秒',x1+FS*.8,yy,{size:.85,col:SUB});let av=0;R.rec.forEach((d,i)=>{const t=tOf(d);av+=t;const x=lerp(x0,x1,clamp(t/mx,0,1)),l=i===R.rec.length-1;g.fillStyle=l?GOLD:'rgba(120,205,255,.85)';if(l){g.shadowColor=GOLD;g.shadowBlur=14;}g.beginPath();g.arc(x,yy-FS*.75,FS*(l?.5:.38),0,TAU);g.fill();g.shadowBlur=0;});av/=R.rec.length;if(R.rec.length>1){const x=lerp(x0,x1,av/mx);g.strokeStyle='#ff9d8f';g.lineWidth=2;g.beginPath();g.moveTo(x,yy-FS*1.9);g.lineTo(x,yy);g.stroke();tx(g,'平均 '+av.toFixed(2),x,yy-FS*2.6,{size:.95,col:'#ffb3a8',align:'center'});}}};
 
 /* ============ 3 感覺 ============ */
 const S3={m:'after',st:0,t:0,pic:'apple',f:2,ph:0,spin:true,w:0,wu:1,T:0};let M3=null,st3=null;
