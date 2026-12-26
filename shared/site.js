@@ -189,10 +189,11 @@ header .eyebrow b{color:var(--ink)}
     const id = location.pathname.split('/').filter(Boolean).slice(0, location.pathname.endsWith('/') ? undefined : -1).pop();
     const go = () => {
       const M = window.SITEMAP; if (!M || !M.PAGES[id]) return;
-      let tp = null; M.TOPICS.forEach(g => g[2].forEach(u => { if (u[1].includes(id)) tp = [g, u]; })); if (!tp) return;
-      const gr = M.GRADES.filter(g => g[2].some(u => u[1].includes(id))).map(g => g[0]).join('、'), bar = document.querySelector('.grpnav,.optnav');
+      const tps = []; M.TOPICS.forEach(g => g[2].forEach(u => { if (u[1].includes(id)) tps.push([g, u]); })); if (!tps.length) return;
+      /* 同一頁可以放在兩科（例如三種光譜：高1 物理、高2 化學），兩科都列出來 */
+      const two = tps.length > 1, gr = s => M.GRADES.filter(g => g[2].some(u => u[1].includes(id) && (!two || u[0].startsWith(s) || !/^(物理|化學|地科|生物)/.test(u[0])))).map(g => g[0]).join('、') + (two ? ' ' + s : ''), bar = document.querySelector('.grpnav,.optnav');
       const nm = p => M.PAGES[p][1].split('：')[0];
-      eb.innerHTML = `<a href="../">自然科模擬動畫</a> · ${gr} ${tp[1][0]}` + (bar || tp[1][1].length < 2 ? '' : '：' + tp[1][1].map(p => p === id ? `<b>${nm(p)}</b>` : `<a href="../${p}/">${nm(p)}</a>`).join(' · '));
+      eb.innerHTML = '<a href="../">自然科模擬動畫</a> · ' + tps.map(tp => `${gr(tp[0][0])} ${tp[1][0]}` + (bar || tp[1][1].length < 2 ? '' : '：' + tp[1][1].map(p => p === id ? `<b>${nm(p)}</b>` : `<a href="../${p}/">${nm(p)}</a>`).join(' · '))).join(' ｜ ');
     };
     if (window.SITEMAP) return go();
     const sc = document.createElement('script'); sc.src = new URL('map.js', me.src).href; sc.onload = go; document.head.appendChild(sc);

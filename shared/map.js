@@ -42,7 +42,7 @@ PAGES: {
   nuclear: ['p', '核能', '衰變、連鎖反應、控制棒，還有 E＝mc²。', [['eq', '核反應式與衰變'], ['chain', '核分裂連鎖反應'], ['plant', '核能電廠'], ['emc', '質能互換 E＝mc²']], '質量數 原子序 α β γ 中子 鈾 緩速劑 核融合 福島'],
   /* 化學 */
   atom: ['c', '原子、元素與化合物', '自己組一顆原子，用粒子圖分辨元素和化合物。', [['build', '組一顆原子'], ['a3d', '3D 原子模型'], ['ion', '離子的形成'], ['model', '原子模型'], ['table', '週期表'], ['matter', '元素・化合物・混合物'], ['formula', '化學式與價數'], ['prop', '金屬與非金屬']], '質子 中子 電子 同位素 道耳頓 湯姆森 拉塞福 α粒子散射 鹼金屬 鹵素 鈍氣'],
-  spectra: ['c', '三種光譜', '連續、發射、吸收：跟著一顆光子、一顆電子，看亮線和暗線怎麼來的。', [['flat', '平面版'], ['solid', '3D 版']], '連續光譜 發射光譜 吸收光譜 放射光譜 暗線 亮線 能階 躍遷 光子 鈉 氫 太陽光譜 夫朗和斐'],
+  spectra: ['c', '三種光譜', '連續、發射、吸收：跟著一顆光子、一顆電子，看亮線和暗線怎麼來的。', [['flat', '平面版'], ['solid', '3D 版']], '連續光譜 發射光譜 吸收光譜 放射光譜 暗線 亮線 能階 躍遷 光子 鈉 氫 太陽光譜 夫朗和斐 高1物理 高2化學'],
   spectrum: ['c', '原子光譜與能階', '可以動手的光譜儀，拖電子換軌道。', [['emit', '放射光譜'], ['bohr', '波耳模型與能階'], ['abs', '吸收光譜'], ['figs', '講義圖']], '氫原子 來曼 巴耳末 帕申 芮得柏 光柵 狹縫'],
   orbital: ['c', '原子軌域、量子數與電子組態', '電子雲、s p d 軌域 3D、四個量子數。', [['cloud', '軌道與軌域'], ['shape', '軌域的形狀 3D'], ['mix', '軌域疊加'], ['qn', '四個量子數'], ['cfg', '電子組態']], '節面 主量子數 角量子數 磁量子數 自旋 包立 洪德 遞建'],
   periodic: ['c', '元素的週期性', '原子半徑、游離能、電負度的趨勢。', [['table', '週期表上的趨勢'], ['size', '原子與離子比大小'], ['ie', '游離能']], '週期律 門得列夫 等電子 金屬性 氧化物 酸性'],
@@ -81,7 +81,7 @@ GRADES: [
 ],
 /* 依主題：同一個主題不分年級放在一起 */
 TOPICS: [
-  ['物理', 'phy', [['波動與聲音', ['wavetype', 'wave', 'wavetank', 'sound', 'doppler']], ['光學', ['pinhole', 'reflection', 'refraction', 'lens', 'color', 'emwave', 'interference']], ['力與能量', ['torque', 'energy', 'pressure', 'buoyancy']], ['溫度與熱', ['thermo']], ['電學', ['static', 'circuit', 'power']], ['電與磁', ['magnet', 'motor', 'induction']], ['近代物理', ['quantum', 'nuclear']]]],
+  ['物理', 'phy', [['波動與聲音', ['wavetype', 'wave', 'wavetank', 'sound', 'doppler']], ['光學', ['pinhole', 'reflection', 'refraction', 'lens', 'color', 'emwave', 'interference']], ['力與能量', ['torque', 'energy', 'pressure', 'buoyancy']], ['溫度與熱', ['thermo']], ['電學', ['static', 'circuit', 'power']], ['電與磁', ['magnet', 'motor', 'induction']], ['近代物理', ['quantum', 'spectra', 'nuclear']]]],
   ['化學', 'chem', [['原子與週期表', ['atom', 'spectra', 'spectrum', 'orbital', 'periodic']], ['化學鍵與分子', ['structure', 'hybrid', 'imf']], ['化學反應', ['combustion', 'rate', 'kinetics', 'acidbase', 'redox', 'echem']], ['氣體與溶液', ['gas', 'gasmix', 'colligative']], ['化學與生活', ['water', 'soap', 'sugar', 'protein', 'drug', 'nano', 'polymer', 'chemlife']]]],
   ['地科', 'earth', [['天文', ['universe3d', 'seasons3d', 'moon']]]],
   ['生物', 'bio', [['人體與植物', ['heart', 'circulation', 'coord', 'homeo']], ['生殖與遺傳', ['repro']]]]
