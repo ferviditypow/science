@@ -552,9 +552,11 @@ header .eyebrow b{color:var(--ink)}
         if (host) walk(host);
       }
       // 圖下方的說明框（sideStack）全螢幕時也收進抽屜，圖才能撐滿
+      const side = [];
       fe.querySelectorAll('.sideStack').forEach(gd => { if (gd.closest('.fsAway')) return;
-        [...gd.children].forEach(c => { if (!c.classList.contains('stackMain') && shown(c) && !DR.blocks.includes(c)) { c.classList.add('fsAway'); DR.blocks.push(c); } }); });
-      moreBtn.textContent = `⚙ 其他圖表與設定（${DR.blocks.length}）`;
+        [...gd.children].forEach(c => { if (!c.classList.contains('stackMain') && shown(c) && !DR.blocks.includes(c)) { c.classList.add('fsAway'); side.push(c); } }); });
+      DR.blocks.unshift(...side);   // 這張圖自己的數值、說明排最前面
+      moreBtn.textContent = side.length ? `☰ 數值、說明與設定（${DR.blocks.length}）` : `⚙ 其他圖表與設定（${DR.blocks.length}）`;
       moreBtn.style.display = DR.blocks.length ? 'block' : 'none';
       fe.classList.toggle('hasMore', DR.blocks.length > 0);
     }
@@ -834,17 +836,19 @@ header .eyebrow b{color:var(--ink)}
   }
   /* 圖旁邊的說明框（數值、敘述、表格）一律挪到圖的下面，圖用整個寬度 */
   function sideStack() {
-    const anyCv = !!document.querySelector('canvas.cv');
-    const isMain = el => anyCv ? !!el.querySelector('canvas.cv') : !!el.querySelector('canvas:not([data-nofs])');
+    /* 判斷只看「這一格是不是文字框」，不看字數：很多框的字是操作之後才填進去的，一開始是空的；
+       框裡就算附一張小曲線圖，也還是文字框（以前會被當成第二張主圖而漏掉） */
+    const hasCv = el => !!el.querySelector('canvas:not([data-nofs]),svg.stage,svg[id]');
+    const isText = el => el.matches('.box,.side,.info,table,dl,ul') || (!hasCv(el) && !el.querySelector('input[type=range]') && !!el.querySelector('h3,dl,table,ul,p,.kv'));
     let n = 0;
-    document.querySelectorAll('.grid2, .grid, .cols, [class*="grid"]').forEach(gd => {
+    document.querySelectorAll('.grid2, .grid, .cols, [class*="grid"], .duo, .split').forEach(gd => {
       if (gd.closest('.fsDrawer') || gd.dataset.keepside !== undefined) return;
       const kids = [...gd.children].filter(c => c.nodeType === 1 && !c.matches('script,style'));
       if (kids.length < 2) return;
       const cs = getComputedStyle(gd); if (cs.display !== 'grid' && !gd.classList.contains('grid2')) return;
-      const mains = kids.filter(isMain); if (mains.length !== 1) return;
+      const mains = kids.filter(k => hasCv(k) && !isText(k)); if (mains.length !== 1) return;   // 兩張圖並排比較：不動
       const rest = kids.filter(k => k !== mains[0]);
-      if (!rest.some(k => (k.textContent || '').trim().length > 20)) return;
+      if (!rest.every(isText)) return;
       if (rest.reduce((a, k) => a + k.querySelectorAll('input[type=range]').length, 0) >= 2) return;   // 旁邊是一整排拉桿（操作面板）就留在旁邊
       gd.classList.add('sideStack'); mains[0].classList.add('stackMain'); n++;
     });

@@ -130,9 +130,9 @@
         <div class="side">
           <div class="toolbar" style="padding:0 0 6px"><span class="seg" id="lwMode"><button data-v="lewis">路易斯結構式</button><button data-v="struct">結構式</button></span><label class="tog"><input type="checkbox" id="lwFg" checked>框出官能基</label><span id="lwWhich"></span></div>
           <canvas id="cvL" aria-label="路易斯結構式"></canvas>
-          <table class="ftab" id="mTab"></table>
         </div>
       </div>
+      <div style="padding:2px 12px 12px"><table class="ftab" id="mTab"></table></div>
     </div>
     <div class="grid2">
       <section class="panel box"><p class="big" id="mBig"></p><ul class="checks" id="mC"></ul></section>
@@ -161,10 +161,10 @@
         <label class="tog"><input type="checkbox" id="xRot">自動旋轉</label>
         <button class="btn primary" id="xHit">🔨 敲打／施力</button><button class="btn" id="xRe">⟲ 復原</button>
       </div>
-      <div class="view">
+      <div class="view" style="grid-template-columns:minmax(0,1fr)">
         <div class="v3"><canvas id="cvX" aria-label="晶體 3D 結構"></canvas><span class="tag" id="xTag"></span>
           <div class="ov"><button class="btn" id="xReset">⟲ 視角</button><button class="btn" id="xFull">⛶ 全螢幕</button></div></div>
-        <div class="side"><p class="big" id="xBig" style="font-size:1.2rem"></p><table class="ftab" id="xTab"></table></div>
+        <div class="side" style="border-left:0;border-top:1px solid var(--line)"><p class="big" id="xBig" style="font-size:1.2rem"></p><table class="ftab" id="xTab"></table></div>
       </div>
     </div>
     <div class="grid2">

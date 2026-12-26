@@ -53,6 +53,7 @@
     <section class="panel">
       <div class="toolbar"><span class="tlabel">看什麼</span><span class="seg" id="vM"><button data-v="dd" aria-pressed="true">偶極－偶極力</button><button data-v="di" aria-pressed="false">偶極－誘導偶極力</button><button data-v="ld" aria-pressed="false">分散力</button><button data-v="my" aria-pressed="false">自己配對</button></span></div>
       <div class="toolbar" id="vT1"><button class="btn" id="vP">◀ 上一步</button><button class="btn primary" id="vN">下一步 ▶</button><span class="tlabel" id="vPn"></span></div>
+      <div class="toolbar"><button class="btn" id="vHome">⟲ 放回原位</button><span class="tlabel">分子可以直接拖曳：靠近、分開、換到任何位置都可以</span></div>
       <div class="toolbar" id="vT2" hidden><span class="tlabel">左</span><span class="seg" id="vA"><button data-v="HCl" aria-pressed="true">HCl</button><button data-v="H2O" aria-pressed="false">H₂O</button><button data-v="CHCl3" aria-pressed="false">CHCl₃</button><button data-v="CO2" aria-pressed="false">CO₂</button><button data-v="Cl2" aria-pressed="false">Cl₂</button><button data-v="CH4" aria-pressed="false">CH₄</button><button data-v="Ar" aria-pressed="false">Ar</button></span><span class="tlabel">右</span><span class="seg" id="vB"><button data-v="HCl" aria-pressed="false">HCl</button><button data-v="H2O" aria-pressed="false">H₂O</button><button data-v="CHCl3" aria-pressed="false">CHCl₃</button><button data-v="CO2" aria-pressed="false">CO₂</button><button data-v="Cl2" aria-pressed="false">Cl₂</button><button data-v="CH4" aria-pressed="true">CH₄</button><button data-v="Ar" aria-pressed="false">Ar</button></span></div>
     </section>
     <section class="panel"><div class="cbox"><canvas class="cv" id="cvV" aria-label="三種凡得瓦力"></canvas></div></section>
@@ -114,8 +115,10 @@ const MV={HCl:{n:'HCl',e:18,d:.55,a:[['H',-.95,0],['Cl',.35,0]],rx:1.75,ry:1.3},
 const VS={dd:{A:'HCl',B:'HCl',s:['HCl 的電子比較靠近 Cl，所以 <b>Cl 端帶部分負電（δ－）、H 端帶部分正電（δ＋）</b>。這種一直存在的不平均叫<b>永久偶極</b>。','兩個 HCl 靠近時，一個的 δ＋ 會轉向另一個的 δ－。','正負相吸，這個力叫<b>偶極－偶極力</b>。只有<b>極性分子和極性分子</b>之間才有。']},
  di:{A:'HCl',B:'Ar',s:['HCl 是極性分子；Ar 是非極性，電子平均分布。','HCl 的 δ－ 靠近 Ar，把 Ar 的電子<b>推開</b>，Ar 也變成一端正、一端負，這叫<b>誘導偶極</b>。','兩者相吸，這個力叫<b>偶極－誘導偶極力</b>，發生在<b>極性和非極性</b>分子之間。HCl 離開後，Ar 就恢復原狀。']},
  ld:{A:'Ar',B:'Ar',s:['Ar 是非極性，平均起來電子分布很均勻。','電子一直在動，<b>某一瞬間</b>剛好偏到一邊，就出現<b>瞬間偶極</b>。','旁邊的 Ar 受到影響，電子也跟著偏，變成<b>誘導偶極</b>。','兩者相吸，這個力叫<b>分散力</b>。下一瞬間方向又變了，但一直是相吸。<b>所有分子之間都有分散力</b>。']}};
-const W1={m:'dd',st:0,A:'HCl',B:'CH4',t:0,u:0,d:0};
-segOn($('vM'),v=>{W1.m=v;W1.st=0;W1.u=0;W1.d=0;vUI();kick();});$('vP').onclick=()=>{W1.st=Math.max(0,W1.st-1);W1.u=0;vUI();kick();};$('vN').onclick=()=>{W1.st=Math.min(VS[W1.m].s.length-1,W1.st+1);W1.u=0;vUI();kick();};segOn($('vA'),v=>{W1.A=v;vUI();kick();});segOn($('vB'),v=>{W1.B=v;vUI();kick();});
+const W1={m:'dd',st:0,A:'HCl',B:'CH4',t:0,u:0,d:0,P:[null,null],G:null};
+/* 分子可以直接拖曳：抓到哪一個就移動哪一個，放開就停在那裡 */{const cv=$('cvV');let k=-1,of=[0,0];cv.style.cursor='grab';drag(cv,{start(x,y,probe){const G=W1.G;if(!G)return false;let b=-1,bd=1e9;G.p.forEach((q,i)=>{const d=Math.hypot(x-q[0],y-q[1]);if(d<G.r[i]&&d<bd){bd=d;b=i;}});if(b<0)return false;if(probe===true)return true;k=b;G.p.forEach((q,i)=>{if(!W1.P[i])W1.P[i]=[q[0]/G.W,q[1]/G.H];});of=[x-G.p[b][0],y-G.p[b][1]];vUI();return true;},move(x,y){const G=W1.G;if(k<0)return;W1.P[k]=[clamp((x-of[0])/G.W,.06,.94),clamp((y-of[1])/G.H,.2,.76)];},end(){k=-1;}});}
+const vHome=()=>{W1.P=[null,null];};$('vHome').onclick=()=>{vHome();W1.u=0;vUI();kick();};
+segOn($('vM'),v=>{vHome();W1.m=v;W1.st=0;W1.u=0;W1.d=0;vUI();kick();});$('vP').onclick=()=>{vHome();W1.st=Math.max(0,W1.st-1);W1.u=0;vUI();kick();};$('vN').onclick=()=>{vHome();W1.st=Math.min(VS[W1.m].s.length-1,W1.st+1);W1.u=0;vUI();kick();};segOn($('vA'),v=>{W1.A=v;vUI();kick();});segOn($('vB'),v=>{W1.B=v;vUI();kick();});
 const forces=(a,b)=>{const A=MV[a],Bm=MV[b];return[['偶極－偶極力',A.d>0&&Bm.d>0],['偶極－誘導偶極力',A.d>0||Bm.d>0],['分散力',true],...(A.hb&&Bm.hb?[['還有氫鍵',true]]:[])];};
 function vUI(){const my=W1.m==='my';segSet($('vM'),W1.m);segSet($('vA'),W1.A);segSet($('vB'),W1.B);$('vT1').hidden=my;$('vT2').hidden=!my;if(my){const f=forces(W1.A,W1.B),A=MV[W1.A],Bm=MV[W1.B],same=W1.A===W1.B;$('vSay').innerHTML=`<b>${A.n} 和 ${Bm.n}</b>：${A.d&&Bm.d?'兩個都是極性分子':A.d||Bm.d?'一個極性、一個非極性':'兩個都是非極性分子'}，所以有 <b>${f.filter(x=>x[1]&&x[0]!=='還有氫鍵').map(x=>x[0]).join('、')}</b>${W1.A==='H2O'&&W1.B==='H2O'?'，另外還有更強的<b>氫鍵</b>':''}。${A.d&&Bm.d?'極性分子也會誘導對方，所以三種凡得瓦力都有。':''}`;}
   else{const s=VS[W1.m].s;$('vPn').textContent=(W1.st+1)+'／'+s.length;$('vP').disabled=!W1.st;$('vN').disabled=W1.st===s.length-1;$('vSay').innerHTML=`<b>${W1.st+1}／${s.length}</b>　${s[W1.st]}`;}}
@@ -125,18 +128,28 @@ function mol(g,k,x,y,s,rot,px,o={}){const M=MV[k];g.save();g.translate(x,y);g.ro
   for(let i=0;i<Math.min(34,M.e*1.2);i++){const t=W1.t*(.6+J(i,3)*.9)+i*7,u=((J(i,1)+t*.11)%1)*TAU,r=Math.sqrt((J(i,2)+t*.07)%1)*.93;let ex=Math.cos(u*(J(i,5)>.5?1:-1)+i)*r;ex=clamp(ex+sg*m*.42*(1-ex*ex),-.96,.96);const ey=Math.sin(u+i)*r*Math.sqrt(1-ex*ex*.5);g.fillStyle=C.dark?'rgba(233,236,239,.75)':'rgba(30,41,59,.62)';g.beginPath();g.arc(ex*rx,ey*ry,s*.055+.6,0,TAU);g.fill();}g.restore();
   M.a.forEach(([e,ax,ay])=>{sph(g,ax*s,ay*s,EL[e][2]*s*.42,EL[e][0]);});g.restore();M.a.forEach(([e,ax,ay])=>{const c=Math.cos(rot),n=Math.sin(rot);const X=x+(ax*c-ay*n)*s,Yy=y+(ax*n+ay*c)*s;g.font='700 '+s*.34+'px '+FONT;g.textAlign='center';g.textBaseline='middle';g.fillStyle=EL[e][1];g.fillText(e,X,Yy+1);});
   if(m>.22&&o.lab!==0){const c=Math.cos(rot)*sg,n=Math.sin(rot)*sg,y2=-ry-FS*1.0;T(g,'δ－',x+c*rx*.82,y+n*rx*.82+(Math.abs(n)>.5?0:y2),{align:'center',col:'#c92a2a',size:1.2,bg:C.panel});T(g,'δ＋',x-c*rx*.82,y-n*rx*.82+(Math.abs(n)>.5?0:y2),{align:'center',col:'#1864ab',size:1.2,bg:C.panel});}}
+const arw=(g,x0,y0,x1,y1,c)=>{const L=Math.hypot(x1-x0,y1-y0)||1,ux=(x1-x0)/L,uy=(y1-y0)/L,h=Math.min(L*.6,FS*1.3),w=FS*.75;g.strokeStyle=g.fillStyle=c;g.lineWidth=FS*.42;g.lineCap='round';g.beginPath();g.moveTo(x0,y0);g.lineTo(x1-ux*h,y1-uy*h);g.stroke();g.beginPath();g.moveTo(x1,y1);g.lineTo(x1-ux*h-uy*w,y1-uy*h+ux*w);g.lineTo(x1-ux*h+uy*w,y1-uy*h-ux*w);g.closePath();g.fill();g.lineCap='butt';};
 const wob=(t,i)=>Math.sin(t*1.1+i)*.62+Math.sin(t*1.83+i*2.1)*.38;
-DRAW.vdw=()=>{const {g,W,H}=KIT.fit($('cvV'),.46,250,560);setF(W,H);const my=W1.m==='my',st=W1.st,u=sm(W1.u),t=W1.t;const a=my?W1.A:VS[W1.m].A,b=my?W1.B:VS[W1.m].B,A=MV[a],Bm=MV[b],lw=my?W*.66:W,s=Math.min(lw/(my?10.4:12.4),H/(my?6.2:5.7)),cy=H*(my?.5:.47);
+DRAW.vdw=()=>{const {g,W,H}=KIT.fit($('cvV'),.46,250,560);setF(W,H);const my=W1.m==='my',st=W1.st,u=sm(W1.u),t=W1.t;const a=my?W1.A:VS[W1.m].A,b=my?W1.B:VS[W1.m].B,A=MV[a],Bm=MV[b],lw=W,s=Math.min(lw/12.4,H/(my?6.6:5.7)),cy=H*(my?.44:.47);
   const last=!my&&st===VS[W1.m].s.length-1;let far=lw*.29,near=(A.rx+Bm.rx)*s/2+s*.42,gap;if(my)gap=near+s*.12*Math.sin(t*1.5);else gap=st===0?far:last?lerp(near+s*.55,near,u)+s*.06*Math.sin(t*3):lerp(st===1?far:near+s*.55,near+s*.55,u);
   let pa=A.d,pb=Bm.d,ra=0,rb=0;if(my||W1.m!=='x'){if(my){const w=wob(t,1);if(!A.d&&!Bm.d){pa=pb=w*.6;}else{if(!A.d)pa=Bm.d*.45;if(!Bm.d)pb=A.d*.45;}}
     else if(W1.m==='dd'){ra=0;rb=st===0?1.9+.3*Math.sin(t):lerp(st===1?1.9:0,0,u)+.05*Math.sin(t*2);}else if(W1.m==='di'){pb=st===0?0:st===1?.5*u:.5;}
     else{const w=wob(t,1);if(st===0){pa=pb=0;}else if(st===1){pa=.55*u;pb=0;}else if(st===2){pa=.55;pb=.5*u;}else{pa=w*.62;pb=w*.58;}}}
-  const cx=lw/2;mol(g,a,cx-gap,cy,s,ra,pa);mol(g,b,cx+gap,cy,s,rb,pb);
-  if(last||my){const y=cy+Math.max(A.ry,Bm.ry)*s+FS*1.5,l=FS*3;arrow(g,cx-gap,y,cx-gap+l*1.6,y,'#e8590c',4);arrow(g,cx+gap,y,cx+gap-l*1.6,y,'#e8590c',4);T(g,'相吸',cx,y,{align:'center',col:'#e8590c',size:1.15});}
-  if(!my){T(g,A.n,cx-gap,H-FS*1.3,{align:'center',size:1.25});T(g,Bm.n,cx+gap,H-FS*1.3,{align:'center',size:1.25});}
-  else{const x0=lw+FS*.4,f=forces(a,b);T(g,'它們之間有',x0,H*.2,{size:1.05,col:C.muted});f.forEach(([n,v],i)=>{const y=H*.2+FS*(2.3+i*2.5);T(g,v?'✓':'✕',x0,y,{size:1.3,col:v?C.green:C.muted});T(g,n,x0+FS*1.9,y,{size:1.15,col:v?C.ink:C.muted,bold:v});});}
-  if(my){T(g,A.n,cx-gap,H-FS*1.2,{align:'center',size:1.2});T(g,Bm.n,cx+gap,H-FS*1.2,{align:'center',size:1.2});}
-  if(W1.m==='ld'&&last){T(g,'方向一直換，但一直相吸',cx,FS*1.4,{align:'center',col:C.muted,size:1});}};
+  const cx=lw/2,R0=[A.rx*s,Bm.rx*s].map((r,i)=>Math.max(r,[A,Bm][i].ry*s));
+  if(W1.P[0]){/* 自己拖：方向、偏的程度、吸或斥都看現在的距離 */const p=W1.P.map(q=>[q[0]*W,q[1]*H]),th=Math.atan2(p[1][1]-p[0][1],p[1][0]-p[0][0]),D=Math.hypot(p[1][0]-p[0][0],p[1][1]-p[0][1])/s,both=A.d>0&&Bm.d>0;
+    const rad=(M,q)=>1/Math.hypot(Math.cos(q)/M.rx,Math.sin(q)/M.ry),near0=(A.d?A.rx:rad(A,th))+(Bm.d?Bm.rx:rad(Bm,th)),sep=D-near0,w=sm(1-(sep-.25)/3.2);
+    const turn=(r0,r1)=>{let d=((r1-r0+Math.PI)%TAU+TAU)%TAU-Math.PI;return r0+d*w;};let ra2=A.d?turn(both?.5*Math.sin(t*.7):0,th):0,rb2=Bm.d?turn(1.9+.3*Math.sin(t),both?th:th+Math.PI):0,qa=A.d,qb=Bm.d;
+    if(!A.d&&!Bm.d){const w1=wob(t,1);qa=w1*.6;qb=lerp(wob(t,4.4)*.6,w1*.58,w);ra2=rb2=th*w;}else{if(!A.d){qa=.5*w;ra2=th;}if(!Bm.d){qb=.5*w;rb2=th;}}
+    mol(g,a,...p[0],s,ra2,qa);mol(g,b,...p[1],s,rb2,qb);W1.G={W,H,p,r:R0};
+    const close=sep<.05,far2=sep>3,cl=close?'#1c7ed6':'#e8590c',ux=Math.cos(th),uy=Math.sin(th),nx=Math.abs(ux)>.35?-uy*Math.sign(ux):-1,ny=Math.abs(ux)>.35?Math.abs(ux):0,l=FS*(close?clamp(3.2-sep*7,3.2,8):clamp(8.5/(1+sep*1.1),1.8,8));
+    if(!far2)p.forEach((q,i)=>{const M=[A,Bm][i],off=Math.max(M.rx,M.ry)*s+FS*.9,x0=q[0]+nx*off,y0=q[1]+ny*off,sg=(i?-1:1)*(close?-1:1);arw(g,x0,y0,x0+ux*l*sg,y0+uy*l*sg,cl);});
+    T(g,close?'太靠近：電子雲互相排斥':far2?'離太遠：幾乎沒有吸引力':sep<.6?'相吸，距離剛好':'相吸：越靠近，吸引力越大',W/2,FS*1.5,{align:'center',col:far2?C.muted:cl,size:1.2,bg:C.panel});
+  }else{mol(g,a,cx-gap,cy,s,ra,pa);mol(g,b,cx+gap,cy,s,rb,pb);W1.G={W,H,p:[[cx-gap,cy],[cx+gap,cy]],r:R0};T(g,'👆 分子可以直接拖曳',W/2,FS*1.5,{align:'center',col:C.muted,size:.95});}
+  if((last||my)&&!W1.P[0]){const y=cy+Math.max(A.ry,Bm.ry)*s+FS*1.5,l=FS*3;arw(g,cx-gap,y,cx-gap+l*1.6,y,'#e8590c');arw(g,cx+gap,y,cx+gap-l*1.6,y,'#e8590c');T(g,'相吸',cx,y,{align:'center',col:'#e8590c',size:1.15});}
+  if(!my&&!W1.P[0]){T(g,A.n,cx-gap,H-FS*1.3,{align:'center',size:1.25});T(g,Bm.n,cx+gap,H-FS*1.3,{align:'center',size:1.25});}
+  else{/* 有哪些力：排在最下面一行 */const f=forces(a,b),y=H-FS*1.3,z=W<620?.8:1.1;g.font='700 '+z*FS+'px '+FONT;const ws=f.map(([n])=>g.measureText(n).width+FS*3.2);let x0=W/2-ws.reduce((p,q)=>p+q,0)/2;f.forEach(([n,v],i)=>{T(g,v?'✓':'✕',x0,y,{size:z*1.15,col:v?C.green:C.muted});T(g,n,x0+FS*1.5,y,{size:z,col:v?C.ink:C.muted,bold:v});x0+=ws[i];});}
+  if(my&&!W1.P[0]){T(g,A.n,cx-gap,H-FS*3.6,{align:'center',size:1.2});T(g,Bm.n,cx+gap,H-FS*3.6,{align:'center',size:1.2});}
+  if(W1.m==='ld'&&last&&!W1.P[0]){T(g,'方向一直換，但一直相吸',cx,FS*1.4,{align:'center',col:C.muted,size:1});}};
 
 /* ============ 2 氫鍵 ============ */
 /* 結構：a 原子 [元素,x,y]，b 鍵 [i,j,級數]，h 氫鍵 [i,j]，lp 孤對電子 [i,角度°]；單位 Å */

@@ -408,7 +408,7 @@ table.cmp td:first-child{white-space:nowrap}
         <label class="tog"><input type="checkbox" id="wTh"> 疊上機率分布曲線</label>
       </div>
       <div class="cbox"><canvas class="cv" id="cvW" aria-label="電子雙狹縫實驗"></canvas></div>
-      <p class="hint">右邊的屏幕上，每一個亮點是<b>一顆<span id="wWho">電子</span>打到的位置</b>（屏幕被打到才發亮，不是電子自己會發光）。最右邊的長條圖是各位置累積的顆數。</p>
+      <p class="hint">右邊的屏幕上，每一個亮點是<b>一顆<span id="wWho">電子</span>打到的位置</b>。最右邊的長條圖是各位置累積的顆數。</p>
     </section>
     <div class="verdict" id="wSay"></div>
     <div class="grid2 even">
@@ -1012,15 +1012,15 @@ UI.bb=bUI;
 
 /* ============ 4 物質波 ============ */
 const ME=9.109e-31;
-const Wv={kind:'e',slit:2,run:false,rate:3,v:1.5,th:false,n:0,acc:0,hits:new Float32Array(160000),bins:new Float32Array(120),fly:[],oc:null,ocw:0,och:0,drawn:0};
+const Wv={kind:'e',slit:2,run:false,rate:3,v:1.5,th:false,n:0,acc:0,hits:new Float32Array(160000),bins:new Float32Array(120),fly:[],M:1.95,gw:.035,oc:null,ocw:0,och:0,drawn:0};
 const wLam=()=>H/(ME*Wv.v*1e6)*1e9;              // nm
 /* 屏幕上的機率分布：y 在 −1～1。條紋間距和波長成正比（v＝1.5 時約 0.19） */
 function wProb(y){const sp=.19*1.5/Wv.v,env=y*1.15;
-  if(Wv.kind==='ball'){const s=.09,g1=Math.exp(-((y+.2)**2)/(2*s*s)),g2=Math.exp(-((y-.2)**2)/(2*s*s));return Wv.slit===2?(g1+g2)*.9:g2*.9;}
+  if(Wv.kind==='ball'){/* 小鋼珠走直線：落點就是發射器→狹縫→屏幕的直線投影，兩塊界線清楚的區域，中間是空的 */const c=.2*Wv.M,w=Wv.gw*Wv.M,q=k=>1/(1+Math.exp((Math.abs(y-k)-w)/.004));return Wv.slit===2?Math.max(q(c),q(-c)):q(c);}
   const a=Math.PI*env/ (.62*1.5/Wv.v+ .25),sinc=Math.abs(a)<1e-6?1:Math.sin(a)/a;
   if(Wv.slit===1){const a2=Math.PI*(y-.06)/(.62*1.5/Wv.v+.25)*.85,s2=Math.abs(a2)<1e-6?1:Math.sin(a2)/a2;return s2*s2;}
   return Math.cos(Math.PI*y/sp)**2*sinc*sinc;}
-function wSample(){for(let i=0;i<60;i++){const y=rnd(-1,1);if(Math.random()<wProb(y))return y;}return rnd(-.3,.3);}
+function wSample(){if(Wv.kind==='ball'){const sd=Wv.slit===2&&Math.random()<.5?-1:1;return(sd*.2+rnd(-1,1)*Wv.gw*.97)*Wv.M;}for(let i=0;i<60;i++){const y=rnd(-1,1);if(Math.random()<wProb(y))return y;}return rnd(-.3,.3);}
 function wAdd(k){for(let i=0;i<k&&Wv.n<80000;i++){const y=wSample();Wv.hits[Wv.n*2]=y;Wv.hits[Wv.n*2+1]=Math.random();Wv.n++;Wv.bins[clamp(Math.floor((y+1)/2*120),0,119)]++;}}
 function wClear(){Wv.n=0;Wv.drawn=0;Wv.bins.fill(0);Wv.fly=[];Wv.acc=0;if(Wv.oc)Wv.oc.getContext('2d').clearRect(0,0,Wv.ocw,Wv.och);wUI();}
 segOn($('wKind'),v=>{Wv.kind=v;segSet($('wKind'),v);$('wVbox').hidden=v!=='e';$('wWho').textContent=v==='ball'?'小鋼珠':v==='light'?'光子':'電子';wClear();kick();});
@@ -1039,7 +1039,7 @@ function wUI(){const o=OBJ[+$('wObj').value],m=o[1],v=o[2]==null?Wv.v*1e6:o[2],l
     :'波長比原子核（約 10⁻¹⁵ m）還小得多，找不到這麼小的狹縫，所以日常的物體完全看不出波動性。';
   const n=Wv.n;let s;
   if(Wv.kind==='light')s=Wv.slit===2?'光波通過兩條狹縫後互相<b>干涉</b>，屏幕上是明暗相間的條紋。這是波才有的現象。':'只開一條狹縫：光只有繞射，中央一條寬亮帶，沒有等距的干涉條紋。';
-  else if(Wv.kind==='ball')s=`已打出 <b>${n.toLocaleString()}</b> 顆小鋼珠。古典粒子只會打在${Wv.slit===2?'<b>兩條狹縫正後方</b>，累積成兩堆':'那條狹縫的正後方，累積成一堆'}，再多顆也不會出現條紋。<br>小鋼珠其實也有物質波，但它很重：1 g 的鋼珠以 1 m/s 飛，λ＝h/mv≈6.6×10<sup>−31</sup> m，比狹縫（約 10<sup>−3</sup> m）小了 10<sup>28</sup> 倍，條紋擠在一起根本分不出來，所以看起來就是兩堆。`;
+  else if(Wv.kind==='ball')s=`已打出 <b>${n.toLocaleString()}</b> 顆小鋼珠。小鋼珠<b>沿直線</b>飛過狹縫，只會落在${Wv.slit===2?'<b>兩塊區域</b>，中間是空的':'<b>一塊區域</b>'}。打再多顆也<b>看不到干涉條紋</b>。<br>小鋼珠的物質波波長太短了：1 g、1 m/s 時 λ＝h/mv≈6.6×10<sup>−31</sup> m，比狹縫（約 10<sup>−3</sup> m）小了 10<sup>27</sup> 倍，波動性完全看不出來。`;
   else if(n===0)s='按「開始發射」。電子是<b>一顆一顆</b>射出去的，前一顆打到屏幕之後才射下一顆。先猜猜看：打很多顆以後，屏幕上會是兩堆，還是條紋？';
   else if(n<60)s=`已打出 <b>${n}</b> 顆電子。每一顆都只在屏幕上留下<b>一個點</b>（粒子性），而且落點看起來毫無規律，無法預測下一顆會打在哪裡。`;
   else if(n<1500)s=`已打出 <b>${n.toLocaleString()}</b> 顆。開始看得出有些地方比較密、有些地方幾乎沒有。可以把速度調快，或按「一次 3000 顆」。`;
@@ -1056,7 +1056,7 @@ TICK.wave=dt=>{if(Wv.kind==='light')return false;
   return Wv.run||Wv.fly.length>0;};
 DRAW.wave=()=>{const cv=$('cvW'),{g,W,H:Hh}=fit(cv,.46,300,600);
   const gx=W*.07,bx=W*.36,sx0=W*.62,sx1=W*.82,hx0=W*.845,hx1=W-10,y0=14,y1=Hh-14,cy=(y0+y1)/2,hh=(y1-y0)/2,Y=y=>cy-y*hh;
-  const sy1=Y(.2),sy2=Y(-.2),gap=Math.max(5,hh*.035),lightC=wlCSS(560);
+  const sy1=Y(.2),sy2=Y(-.2),gap=Math.max(5,hh*.035),lightC=wlCSS(560);Wv.gw=gap/hh;Wv.M=(sx0-gx-22)/(bx-gx-22);
   /* 源 */
   rrect(g,gx-26,cy-18,46,36,6,C.metal,C.ink,1.5);text(g,Wv.kind==='e'?'電子槍':Wv.kind==='ball'?'發射器':'光源',gx-3,cy+34,{size:12,col:C.muted,align:'center'});
   /* 擋板與狹縫 */
@@ -1073,14 +1073,15 @@ DRAW.wave=()=>{const cv=$('cvW'),{g,W,H:Hh}=fit(cv,.46,300,600);
   const sw=Math.round(sx1-sx0),shh=Math.round(y1-y0);
   if(Wv.kind==='light'){for(let j=0;j<shh;j++){const y=1-2*j/shh;g.fillStyle=wlCSS(560,clamp(wProb(y)*1.1,0,1));g.fillRect(sx0,y0+j,sx1-sx0,1.2);}}
   else{if(!Wv.oc||Wv.ocw!==sw||Wv.och!==shh){Wv.oc=document.createElement('canvas');Wv.oc.width=Wv.ocw=sw;Wv.oc.height=Wv.och=shh;Wv.drawn=0;}
-    const og=Wv.oc.getContext('2d');og.fillStyle=Wv.kind==='e'?'rgba(140,233,154,.85)':'rgba(255,212,59,.85)';const ps=Wv.n>6000?1.2:Wv.n>600?1.7:2.4;
+    const og=Wv.oc.getContext('2d');og.fillStyle=Wv.kind==='e'?'rgba(140,233,154,.85)':'rgba(222,226,230,.9)';const ps=Wv.n>6000?1.2:Wv.n>600?1.7:2.4;
     if(Wv.drawn>Wv.n){og.clearRect(0,0,sw,shh);Wv.drawn=0;}
     for(let i=Wv.drawn;i<Wv.n;i++)og.fillRect(4+Wv.hits[i*2+1]*(sw-8),(1-Wv.hits[i*2])/2*shh,ps,ps);Wv.drawn=Wv.n;
     g.drawImage(Wv.oc,sx0,y0);
     Wv.fly.forEach(f=>{const col=Wv.kind==='e'?C.ec:'#f59f00';let x,y;const ys=Wv.slit===1?sy1:(f.y>0?sy1:sy2);
-      if(Wv.kind==='ball'){if(f.t<.5){x=gx+22+(bx-gx-22)*f.t*2;y=cy+(ys-cy)*f.t*2;}else{x=bx+(sx0-bx)*(f.t-.5)*2;y=ys+(Y(f.y)-ys)*(f.t-.5)*2;}ball(g,x,y,5,col);}
+      if(Wv.kind==='ball'){x=gx+22+(sx0-gx-22)*f.t;y=cy+(Y(f.y)-cy)*f.t;const R=Math.max(6,Math.min(gap*.62,11)),q=g.createRadialGradient(x-R*.35,y-R*.4,R*.1,x,y,R);q.addColorStop(0,'#ffffff');q.addColorStop(.35,'#ced4da');q.addColorStop(1,'#495057');ball(g,x,y,R,q,'#343a40',1);}
       else if(f.t<.5){x=gx+22+(bx-gx-22)*f.t*2;ball(g,x,cy,4.5,col);}
       else{/* 通過狹縫之後不畫路徑：不知道它走哪一條 */ const u=(f.t-.5)*2;g.globalAlpha=.25*(1-u)+.1;ball(g,bx+(sx0-bx)*u,cy,5+hh*.5*u,null,col,1.5);g.globalAlpha=1;}});}
+  if(Wv.kind==='ball'){/* 直線路徑：發射器→狹縫邊緣→屏幕 */g.save();g.setLineDash([5,6]);g.strokeStyle=C.muted;g.globalAlpha=.55;g.lineWidth=1.2;(Wv.slit===2?[1,-1]:[1]).forEach(d=>[-1,1].forEach(e=>{const yy=(d*.2+e*Wv.gw)*Wv.M;g.beginPath();g.moveTo(gx+22,cy);g.lineTo(sx0,Y(yy));g.stroke();}));g.restore();if(Wv.n>300)text(g,'沒有干涉條紋',(sx0+sx1)/2,Y(Wv.slit===2?0:-.35),{size:14,bold:true,col:'#ffd43b',align:'center'});}
   /* 長條圖 */
   line(g,hx0,y0,hx0,y1,C.muted,1.2);const mx=Math.max(4,...Wv.bins);
   if(Wv.kind!=='light'){g.fillStyle=C.accent;for(let i=0;i<120;i++){const v=Wv.bins[i];if(!v)continue;const yy=y1-(i+1)/120*(y1-y0);g.fillRect(hx0,yy,(hx1-hx0)*v/mx,(y1-y0)/120+.4);}}

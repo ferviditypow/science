@@ -53,8 +53,9 @@ canvas.d3{touch-action:none;cursor:grab}canvas.d3:active{cursor:grabbing}
   <section class="bench" id="b-bond">
     <section class="panel">
       <div class="toolbar"><span class="tlabel">軌域</span><span class="seg" id="oM"><button data-v="ss" aria-pressed="true">s 和 s</button><button data-v="sp" aria-pressed="false">s 和 p</button><button data-v="pp" aria-pressed="false">p 和 p 頭對頭</button><button data-v="pi" aria-pressed="false">p 和 p 側對側</button><button data-v="db" aria-pressed="false">雙鍵（σ＋π）</button></span></div>
-      <div class="toolbar"><button class="btn primary" id="oGo">▶ 靠近</button><div class="slider"><span class="tlabel">距離</span><input type="range" id="oD" min="0" max="100" step="1" value="100"></div>
-        <button class="btn" id="oSpin">⟳ 轉右邊的原子</button><div class="slider"><span class="tlabel">轉動</span><input type="range" id="oR" min="0" max="180" step="1" value="0"><output id="oRo">0°</output></div><button class="btn" id="oReset">⟲ 重來</button></div>
+      <div class="toolbar"><button class="btn primary" id="oGo">▶ 靠近到鍵長</button><button class="btn" id="oIn">▶▶ 再壓近一點</button><div class="slider"><span class="tlabel">兩核距離</span><input type="range" id="oD" min="0" max="200" step="1" value="160"><output id="oDo"></output></div>
+        <button class="btn" id="oSpin">⟳ 轉右邊的原子</button><div class="slider"><span class="tlabel">轉動</span><input type="range" id="oR" min="0" max="180" step="1" value="0"><output id="oRo">0°</output></div><button class="btn" id="oReset">⟲ 重來</button><label class="tog"><input type="checkbox" id="oTxt" checked> 能量曲線</label></div>
+      <div class="toolbar"><span class="tlabel">兩個原子都可以直接拖曳；拖曳空白處可以轉動視角</span></div>
     </section>
     <section class="panel"><div class="cbox"><canvas class="cv d3" id="cvO" aria-label="軌域重疊形成共價鍵"></canvas></div></section>
     <div class="verdict" id="oSay"></div>
@@ -124,6 +125,7 @@ const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(28,1,.1,200),root=
 scene.add(new THREE.HemisphereLight(0xffffff,0x8a8f99,1.7));const sun=new THREE.DirectionalLight(0xffffff,2.1);sun.position.set(4,7,9);scene.add(sun);
 const GEO={ball:new THREE.SphereGeometry(1,40,28),cyl:new THREE.CylinderGeometry(1,1,1,24),cone:new THREE.ConeGeometry(1,1,28),tor:new THREE.TorusGeometry(1,.2,20,64)};
 {const p=[];for(let i=0;i<=30;i++){const u=Math.PI*i/30;p.push(new THREE.Vector2(Math.max(0,Math.sin(u)*Math.pow(Math.sin(u/2),1.25)/.795),(1-Math.cos(u))/2));}GEO.lobe=new THREE.LatheGeometry(p,36);}
+{const p=[];for(let i=1;i<=29;i++){const u=Math.PI*i/30;p.push(V(Math.sin(u)*Math.pow(Math.sin(u/2),1.25)/.795,(1-Math.cos(u))/2,0));}GEO.mer=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(p),60,.012,8,false);const q=[];for(let i=1;i<=39;i++){const u=Math.PI*i/40;q.push(V(Math.sin(u),Math.cos(u),0));}GEO.merS=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(q),60,.009,8,false);}
 const pool={};let used={};const CC={};const col=c=>CC[c]||(CC[c]=new THREE.Color(c));
 function M(k,c,op=1){const L=pool[k]||(pool[k]=[]),i=used[k]=(used[k]||0)+1;let m=L[i-1];
   if(!m){m=new THREE.Mesh(GEO[k],new THREE.MeshPhongMaterial({shininess:50,specular:0x333333}));L.push(m);root.add(m);}
@@ -136,7 +138,7 @@ const G3={begin(){used={};for(const k in pool)pool[k].forEach(m=>m.visible=false
   arrow(a,b,r,c){const d=b.clone().sub(a),L=d.length();if(L<.05)return;d.normalize();const h=Math.min(L*.5,r*5);this.stick(a,b.clone().addScaledVector(d,-h),r,c,1);const m=M('cone',c,1);m.position.copy(b).addScaledVector(d,-h/2);m.quaternion.setFromUnitVectors(Y,d);m.scale.set(r*2.6,h,r*2.6);},
   ring(p,n,R,c,op){const m=M('tor',c,op);m.position.copy(p);m.quaternion.setFromUnitVectors(V(0,0,1),n);m.scale.set(R,R,R*1.5);}};
 /* 視角：每個實驗台一個 */
-function view(id,rx,ry,R,upAx){const cv=$(id),o={cv,q:new THREE.Quaternion().setFromEuler(new THREE.Euler(rx,ry,0,'XYZ')),zoom:1,R,box:null,up:upAx||V(0,1,0)};o.q0=o.q.clone();o.reset=()=>{o.q.copy(o.q0);o.zoom=1;kick();};cv._rotReset=o.reset;window.__rotReg&&__rotReg(cv);addEventListener('rotlock',()=>{if(window.__rotLock!==false)o.reset();});const P=new Map();let pd=0;
+function view(id,rx,ry,R,upAx){const cv=$(id),o={cv,q:new THREE.Quaternion().setFromEuler(new THREE.Euler(rx,ry,0,'XYZ')),zoom:1,R,off:V(0,0,0),roll:0,box:null,up:upAx||V(0,1,0)};o.q0=o.q.clone();o.reset=()=>{o.q.copy(o.q0);o.zoom=1;kick();};cv._rotReset=o.reset;window.__rotReg&&__rotReg(cv);addEventListener('rotlock',()=>{if(window.__rotLock!==false)o.reset();});const P=new Map();let pd=0;
   cv.addEventListener('pointerdown',e=>{P.set(e.pointerId,[e.clientX,e.clientY]);try{cv.setPointerCapture(e.pointerId);}catch(_){}pd=0;});
   cv.addEventListener('pointermove',e=>{const l=P.get(e.pointerId);if(!l)return;const dx=e.clientX-l[0],dy=e.clientY-l[1];P.set(e.pointerId,[e.clientX,e.clientY]);
     if(P.size===1){const k=.009;if(window.__rotLock===false){o.q.premultiply(new THREE.Quaternion().setFromAxisAngle(V(0,1,0),dx*k));o.q.premultiply(new THREE.Quaternion().setFromAxisAngle(V(1,0,0),dy*k));}else o.q.multiply(new THREE.Quaternion().setFromAxisAngle(o.up,dx*k));/* 水平轉：像放在轉盤上，繞自己的直立軸 */o.q.normalize();}
@@ -144,8 +146,8 @@ function view(id,rx,ry,R,upAx){const cv=$(id),o={cv,q:new THREE.Quaternion().set
   const up=e=>{P.delete(e.pointerId);pd=0;};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
   cv.addEventListener('wheel',e=>{e.preventDefault();o.zoom=clamp(o.zoom*Math.exp(-e.deltaY*.0012),.5,3);kick();},{passive:false});cv.addEventListener('dblclick',o.reset);return o;}
 function render(o,g,x,y,w,h){const d=DPR(),cap=Math.min(1,Math.sqrt((window.__glCap||9e6)/(w*h*d*d))),pw=Math.round(w*d*cap),ph=Math.round(h*d*cap);if(GL.domElement.width!==pw||GL.domElement.height!==ph)GL.setSize(pw,ph,false);
-  const asp=w/h;cam.aspect=asp;const f=Math.tan(14*D2R);cam.position.set(0,0,o.R/(f*Math.min(1,asp/(o.wide||1)))/o.zoom+0);cam.updateProjectionMatrix();cam.lookAt(0,0,0);cam.updateMatrixWorld();root.quaternion.copy(o.q);root.updateMatrixWorld(true);GL.render(scene,cam);g.drawImage(GL.domElement,x,y,w,h);o.box=[x,y,w,h];
-  o.pj=p=>{const v=p.clone().applyQuaternion(o.q).project(cam);return[x+(v.x+1)/2*w,y+(1-v.y)/2*h];};}
+  const asp=w/h;cam.aspect=asp;const f=Math.tan(14*D2R);cam.position.set(0,0,o.R/(f*Math.min(1,asp/(o.wide||1)))/o.zoom+0);cam.updateProjectionMatrix();cam.lookAt(0,0,0);cam.updateMatrixWorld();const qe=o.roll?new THREE.Quaternion().setFromAxisAngle(V(0,0,1),o.roll).multiply(o.q):o.q;root.quaternion.copy(qe);root.position.copy(o.off);root.updateMatrixWorld(true);GL.render(scene,cam);g.drawImage(GL.domElement,x,y,w,h);o.box=[x,y,w,h];
+  o.pj=p=>{const v=p.clone().applyQuaternion(qe).add(o.off).project(cam);return[x+(v.x+1)/2*w,y+(1-v.y)/2*h];};}
 let FS=16;const tx=(g,s,x,y,o={})=>{const z=Math.max(10.5,(o.size||1)*FS);g.font=(o.bold===false?500:700)+' '+z+'px '+KIT.FONT;g.textAlign=o.align||'left';g.textBaseline='middle';if(o.bg){const w=g.measureText(s).width,px=g.textAlign==='center'?x-w/2:g.textAlign==='right'?x-w:x;g.globalAlpha=o.bga||.82;g.fillStyle=o.bg;g.beginPath();g.roundRect(px-z*.35,y-z*.72,w+z*.7,z*1.44,z*.35);g.fill();g.globalAlpha=1;}g.fillStyle=o.col||C.ink;g.fillText(s,x,y);};
 const lab=(g,o,p,s,opt={})=>{const q=o.pj(p);tx(g,s,q[0],q[1],{align:'center',...opt});};
 /* 鍵角弧線 */
@@ -157,33 +159,59 @@ const legend=(g,x,y,L)=>{let X=x;L.forEach(([c,s])=>{g.fillStyle=c;g.beginPath()
 const setFS=(W,H)=>{FS=clamp(Math.min(W/88,H/42),12,20);};
 
 /* ============ 1 σ／π ============ */
-const O={m:'ss',d:1,r:0,to:null,spin:null};const vO=view('cvO',.26,-.2,2.7);vO.wide=1.75;
-const DIST={ss:[3.1,.95],sp:[3.8,1.55],pp:[4.6,2.05],pi:[4.2,1.5],db:[4.2,1.5]};
-const cs=()=>{const x=1-O.d;return sm(clamp((x-.15)/.85,0,1));};
-segOn($('oM'),v=>{O.m=v;O.d=1;O.r=0;O.to=null;O.spin=null;vO.reset();oUI();kick();});$('oGo').onclick=()=>{O.to=O.d>.5?0:1;oUI();kick();};$('oD').oninput=e=>{O.d=e.target.value/100;O.to=null;oUI();kick();};$('oR').oninput=e=>{O.r=+e.target.value;O.spin=null;oUI();kick();};
-$('oSpin').onclick=()=>{O.spin=O.r>=179?0:O.r<89?90:180;kick();};$('oReset').onclick=()=>{O.d=1;O.r=0;O.to=O.spin=null;vO.q.copy(vO.q0);vO.zoom=1;oUI();kick();};
-const sg=()=>O.m==='pi'?0:cs(),pq=()=>O.m==='pi'||O.m==='db'?cs()*Math.abs(Math.cos(O.r*D2R)):0;
-function oUI(){segSet($('oM'),O.m);$('oD').value=O.d*100;$('oR').value=O.r;$('oRo').textContent=Math.round(O.r)+'°';$('oGo').textContent=O.d>.5?'▶ 靠近':'◀ 拉開';const far=O.d>.6,tw=Math.abs(Math.cos(O.r*D2R))<.6;const nm={ss:'兩個 1s 軌域，例如 <b>H₂</b>',sp:'1s 和 2p 軌域，例如 <b>HF</b>',pp:'兩個 2p 軌域頭對頭，例如 <b>F₂</b>',pi:'兩個平行的 2p 軌域側對側',db:'先頭對頭形成 <b>σ 鍵</b>，剩下的 p 軌域再側對側形成 <b>π 鍵</b>，例如 <b>C＝C</b>'}[O.m];
-  $('oSay').innerHTML=far?`${nm}。按「靠近」讓軌域重疊。`:O.m==='pi'?(tw?'轉開之後兩個 p 軌域不再平行，<b>重疊消失，π 鍵斷了</b>。':'電子雲在兩核連線的<b>上方和下方</b>，連線上沒有電子，這是 <b>π 鍵</b>。試試看轉右邊的原子。'):O.m==='db'?(tw?'<b>σ 鍵還在，π 鍵斷了</b>。要轉動雙鍵得先花能量打斷 π 鍵，所以雙鍵不能自由旋轉，才會有順反異構物。':'雙鍵＝<b>1 個 σ 鍵＋1 個 π 鍵</b>。轉轉看右邊的原子，哪一個會斷？'):`電子雲集中在<b>兩核連線上</b>，這是 <b>σ 鍵</b>。${O.r>5?'怎麼轉，重疊都<b>一樣多</b>，所以單鍵可以自由旋轉。':'轉轉看右邊的原子，重疊會變嗎？'}`;}
-UI.bond=oUI;TICK.bond=dt=>{let go=false;if(O.to!=null){const s=Math.sign(O.to-O.d);O.d+=s*dt*.5;if((O.to-O.d)*s<=0){O.d=O.to;O.to=null;}else go=true;oUI();}if(O.spin!=null){const s=Math.sign(O.spin-O.r)||1;O.r+=s*dt*60;if((O.spin-O.r)*s<=0){O.r=O.spin;O.spin=null;}else go=true;oUI();}return go;};
-DRAW.bond=()=>{const {g,W,H}=KIT.fit($('cvO'),.52,280,640);setFS(W,H);G3.begin();const [a,b]=DIST[O.m],D=lerp(b,a,O.d),A=V(-D/2,0,0),Bp=V(D/2,0,0),X=V(1,0,0),x=V(-1,0,0),r=O.r*D2R,up=V(0,1,0),ur=V(0,Math.cos(r),Math.sin(r)),k=sg(),q=pq(),op=lerp(.62,.3,cs());
+/* D：兩核距離（畫面單位）。鍵長 b 對應真實鍵長 pm；a 是一開始拉開的距離 */
+const BD={ss:{a:3.1,b:.95,lo:.36,pm:74,k:1.44,n:'H₂'},sp:{a:3.8,b:1.55,lo:.5,pm:92,k:2.04,n:'HF'},pp:{a:4.6,b:2.05,lo:.62,pm:142,k:3.4,n:'F₂'},pi:{a:4.2,b:1.5,lo:.56,pm:134,k:2.7,n:'C＝C'},db:{a:4.2,b:1.5,lo:.56,pm:134,k:2.7,n:'C＝C'}};
+const HI=1.25;/* lo：最近可以壓到鍵長的幾倍；最遠：一開始距離的 1.25 倍 */
+const O={m:'ss',D:BD.ss.a,r:0,to:null,spin:null,hold:-1,txt:true};const vO=view('cvO',.26,-.2,2.05);vO.wide=1.75;
+const bd=()=>BD[O.m],rat=()=>O.D/bd().b,cs=()=>{const {a,b}=bd();return sm(clamp((a*.88-O.D)/(a*.88-b),0,1));},zero=()=>1-Math.LN2/bd().k,bad=()=>sm(clamp((.93-rat())/(.93-zero()),0,1)),no=()=>rat()<zero()+.02;/* zero：能量回到 0 的距離，比它還近就不能成鍵；bad：太靠近的程度 0–1 */
+const vO0=vO.reset;vO.reset=()=>{vO.off.set(0,0,0);vO.roll=0;vO0();};vO.cv._rotReset=vO.reset;
+const sD=()=>Math.round((O.D-bd().b*bd().lo)/(bd().a*HI-bd().b*bd().lo)*200);
+segOn($('oM'),v=>{O.m=v;O.D=BD[v].a;O.r=0;O.to=null;O.spin=null;vO.reset();oUI();kick();});$('oGo').onclick=()=>{O.to=rat()>1.35?bd().b:bd().a;oUI();kick();};$('oIn').onclick=()=>{O.to=bd().b*(bd().lo+.03);oUI();kick();};$('oD').oninput=e=>{O.D=bd().b*bd().lo+(bd().a*HI-bd().b*bd().lo)*e.target.value/200;if(Math.abs(rat()-1)<.035)O.D=bd().b;O.to=null;oUI();kick();};$('oR').oninput=e=>{O.r=+e.target.value;O.spin=null;oUI();kick();};
+$('oSpin').onclick=()=>{O.spin=O.r>=179?0:O.r<89?90:180;kick();};$('oReset').onclick=()=>{O.D=bd().a;O.r=0;O.to=O.spin=null;vO.reset();oUI();kick();};$('oTxt').onchange=e=>{O.txt=e.target.checked;kick();};
+const sg=()=>O.m==='pi'?0:cs()*(1-bad()),pq=()=>O.m==='pi'||O.m==='db'?cs()*(1-bad())*Math.abs(Math.cos(O.r*D2R)):0;
+function oUI(){segSet($('oM'),O.m);$('oD').value=sD();$('oDo').textContent=Math.round(rat()*bd().pm)+' pm';$('oR').value=O.r;$('oRo').textContent=Math.round(O.r)+'°';const R=rat();$('oGo').textContent=R>1.35?'▶ 靠近到鍵長':'◀ 拉開';$('oIn').disabled=R<bd().lo+.05;const tw=Math.abs(Math.cos(O.r*D2R))<.6;const nm={ss:'兩個 1s 軌域，例如 <b>H₂</b>',sp:'1s 和 2p 軌域，例如 <b>HF</b>',pp:'兩個 2p 軌域頭對頭，例如 <b>F₂</b>',pi:'兩個平行的 2p 軌域側對側',db:'先頭對頭形成 <b>σ 鍵</b>，剩下的 p 軌域再側對側形成 <b>π 鍵</b>，例如 <b>C＝C</b>'}[O.m];
+  $('oSay').innerHTML=R<.93&&!no()?`<b>比鍵長還近</b>：兩個原子核開始互相<b>排斥</b>，能量上升，放手就會被推回鍵長。`:R<.93?`<b>太靠近了</b>：兩個原子核（還有內層電子）互相排斥，斥力很大、能量很高，<b>沒辦法形成穩定的鍵結</b>，會被推開。`:R>1.12?(R>1.9?`${nm}。用手指<b>拖曳原子</b>靠近，讓軌域重疊。`:`軌域開始重疊，兩個原子<b>互相吸引</b>，能量下降。再靠近一點就到最穩定的距離。`):`<b>鍵長 ${bd().pm} pm</b>：吸引和排斥剛好平衡，能量最低、<b>最穩定</b>。`+(O.m==='pi'?(tw?'轉開之後兩個 p 軌域不再平行，<b>重疊消失，π 鍵斷了</b>。':'電子雲在兩核連線的<b>上方和下方</b>，這是 <b>π 鍵</b>。'):O.m==='db'?(tw?'<b>σ 鍵還在，π 鍵斷了</b>，所以雙鍵不能自由旋轉。':'雙鍵＝<b>1 個 σ 鍵＋1 個 π 鍵</b>。'):`電子雲集中在<b>兩核連線上</b>，這是 <b>σ 鍵</b>。${O.r>5?'怎麼轉，重疊都<b>一樣多</b>，所以單鍵可以自由旋轉。':''}`);}
+UI.bond=oUI;TICK.bond=dt=>{let go=false;if(O.to!=null){const s=Math.sign(O.to-O.D)||1;O.D+=s*dt*Math.max(.5,Math.min(1.7,Math.abs(O.to-O.D)*2+.35));if((O.to-O.D)*s<=0){O.D=O.to;O.to=null;}else go=true;oUI();}if(O.spin!=null){const s=Math.sign(O.spin-O.r)||1;O.r+=s*dt*60;if((O.spin-O.r)*s<=0){O.r=O.spin;O.spin=null;}else go=true;oUI();}return go;};
+/* 原子直接拖曳：抓原子附近＝移動那個原子（可以往任何方向）；抓空白處＝轉動視角 */
+{const cv=$('cvO'),xy=e=>{const r=cv.getBoundingClientRect(),b=vO.box;return[(e.clientX-r.left)*b[2]/r.width,(e.clientY-r.top)*b[3]/r.height];},per=()=>{const f=Math.tan(14*D2R),b=vO.box;return 2*cam3z()*f/b[3];},cam3z=()=>{const b=vO.box,asp=b[2]/b[3],f=Math.tan(14*D2R);return vO.R/(f*Math.min(1,asp/(vO.wide||1)))/vO.zoom;};
+  const toW=p=>{const b=vO.box,u=per();return[(p[0]-b[2]/2)*u,(b[3]/2-p[1])*u];},ax=()=>{const v=V(1,0,0).applyQuaternion(vO.q),l=Math.max(.35,Math.hypot(v.x,v.y));return[l,Math.atan2(v.y,v.x)];},
+    ends=()=>{const[l,a]=ax(),t=a+vO.roll,h=O.D*l/2;return[[vO.off.x-Math.cos(t)*h,vO.off.y-Math.sin(t)*h],[vO.off.x+Math.cos(t)*h,vO.off.y+Math.sin(t)*h]];};
+  let id=null,k=-1,of=[0,0];const near=e=>{if(!vO.box)return-1;const p=toW(xy(e)),E=ends();let b=-1,bd_=.75;E.forEach((q,i)=>{const d=Math.hypot(p[0]-q[0],p[1]-q[1]);if(d<bd_){bd_=d;b=i;}});return b;};
+  cv.addEventListener('pointerdown',e=>{if(id!=null)return;k=near(e);if(k<0)return;id=e.pointerId;e.stopImmediatePropagation();e.preventDefault();try{cv.setPointerCapture(id);}catch(_){}const p=toW(xy(e)),q=ends()[k];of=[p[0]-q[0],p[1]-q[1]];O.hold=k;O.to=null;kick();},true);
+  cv.addEventListener('pointermove',e=>{if(id==null){cv.style.cursor=near(e)>=0?'grab':'';return;}if(e.pointerId!==id)return;e.stopImmediatePropagation();const p=toW(xy(e)),E=ends(),lim=vO.box[2]*per()/2-.3,lh=vO.box[3]*per()/2-.3;E[k]=[clamp(p[0]-of[0],-lim,lim),clamp(p[1]-of[1],-lh,lh)];const[l,a]=ax(),mn=bd().b*bd().lo,mx=bd().a*1.6;let dx=E[1][0]-E[0][0],dy=E[1][1]-E[0][1],L=Math.hypot(dx,dy)||1e-3,D=clamp(L/l,mn,mx);/* 太近就推不動：另一個原子留在原地 */
+    const c=D*l/L;dx*=c;dy*=c;const fx=E[1-k];if(k===1)E[1]=[fx[0]+dx,fx[1]+dy];else E[0]=[fx[0]-dx,fx[1]-dy];O.D=D;if(Math.abs(rat()-1)<.03)O.D=bd().b;vO.off.set((E[0][0]+E[1][0])/2,(E[0][1]+E[1][1])/2,0);vO.roll=Math.atan2(dy,dx)-a;oUI();kick();},true);
+  const up=e=>{if(e.pointerId!==id)return;e.stopImmediatePropagation();id=null;O.hold=-1;if(rat()<.93)O.to=bd().b;/* 太近：放手就被推回鍵長 */oUI();kick();};cv.addEventListener('pointerup',up,true);cv.addEventListener('pointercancel',up,true);
+  cv.addEventListener('dblclick',()=>vO.reset());}
+const arw=(g,x0,y0,x1,y1,c)=>{const L=Math.hypot(x1-x0,y1-y0)||1,ux=(x1-x0)/L,uy=(y1-y0)/L,h=Math.min(L*.6,FS*1.25),w=FS*.72;g.strokeStyle=g.fillStyle=c;g.lineWidth=FS*.42;g.lineCap='round';g.beginPath();g.moveTo(x0,y0);g.lineTo(x1-ux*h,y1-uy*h);g.stroke();g.beginPath();g.moveTo(x1,y1);g.lineTo(x1-ux*h-uy*w,y1-uy*h+ux*w);g.lineTo(x1-ux*h+uy*w,y1-uy*h-ux*w);g.closePath();g.fill();g.lineCap='butt';};
+const morse=(x,k)=>{const q=1-Math.exp(-k*(x-1));return q*q-1;};
+DRAW.bond=()=>{const {g,W,H}=KIT.fit($('cvO'),W0()?1.15:.52,300,700);setFS(W,H);G3.begin();const D=O.D,A=V(-D/2,0,0),Bp=V(D/2,0,0),X=V(1,0,0),x=V(-1,0,0),r=O.r*D2R,up=V(0,1,0),ur=V(0,Math.cos(r),Math.sin(r)),k=sg(),q=pq(),c=cs(),op=lerp(.62,.3,c),nar=W0(),hs=O.txt?Math.min(H*.36,FS*(nar?13:11.5)):0,VH=H-hs,R=rat();
   const nuc=p=>G3.ball(p,.1,C.dark?'#f8f9fa':'#343a40',1);nuc(A);nuc(Bp);
   if(O.m==='ss'){G3.ball(A,.95,C.pp,op);G3.ball(Bp,.95,C.pp,op);}
   if(O.m==='sp'){G3.ball(A,.9,C.pp,op);G3.lobe(Bp,x,1.5,.55,C.pp,op);G3.lobe(Bp,X,1.5,.55,C.pn,op);}
   if(O.m==='pp'){G3.lobe(A,X,1.5,.55,C.pp,op);G3.lobe(A,x,1.5,.55,C.pn,op);G3.lobe(Bp,x,1.5,.55,C.pp,op);G3.lobe(Bp,X,1.5,.55,C.pn,op);}
   if(O.m==='db'){G3.lobe(A,X,1.25,.42,C.sig,op*.8);G3.lobe(Bp,x,1.25,.42,C.sig,op*.8);}
   if(O.m==='pi'||O.m==='db'){[[A,up],[Bp,ur]].forEach(([p,n])=>{G3.lobe(p,n,1.5,.55,C.pp,op+.1);G3.lobe(p,n.clone().negate(),1.5,.55,C.pn,op+.1);});}
-  /* 右邊原子上的肋條：σ 的軌域對著連線是對稱的，不畫記號就看不出有沒有轉 */{const qr=new THREE.Quaternion(),fin=(dir,L,w,c)=>[0,Math.PI/2].forEach(a0=>{const m=G3.lobe(Bp,dir,L*1.004,w,c,.38);if(!m)return;m.scale.set(w*1.04,L*1.004,w*.085);m.quaternion.multiply(qr.setFromAxisAngle(Y,(dir.x<0?-1:1)*r+a0));}),dk=c=>'#'+col(c).clone().multiplyScalar(.62).getHexString();
-    if(O.m==='sp'||O.m==='pp'){fin(x,1.5,.55,dk(C.pp));fin(X,1.5,.55,dk(C.pn));}
-    if(O.m==='ss')[0,Math.PI/2].forEach(a0=>{const m=G3.ball(Bp,.95,dk(C.pp),.38);m.scale.set(.962,.962,.07);m.quaternion.setFromAxisAngle(V(1,0,0),r+a0);});
-    const tk=ur.clone().multiplyScalar(O.m==='ss'?1.22:.82);G3.stick(Bp,Bp.clone().add(tk),.045,C.accent,1);G3.ball(Bp.clone().add(tk),.09,C.accent,1);}
+  /* 右邊原子的表面畫幾條細細的經線，轉動時看得到它在轉（其中一條顏色深一點） */if(O.m==='ss'||O.m==='sp'||O.m==='pp'){const qr=new THREE.Quaternion(),line=(geo,dir,L,w,i,n)=>{const a0=i/n*TAU,m=M(geo,i?(C.dark?'#ffffff':'#8a5a1c'):C.accent,i?.38:.95);m.position.copy(Bp);m.quaternion.setFromUnitVectors(Y,dir).multiply(qr.setFromAxisAngle(Y,(dir.x<0?-1:1)*r+a0));m.scale.set(w,L,w);m.renderOrder=2;};
+    if(O.m==='ss')for(let i=0;i<8;i++)line('merS',X,.952,.952,i,8);else for(const d of[x,X])for(let i=0;i<6;i++)line('mer',d,1.503,.552,i,6);}
   if(k>.05)G3.egg(V(0,0,0),X,D*.42+.25,.34+.12*k,C.sig,.78*k);
   if(q>.05){const mid=up.clone().add(Math.cos(r)>=0?ur:ur.clone().negate()).normalize();[1,-1].forEach(s=>G3.egg(mid.clone().multiplyScalar(s*.86),X,D*.5+.32,.36,C.pi,.72*q));}
-  vO.R=lerp(O.m==='pi'||O.m==='db'?2.1:1.85,O.m==='ss'?2:2.5,O.d);render(vO,g,0,0,W,H);
+  vO.R=O.m==='pi'||O.m==='db'?2.45:2.05;render(vO,g,0,0,W,VH);
+  const a=vO.pj(A),b=vO.pj(Bp),dl=Math.hypot(b[0]-a[0],b[1]-a[1])||1,ux=(b[0]-a[0])/dl,uy=(b[1]-a[1])/dl;let nx=-uy,ny=ux;if(ny<0){nx=-nx;ny=-ny;}
+  const u1=vO.box?(VH/(2*vO.R/Math.min(1,W/VH/1.75)))*vO.zoom:40,off=u1*(O.m==='pi'||O.m==='db'?1.72:O.m==='ss'?1.12:.86)+FS*.6,ok=R>.93&&R<1.07,cl=R<.93?C.red:ok?C.green:C.blue;
+  /* 距離標尺：兩條細線拉到旁邊，再標數字 */{const p=(z,o)=>[z[0]+nx*o,z[1]+ny*o];g.strokeStyle=cl;g.lineWidth=1.4;g.globalAlpha=.6;g.setLineDash([4,4]);for(const z of[a,b]){g.beginPath();g.moveTo(...p(z,FS*.8));g.lineTo(...p(z,off+FS*.4));g.stroke();}g.setLineDash([]);g.globalAlpha=1;const s=p(a,off),e=p(b,off);g.lineWidth=2.6;g.beginPath();g.moveTo(...s);g.lineTo(...e);g.stroke();for(const[z,d]of[[s,1],[e,-1]]){g.fillStyle=cl;g.beginPath();g.moveTo(...z);g.lineTo(z[0]+(ux*d*.9-uy*.4)*FS,z[1]+(uy*d*.9+ux*.4)*FS);g.lineTo(z[0]+(ux*d*.9+uy*.4)*FS,z[1]+(uy*d*.9-ux*.4)*FS);g.closePath();g.fill();}
+    const pm=Math.round(R*bd().pm)+' pm';tx(g,ok?'鍵長 '+pm+'（最穩定）':'距離 '+pm,(s[0]+e[0])/2+nx*FS*1.5,Math.min(VH-FS*1.1,(s[1]+e[1])/2+ny*FS*1.5),{align:'center',col:cl,bg:C.panel,size:1.2});}
+  /* 吸引、排斥：箭頭畫在原子外側 */{const F=R<.93?-clamp((.93-R)/(.93-zero())*.8,.22,1.15):R>1.07&&R<2.4?clamp((2.4-R)/1.1,.3,.8):0;if(F){const l=FS*7*Math.abs(F),o=u1*(O.m==='ss'?1.05:O.m==='pp'?1.62:O.m==='sp'?1.62:.5)+FS*.6;[[a,-1],[b,1]].forEach(([z,d])=>{const x0=z[0]+ux*d*o,y0=z[1]+uy*d*o,x1=x0+ux*d*l,y1=y0+uy*d*l;F<0?arw(g,x0,y0,x1,y1,C.red):arw(g,x1,y1,x0,y0,C.blue);});}}
   const bar=(i,s,v,c)=>{const y=FS*1.6+i*FS*2,bw=Math.min(W*.26,FS*13);tx(g,s,FS,y,{col:c});g.fillStyle=C.line;g.beginPath();g.roundRect(FS*6.6,y-FS*.45,bw,FS*.9,FS*.45);g.fill();if(v>.02){g.fillStyle=c;g.beginPath();g.roundRect(FS*6.6,y-FS*.45,bw*v,FS*.9,FS*.45);g.fill();}};
-  let i=0;if(O.m!=='pi')bar(i++,'σ 重疊程度',k,C.sig);if(O.m==='pi'||O.m==='db')bar(i++,'π 重疊程度',q*.6,C.pi);
-  if(k>.6)lab(g,vO,V(0,O.m==='db'?-.05:-1.35,0),'σ 鍵',{col:C.sig,bg:C.panel,size:1.2});if(q>.5)lab(g,vO,V(0,1.55,0),'π 鍵',{col:C.pi,bg:C.panel,size:1.2});
-  legend(g,FS,H-FS*1.2,O.m==='ss'?[[C.pp,'s 軌域']]:[[C.pp,'相位＋'],[C.pn,'相位－']]);};
+  let i=0;if(O.m!=='pi')bar(i++,'σ 重疊程度',c,C.sig);if(O.m==='pi'||O.m==='db')bar(i++,'π 重疊程度',c*Math.abs(Math.cos(r))*.6,C.pi);if(R<.93)tx(g,no()?'斥力太大，不能成鍵':'太近，開始排斥',FS,FS*1.6+i*FS*2,{col:C.red,size:1.1});
+  if(k>.6&&O.m!=='ss')lab(g,vO,V(0,-.05,0),'σ 鍵',{col:C.sig,bg:C.panel,size:1.1});else if(k>.6)lab(g,vO,V(0,0,0),'σ 鍵',{col:C.sig,bg:C.panel,size:1.1});if(q>.5)lab(g,vO,V(0,1.55,0),'π 鍵',{col:C.pi,bg:C.panel,size:1.1});
+  if(!O.txt)return;
+  /* 最下面：能量和距離的關係，圓點是現在的位置 */{const y0=VH+FS*.3,h=hs-FS*.6,X0=FS*3,X1=W-FS*(nar?1.2:9.5),k_=bd().k,lo=bd().lo,xm=Math.max(3,bd().a*HI/bd().b),xx=v=>X0+(X1-X0)*(v-lo)/(xm-lo),yb=y0+h*.36,yy=e=>yb-e*h*(e>0?.30:.46);g.strokeStyle=C.line;g.lineWidth=1;g.beginPath();g.moveTo(0,VH);g.lineTo(W,VH);g.stroke();
+    g.strokeStyle=C.muted;g.lineWidth=1.3;g.beginPath();g.moveTo(X0,y0+FS*.4);g.lineTo(X0,y0+h);g.moveTo(X0,yb);g.lineTo(X1,yb);g.stroke();g.save();g.translate(FS*1.3,y0+h*.5);g.rotate(-Math.PI/2);tx(g,'能量',0,0,{align:'center',col:C.muted,size:.95});g.restore();tx(g,'兩核距離 →',X1,yb+FS*1.1,{align:'right',col:C.muted,size:.95});
+    g.save();g.beginPath();g.rect(X0,y0,W-X0,h+FS*.3);g.clip();g.lineWidth=FS*.2;for(const[p,q_,cc]of[[lo,.93,C.red],[.93,1.07,C.green],[1.07,xm,C.blue]]){g.strokeStyle=cc;g.beginPath();for(let j=0;j<=60;j++){const v=lerp(p,q_,j/60),e=yy(Math.min(1.5,morse(v,k_)));j?g.lineTo(xx(v),e):g.moveTo(xx(v),e);}g.stroke();}g.restore();
+    const xb=xx(1),yB=yy(-1);g.strokeStyle=C.green;g.setLineDash([5,5]);g.lineWidth=1.5;g.beginPath();g.moveTo(xb,yB);g.lineTo(xb,yb);g.stroke();g.setLineDash([]);tx(g,'鍵長 '+bd().pm+' pm：能量最低',Math.max(xb,FS*8),yB+FS*1.35,{align:'center',col:C.green,size:1.05});
+    if(!nar||R>1.6)tx(g,'太近：排斥',xx(Math.max(lo,zero()))+FS*1.4,y0+FS*1.1,{col:C.red,size:.95,bg:C.panel});const pv=clamp(R,lo,xm),py=yy(Math.min(1.12,morse(pv,k_)));KIT.ball(g,xx(pv),py,FS*.55,cl,C.panel,2.5);}
+  };
+const W0=()=>($('cvO').clientWidth||900)<620;
 
 /* ============ 2 混成 ============ */
 const T3=109.47*D2R,tri=(s,z,ph=0)=>[0,1,2].map(i=>V(s*Math.cos(i*TAU/3+ph),s*Math.sin(i*TAU/3+ph),z));
