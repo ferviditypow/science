@@ -56,6 +56,7 @@ PAGES: {
   kinetics: ['c', '反應速率定律與碰撞理論', '改濃度求級數、三種級數並排比、轉動分子去撞、碘鐘瞬間變藍。', [['law', '速率定律式'], ['order', '零、一、二級反應'], ['col', '碰撞與低限能'], ['clock', '秒錶反應']], '反應級數 半生期 速率常數 總壓 活化能 活化錯合物 反應機構 瓶頸反應 動能分布 有效碰撞 放射性定年 碘酸鉀 碘鐘 硫代硫酸鈉'],
   gasmix: ['c', '混合氣體：分壓、真實氣體、蒸氣壓', '打開活栓看氣體混合，2～4 個瓶子自己選。', [['mix', '分壓'], ['real', '真實氣體'], ['vap', '飽和蒸氣壓']], '道耳頓 莫耳分率 凡得瓦 液化 臨界溫度 壓縮因子 相對溼度 排水集氣法'],
   colligative: ['c', '溶液的依數性質', '加了糖，水為什麼比較難滾、比較難結冰？', [['vp', '蒸氣壓下降'], ['bp', '沸點上升'], ['fp', '凝固點下降'], ['sc', '過冷現象'], ['os', '滲透壓']], '拉午耳 莫耳濃度 冰核 逆滲透 半透膜'],
+  water: ['c', '硬水軟化與離子交換', '追蹤每一顆離子：軟水器、陰陽離子交換樹脂、再生。', [['ix2', '離子交換　平面版'], ['ix3', '離子交換　3D 版']], '硬水 軟水 暫時硬水 永久硬水 陽離子交換樹脂 陰離子 去離子水 再生 導電度 泡沸石 鍋垢'],
   chemlife: ['c', '化學與生活', '醣類、蛋白質、肥皂去污、藥物、奈米。', [['sugar', '醣類'], ['pf', '蛋白質與油脂'], ['soap', '肥皂與清潔劑'], ['drug', '藥物'], ['nano', '奈米與聚合物']], '葡萄糖 澱粉 纖維素 本氏液 胺基酸 反式脂肪 皂化 微胞 硬水 制酸劑 抗生素'],
   /* 地科 */
   universe3d: ['e', '宇宙與太陽系', '可以轉動的 3D 太陽系、宇宙尺度、光年。', [], '行星 小行星帶 彗星 流星 矮行星 類地 類木 銀河系 星座'],
@@ -67,13 +68,13 @@ GRADES: [
   ['國1', 'j1', [['第 4 章　運輸與防禦', ['circulation']], ['第 5 章　協調作用', ['coord']], ['第 6 章　恆定性', ['homeo']], ['下學期　第 1 章　生殖', ['repro']]]],
   ['國2', 'j2', [['第 3 章　波動與聲音', ['wavetype', 'wave', 'sound', 'doppler']], ['第 4 章　光、影像與顏色', ['pinhole', 'reflection', 'refraction', 'lens', 'color']], ['第 5 章　溫度與熱', ['thermo']], ['第 6 章　元素與化合物', ['atom']], ['下學期　反應速率', ['rate']], ['下學期　力與壓力', ['pressure', 'buoyancy']]]],
   ['國3', 'j3', [['力學與能量', ['torque', 'energy']], ['靜電與電路', ['static', 'circuit']], ['第 7 章　天文', ['universe3d', 'seasons3d', 'moon']], ['下學期　電的應用', ['power', 'echem']], ['下學期　電與磁', ['magnet', 'motor', 'induction']]]],
-  ['高1', 's1', [['物理　電磁波與光', ['emwave', 'reflection', 'refraction', 'interference']], ['物理　波動', ['wavetank', 'doppler']], ['物理　電與磁', ['magnet', 'motor', 'induction']], ['物理　能量', ['energy', 'nuclear']], ['物理　量子現象', ['quantum', 'spectrum']], ['化學　物質的組成與結構', ['structure', 'combustion', 'periodic']], ['化學　水溶液中的反應', ['acidbase', 'redox']], ['化學　化學與生活', ['chemlife']]]],
+  ['高1', 's1', [['物理　電磁波與光', ['emwave', 'reflection', 'refraction', 'interference']], ['物理　波動', ['wavetank', 'doppler']], ['物理　電與磁', ['magnet', 'motor', 'induction']], ['物理　能量', ['energy', 'nuclear']], ['物理　量子現象', ['quantum', 'spectrum']], ['化學　物質的組成與結構', ['structure', 'combustion', 'periodic']], ['化學　水溶液中的反應', ['acidbase', 'redox']], ['化學　化學與生活', ['water', 'chemlife']]]],
   ['高2', 's2', [['化學　原子結構', ['spectrum', 'orbital', 'periodic']], ['化學　化學鍵與分子', ['hybrid', 'structure', 'imf']], ['化學　氣體', ['gas', 'gasmix']], ['化學　溶液', ['colligative']], ['化學　反應速率', ['kinetics', 'rate']]]]
 ],
 /* 依主題：同一個主題不分年級放在一起 */
 TOPICS: [
   ['物理', 'phy', [['波動與聲音', ['wavetype', 'wave', 'wavetank', 'sound', 'doppler']], ['光學', ['pinhole', 'reflection', 'refraction', 'lens', 'color', 'emwave', 'interference']], ['力與能量', ['torque', 'energy', 'pressure', 'buoyancy']], ['溫度與熱', ['thermo']], ['電學', ['static', 'circuit', 'power']], ['電與磁', ['magnet', 'motor', 'induction']], ['近代物理', ['quantum', 'nuclear']]]],
-  ['化學', 'chem', [['原子與週期表', ['atom', 'spectrum', 'orbital', 'periodic']], ['化學鍵與分子', ['structure', 'hybrid', 'imf']], ['化學反應', ['combustion', 'rate', 'kinetics', 'acidbase', 'redox', 'echem']], ['氣體與溶液', ['gas', 'gasmix', 'colligative']], ['化學與生活', ['chemlife']]]],
+  ['化學', 'chem', [['原子與週期表', ['atom', 'spectrum', 'orbital', 'periodic']], ['化學鍵與分子', ['structure', 'hybrid', 'imf']], ['化學反應', ['combustion', 'rate', 'kinetics', 'acidbase', 'redox', 'echem']], ['氣體與溶液', ['gas', 'gasmix', 'colligative']], ['化學與生活', ['water', 'chemlife']]]],
   ['地科', 'earth', [['天文', ['universe3d', 'seasons3d', 'moon']]]],
   ['生物', 'bio', [['人體與植物', ['circulation', 'coord', 'homeo']], ['生殖與遺傳', ['repro']]]]
 ]
