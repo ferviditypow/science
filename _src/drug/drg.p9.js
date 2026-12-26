@@ -1,0 +1,3 @@
+function sync(){RS2.ui(['a'],DS);if(RS3)RS3.ui(['b'],DS);RB2.ui(['c'],DB);if(RB3)RB3.ui(['d'],DB);RP2.ui(['e'],DPN);if(RP3)RP3.ui(['f'],DPN);for(const p of'ab')segSet($(p+'K'),CF.k);for(const p of'cd')segSet($(p+'C'),CF.c);for(const p of'ef')segSet($(p+'M'),CF.m);for(const p of'abcdef')$(p+'Lb').checked=CF.lab;}
+RS2.bind(['a']);RB2.bind(['c']);RP2.bind(['e']);const pick=(ps,id,key,L)=>{for(const p of ps)segOn($(p+id),v=>{CF[key]=v;L().forEach(r=>r&&r.reset());sync();kick();});};
+pick('ab','K','k',()=>[RS2,RS3]);pick('cd','C','c',()=>[RB2,RB3]);pick('ef','M','m',()=>[RP2,RP3]);for(const p of'abcdef')$(p+'Lb').onchange=e=>{CF.lab=e.target.checked;sync();kick();};
