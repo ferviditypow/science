@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>蛋白質與油脂：肽鍵、變性、飽和與不飽和（平面版與 3D 版）</title>
+<meta name="description" content="胺基酸脫水接成肽鏈；蛋白質折成立體形狀、加熱變性回不去；飽和與不飽和脂肪酸、氫化、反式脂肪。">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="自然科模擬動畫">
+<meta property="og:title" content="蛋白質與油脂：肽鍵、變性、飽和與不飽和（平面版與 3D 版）">
+<meta property="og:description" content="胺基酸脫水接成肽鏈；蛋白質折成立體形狀、加熱變性回不去；飽和與不飽和脂肪酸、氫化、反式脂肪。">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700;800&family=Noto+Serif+TC:wght@700;900&display=swap">
+<link rel="stylesheet" href="../shared/ui.css">
+<link rel="stylesheet" href="../shared/kit.css">
+<style>
+.wrap{max-width:1500px}
+.stage3{position:relative;padding:0!important;border-radius:18px;overflow:hidden;background:radial-gradient(85% 75% at 50% 36%,#2a5180 0%,#15304f 42%,#091729 82%,#060f1c 100%);box-shadow:inset 0 0 0 1px rgba(150,200,255,.14),0 18px 50px -22px rgba(8,24,48,.6)}
+.stage3 canvas{display:block;width:100%;touch-action:none}
+.stage3 .hud{position:absolute;left:0;top:0;pointer-events:none}
+.stage3.white{background:#fff;box-shadow:inset 0 0 0 1px var(--line)}
+.pic{padding:0!important;border:0!important;background:none!important;box-shadow:none!important}
+.btn:disabled{opacity:.4}.wide{grid-column:1/-1}.tbw{overflow-x:auto}@media(max-width:700px){.tbw .tb{font-size:.84em}}.tgrp{display:contents}.tgrp[hidden],[hidden]{display:none!important}
+</style>
+<!-- pwa -->
+<link rel="manifest" href="../manifest.webmanifest">
+<meta name="theme-color" content="#c2410c">
+<link rel="icon" type="image/png" href="../icons/favicon-64.png">
+<link rel="apple-touch-icon" href="../icons/apple-180.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="自然科動畫">
+<script src="../shared/pwa.js" defer></script>
+<!-- /pwa -->
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <div class="eyebrow"><a href="../">自然科模擬動畫</a> · 高1 化學 · 化學與生活</div>
+      <h1>蛋白質與油脂</h1>
+    </div>
+    <p>胺基酸怎麼接成蛋白質、為什麼怕熱；豬油是固體、橄欖油是液體。</p>
+  </header>
+  <nav class="panel benchbar" aria-label="實驗台">
+    <span class="tlabel">實驗台</span>
+    <span class="seg" id="benchSeg" role="group"><button data-v="a2" aria-pressed="true"><span class="n">1</span>接起來　平面版</button><button data-v="a3" aria-pressed="false"><span class="n">2</span>接起來　3D 版</button><button data-v="f2" aria-pressed="false"><span class="n">3</span>變性　平面版</button><button data-v="f3" aria-pressed="false"><span class="n">4</span>變性　3D 版</button><button data-v="o2" aria-pressed="false"><span class="n">5</span>油脂　平面版</button><button data-v="o3" aria-pressed="false"><span class="n">6</span>油脂　3D 版</button></span>
+  </nav>
+  <section class="bench" id="b-a2">
+    <section class="panel"><div class="toolbar"><button class="btn" id="aBk">◀ 上一步</button><button class="btn primary" id="aNx">下一步</button><button class="btn" id="aRe">⟲ 重來</button><span class="tlabel">速度</span><span class="seg" id="aV"><button data-v="0.4" aria-pressed="false">慢</button><button data-v="1" aria-pressed="true">正常</button><button data-v="2.5" aria-pressed="false">快</button></span><label class="tog"><input type="checkbox" class="txtTog" checked> 顯示文字</label><button class="btn" id="aHome">⟲ 畫面還原</button></div><div class="toolbar"><label class="tog"><input type="checkbox" id="aLb" checked> 標示</label></div></section>
+    <section class="panel pic"><div class="cbox three3d stage3" id="stgA"><canvas id="cvA" aria-label="胺基酸接成三肽平面圖"></canvas></div></section>
+    <div class="verdict" id="aSay"></div>
+  </section><section class="bench" id="b-a3" hidden>
+    <section class="panel"><div class="toolbar"><button class="btn" id="bBk">◀ 上一步</button><button class="btn primary" id="bNx">下一步</button><button class="btn" id="bRe">⟲ 重來</button><span class="tlabel">速度</span><span class="seg" id="bV"><button data-v="0.4" aria-pressed="false">慢</button><button data-v="1" aria-pressed="true">正常</button><button data-v="2.5" aria-pressed="false">快</button></span><label class="tog"><input type="checkbox" class="txtTog" checked> 顯示文字</label></div><div class="toolbar"><label class="tog"><input type="checkbox" id="bLb" checked> 標示</label></div></section>
+    <section class="panel pic"><div class="cbox three3d stage3" id="stgB"><canvas id="cvB" aria-label="胺基酸接成三肽立體圖"></canvas><canvas class="hud" id="hudB" aria-hidden="true"></canvas></div></section>
+    <div class="verdict" id="bSay"></div>
+  </section><section class="bench" id="b-f2" hidden>
+    <section class="panel"><div class="toolbar"><button class="btn" id="cBk">◀ 上一步</button><button class="btn primary" id="cNx">下一步</button><button class="btn" id="cRe">⟲ 重來</button><span class="tlabel">速度</span><span class="seg" id="cV"><button data-v="0.4" aria-pressed="false">慢</button><button data-v="1" aria-pressed="true">正常</button><button data-v="2.5" aria-pressed="false">快</button></span><label class="tog"><input type="checkbox" class="txtTog" checked> 顯示文字</label><button class="btn" id="cHome">⟲ 畫面還原</button></div><div class="toolbar"><label class="tog"><input type="checkbox" id="cLb" checked> 標示</label></div></section>
+    <section class="panel pic"><div class="cbox three3d stage3" id="stgC"><canvas id="cvC" aria-label="蛋白質折疊與變性平面圖"></canvas></div></section>
+    <div class="verdict" id="cSay"></div>
+  </section><section class="bench" id="b-f3" hidden>
+    <section class="panel"><div class="toolbar"><button class="btn" id="dBk">◀ 上一步</button><button class="btn primary" id="dNx">下一步</button><button class="btn" id="dRe">⟲ 重來</button><span class="tlabel">速度</span><span class="seg" id="dV"><button data-v="0.4" aria-pressed="false">慢</button><button data-v="1" aria-pressed="true">正常</button><button data-v="2.5" aria-pressed="false">快</button></span><label class="tog"><input type="checkbox" class="txtTog" checked> 顯示文字</label></div><div class="toolbar"><label class="tog"><input type="checkbox" id="dLb" checked> 標示</label></div></section>
+    <section class="panel pic"><div class="cbox three3d stage3" id="stgD"><canvas id="cvD" aria-label="蛋白質折疊與變性立體圖"></canvas><canvas class="hud" id="hudD" aria-hidden="true"></canvas></div></section>
+    <div class="verdict" id="dSay"></div>
+  </section><section class="bench" id="b-o2" hidden>
+    <section class="panel"><div class="toolbar"><button class="btn" id="eBk">◀ 上一步</button><button class="btn primary" id="eNx">下一步</button><button class="btn" id="eRe">⟲ 重來</button><span class="tlabel">速度</span><span class="seg" id="eV"><button data-v="0.4" aria-pressed="false">慢</button><button data-v="1" aria-pressed="true">正常</button><button data-v="2.5" aria-pressed="false">快</button></span><label class="tog"><input type="checkbox" class="txtTog" checked> 顯示文字</label><button class="btn" id="eHome">⟲ 畫面還原</button></div><div class="toolbar"><label class="tog"><input type="checkbox" id="eLb" checked> 標示</label></div></section>
+    <section class="panel pic"><div class="cbox three3d stage3" id="stgE"><canvas id="cvE" aria-label="飽和與不飽和脂肪酸平面圖"></canvas></div></section>
+    <div class="verdict" id="eSay"></div>
+  </section><section class="bench" id="b-o3" hidden>
+    <section class="panel"><div class="toolbar"><button class="btn" id="fBk">◀ 上一步</button><button class="btn primary" id="fNx">下一步</button><button class="btn" id="fRe">⟲ 重來</button><span class="tlabel">速度</span><span class="seg" id="fV"><button data-v="0.4" aria-pressed="false">慢</button><button data-v="1" aria-pressed="true">正常</button><button data-v="2.5" aria-pressed="false">快</button></span><label class="tog"><input type="checkbox" class="txtTog" checked> 顯示文字</label></div><div class="toolbar"><label class="tog"><input type="checkbox" id="fLb" checked> 標示</label></div></section>
+    <section class="panel pic"><div class="cbox three3d stage3" id="stgF"><canvas id="cvF" aria-label="飽和與不飽和脂肪酸立體圖"></canvas><canvas class="hud" id="hudF" aria-hidden="true"></canvas></div></section>
+    <div class="verdict" id="fSay"></div>
+  </section>
+  <section class="panel box wide"><h3>三種養分比一比</h3><div class="tbw"><table class="tb"><tr><th></th><th>醣類（澱粉）</th><th>蛋白質</th><th>油脂</th></tr><tr><td>由什麼組成</td><td>很多個葡萄糖</td><td>很多個胺基酸</td><td>1 個甘油 ＋ 3 個脂肪酸</td></tr><tr><td>元素</td><td>C、H、O</td><td>C、H、O、N，有的還有 S、P</td><td>C、H、O</td></tr><tr><td>是不是聚合物</td><td>是</td><td>是</td><td>不是</td></tr><tr><td>水解後</td><td>葡萄糖</td><td>胺基酸</td><td>甘油和脂肪酸</td></tr></table></div></section>
+</div>
+<script src="../shared/site.js"></script>
+<script src="../shared/kit.js"></script>
+<script type="importmap">{"imports":{"three":"../vendor/three/three.module.min.js"}}</script>
+<script type="module">
+/*MAIN*/
+/* ============ 共用工具（化學與生活各頁） ============ */
+import * as A from '../shared/anatomy.js';
+import * as U from '../shared/studio.js';
+const {THREE,V,lerp,clamp,Stage}=A,rbox=U.rbox,{INK,SUB,GOLD,GOOD,BAD,fs,setF,tx,lead,msh,std,card,title,Swarm,glassM,lathe}=U,{$,segOn,segSet,FONT}=KIT,TAU=Math.PI*2;
+const sm=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x);},rnd=(a,b)=>a+Math.random()*(b-a),h01=U.h01;
+const TXT={on:true};try{TXT.on=localStorage.getItem('cl-txt')!=='0';}catch(e){}
+document.querySelectorAll('.txtTog').forEach(c=>{c.checked=TXT.on;c.onchange=e=>{TXT.on=e.target.checked;try{localStorage.setItem('cl-txt',TXT.on?'1':'0');}catch(_){}document.querySelectorAll('.txtTog').forEach(q=>q.checked=TXT.on);kick();};});
+const dockL=(cv,a,hb)=>{const r0=cv.getBoundingClientRect(),k=a.W/(r0.width||a.W);let x=a.W;document.querySelectorAll('.fsfix,.touchbtn,.stepbar,.fabtog,.fsMoreBtn').forEach(e=>{const r=e.getBoundingClientRect();if(r.width<4||r.bottom<r0.bottom-hb/k||r.top>r0.bottom||r.left<r0.left+r0.width*.6)return;x=Math.min(x,(r.left-r0.left)*k);});return x;};
+const hexA=s=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16)),mix=(a,b,t)=>{const p=hexA(a),q=hexA(b);return'rgb('+p.map((v,i)=>Math.round(lerp(v,q[i],t)))+')';},rgba=(c,a)=>{const p=hexA(c);return`rgba(${p[0]},${p[1]},${p[2]},${a})`;};
+let DP=1;const SPR={};const spr=(key,sz,f)=>{const z=Math.max(4,Math.round(sz)),k=key+z;if(SPR[k])return SPR[k];if(Object.keys(SPR).length>500)for(const q in SPR)delete SPR[q];const c=document.createElement('canvas');c.width=c.height=z*2;const g=c.getContext('2d');g.scale(z,z);g.translate(1,1);f(g);return SPR[k]=c;};
+/* 一顆有光澤的球；t＝上面的字 */
+const ballS=(c,sz)=>spr('q'+c,sz,g=>{const q=g.createRadialGradient(-.3,-.38,.05,0,0,1);q.addColorStop(0,'#ffffff');q.addColorStop(.28,c);q.addColorStop(.8,c);q.addColorStop(1,mix(c,'#0b1626',.55));g.fillStyle=q;g.beginPath();g.arc(0,0,.95,0,TAU);g.fill();});
+const orb=(g,x,y,r,c,t,o={})=>{if(r<.6)return;if(o.a!=null)g.globalAlpha=o.a;if(o.glow){const q=g.createRadialGradient(x,y,0,x,y,r*3);q.addColorStop(0,`rgba(255,255,255,${.55*o.glow})`);q.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=q;g.beginPath();g.arc(x,y,r*3,0,TAU);g.fill();}g.drawImage(ballS(c,r*DP),x-r,y-r,r*2,r*2);if(t&&r>7){const n=t.replace(/[⁺⁻²³]/g,'').length;g.font=`800 ${r*(n>3?.62:n>2?.74:n>1?.9:1.05)}px ${FONT}`;g.textAlign='center';g.textBaseline='middle';g.fillStyle=o.tc||'rgba(12,18,34,.94)';g.fillText(t,x,y+r*.05);}g.globalAlpha=1;};
+const bond2=(g,p,q,w,c='#d3deea')=>{g.lineCap='round';g.strokeStyle='rgba(10,20,36,.55)';g.lineWidth=w*1.5;g.beginPath();g.moveTo(...p);g.lineTo(...q);g.stroke();g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.moveTo(...p);g.lineTo(...q);g.stroke();g.lineCap='butt';};
+/* 平面圖的拖曳與縮放 */
+const panZ=(cv,home)=>{const Z={k:1,x:0,y:0},P=new Map();let pd=0;const zoom=(f,x,y)=>{const k=clamp(Z.k*f,.7,6),q=k/Z.k;Z.x=x-(x-Z.x)*q;Z.y=y-(y-Z.y)*q;Z.k=k;kick();},xy=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top];};cv.style.touchAction='none';
+  cv.addEventListener('pointerdown',e=>{P.set(e.pointerId,xy(e));try{cv.setPointerCapture(e.pointerId);}catch(_){}pd=0;});cv.addEventListener('pointermove',e=>{const l=P.get(e.pointerId);if(!l)return;const p=xy(e);P.set(e.pointerId,p);if(P.size===1){Z.x+=p[0]-l[0];Z.y+=p[1]-l[1];kick();}else{const[a,b]=[...P.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pd)zoom(d/pd,(a[0]+b[0])/2,(a[1]+b[1])/2);pd=d;}});
+  const up=e=>{P.delete(e.pointerId);pd=0;};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);cv.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*.0014),...xy(e));},{passive:false});const rs=()=>{Z.k=1;Z.x=Z.y=0;kick();};home.onclick=rs;cv.addEventListener('dblclick',rs);Z.reset=rs;return Z;};
+/* 把世界座標（寬 W、高 H，y 往下）放進畫布 */
+const fitV=(a,Z,W,H,top,bot)=>{const s0=Math.min((a.W-fs()*1.2)/W,(bot-top)/H),s=s0*Z.k,ox=(a.W-W*s0)/2*Z.k+Z.x,oy=(top+((bot-top)-H*s0)/2)*Z.k+Z.y;return{s,ox,oy,Q:(x,y)=>[ox+x*s,oy+y*s]};};
+/* 最下面：步驟、一句重點、圖例 [[顏色, 名稱]…] */
+const hbOf=a=>TXT.on?fs()*(a.nar?10.6:6.4):0;
+function strip(g,a,cv,hb,L,i,eq,leg=[]){const f=fs(),nar=a.nar,by=a.H-hb,bx=f*.9,bw=Math.min(a.W-f*.9,dockL(cv,a,hb)-f*.6)-bx;card(g,bx,by,bw,hb-f*.8);let x=bx+f*1.2,y=by+f*1.95;const z=1.02;
+  if(nar){L.forEach((_,j)=>{g.fillStyle=j===i?GOLD:j<i?'rgba(150,200,255,.55)':'rgba(150,190,230,.22)';g.beginPath();g.arc(x+f*.7+j*f*1.9,y,f*.62,0,TAU);g.fill();tx(g,String(j+1),x+f*.7+j*f*1.9,y+f*.04,{size:.78,align:'center',w:800,col:'#0b1d33'});});y+=f*2;tx(g,i>=0?L[i].n:'按「下一步」開始',x,y,{size:1.08,w:800,col:'#ffe7a8'});}
+  else{g.font='700 '+z*f+'px '+FONT;const ws=L.map(p=>g.measureText(p.n).width+f*2.9),tot=ws.reduce((p,q)=>p+q,0),k=Math.min(1,(bw-f*2)/tot);L.forEach((p,j)=>{const w=ws[j]*k,cu=j===i,dn=j<i;g.fillStyle=cu?'rgba(255,210,122,.18)':'rgba(150,190,230,.07)';g.strokeStyle=cu?'rgba(255,210,122,.75)':'rgba(150,190,230,.16)';g.lineWidth=1.1;g.beginPath();g.roundRect(x,y-f,w-f*.35,f*2,f);g.fill();g.stroke();g.fillStyle=cu?GOLD:dn?'rgba(150,200,255,.55)':'rgba(150,190,230,.2)';g.beginPath();g.arc(x+f*k,y,f*.66*k,0,TAU);g.fill();tx(g,String(j+1),x+f*k,y+f*.03,{size:.78*k,align:'center',w:800,col:cu||dn?'#0b1d33':SUB});tx(g,p.n,x+f*1.95*k,y,{size:z*k,w:cu?800:600,col:cu?'#ffe7a8':dn?INK:'rgba(180,202,230,.62)'});x+=w;});}
+  y+=f*2.35;x=bx+f*1.4;g.font='800 '+f*(nar?1:1.28)+'px '+FONT;const w0=g.measureText(eq).width,room=bw-f*2.4,w1=tx(g,eq,x,y,{size:(nar?1:1.28)*Math.min(1,room/w0),w:800,col:INK});if(nar)y+=f*2;else x+=w1+f*2.6;
+  for(const[c,t]of leg){g.font='700 '+f*.98+'px '+FONT;const w=g.measureText(t).width+f*2.2;if(x+w>bx+bw)break;g.drawImage(ballS(c,f*.62*DP),x,y-f*.62,f*1.24,f*1.24);tx(g,t,x+f*1.6,y,{size:.98,w:700,col:SUB});x+=w+f*.4;}}
+/* 一步一步的引擎：st＝模擬（要有 step(dt)、reset()），L()＝步驟，KEY＝要存的欄位 */
+class Runner{constructor(st,L,KEY,sync){Object.assign(this,{S:st,L,KEY,sync,i:-1,run:false,w:0,snap:[]});}
+  reset(){this.S.reset();this.i=-1;this.run=false;this.snap=[];}
+  next(){if(this.run){let n=0;while(this.run&&n++<6000)this.adv(.03);return;}const L=this.L();if(this.i>=L.length-1){this.reset();return;}this.snap[this.i+1]=structuredClone(Object.fromEntries(this.KEY.map(k=>[k,this.S[k]])));this.i++;L[this.i].go&&L[this.i].go(this.S);this.run=true;this.w=0;}
+  back(){if(this.i>=0&&this.snap[this.i]){Object.assign(this.S,structuredClone(this.snap[this.i]));this.i--;this.run=false;}}
+  adv(dt){this.S.step(dt);if(!this.run)return;const s=this.L()[this.i];if(s.ok(this.S)){this.w+=dt;if(this.w>=(s.dl??.35)){this.run=false;s.end&&s.end(this.S);this.sync();}}else this.w=0;}
+  say(d){const s=this.L()[this.i];return s?(typeof s.say==='function'?s.say(this.S):s.say):d;}
+  bind(P){for(const p of P){$(p+'Nx').onclick=()=>{this.next();this.sync();kick();};$(p+'Bk').onclick=()=>{this.back();this.sync();kick();};$(p+'Re').onclick=()=>{this.reset();this.sync();kick();};segOn($(p+'V'),v=>{SP.v=+v;this.sync();});}}
+  ui(P,d){const L=this.L(),last=this.i>=L.length-1&&!this.run;for(const p of P){$(p+'Nx').textContent=this.run?'直接看結果 ▸▸':last?'從頭再來':'下一步：'+L[this.i+1].n;$(p+'Bk').disabled=this.i<0;segSet($(p+'V'),String(SP.v));$(p+'Say').innerHTML=this.say(d);}}
+  tick(dt){dt=Math.min(.05,dt);this.adv(this.run?dt*SP.v:dt*.6);return true;}}
+const SP={v:1};
+/* ---- 3D ---- */
+const ballM=(tr)=>new THREE.ShaderMaterial({transparent:!!tr,vertexShader:`varying vec3 vN,vP,vC;void main(){\n#ifdef USE_INSTANCING_COLOR\nvC=instanceColor;\n#else\nvC=vec3(1.);\n#endif\nvec4 mv=modelViewMatrix*instanceMatrix*vec4(position,1.);vP=-mv.xyz;vN=normalize(normalMatrix*mat3(instanceMatrix)*normal);gl_Position=projectionMatrix*mv;}`,fragmentShader:`varying vec3 vN,vP,vC;void main(){vec3 n=normalize(vN),v=normalize(vP),l=normalize(vec3(-.45,.75,.65));float d=max(dot(n,l),0.),f=pow(1.-max(dot(n,v),0.),2.6),s=pow(max(dot(n,normalize(l+v)),0.),46.);vec3 c=vC*(.36+.78*d)+vC*f*.18+vec3(s*.7);gl_FragColor=vec4(c,1.);
+#include <colorspace_fragment>
+}`});
+class Sticks{constructor(n,c=0xb9c6d6){this.n=n;this.m=new THREE.InstancedMesh(new THREE.CylinderGeometry(1,1,1,14),ballM(),n);this.m.frustumCulled=false;this.o=new THREE.Object3D();this.y=V(0,1,0);this.c=new THREE.Color(c);}begin(){this.i=0;return this;}add(a,b,r=.055,c){if(this.i>=this.n)return;const o=this.o,d=b.clone().sub(a),l=d.length();if(l<1e-5)return;o.position.copy(a).addScaledVector(d,.5);o.scale.set(r,l,r);o.quaternion.setFromUnitVectors(this.y,d.multiplyScalar(1/l));o.updateMatrix();this.m.setMatrixAt(this.i,o.matrix);this.m.setColorAt(this.i++,c?new THREE.Color(c):this.c);}end(){this.m.count=this.i;this.m.instanceMatrix.needsUpdate=true;if(this.m.instanceColor)this.m.instanceColor.needsUpdate=true;}}
+const metal=(c=0xb9c6d6)=>std({color:c,metalness:.85,roughness:.28,envMapIntensity:1.1});
+const deskG=(r,y)=>{const tb=msh(new THREE.CircleGeometry(r,72),new THREE.MeshBasicMaterial({transparent:true,depthWrite:false,map:U.cvT(256,256,(c,w)=>{const q=c.createRadialGradient(w/2,w/2,0,w/2,w/2,w/2);q.addColorStop(0,'rgba(130,185,240,.34)');q.addColorStop(1,'rgba(130,185,240,0)');c.fillStyle=q;c.fillRect(0,0,w,w);})}));tb.rotation.x=-Math.PI/2;tb.position.y=y;tb.renderOrder=-2;return tb;};
+const freeG=g=>g.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material&&!o.isSprite)[].concat(o.material).forEach(m=>{m.map&&m.map.dispose();m.dispose();});});
+/* 3D 畫面：box＝[寬, 下, 上]，dir＝看的方向 */
+class View3{constructor(k,o={}){this.k=k;this.o=o;}init(){if(this.st)return;this.st=new Stage($('cv'+this.k),$('hud'+this.k),kick,{ratio:this.o.ratio||.55,max:980,nar:TXT.on?1.62:1.35,exposure:1.12});this.st.size();}
+  set(key,mk){if(this.mk===key)return;this.mk=key;if(this.G){this.st.root.remove(this.G.g);freeG(this.G.g);}this.G=mk();this.st.root.add(this.G.g);this.q='';}
+  ready(){return this.st&&this.st.size();}
+  cam(b,dir,now=true){const st=this.st,a=st.A;setF(a);const f=fs(),hb=hbOf(a),nar=a.nar,q=[TXT.on,(a.W/a.H).toFixed(2),b,dir].join('|');if(q===this.q)return;const first=!this.q;this.q=q;const Tn=Math.tan(st.o.fov*Math.PI/360),ft=(nar?f*7.4:f*(b[4]??3.4))/a.H,fb=1-(hb+f*.6)/a.H,H=Math.max((b[2]-b[1])/(fb-ft),(nar?b[3]??b[0]:b[0])/(a.W/a.H));st.go([dir,[0,(b[1]+b[2])/2-(.5-(ft+fb)/2)*H,0],H/2/Tn,a.W/a.H,[0,0]],now||first);}
+  un(p=V(0,0,0)){return Math.abs(this.st.pj(p.clone().add(V(0,1,0)))[1]-this.st.pj(p)[1])||60;}
+  /* 球上的字：[字, x, y, z, 半徑] ，前面的優先 */
+  labels(g,L){const st=this.st,cp=st.root.worldToLocal(st.cam.position.clone()),used=[],un=this.un();L.forEach(o=>o[5]=cp.distanceTo(V(o[1],o[2],o[3])));L.sort((a,b)=>a[5]-b[5]);for(const[t,x,y,z,s]of L){const q=st.pj(V(x,y,z)),r=s*un;if(used.some(u=>Math.hypot(u[0]-q[0],u[1]-q[1])<(u[2]+r)*.62))continue;used.push([q[0],q[1],r]);if(r<6.5||!t)continue;const n=t.replace(/[⁺⁻²³]/g,'').length;g.font=`800 ${r*(n>3?.62:n>2?.76:n>1?.92:1.1)}px ${FONT}`;g.textAlign='center';g.textBaseline='middle';g.fillStyle='rgba(12,18,34,.95)';g.fillText(t,...q);}}}
+const tag=(g,t,x,y,o={})=>tx(g,t,x,y,{align:'center',size:1.06,w:800,col:INK,pill:'rgba(6,20,40,.72)',...o});
+/* 左右兩半各自拖曳、縮放 */
+const panZ2=(cv,home)=>{const mk=()=>({k:1,x:0,y:0}),Z=[mk(),mk()],P=new Map();let pd=0,sd=0;const mid=()=>cv._split?cv._split():[cv.clientWidth/2,0],xy=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top];},side=p=>{const m=mid();return m[1]?+(p[1]>m[1]):+(p[0]>m[0]);},zoom=(z,f,x,y)=>{const k=clamp(z.k*f,.6,5),q=k/z.k;z.x=x-(x-z.x)*q;z.y=y-(y-z.y)*q;z.k=k;kick();};cv.style.touchAction='none';
+  cv.addEventListener('pointerdown',e=>{const p=xy(e);if(!P.size)sd=side(p);P.set(e.pointerId,p);try{cv.setPointerCapture(e.pointerId);}catch(_){}pd=0;});cv.addEventListener('pointermove',e=>{const l=P.get(e.pointerId);if(!l)return;const p=xy(e),z=Z[sd];P.set(e.pointerId,p);if(P.size===1){z.x+=p[0]-l[0];z.y+=p[1]-l[1];kick();}else{const[a,b]=[...P.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pd)zoom(z,d/pd,(a[0]+b[0])/2,(a[1]+b[1])/2);pd=d;}});
+  const up=e=>{P.delete(e.pointerId);pd=0;};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);cv.addEventListener('wheel',e=>{e.preventDefault();const p=xy(e);zoom(Z[side(p)],Math.exp(-e.deltaY*.0014),...p);},{passive:false});const rs=()=>{Z.forEach(z=>Object.assign(z,mk()));kick();};home.onclick=rs;cv.addEventListener('dblclick',rs);Z.reset=rs;return Z;};
+const h2o=(g,x,y,r,a)=>{for(const s of[-1,1])orb(g,x+s*r*.85,y+r*.6,r*.6,'#eef4ff','',{a});orb(g,x,y,r,'#ff5a4e','',{a});};
+const mixC=(a,b,k)=>'#'+[0,1,2].map(n=>Math.round(lerp(hexA(a)[n],hexA(b)[n],k)).toString(16).padStart(2,'0')).join('');
+/* 左右對照的平面圖：畫兩半，f(k,Q,s,x0,ww,y) */
+const duo2=(id,Z,w,h,f)=>{const cv=$(id),n=(cv.clientWidth||900)<620,{g,W,H}=KIT.fit(cv,n?(TXT.on?1.95:1.7):.55,380,1100),a={W,H,nar:n};DP=Math.min(3,(cv.width/W)||1);setF(a);const z0=fs(),hb=hbOf(a),bot=H-hb-z0*.4,top=z0*(n?6:6.2),hh=n?(bot-top)/2:bot-top,ww=n?W:W/2,sc=Math.min(ww/w,(hh-z0*2.6)/h);cv._split=()=>n?[0,(top+hh)*cv.clientHeight/H]:[cv.clientWidth/2,0];
+  for(const k of[0,1]){const x0=n?0:k*ww,y0=n?top+k*hh:top,z=Z[k];g.save();g.beginPath();g.rect(x0,n?y0-z0*.4:0,ww,n?hh:bot);g.clip();const s=sc*z.k,cx=(x0+ww/2)*z.k+z.x-x0*(z.k-1)*0,cy=(y0+z0*2.4+(hh-z0*2.4)/2)*z.k+z.y;f(g,a,k,(x,y)=>[cx+x*s,cy-y*s],s);g.restore();f.lab&&f.lab(g,a,k,x0+ww/2,y0+z0*(n?.9:.6));}
+  g.strokeStyle='rgba(160,200,240,.28)';g.lineWidth=1.4;g.beginPath();if(n){g.moveTo(z0,top+hh-z0*.4);g.lineTo(W-z0,top+hh-z0*.4);}else{g.moveTo(W/2,z0*1.2);g.lineTo(W/2,bot);}g.stroke();return{g,a,cv,hb,n};};
+const one2=(id,Z,W0,H0,W1,H1,top=1,rt=1.45)=>{const cv=$(id),n=(cv.clientWidth||900)<620,{g,W,H}=KIT.fit(cv,n?(TXT.on?rt:rt-.3):.55,380,980),a={W,H,nar:n};DP=Math.min(3,(cv.width/W)||1);setF(a);const f=fs(),hb=hbOf(a),v=fitV(a,Z,n?W1:W0,n?H1:H0,f*(n?6:top),H-hb-f*.3),s=v.s,cx=v.ox+(n?W1:W0)/2*s,cy=v.oy+(n?H1:H0)/2*s;return{g,a,cv,hb,n,s,f,Q:(x,y)=>[cx+x*s,cy-y*s]};};
+const B=KIT.benches(['a2','a3','f2','f3','o2','o3'],[]);const {DRAW,TICK,UI,kick}=B;
+const PEP={"at":[["N",-5.547,-0.007,0.362,0],["C",-4.275,0.702,0.147,0],["C",-3.122,-0.293,-0.038,0],["O",-3.266,-1.511,0.042,0],["N",-1.915,0.303,-0.3,1],["C",-0.687,-0.457,-0.482,1],["C",-0.571,-1.014,-1.894,1],["C",0.496,0.479,-0.179,1],["O",0.393,1.702,-0.268,1],["N",1.668,-0.166,0.137,2],["C",2.878,0.56,0.539,2],["C",2.955,0.75,2.06,2],["O",1.903,1.58,2.542,2],["C",4.079,-0.273,0.118,2],["O",4.083,-1.48,-0.079,2],["O",5.215,0.441,0.001,2],["H",-5.41,-0.644,1.151,0],["H",-5.681,-0.643,-0.428,0],["H",-4.354,1.328,-0.747,0],["H",-4.061,1.337,1.012,0],["H",-1.825,1.316,-0.307,1],["H",-0.683,-1.277,0.245,1],["H",0.357,-1.583,-2.019,1],["H",-0.567,-0.208,-2.637,1],["H",-1.41,-1.677,-2.128,1],["H",1.687,-1.178,0.209,2],["H",2.889,1.522,0.015,2],["H",2.887,-0.214,2.576,2],["H",3.906,1.218,2.34,2],["H",2.028,1.691,3.499,2],["H",5.889,-0.207,-0.295,2]],"bd":[[0,1,1],[1,2,1],[2,3,2],[2,4,1],[4,5,1],[5,6,1],[5,7,1],[7,8,2],[7,9,1],[9,10,1],[10,11,1],[11,12,1],[10,13,1],[13,14,2],[13,15,1],[0,16,1],[0,17,1],[1,18,1],[1,19,1],[4,20,1],[5,21,1],[6,22,1],[6,23,1],[6,24,1],[9,25,1],[10,26,1],[11,27,1],[11,28,1],[12,29,1],[15,30,1]],"J":[{"C":2,"N":4,"oh":[-1.934,0.294,-0.296],"h":[-1.516,0.548,0.537],"hn":[-2.211,0.157,0.649]},{"C":7,"N":9,"oh":[1.647,-0.155,0.131],"h":[1.9,0.066,1.037],"hn":[1.063,0.167,0.866]}],"N1":0,"C3":13,"CA":[1,5,10],"C":[2,7,13],"N":[0,4,9],"O4":15};const CF={lab:true},RN=['甘胺酸','丙胺酸','絲胺酸'],RC=['#8fb4d9','#74cf96','#d79be6'],COL={N:'#5f83ff',O:'#ff5a4e',H:'#eef4ff'},ZR={C:.36,O:.37,N:.37,H:.235};
+/* ============ 胺基酸接起來 ============ */
+class Pep{constructor(d){this.d=d;this.reset();}reset(){Object.assign(this,{l0:0,l1:0,d1:1,q1:0,o1:0,d2:1,q2:0,o2:0,go:'',t:0});}
+  step(dt){dt*=KIT.mol.on;if(!dt)return;this.t+=dt;const g=this.go,A_=(k,v,s)=>this[k]=v>this[k]?Math.min(v,this[k]+dt/s):Math.max(v,this[k]-dt/s);if(g==='id')A_('l0',1,1);for(const j of[1,2])if(g==='j'+j){A_('d'+j,0,1.8);if(this['d'+j]<=0)A_('q'+j,1,2.6);if(this['q'+j]>=1)A_('o'+j,1,1.4);}if(g==='res')A_('l1',1,1);if(g==='hyd'){A_('l1',0,.4);const j=this.d2<1||this.q2>0?2:1;if(j===2){A_('o2',0,1.4);if(this.o2<=0)A_('q2',0,2.2);if(this.q2<=0)A_('d2',1,1.6);}else{A_('o1',0,1.4);if(this.o1<=0)A_('q1',0,2.2);if(this.q1<=0)A_('d1',1,1.6);}}}}
+const KEYA=['l0','l1','d1','q1','o1','d2','q2','o2','go','t'];
+const STA=()=>[{n:'三個胺基酸',go:S=>{S.go='id';},ok:S=>S.l0>=1,dl:.5,say:'每個胺基酸都有<b>胺基 –NH₂</b> 和<b>羧基 –COOH</b>，中間的碳接著不同的支鏈，支鏈不同就是不同的胺基酸。',eq:'胺基酸：一端 –NH₂，一端 –COOH'},
+  {n:'脫水接上第二個',go:S=>{S.go='j1';},ok:S=>S.o1>=1,dl:.4,say:'羧基拿出 <b>OH</b>，胺基拿出 <b>H</b>，合成<b>一個水</b>離開。C 和 N 接起來，這個 <b>–CO–NH–</b> 叫<b>肽鍵</b>（醯胺鍵）。',eq:'–COOH ＋ H₂N– → –CO–NH– ＋ H₂O'},
+  {n:'再接上第三個',go:S=>{S.go='j2';},ok:S=>S.o2>=1,dl:.4,say:'同樣的方法再接一個，又放出一個水。',eq:'每多一個肽鍵，就多放出一個水'},
+  {n:'得到三肽',go:S=>{S.go='res';},ok:S=>S.l1>=1,dl:.4,say:'3 個胺基酸 → <b>2 個肽鍵</b>、放出 <b>2 個水</b>，叫<b>三肽</b>。接幾十到幾千個，再折成立體形狀，就是<b>蛋白質</b>。',eq:'n 個胺基酸 → n−1 個肽鍵 ＋ n−1 個水'},
+  {n:'加水拆開（水解）',go:S=>{S.go='hyd';},ok:S=>S.d1>=1&&S.q1<=0,dl:.4,say:'在<b>酸、鹼或酵素</b>作用下，水跑回來把肽鍵拆開，又變回一個一個胺基酸。',eq:'蛋白質 ＋ 水 → 胺基酸'}];
+/* 平面座標：骨架走鋸齒，R 在外側 */
+const PE2=(()=>{const at=[],bd=[],P=(e,x,y,r,o={})=>at.push({e,x,y,z:0,r,...o})-1,J=[],k=1.3,Y=i=>i%2?.42:-.42,X=i=>(i-4)*k,o={at,bd,J,CA:[],C:[],N:[]};let pc=-1;for(let r=0;r<3;r++){const i=r*3,s=n=>Y(n)>0?1:-1;const n=P('N',X(i),Y(i),r),a=P('C',X(i+1),Y(i+1),r),c=P('C',X(i+2),Y(i+2),r);bd.push([n,a,1],[a,c,1]);o.N.push(n);o.CA.push(a);o.C.push(c);if(pc>=0)bd.push([pc,n,1]);pc=c;const hn=P('H',X(i),Y(i)+s(i)*.92,r);bd.push([n,hn,1]);if(!r)bd.push([n,P('H',X(i)-.85,Y(i)-s(i)*.1-.38*s(i)*-1,r),1]);const oo=P('O',X(i+2),Y(i+2)+s(i+2)*1.12,r);bd.push([c,oo,2]);const S=s(i+1),h=P('H',X(i+1)+.66,Y(i+1)+S*.74,r);bd.push([a,h,1]);const R=P('R',X(i+1)-.3,Y(i+1)+S*1.2,r,{t:['H','CH₃','CH₂OH'][r]});bd.push([a,R,1]);if(r===2){const q=P('O',X(8)+1.15,Y(8)-s(8)*.42,2),H=P('H',X(8)+1.75,Y(8)-s(8)*-.12,2);bd.push([c,q,1],[q,H,1]);o.O4=q;}}
+  for(const r of[0,1]){const C=at[o.C[r]],N=at[o.N[r+1]],u=[N.x-C.x,N.y-C.y],l=Math.hypot(...u);u[0]/=l;u[1]/=l;const oh=[C.x+u[0]*1.2,C.y+u[1]*1.2],s=C.y>0?1:-1;J.push({C:o.C[r],N:o.N[r+1],oh:[...oh,0],h:[oh[0]+.45,oh[1]-.45*-s*0-.42*s*-1*0+.5*s,0],hn:[N.x-.66,N.y+(N.y>0?1:-1)*-.5,0]});}return o;})();
+const PE3={...PEP,at:PEP.at.map(a=>({e:a[0],x:a[1],y:a[2],z:a[3],r:a[4]}))};
+/* 目前每個原子在哪：平面、立體共用 */
+function pepNow(S,D,gap,near,W,up){const f=(d,q)=>lerp(near,0,sm(0,1,q))+gap*sm(0,1,d),g1=f(S.d1,S.q1),g2=f(S.d2,S.q2),off=[-g1,0,g2],cx=(off[0]+off[2])/2,at=D.at.map(p=>({...p,x:p.x+off[p.r]-cx})),bd=[],ex=[];
+  for(const[i,j,o]of D.bd){const J=D.J.findIndex(q=>q.C===i&&q.N===j||q.C===j&&q.N===i);if(J<0){bd.push([at[i],at[j],o,1]);continue;}const q=S['q'+(J+1)],k=D.J[J],z=sm(0,1,S['o'+(J+1)]),b=sm(.45,.9,q);if(b>0)bd.push([at[i],at[j],1,b,'p']);
+    const oL=off[J]-cx,oR=off[J+1]-cx,e=sm(.05,.7,q),A_=[k.oh[0]+oL,k.oh[1],k.oh[2]],mx=(at[i].x+at[j].x)/2,w0=[mx,up*1.5*(J?-1:1)*-1,D===PE3?2.2:0],w1=W[J],w=[0,1,2].map(n=>lerp(A_[n],lerp(w0[n],w1[n],z),e)),h0=[k.h[0]+oL,k.h[1],k.h[2]],h1=[k.hn[0]+oR,k.hn[1],k.hn[2]],T=(h,s)=>[lerp(h[0],w[0]+s*.75,e),lerp(h[1],w[1]-.52,e),lerp(h[2],w[2],e)],a=T(h0,-1),c=T(h1,1);
+    const O={e:'O',x:w[0],y:w[1],z:w[2],r:J,w:1},Ha={e:'H',x:a[0],y:a[1],z:a[2],r:J,w:1},Hb={e:'H',x:c[0],y:c[1],z:c[2],r:J+1,w:1};ex.push(O,Ha,Hb);bd.push([O,Ha,1,1]);const la=1-sm(.05,.35,q),lb=1-sm(.05,.35,q),lw=sm(.45,.8,q);if(la>0)bd.push([at[i],O,1,la]);if(lb>0)bd.push([at[j],Hb,1,lb]);if(lw>0)bd.push([O,Hb,1,lw]);}
+  return{at:at.concat(ex),bd,n:at.length,ex};}
+const SA2=new Pep(2);let SA3,RA3;const RA2=new Runner(SA2,STA,KEYA,()=>sync());const DA='蛋白質是胺基酸接成的。按「下一步」看怎麼接起來、怎麼拆開。',LGA=[['#5f83ff','N'],['#ff5a4e','O'],['#eef4ff','H'],...RN.map((n,i)=>[RC[i],n+'的碳'])];
+const ZA=panZ($('cvA'),$('aHome'));
+function pepLab(L,S,M,D,i,n){const p=k=>M.at[k];if(i<0)return;const a0=S.l0*(1-S.l1),far=S.d2>.4||S.d1>.4;if(far&&i<=1||i===4&&S.d1>.6){}
+  for(let r=0;r<3;r++){const show=r===0||S['q'+r]<.05;if(S.q1<.05&&S.q2<.05&&i===0||i===4&&S.q1<.05&&S.d1>.6){L('nm',RN[r],p(D.CA[r]),RC[r]);}}
+}
+DRAW.a2=()=>{const S=SA2,i=RA2.i,{g,a,cv,hb,n,s,f,Q}=one2('cvA',ZA,18.6,8.4,17.4,9.2,2.2,1.3),W=n?[[-3,3.9,0],[3,3.9,0]]:[[-3.2,3.3,0],[3.2,3.3,0]],M=pepNow(S,PE2,n?1.05:1.2,.62,W,1);
+  if(CF.lab){/* 肽鍵 */for(const r of[0,1]){const q=S['q'+(r+1)];if(q>.9){const c=M.at[PE2.C[r]],m=M.at[PE2.N[r+1]],s1=c.y>0?1:-1;g.globalAlpha=sm(.9,1,q);const p=Q((c.x+m.x)/2,(c.y+m.y)/2+0);g.save();g.translate(...p);g.fillStyle='rgba(255,210,122,.17)';g.strokeStyle='rgba(255,210,122,.8)';g.setLineDash([s*.14,s*.1]);g.lineWidth=s*.05;g.beginPath();g.roundRect(-s*1.12,-s*1.75,s*2.24,s*3.5,s*.5);g.fill();g.stroke();g.restore();const u=Q((c.x+m.x)/2,-2.2);tag(g,'肽鍵',u[0],u[1],{col:GOLD,size:n?1:1.25});g.globalAlpha=1;}}}
+  for(const[p,q,o,al]of M.bd){g.globalAlpha=al;const A_=Q(p.x,p.y),C=Q(q.x,q.y);if(o===2){const l=Math.hypot(C[0]-A_[0],C[1]-A_[1]),nx=-(C[1]-A_[1])/l*s*.09,ny=(C[0]-A_[0])/l*s*.09;for(const z of[-1,1])bond2(g,[A_[0]+nx*z,A_[1]+ny*z],[C[0]+nx*z,C[1]+ny*z],s*.07);}else bond2(g,A_,C,s*.1);g.globalAlpha=1;}
+  const hot=(p)=>p.w&&(i===1&&p.r<=1||i===2)&&0;for(const p of M.at){const q=Q(p.x,p.y);if(p.e==='R')orb(g,...q,s*(p.r===2?.64:.5),RC[p.r],p.t);else orb(g,...q,s*({C:.33,N:.34,O:.34,H:.21}[p.e]),p.e==='C'?RC[p.r]:COL[p.e],p.e==='H'?'':p.e,{glow:p.w&&p.e==='O'&&(S.go==='j1'&&p.r===0||S.go==='j2'&&p.r===1)&&i<3?.45:0});}
+  if(CF.lab){const T=(t,x,y,c,z=1.2)=>{const p=Q(x,y);tag(g,t,p[0],p[1],{col:c,size:n?z*.78:z});};const split=S.q1<.1&&S.q2<.1&&(i<=0||S.d1>.6&&i===4);if(split){for(let r=0;r<3;r++){const c=M.at[PE2.CA[r]];T(RN[r],c.x,-3.05,RC[r],1.35);}}
+    if(i===0&&S.l0>.3){g.globalAlpha=S.l0;const N=M.at[PE2.N[0]],C=M.at[PE2.C[2]];T('胺基 –NH₂',N.x-(n?-.3:.1),-2.15,'#a9bcff');T('羧基 –COOH',C.x+.4,2.55-(n?0:0),'#ffb0a8');g.globalAlpha=1;}
+    for(const r of[0,1])if(S['q'+(r+1)]>.85){const w=M.ex[r*3];T('H₂O',w.x+1.35,w.y,'#9fe0ff',1.15);}if(S.l1>.3){g.globalAlpha=S.l1;T('三肽：'+RN.join('－'),0,-3.35,GOLD,1.45);g.globalAlpha=1;}}
+  title(g,'平面版',i>=0?STA()[i].n:'胺基酸怎麼變成蛋白質？',{nar:n});if(TXT.on)strip(g,a,cv,hb,STA(),i,STA()[Math.max(0,i)].eq,LGA);};
+UI.a2=()=>{ZA.reset();sync();};TICK.a2=dt=>RA2.tick(dt);
+const VB=new View3('B'),KA=.66;function mkA(){const g=new THREE.Group(),b=new Swarm(new THREE.SphereGeometry(1,28,18),ballM(),80),t=new Sticks(100);g.add(b.m,t.m);return{g,b,t,lab:[]};}
+UI.a3=()=>{if(!SA3){SA3=new Pep(3);RA3=new Runner(SA3,STA,KEYA,()=>sync());RA3.bind(['b']);}VB.init();sync();kick();};TICK.a3=dt=>{RA3.tick(dt);VB.st.tick(dt);return true;};
+DRAW.a3=()=>{if(!SA3||!VB.ready())return;const S=SA3,i=RA3.i,D=PE3;VB.set('a',mkA);VB.cam([12.6,-2.5,2.55,11.6,1.5],[.0,.16,1]);const M=pepNow(S,D,1.25,1.25,[[-3.1,3.6,.5],[3.1,3.6,.5]],1),o=VB.G,b=o.b.begin(),t=o.t.begin(),P=p=>V(p.x*KA,p.y*KA,p.z*KA);o.lab=[];for(const p of M.at){const r=ZR[p.e]*KA;b.add(p.x*KA,p.y*KA,p.z*KA,r);b.col(p.e==='C'?RC[p.r]:COL[p.e]);if(p.e==='O'||p.e==='N')o.lab.push([p.e,p.x*KA,p.y*KA,p.z*KA,r]);}for(const[p,q,w,al,pk]of M.bd){const A_=P(p),C=P(q);if(w===2){const n=C.clone().sub(A_).cross(V(0,0,1)).normalize().multiplyScalar(.055);t.add(A_.clone().add(n),C.clone().add(n),.03);t.add(A_.clone().sub(n),C.clone().sub(n),.03);}else t.add(A_,C,.05*al,pk?'#ffd27a':undefined);}b.end();t.end();
+  const g=VB.st.draw();if(!g)return;const a=VB.st.A,f=(setF(a),fs()),hb=hbOf(a),n=a.nar;DP=Math.min(3,a.d);if(CF.lab)VB.labels(g,o.lab);title(g,'3D 版',i>=0?STA()[i].n:'胺基酸怎麼變成蛋白質？',{nar:n});
+  if(CF.lab){const T=(t,x,y,z,c,k=1.2)=>{const p=VB.st.pj(V(x*KA,y*KA,z*KA));tag(g,t,p[0],p[1],{col:c,size:n?k*.76:k});};const split=S.q1<.1&&S.q2<.1&&(i<=0||S.d1>.6&&i===4);if(split)for(let r=0;r<3;r++){const c=M.at[D.CA[r]];T(RN[r],c.x+.3,-3.1,0,RC[r],1.3);}if(i===0&&S.l0>.3){const N=M.at[D.N1],C=M.at[D.C3];g.globalAlpha=S.l0;T('胺基 –NH₂',N.x,N.y+1.9,0,'#a9bcff');T('羧基 –COOH',C.x,C.y+2.3,0,'#ffb0a8');g.globalAlpha=1;}
+    for(const r of[0,1]){if(S['q'+(r+1)]>.85){const w=M.ex[r*3];T('H₂O',w.x+1.5,w.y,w.z,'#9fe0ff',1.1);const c=M.at[D.C[r]],m=M.at[D.N[r+1]];T('肽鍵',(c.x+m.x)/2,(c.y+m.y)/2-(r?-1.9:1.9)*1,(c.z+m.z)/2+.4,GOLD,1.15);}}if(S.l1>.3){g.globalAlpha=S.l1;T('三肽：'+RN.join('－'),0,-3.3,0,GOLD,1.4);g.globalAlpha=1;}}
+  if(TXT.on)strip(g,a,VB.st.cv,hb,STA(),i,STA()[Math.max(0,i)].eq,LGA);};
+/* ============ 蛋白質的形狀與變性 ============ */
+const NR=50,PAL=['#6db1ff','#ffb45e','#7fd99a','#f08bb4','#b99bff','#ffe07a','#7fe0dc'],HL=[[1,16],[19,31],[34,49]];
+const seg3=i=>HL.findIndex(h=>i>=h[0]&&i<=h[1]);
+const S_LN=i=>[-7.3+14.6*i/(NR-1),(i%2?.16:-.16)+Math.sin(i*.33)*.35,Math.cos(i*.4)*.3];
+const hx=(A_,C,i,h,R=.6)=>{const u=(i-h[0])/(h[1]-h[0]),ax=V(...C).sub(V(...A_)),d=ax.clone().normalize(),e1=Math.abs(d.y)>.8?V(1,0,0):V(0,1,0),e2=d.clone().cross(e1).normalize();e1.copy(e2.clone().cross(d));const t=(i-h[0])*1.745;return V(...A_).addScaledVector(ax,u).addScaledVector(e1,Math.cos(t)*R).addScaledVector(e2,Math.sin(t)*R);};
+const mkSh=ends=>{const p=[];for(let i=0;i<NR;i++){const k=seg3(i);p[i]=k<0?null:hx(ends[k][0],ends[k][1],i,HL[k]);}for(let i=0;i<NR;i++)if(!p[i]){let a=i,b=i;while(a>=0&&!p[a])a--;while(b<NR&&!p[b])b++;p[i]=a<0?p[b].clone().add(V(-.35,.2,0)):p[a].clone().lerp(p[b],(i-a)/(b-a)).add(V(0,-.12,.15));}return p.map(v=>[v.x,v.y,v.z]);};
+const S_HX=mkSh([[[-6.6,0,0],[-2.6,.2,0]],[[-1.5,0,0],[1.7,-.1,0]],[[2.8,0,0],[6.8,.1,0]]]),S_FD=mkSh([[[-1.65,2.2,0],[-1.75,-1.05,.1]],[[-1.15,-1.95,0],[1.25,-1.95,0]],[[1.75,-1.05,-.1],[1.65,2.2,0]]]);
+const S_DN=Array.from({length:NR},(_,i)=>[-4.2+8.4*i/(NR-1)+1.0*Math.sin(i*.62)+.9*Math.sin(i*.27+2),1.75*Math.sin(i*.41+.6)+.4*Math.cos(i*.95),1.2*Math.cos(i*.52)+.3*Math.sin(i*1.1)]);
+class Fold{constructor(d){this.d=d;this.reset();}reset(){Object.assign(this,{hx:0,fd:0,sb:0,T:0,dn:0,cl:0,go:'',t:0});}
+  step(dt){dt*=KIT.mol.on;if(!dt)return;this.t+=dt;const g=this.go,A_=(k,s,v=1)=>this[k]=v>this[k]?Math.min(v,this[k]+dt/s):Math.max(v,this[k]-dt/s);if(g==='hx')A_('hx',3);if(g==='fd')A_('fd',3.2);if(g==='sb')A_('sb',5.5);if(g==='heat'){A_('T',2.2);if(this.T>.6)A_('dn',4);}if(g==='cool'){A_('T',2.2,0);if(this.T<.2)A_('cl',4);}}
+  pos(i){const w=(p,q,e)=>p.map((v,k)=>lerp(v,q[k],e)),e=(k,n)=>sm(0,1,clamp(this[k]*1.5-n*.5,0,1)),u=i/(NR-1);let p=w(S_LN(i),S_HX[i],e('hx',u));p=w(p,S_FD[i],e('fd',Math.abs(u-.5)*2));p=w(p,S_DN[i],e('dn',Math.abs(u-.5)*2));const s=.025+.16*this.T*(1-this.dn*.4)+.05*this.dn;return[p[0]+Math.sin(this.t*(3+this.T*9)+i*1.7)*s,p[1]+Math.cos(this.t*(2.7+this.T*8)+i*2.3)*s,p[2]+Math.sin(this.t*(2.4+this.T*7)+i*3.1)*s];}
+  /* 受質：[x,y,分開的距離,看得見嗎] */sub(){const u=this.sb,c=this.cl;if(c>0){const b=Math.abs(Math.cos(c*Math.PI*2.5))*(1-c*.4);return[lerp(4.4,2.6,sm(0,.3,c))+b*.5,lerp(3.4,2.3,sm(0,.3,c))+b*.4,0,1];}if(u<=0||this.fd<1||this.dn>0&&this.T>0)return[4.6,3.4,0,this.go==='sb'||u>0&&this.dn<=0?0:0];const e=sm(0,.35,u),s=sm(.5,.62,u),o=sm(.62,1,u);return[lerp(4.4,0,e),lerp(3.3,lerp(.95,2.95,sm(.62,.8,u)),e),s*.18+sm(.78,1,u)*2.9,1];}}
+const KEYF=['hx','fd','sb','T','dn','cl','go','t'];
+const STF=()=>[{n:'胺基酸的長鏈',go:S=>{S.go='';},ok:()=>true,dl:.6,say:'蛋白質是很多胺基酸接成的長鏈。每顆珠子是一個胺基酸，顏色不同就是種類不同。<b>排列順序</b>決定它是哪一種蛋白質。',eq:'順序不同 → 不同的蛋白質'},
+  {n:'捲成螺旋',go:S=>{S.go='hx';},ok:S=>S.hx>=1,dl:.4,say:'鏈上的 C＝O 和 N–H 之間形成<b>氫鍵</b>，把長鏈捲成<b>螺旋</b>。',eq:'氫鍵 → 螺旋'},
+  {n:'折成立體形狀',go:S=>{S.go='fd';},ok:S=>S.fd>=1,dl:.4,say:'再折起來，變成<b>固定的立體形狀</b>，中間有一個凹槽。形狀決定它能做什麼。',eq:'形狀決定功能'},
+  {n:'酵素工作',go:S=>{S.go='sb';},ok:S=>S.sb>=1,dl:.4,say:'這是一個<b>酵素</b>。只有形狀剛好的分子可以<b>卡進凹槽</b>，被切成兩半後離開；酵素自己不變，可以一直用。',eq:'形狀剛好才能反應（專一性）'},
+  {n:'加熱：變性',go:S=>{S.go='heat';},ok:S=>S.dn>=1,dl:.5,say:'溫度太高，珠子劇烈晃動，<b>氫鍵被破壞</b>，立體形狀散開，叫<b>變性</b>。長鏈沒有斷，<b>肽鍵還在</b>。強酸、強鹼、酒精、重金屬離子也會使蛋白質變性。',eq:'變性：形狀散開，肽鍵沒有斷'},
+  {n:'冷卻：回不去',go:S=>{S.go='cool';},ok:S=>S.cl>=1,dl:.5,say:'溫度降回來，形狀也<b>回不去</b>，凹槽不見了，酵素失去作用。就像煮熟的蛋白不會變回透明。',eq:'冷卻後也不會恢復'}];
+const SF2=new Fold(2);let SF3,RF3;const RF2=new Runner(SF2,STF,KEYF,()=>sync()),DF='一條長鏈怎麼變成有功能的蛋白質？加熱後會怎樣？';const ZC=panZ($('cvC'),$('cHome'));
+const LGF=[['#6db1ff','不同顏色：不同的胺基酸'],['#ffd24d','受質']];
+const hbP=S=>{const o=[],k=sm(.75,1,S.hx)*(1-sm(0,.35,S.dn));if(k>0)for(const h of HL)for(let i=h[0];i+4<=h[1];i+=2)o.push([i,i+4,k]);return o;};
+function thermo(g,x,y,h,T,f){const w=f*.95,c=mix('#4aa3ff','#ff4d3a',T);g.fillStyle='rgba(230,242,255,.14)';g.strokeStyle='rgba(230,242,255,.8)';g.lineWidth=1.6;g.beginPath();g.roundRect(x-w/2,y,w,h,w/2);g.fill();g.stroke();g.beginPath();g.arc(x,y+h+w*.35,w*.95,0,TAU);g.fillStyle=c;g.fill();g.stroke();const l=lerp(.28,.88,T)*h;g.beginPath();g.roundRect(x-w*.26,y+h-l,w*.52,l+w*.4,w*.26);g.fill();tx(g,Math.round(lerp(37,80,T))+' °C',x,y+h+w*2.35,{align:'center',size:1.15,w:800,col:c});}
+DRAW.f2=()=>{const S=SF2,i=RF2.i,{g,a,cv,hb,n,s,f,Q}=one2('cvC',ZC,16.6,8.4,15.6,9.4,2.2,1.4),P=[];for(let k=0;k<NR;k++)P.push(S.pos(k));const ord=P.map((p,k)=>k).sort((p,q)=>P[p][2]-P[q][2]);
+  if(S.T>0){const z=g.createRadialGradient(...Q(0,0),0,...Q(0,0),s*7);z.addColorStop(0,`rgba(255,110,50,${.22*S.T})`);z.addColorStop(1,'rgba(255,110,50,0)');g.fillStyle=z;g.fillRect(0,0,a.W,a.H);}
+  for(const[p,q,k]of hbP(S)){g.save();g.setLineDash([s*.1,s*.08]);g.strokeStyle=`rgba(255,240,160,${.75*k})`;g.lineWidth=s*.045;g.beginPath();g.moveTo(...Q(...P[p]));g.lineTo(...Q(...P[q]));g.stroke();g.restore();}
+  const sg=[];for(let k=1;k<NR;k++)sg.push([k,(P[k][2]+P[k-1][2])/2]);const all=ord.map(k=>['b',k,P[k][2]+.02]).concat(sg.map(q=>['s',q[0],q[1]]));all.sort((p,q)=>p[2]-q[2]);for(const[t,k,z]of all){const sh=clamp(.5+z*.7,0,1);if(t==='s')bond2(g,Q(...P[k-1]),Q(...P[k]),s*.13,mix('#6d7f96','#e4ecf5',sh));else orb(g,...Q(...P[k]),s*(.25+.03*sh),mixC(mixC(PAL[Math.floor(h01(k,6)*7)],'#0d1d38',.42),PAL[Math.floor(h01(k,6)*7)],sh),'');}
+  const u=S.sub();if(u[3])for(const d of[-1,1]){const p=Q(u[0]+d*(.36+u[2]),u[1]);const z=g.createLinearGradient(0,p[1]-s*.5,0,p[1]+s*.5);z.addColorStop(0,'#fff0a8');z.addColorStop(1,'#e8a81c');g.fillStyle=z;g.strokeStyle='rgba(255,255,255,.85)';g.lineWidth=s*.05;g.beginPath();for(let k=0;k<6;k++){const an=k*TAU/6;g[k?'lineTo':'moveTo'](p[0]+Math.cos(an)*s*.37,p[1]+Math.sin(an)*s*.4);}g.closePath();g.fill();g.stroke();}
+  if(CF.lab){const T=(t,x,y,c)=>{const p=Q(x,y);tag(g,t,p[0],p[1],{col:c,size:n?.95:1.2});};if(i===1&&S.hx>.9)T('氫鍵',-4.6,-1.25,'#fff0a0');if(i===2&&S.fd>.9)T('凹槽',0,.9,GOLD);if(i===3&&S.sb>.1&&S.sb<.5)T('受質',u[0],u[1]+.85,GOLD);if(i===5&&S.cl>.3)T('卡不進去了',u[0]+.4,u[1]+.85,GOLD);}
+  if(i>=3)thermo(g,a.W-f*(n?4.6:6.4),f*(n?6.4:7.2),f*(n?6.5:9),S.T,f);
+  title(g,'平面版',i>=0?STF()[i].n:'蛋白質為什麼怕熱？',{nar:n});if(TXT.on)strip(g,a,cv,hb,STF(),i,STF()[Math.max(0,i)].eq,LGF);};
+UI.f2=()=>{ZC.reset();sync();};TICK.f2=dt=>RF2.tick(dt);
+const VD=new View3('D');function mkF(){const g=new THREE.Group(),b=new Swarm(new THREE.SphereGeometry(1,28,18),ballM(),70),t=new Sticks(60),h=new Sticks(120,0xfff0a0),sm_=[-1,1].map(()=>{const m=msh(new THREE.IcosahedronGeometry(.42,1),std({color:0xffc832,roughness:.3,clearcoat:.6,flatShading:true}));g.add(m);return m;}),gl=msh(new THREE.SphereGeometry(5,32,24),new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{k:{value:0}},vertexShader:'varying vec3 n,p;void main(){vec4 m=modelViewMatrix*vec4(position,1.);p=-m.xyz;n=normalMatrix*normal;gl_Position=projectionMatrix*m;}',fragmentShader:'varying vec3 n,p;uniform float k;void main(){float d=max(dot(normalize(n),normalize(p)),0.);gl_FragColor=vec4(1.,.42,.18,pow(d,2.5)*k);}'}));gl.renderOrder=-1;g.add(gl,b.m,t.m,h.m);return{g,b,t,h,sb:sm_,gl};}
+UI.f3=()=>{if(!SF3){SF3=new Fold(3);RF3=new Runner(SF3,STF,KEYF,()=>sync());RF3.bind(['d']);}VD.init();sync();kick();};TICK.f3=dt=>{RF3.tick(dt);VD.st.tick(dt);return true;};
+DRAW.f3=()=>{if(!SF3||!VD.ready())return;const S=SF3,i=RF3.i;VD.set('f',mkF);VD.cam([16.6,-2.95,3.35,15.4,1.6],[.1,.16,1]);const o=VD.G,b=o.b.begin(),t=o.t.begin(),h=o.h.begin(),P=[];for(let k=0;k<NR;k++){const p=S.pos(k),v=V(...p);P.push(v);b.add(v.x,v.y,v.z,.27);b.col(PAL[Math.floor(h01(k,6)*7)]);if(k)t.add(P[k-1],v,.085,'#dfe8f2');}for(const[p,q,k]of hbP(S))for(let u=0;u<3;u++)h.add(P[p].clone().lerp(P[q],.12+u*.28),P[p].clone().lerp(P[q],.26+u*.28),.03*k);b.end();t.end();h.end();o.gl.material.uniforms.k.value=.3*S.T;const u=S.sub();o.sb.forEach((m,k)=>{m.visible=!!u[3];m.position.set(u[0]+(k?1:-1)*(.34+u[2]),u[1],0);m.rotation.set(S.t*.3,k?.4:-.4,0);});
+  const g=VD.st.draw();if(!g)return;const a=VD.st.A,f=(setF(a),fs()),hb=hbOf(a),n=a.nar;DP=Math.min(3,a.d);title(g,'3D 版',i>=0?STF()[i].n:'蛋白質為什麼怕熱？',{nar:n});if(CF.lab){const T=(t,x,y,c)=>{const p=VD.st.pj(V(x,y,0));tag(g,t,p[0],p[1],{col:c,size:n?.95:1.2});};if(i===1&&S.hx>.9)T('氫鍵',-4.6,-1.25,'#fff0a0');if(i===2&&S.fd>.9)T('凹槽',0,.9,GOLD);if(i===3&&S.sb>.1&&S.sb<.5)T('受質',u[0],u[1]+.85,GOLD);if(i===5&&S.cl>.3)T('卡不進去了',u[0]+.4,u[1]+.85,GOLD);}
+  if(i>=3)thermo(g,a.W-f*(n?4.6:6.4),f*(n?6.4:7.2),f*(n?6.5:9),S.T,f);if(TXT.on)strip(g,a,VD.st.cv,hb,STF(),i,STF()[Math.max(0,i)].eq,LGF);};
+/* ============ 油脂：飽和｜不飽和 ============ */
+const NC=18,NF=10,BL=.3;
+/* 碳鏈的點：c＝1 順式（彎）、0 直的；往 x 方向，中心在 0 */
+const chain=c=>{const p=[[0,0]];for(let k=0;k<NC-1;k++){const e=k%2?-30:30,a=(k<=8?e:k%2?lerp(-30,-90,c):lerp(30,-30,c))*Math.PI/180,q=p[k];p.push([q[0]+Math.cos(a),q[1]+Math.sin(a)]);}const a=p[0],b=p[NC-1],t=-Math.atan2(b[1]-a[1],b[0]-a[0]),C=Math.cos(t),S=Math.sin(t),r=p.map(q=>[(q[0]-a[0])*C-(q[1]-a[1])*S,(q[0]-a[0])*S+(q[1]-a[1])*C]),m=r.reduce((v,q)=>[v[0]+q[0]/NC,v[1]+q[1]/NC],[0,0]);return r.map(q=>[q[0]-m[0],q[1]-m[1]]);};
+class Fat{constructor(d){this.d=d;this.reset();}reset(){Object.assign(this,{l0:0,bg:1,pk:0,hy:0,pt:0,md:'',go:'',t:0});}
+  step(dt){dt*=KIT.mol.on;if(!dt)return;this.t+=dt;const g=this.go,A_=(k,s,v=1)=>this[k]=v>this[k]?Math.min(v,this[k]+dt/s):Math.max(v,this[k]-dt/s);if(g==='id')A_('l0',1);if(g==='pk'){A_('bg',1.1,0);if(this.bg<=0)A_('pk',2.6);}if(g==='hy'){this.md='full';A_('hy',6);}if(g==='pt'){if(this.md==='full'){A_('hy',1.2,0);if(this.hy<=0)this.md='part';}else A_('hy',6);}}
+  /* 右邊第 j 條：加氫的進度、最後變成什麼 */kind(j){return this.md==='part'?(j%5===1||j%5===3?'trans':j%5===4?'cis':'sat'):'sat';}pr(j){return sm(0,1,clamp(this.hy*1.6-j*.055,0,1));}}
+const KEYO=['l0','bg','pk','hy','pt','md','go','t'];
+const STO=()=>[{n:'兩種脂肪酸',go:S=>{S.go='id';},ok:S=>S.l0>=1,dl:.5,say:'油脂是 1 個甘油接 3 個<b>脂肪酸</b>。脂肪酸的碳鏈全部是單鍵，叫<b>飽和</b>；有 <b>C＝C</b> 雙鍵，叫<b>不飽和</b>。天然的 C＝C 大多是<b>順式</b>，碳鏈在這裡<b>彎一個角</b>。',eq:'沒有 C＝C：直的　有 C＝C（順式）：彎的'},
+  {n:'很多個排在一起',go:S=>{S.go='pk';},ok:S=>S.pk>=1,dl:.6,say:'<b>直的</b>可以排得很緊，吸引力大，常溫是<b>固體</b>（豬油、牛油）。<b>彎的</b>排不緊，常溫是<b>液體</b>（橄欖油、大豆油）。',eq:'排得緊 → 固體　排不緊 → 液體'},
+  {n:'加氫（氫化）',go:S=>{S.go='hy';},ok:S=>S.hy>=1,dl:.6,say:'在 C＝C 上<b>加 H₂</b>，雙鍵變成單鍵，彎的變直的。<b>液態的油變成固態</b>，這就是人造奶油的做法。',eq:'C＝C ＋ H₂ → C–C：油變成固體'},
+  {n:'只加一部分氫',go:S=>{S.go='pt';},ok:S=>S.md==='part'&&S.hy>=1,dl:.6,say:'氫加得不完全時，有些 C＝C 沒有加到氫，卻從順式轉成<b>反式</b>（紅色）。這就是<b>反式脂肪</b>：還有雙鍵，但形狀是直的，吃多了對心血管不好。',eq:'部分氫化 → 產生反式脂肪'}];
+const SO2=new Fat(2);let SO3,RO3;const RO2=new Runner(SO2,STO,KEYO,()=>sync()),DO='左邊是飽和脂肪酸，右邊是不飽和脂肪酸。按「下一步」看為什麼一個是固體、一個是液體。';
+const packS=j=>[(j%2?1:-1)*2.36,(Math.floor(j/2)-2)*.66,0],packC=(j,t)=>[(j%2?1:-1)*2.25+Math.sin(t*.8+j*2)*.12,(Math.floor(j/2)-2)*1.14+(j%2?.2:-.2)+Math.cos(t*.7+j*1.7)*.12,((j%3)-1)*.3+Math.sin(t*.5+j)*.25+(j%2?Math.PI:0)];
+/* 每一條：中心、角度、彎度、雙鍵種類 */
+function fatNow(S,L){const o=[],e=sm(0,1,S.pk),t=S.t;for(let j=0;j<NF;j++){const st=[((j%4)-1.5)*2.1,(Math.floor(j/4)-1)*2.1,h01(j,4)*6+t*.15];if(L){const p=packS(j);o.push({x:lerp(st[0],p[0],e)+Math.sin(t*2+j)*.02,y:lerp(st[1],p[1],e),a:lerp(st[2]%3-1.5,j%2?Math.PI:0,e),c:0,db:0,j});continue;}const q=packC(j,t);let x=lerp(st[0],q[0],e),y=lerp(st[1],q[1],e),a=lerp(st[2]%3-1.5,q[2],e),c=1,db='cis',h=S.pr(j),kd=S.kind(j);if(h>0){const full=S.md!=='part',r=j;const p=full?packS(j):[(j%2?1:-1)*2.32,(Math.floor(j/2)-2)*.82,0];const z=kd==='cis'?0:h;if(kd!=='cis'){a=((a+Math.PI)%TAU+TAU)%TAU-Math.PI;a=lerp(a,j%2?Math.PI*Math.sign(a||1):0,z);}else a=lerp(a,j%2?Math.PI:0,h);x=lerp(x,p[0],h);y=lerp(y,p[1],h);c=1-z;db=kd==='sat'?(h>.6?0:'cis'):kd==='trans'?(h>.5?'trans':'cis'):'cis';}o.push({x,y,a,c,db,h,kd,j});}return o;}
+const h2S=(S,o)=>{/* 飛進來的 H₂ */const L=[];if(S.go!=='hy'&&!(S.go==='pt'&&S.md==='part'))return L;for(const m of o){if(m.kd!=='sat')continue;const u=clamp(S.hy*1.6-m.j*.055,0,1);if(u<=0||u>.55)continue;L.push([m,sm(0,.5,u)]);}return L;};
+const xf=(m,p)=>{const c=Math.cos(m.a),s=Math.sin(m.a);return[m.x+(p[0]*c-p[1]*s)*BL,m.y+(p[0]*s+p[1]*c)*BL];};
+const ZE=panZ2($('cvE'),$('eHome')),CS=['#8fb4d9','#e9c46a'],DBC={cis:'#ffd24d',trans:'#ff5f5f'};
+function zig(g,Q,s,P,m,r,big){const pt=P.map(p=>Q(...p));for(let k=1;k<NC;k++){const db=m.db&&k===9;if(db){const A_=pt[k-1],C=pt[k],l=Math.hypot(C[0]-A_[0],C[1]-A_[1]),nx=-(C[1]-A_[1])/l*r*.42,ny=(C[0]-A_[0])/l*r*.42;for(const z of[-1,1])bond2(g,[A_[0]+nx*z,A_[1]+ny*z],[C[0]+nx*z,C[1]+ny*z],r*.32,DBC[m.db]);}else bond2(g,pt[k-1],pt[k],r*.45);}
+  if(big)for(let k=1;k<NC;k++){const o=k<NC-1?[(P[k][0]*2-P[k-1][0]-P[k+1][0]),(P[k][1]*2-P[k-1][1]-P[k+1][1])]:[P[k][0]-P[k-1][0],P[k][1]-P[k-1][1]],l=Math.hypot(...o)||1;const n=m.db&&(k===8||k===9)?1:2;for(let z=0;z<n;z++){const an=n===1?0:(z?.5:-.5),c=Math.cos(an),q=Math.sin(an),u=[(o[0]*c-o[1]*q)/l,(o[0]*q+o[1]*c)/l],w=.34,h=Q(P[k][0]+u[0]*w,P[k][1]+u[1]*w);bond2(g,pt[k],h,r*.22);orb(g,...h,r*.55,'#eef4ff','');}}
+  for(let k=1;k<NC;k++)orb(g,...pt[k],r,m.db&&(k===8||k===9)?DBC[m.db]:'#93a5ba','');/* 頭：–COOH */orb(g,...pt[0],r*1.45,'#ff5a4e',big?'COOH':'');}
+const bigC=(c,L)=>{const p=chain(c);return p.map(q=>[q[0]*.52,q[1]*.52*(L?1:1)+(c?-.25:0)]);};
+DRAW.o2=()=>{const S=SO2,i=RO2.i;const half2=(g,a,k,Q,s)=>{const L=!k;if(S.bg>0){g.globalAlpha=1;const P=bigC(L?0:1,L).map(p=>[p[0]*S.bg,p[1]*S.bg+.1]);zig(g,Q,s,P,{db:L?0:'cis'},s*.19*S.bg,true);if(CF.lab&&S.l0>.3&&S.bg>.9){g.globalAlpha=S.l0;const p=Q(0,L?-1.5:1.75);tag(g,L?'全部是單鍵，直的':'C＝C 在這裡彎一個角',p[0],p[1],{col:L?'#cfe6ff':GOLD,size:a.nar?.95:1.2});g.globalAlpha=1;}return;}
+    const M=fatNow(S,L),base=chain(1),st=chain(0);if(L||S.hy>.9&&S.md!=='part'){const al=L?sm(.7,1,S.pk):sm(.9,1,S.hy);}
+    for(const m of M){const B0=m.c<=0?st:m.c>=1?base:chain(m.c);zig(g,Q,s,B0.map(p=>xf(m,p)),m,s*.125);}
+    for(const[m,u]of h2S(S,M)){const p=xf(m,chain(m.c)[8]),x=lerp(p[0]+1.6,p[0],u),y=lerp(p[1]+2.4,p[1]+.2,u);for(const d of[-1,1])orb(g,...Q(x+d*.13,y),s*.17,'#eef4ff','H',{glow:.3});}};
+  half2.lab=(g,a,k,x,y)=>{const n=a.nar,L=!k;tx(g,L?'飽和脂肪酸':i>=2&&S.hy>.8?(S.md==='part'?'部分氫化之後':'氫化之後'):'不飽和脂肪酸',x,y,{align:'center',size:n?1.35:1.8,w:800,col:L?'#8fd0ff':'#ffe08a'});if(CF.lab){let r='';if(S.bg<=0&&S.pk>.7)r=L?'排得緊：固體（豬油、牛油）':i===1||S.hy<.1?'排不緊：液體（橄欖油、大豆油）':S.hy>.85?(S.md==='part'?'紅色：反式脂肪':'變直、排緊：固體（人造奶油）'):'';if(r)tag(g,r,x,y+z_(n)*fs(),{size:n?.98:1.2,col:L?'#cfe6ff':'#ffeebb'});}};const z_=n=>n?2:2.5;
+  const{g,a,cv,hb,n}=duo2('cvE',ZE,9.8,6.9,half2);title(g,'平面版',i>=0?STO()[i].n:'豬油是固體，橄欖油是液體？',{nar:n});if(TXT.on)strip(g,a,cv,hb,STO(),i,STO()[Math.max(0,i)].eq,LGO(i));};
+const LGO=i=>[['#93a5ba','碳鏈'],['#ff5a4e','–COOH'],['#ffd24d','順式 C＝C'],...(i>=3?[['#ff5f5f','反式 C＝C']]:[])];
+UI.o2=()=>{ZE.reset();sync();};TICK.o2=dt=>RO2.tick(dt);
+const VF=new View3('F'),XF=4.9;function mkO(){const g=new THREE.Group(),H=[0,1].map(()=>{const h=new THREE.Group(),b=new Swarm(new THREE.SphereGeometry(1,20,14),ballM(),900),t=new Sticks(900);h.add(b.m,t.m);g.add(h);return{h,b,t};});return{g,H,lab:[]};}
+function updO(o){const S=SO3,st=VF.st,nar=st.A.nar;o.lab=[];[0,1].forEach(k=>{const L=!k,H=o.H[k],b=H.b.begin(),t=H.t.begin();if(nar)H.h.position.set(0,L?2.15:-2.15,0);else H.h.position.copy(st.side(V(L?-XF:XF,0,0)));H.h.scale.setScalar(nar?.6:1);const put=(P,m,r,hs)=>{const pt=P.map(p=>V(...p));for(let j=1;j<NC;j++){if(m.db&&j===9){const n=pt[j].clone().sub(pt[j-1]).cross(V(0,0,1)).normalize().multiplyScalar(r*.42);for(const z of[-1,1])t.add(pt[j-1].clone().addScaledVector(n,z),pt[j].clone().addScaledVector(n,z),r*.17,DBC[m.db]);}else t.add(pt[j-1],pt[j],r*.27);}
+      for(let j=1;j<NC;j++){b.add(pt[j].x,pt[j].y,pt[j].z,r);b.col(m.db&&(j===8||j===9)?DBC[m.db]:'#8d9db1');const u=(j<NC-1?pt[j].clone().multiplyScalar(2).sub(pt[j-1]).sub(pt[j+1]):pt[j].clone().sub(pt[j-1])).setZ(0).normalize(),n=m.db&&(j===8||j===9)?[0]:[-1,1];for(const z of n){const h=pt[j].clone().addScaledVector(u,hs*(z?.6:1)).add(V(0,0,z*hs*.8));b.add(h.x,h.y,h.z,r*.62);b.col('#eef4ff');t.add(pt[j],h,r*.2);}}
+      b.add(pt[0].x,pt[0].y,pt[0].z,r*1.4);b.col('#ff5a4e');};
+    if(S.bg>0){const P=bigC(L?0:1,L).map(p=>[p[0]*S.bg*.98,p[1]*S.bg*.98+.1,0]);put(P,{db:L?0:'cis'},.19*S.bg,.34*S.bg);o.lab.push(['COOH',P[0][0],P[0][1],0,.27*S.bg,H.h]);}
+    else{const M=fatNow(S,L),C1=chain(1),C0=chain(0),rw=L||S.md==='full'&&S.hy>0;for(const m of M){const B0=m.c<=0?C0:m.c>=1?C1:chain(m.c),z=L?0:(h01(m.j,9)-.5)*1.6*(1-(m.h||0)*(m.kd==='cis'?0:1));put(B0.map(p=>[...xf(m,p),z]),m,.115,.2);}for(const[m,u]of h2S(S,M)){const p=xf(m,chain(m.c)[8]);for(const d of[-1,1]){b.add(lerp(p[0]+1.6,p[0],u)+d*.12,lerp(p[1]+2.4,p[1]+.2,u),.5*(1-u)+.2,.16);b.col('#ffffff');}}}
+    b.end();t.end();});}
+UI.o3=()=>{if(!SO3){SO3=new Fat(3);RO3=new Runner(SO3,STO,KEYO,()=>sync());RO3.bind(['f']);}VF.init();sync();kick();};TICK.o3=dt=>{RO3.tick(dt);VF.st.tick(dt);return true;};
+DRAW.o3=()=>{if(!SO3||!VF.ready())return;const S=SO3,i=RO3.i;VF.set('o',mkO);VF.st.o.nar=TXT.on?1.95:1.75;const nar=VF.st.A.nar;VF.cam(nar?[6.2,-4,4.3,5.8]:[20.6,-3.0,3.0,8,6.2],[.1,.2,1]);updO(VF.G);const g=VF.st.draw();if(!g)return;const a=VF.st.A,f=(setF(a),fs()),hb=hbOf(a),n=a.nar;DP=Math.min(3,a.d);if(CF.lab)VF.labels(g,VF.G.lab.map(l=>{const v=VF.st.root.worldToLocal(l[5].localToWorld(V(l[1],l[2],l[3])));return[l[0],v.x,v.y,v.z,l[4]*(n?.6:1)];}));
+  title(g,'3D 版',i>=0?STO()[i].n:'豬油是固體，橄欖油是液體？',{nar:n});for(const k of[0,1]){const L=!k,x=n?a.W/2:a.W*(k?.75:.25),y=n?(L?f*7.4:VF.st.pj(V(0,-.1,0))[1]):f*5.4;tx(g,L?'飽和脂肪酸':i>=2&&S.hy>.8?(S.md==='part'?'部分氫化之後':'氫化之後'):'不飽和脂肪酸',x,y,{align:'center',size:n?1.35:1.8,w:800,col:L?'#8fd0ff':'#ffe08a'});if(CF.lab){let r='';if(S.bg>.9&&S.l0>.3)r=L?'全部是單鍵，直的':'C＝C 在這裡彎一個角';else if(S.bg<=0&&S.pk>.7)r=L?'排得緊：固體（豬油、牛油）':i===1||S.hy<.1?'排不緊：液體（橄欖油、大豆油）':S.hy>.85?(S.md==='part'?'紅色：反式脂肪':'變直、排緊：固體（人造奶油）'):'';if(r)tag(g,r,x,y+f*(n?2:2.5),{size:n?.98:1.2,col:L?'#cfe6ff':'#ffeebb'});}}
+  if(TXT.on)strip(g,a,VF.st.cv,hb,STO(),i,STO()[Math.max(0,i)].eq,LGO(i));};
+/* ---- 同步 ---- */
+function sync(){RA2.ui(['a'],DA);if(RA3)RA3.ui(['b'],DA);RF2.ui(['c'],DF);if(RF3)RF3.ui(['d'],DF);RO2.ui(['e'],DO);if(RO3)RO3.ui(['f'],DO);for(const p of'abcdef')$(p+'Lb').checked=CF.lab;}
+RA2.bind(['a']);RF2.bind(['c']);RO2.bind(['e']);for(const p of'abcdef')$(p+'Lb').onchange=e=>{CF.lab=e.target.checked;sync();kick();};
+B.start();
+
+</script>
+</body>
+</html>
