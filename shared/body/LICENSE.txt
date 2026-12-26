@@ -2,6 +2,8 @@ BodyParts3D, (c) The Database Center for Life Science licensed under CC Attribut
 https://dbarchive.biosciencedbc.jp/en/bodyparts3d/
 https://creativecommons.org/licenses/by-sa/2.1/jp/
 
-本資料夾的檔案（core、stand、sit、organs、hand、rig）改作自 BodyParts3D 的解剖模型：
-合併零件、減少面數、平滑表面、擺成坐姿、加上骨架權重與神經路線；手部依原模型的關節位置重新塑形。
+本資料夾的檔案（core、stand、sit、organs、hand、rig、heart、heart_vsd）改作自 BodyParts3D 的解剖模型：
+合併零件、減少面數、平滑表面、擺成坐姿、加上骨架權重與神經路線；手部依原模型的關節位置重新塑形；
+心臟（heart、heart_vsd）把原模型的心壁、乳突肌、冠狀動脈、大血管轉成新的表面，切開、上色、加上收縮時的位移與血流路線，
+heart_vsd 另外在心室中隔挖了一個洞（示意心室中隔缺損，不是原模型的樣子）。
 本資料夾的檔案同樣以 CC BY-SA 2.1 JP 授權。
