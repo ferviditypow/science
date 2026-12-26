@@ -408,7 +408,8 @@ header .eyebrow b{color:var(--ink)}
       // 所以改成整頁進全螢幕（標題與說明收起來），不然全螢幕裡沒有東西可以調
       const pg = location.pathname.replace(/index\.html$/, '').split('/').filter(Boolean).pop();
       if (['lens', 'pinhole', 'wavetype'].includes(pg) && !best.closest('.panel')) return document.querySelector('.wrap');
-      return fsTarget(best) || best.closest('.cbox') || best; };
+      // 不可以只放大畫布本身：疊在上面的名稱、按鈕是另一層，會整個不見
+      return fsTarget(best) || best.closest('.cbox') || best.closest('.stage3') || best.parentElement || best; };
     fx.addEventListener('click', () => {
       if (document.fullscreenElement) { document.exitFullscreen(); return; }
       const el = biggest(); window.__fsCv = window.__fsBig || null; if (el && el.requestFullscreen) el.requestFullscreen(); });

@@ -399,9 +399,14 @@ function setView(v,instant){S.view=v;segSet('viewSeg',v);const M=extent()*(cam.a
   trans={p0:cam.position.clone(),t0:ctrl.target.clone(),p1:p,t1:t,s:performance.now(),d:1200};ctrl.enabled=false;}
 const LB={};
 function place(k,txt,pos,cls,dy=0){let el=LB[k];if(!el){el=document.createElement('div');el.className='lbl '+(cls||'');lab3.appendChild(el);LB[k]=el;}
-  if(el._t!==txt){el.textContent=txt;el._t=txt;}el._u=true;const v=pos.clone().project(cam);
+  if(el._t!==txt){el.textContent=txt;el._t=txt;el._w=0;}el._u=true;const v=pos.clone().project(cam);
   if(v.z>1||Math.abs(v.x)>1.1||Math.abs(v.y)>1.1){el.style.display='none';return;}
-  el.style.display='';el.style.transform=`translate(${(v.x*.5+.5)*VW}px,${(-v.y*.5+.5)*VH+dy}px) translate(-50%,-50%)`;}
+  el.style.display='';if(!el._w){el._w=el.offsetWidth;el._h=el.offsetHeight;}LQ.push({k,el,x:(v.x*.5+.5)*VW,y:(-v.y*.5+.5)*VH,dy});}
+/* 名字互相不蓋到：重要的先放在下面，後放的依序試上面、右邊、左邊、更下面；上次的位置優先，免得一直跳 */
+let LQ=[];const RK={sun:0,earth:2,moon:4,dist:5,comet:6,tail:7,belt:8};
+function spread(){const D=[];LQ.sort((a,b)=>(a.k===S.sel?1:RK[a.k]??3)-(b.k===S.sel?1:RK[b.k]??3));{const q=LQ.find(q=>q.k==='sun');if(q){const d=Math.max(0,q.dy-16)*1.7;D.push({x:q.x,y:q.y,w:d,h:d});}}for(const q of LQ){const w=q.el._w,h=q.el._h,g=Math.max(q.dy,h*.6),C=[[0,q.dy],[0,-g],[w/2+g*.8,0],[-w/2-g*.8,0],[0,q.dy+h],[0,-g-h],[w/2+g*.6,h],[-w/2-g*.6,h]],o=[q.el._c||0,0,1,2,3,4,5,6,7];let best=o[0],bv=1e9;
+  for(const i of o){const x=q.x+C[i][0],y=q.y+C[i][1];let v=0;for(const d of D)v+=Math.max(0,(w+d.w)/2+2-Math.abs(x-d.x))*Math.max(0,(h+d.h)*.42-Math.abs(y-d.y));if(v<bv-1){bv=v;best=i;}if(!v)break;}
+  q.el._c=best;const x=q.x+C[best][0],y=q.y+C[best][1];D.push({x,y,w,h});q.el.style.transform=`translate(${x}px,${y}px) translate(-50%,-50%)`;}LQ=[];}
 function labels(){Object.values(LB).forEach(e=>e._u=false);
   if(S.labels){const t=S.t;for(const k of KEYS){if(k==='pluto'&&!S.pluto)continue;if(k==='comet'&&!S.comet)continue;if(k==='moon'&&(!S.moon||S.sel!=='earth'&&S.sel!=='moon'&&S.view!=='focus'))continue;
       const p=bodyPos(k,t);const r=k==='sun'?sunR():k==='comet'?.2:k==='moon'?bodyR(BOD.earth)*.273:bodyR(BOD[k]);const d=cam.position.distanceTo(p);
@@ -410,7 +415,7 @@ function labels(){Object.values(LB).forEach(e=>e._u=false);
     if(S.belt){const r=orbitR(2.7);place('belt','小行星帶',new THREE.Vector3(r*Math.cos(rad(200)),0,-r*Math.sin(rad(200))),'sm');}
     if(S.comet&&(SG.cometR||9)<2.4){const cp=bodyPos('comet',t);place('tail','彗尾背向太陽',cp.clone().add(cp.clone().normalize().multiplyScalar(S.scale==='sch'?6:9)),'cy sm');}
     const a=bodyPos(S.dA,t),b=bodyPos(S.dB,t);if(S.dA!==S.dB){const pa=posAU(S.dA,t),pb=posAU(S.dB,t);place('dist',`${fmtN(Math.hypot(pa[0]-pb[0],pa[1]-pb[1]),2)} AU`,a.clone().add(b).multiplyScalar(.5),'gr sm');}}
-  Object.values(LB).forEach(e=>{if(!e._u)e.style.display='none';});}
+  spread();Object.values(LB).forEach(e=>{if(!e._u)e.style.display='none';});}
 let lastT=0;
 function loop3(now){const dt=lastT?Math.min(.1,(now-lastT)/1000):0;lastT=now;
   if(S.play){S.t+=dt*S.speed;$('solYear').textContent=`經過 ${fmtN(S.t,1)} 年`;if(S.sel==='comet'&&S.tab==='data')infoCard();if(S.tab==='data')distRes();}
