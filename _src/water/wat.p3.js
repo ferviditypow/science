@@ -56,4 +56,3 @@ DRAW.ix3=()=>{if(!st||!st.size())return;if(!S3.fit){build();S3.fit=1;cam3(true);
     if(CF.dev==='di'&&!re&&TXT.on&&(S.ion.some(o=>o.seg==='mid'&&o.k==='H')||(S.i>=2&&S.i<6)))T('酸性',V(0,.4,.17),{col:'#ffb0b6',pill:'rgba(120,20,34,.78)'});}
   else if(CF.lab){const an=CF.kind==='an',T=(t,p,c)=>{const q=st.pj(p);tx(g,t,q[0],q[1],{align:'center',size:nar?.9:1.05,w:700,col:c||SUB,pill:'rgba(6,20,40,.62)'});};T('聚苯乙烯骨架',Q3(nar?2.6:1.7,8.5,0));T(an?'–N(CH₃)₃⁺ 固定不動':'–SO₃⁻ 固定不動',Q3(5.7,.95,0),an?'#ffe08a':'#ffb3ab');}
   if(TXT.on){const ml=!!G3.mol,L=ml?MST():ST(),i=ml?MO.i:S.auto?(CF.re?L.length-1:-1):S.i;strip(g,a,st.cv,hb,L,i,ml?eqM():i>=0?L[i].eq:S.auto?(CF.dev==='soft'?'Ca²⁺ ＋ 2 R–Na → R₂Ca ＋ 2 Na⁺':'M⁺ ＋ X⁻ ＋ RH ＋ R′OH → RM ＋ R′X ＋ H₂O'):L[0].eq,ml?LM():LEG());}};
-UI.soft=()=>{};DRAW.soft=()=>{};

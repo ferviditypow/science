@@ -1,7 +1,7 @@
 import * as A from '../shared/anatomy.js';
 import * as U from '../shared/studio.js';
 const {THREE,V,lerp,clamp,Stage}=A,{INK,SUB,GOLD,GOOD,BAD,fs,setF,tx,lead,msh,std,card,title,Swarm,glassM,lathe}=U,{$,segOn,segSet,FONT}=KIT,TAU=Math.PI*2;
-const B=KIT.benches(['ix2','ix3','soft'],[]);const {DRAW,TICK,UI,kick}=B;
+const B=KIT.benches(['ix2','ix3','sf2','sf3'],[]);const {DRAW,TICK,UI,kick}=B;
 const sm=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x);},rnd=(a,b)=>a+Math.random()*(b-a);
 /* 文字要不要顯示（三台共用，會記住） */const TXT={on:true};try{TXT.on=localStorage.getItem('water-txt')!=='0';}catch(e){}
 document.querySelectorAll('.txtTog').forEach(c=>{c.checked=TXT.on;c.onchange=e=>{TXT.on=e.target.checked;try{localStorage.setItem('water-txt',TXT.on?'1':'0');}catch(_){}document.querySelectorAll('.txtTog').forEach(q=>q.checked=TXT.on);S3.fit=0;kick();};});
