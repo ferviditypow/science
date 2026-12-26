@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>肥皂與清潔劑：去汙原理、硬水、製造肥皂（平面版與 3D 版）</title>
+<meta name="description" content="親油端插進油汙、搓洗後捲起來變成小油滴、互相排斥散在水中；硬水裡肥皂變成皂垢；油脂加氫氧化鈉做出肥皂。">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="自然科模擬動畫">
+<meta property="og:title" content="肥皂與清潔劑：去汙原理、硬水、製造肥皂（平面版與 3D 版）">
+<meta property="og:description" content="親油端插進油汙、搓洗後捲起來變成小油滴、互相排斥散在水中；硬水裡肥皂變成皂垢；油脂加氫氧化鈉做出肥皂。">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700;800&family=Noto+Serif+TC:wght@700;900&display=swap">
+<link rel="stylesheet" href="../shared/ui.css">
+<link rel="stylesheet" href="../shared/kit.css">
+<style>
+.wrap{max-width:1500px}
+.stage3{position:relative;padding:0!important;border-radius:18px;overflow:hidden;background:radial-gradient(85% 75% at 50% 36%,#2a5180 0%,#15304f 42%,#091729 82%,#060f1c 100%);box-shadow:inset 0 0 0 1px rgba(150,200,255,.14),0 18px 50px -22px rgba(8,24,48,.6)}
+.stage3 canvas{display:block;width:100%;touch-action:none}
+.stage3 .hud{position:absolute;left:0;top:0;pointer-events:none}
+.stage3.white{background:#fff;box-shadow:inset 0 0 0 1px var(--line)}
+.pic{padding:0!important;border:0!important;background:none!important;box-shadow:none!important}
+.btn:disabled{opacity:.4}.wide{grid-column:1/-1}.tbw{overflow-x:auto}@media(max-width:700px){.tbw .tb{font-size:.84em}}.tgrp{display:contents}.tgrp[hidden],[hidden]{display:none!important}
+</style>
+<!-- pwa -->
+<link rel="manifest" href="../manifest.webmanifest">
+<meta name="theme-color" content="#c2410c">
+<link rel="icon" type="image/png" href="../icons/favicon-64.png">
+<link rel="apple-touch-icon" href="../icons/apple-180.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="自然科動畫">
+<script src="../shared/pwa.js" defer></script>
+<!-- /pwa -->
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <div class="eyebrow"><a href="../">自然科模擬動畫</a> · 高1 化學 · 化學與生活</div>
+      <h1>肥皂與清潔劑</h1>
+    </div>
+    <p>按「下一步」，看一塊油汙怎麼從布上被拉下來。</p>
+  </header>
+  <nav class="panel benchbar" aria-label="實驗台">
+    <span class="tlabel">實驗台</span>
+    <span class="seg" id="benchSeg" role="group"><button data-v="w2" aria-pressed="true"><span class="n">1</span>去汙　平面版</button><button data-v="w3" aria-pressed="false"><span class="n">2</span>去汙　3D 版</button><button data-v="m2" aria-pressed="false"><span class="n">3</span>做肥皂　平面版</button><button data-v="m3" aria-pressed="false"><span class="n">4</span>做肥皂　3D 版</button></span>
+  </nav>
+  <section class="bench" id="b-w2">
+    <section class="panel"><div class="toolbar"><button class="btn" id="aBk">◀ 上一步</button><button class="btn primary" id="aNx">下一步</button><button class="btn" id="aRe">⟲ 重來</button><span class="tlabel">速度</span><span class="seg" id="aV"><button data-v="0.4" aria-pressed="false">慢</button><button data-v="1" aria-pressed="true">正常</button><button data-v="2.5" aria-pressed="false">快</button></span><label class="tog"><input type="checkbox" class="txtTog" checked> 顯示文字</label><button class="btn" id="aHome">⟲ 畫面還原</button></div><div class="toolbar"><span class="tlabel">清潔劑</span><span class="seg" id="aK"><button data-v="soap" aria-pressed="true">肥皂</button><button data-v="det" aria-pressed="false">合成清潔劑</button></span><span class="tlabel">水</span><span class="seg" id="aW"><button data-v="soft" aria-pressed="true">軟水</button><button data-v="hard" aria-pressed="false">硬水（有 Ca²⁺）</button></span><label class="tog"><input type="checkbox" id="aLb" checked> 標示</label></div></section>
+    <section class="panel pic"><div class="cbox three3d stage3" id="stgA"><canvas id="cvA" aria-label="肥皂去汙平面圖"></canvas></div></section>
+    <div class="verdict" id="aSay"></div>
+  </section><section class="bench" id="b-w3" hidden>
+    <section class="panel"><div class="toolbar"><button class="btn" id="bBk">◀ 上一步</button><button class="btn primary" id="bNx">下一步</button><button class="btn" id="bRe">⟲ 重來</button><span class="tlabel">速度</span><span class="seg" id="bV"><button data-v="0.4" aria-pressed="false">慢</button><button data-v="1" aria-pressed="true">正常</button><button data-v="2.5" aria-pressed="false">快</button></span><label class="tog"><input type="checkbox" class="txtTog" checked> 顯示文字</label></div><div class="toolbar"><span class="tlabel">清潔劑</span><span class="seg" id="bK"><button data-v="soap" aria-pressed="true">肥皂</button><button data-v="det" aria-pressed="false">合成清潔劑</button></span><span class="tlabel">水</span><span class="seg" id="bW"><button data-v="soft" aria-pressed="true">軟水</button><button data-v="hard" aria-pressed="false">硬水（有 Ca²⁺）</button></span><label class="tog"><input type="checkbox" id="bLb" checked> 標示</label></div></section>
+    <section class="panel pic"><div class="cbox three3d stage3" id="stgB"><canvas id="cvB" aria-label="肥皂去汙立體圖"></canvas><canvas class="hud" id="hudB" aria-hidden="true"></canvas></div></section>
+    <div class="verdict" id="bSay"></div>
+  </section><section class="bench" id="b-m2" hidden>
+    <section class="panel"><div class="toolbar"><button class="btn" id="cBk">◀ 上一步</button><button class="btn primary" id="cNx">下一步</button><button class="btn" id="cRe">⟲ 重來</button><span class="tlabel">速度</span><span class="seg" id="cV"><button data-v="0.4" aria-pressed="false">慢</button><button data-v="1" aria-pressed="true">正常</button><button data-v="2.5" aria-pressed="false">快</button></span><label class="tog"><input type="checkbox" class="txtTog" checked> 顯示文字</label><button class="btn" id="cHome">⟲ 畫面還原</button></div><div class="toolbar"><label class="tog"><input type="checkbox" id="cLb" checked> 標示</label></div></section>
+    <section class="panel pic"><div class="cbox three3d stage3" id="stgC"><canvas id="cvC" aria-label="做肥皂平面圖"></canvas></div></section>
+    <div class="verdict" id="cSay"></div>
+  </section><section class="bench" id="b-m3" hidden>
+    <section class="panel"><div class="toolbar"><button class="btn" id="dBk">◀ 上一步</button><button class="btn primary" id="dNx">下一步</button><button class="btn" id="dRe">⟲ 重來</button><span class="tlabel">速度</span><span class="seg" id="dV"><button data-v="0.4" aria-pressed="false">慢</button><button data-v="1" aria-pressed="true">正常</button><button data-v="2.5" aria-pressed="false">快</button></span><label class="tog"><input type="checkbox" class="txtTog" checked> 顯示文字</label></div><div class="toolbar"><label class="tog"><input type="checkbox" id="dLb" checked> 標示</label></div></section>
+    <section class="panel pic"><div class="cbox three3d stage3" id="stgD"><canvas id="cvD" aria-label="做肥皂立體圖"></canvas><canvas class="hud" id="hudD" aria-hidden="true"></canvas></div></section>
+    <div class="verdict" id="dSay"></div>
+  </section>
+  <section class="panel box wide"><h3>肥皂和合成清潔劑比一比</h3><div class="tbw"><table class="tb"><tr><th></th><th>肥皂</th><th>合成清潔劑</th></tr><tr><td>成分</td><td>脂肪酸鈉，例如硬脂酸鈉</td><td>例如直鏈苯磺酸鈉</td></tr><tr><td>原料</td><td>動植物油脂 ＋ 氫氧化鈉</td><td>石油化學製品</td></tr><tr><td>親水端</td><td>–COO⁻</td><td>–SO₃⁻</td></tr><tr><td>在硬水裡</td><td>和 Ca²⁺、Mg²⁺ 生成皂垢，去汙力變差</td><td>不會生成沉澱，仍然有效</td></tr><tr><td>微生物分解</td><td>容易</td><td>直鏈的可以分解；支鏈的很難分解，會汙染河川</td></tr></table></div></section>
+</div>
+<script src="../shared/site.js"></script>
+<script src="../shared/kit.js"></script>
+<script type="importmap">{"imports":{"three":"../vendor/three/three.module.min.js"}}</script>
+<script type="module">
+/*MAIN*/
+/* ============ 共用工具（化學與生活各頁） ============ */
+import * as A from '../shared/anatomy.js';
+import * as U from '../shared/studio.js';
+const {THREE,V,lerp,clamp,Stage}=A,{INK,SUB,GOLD,GOOD,BAD,fs,setF,tx,lead,msh,std,card,title,Swarm,glassM,lathe}=U,{$,segOn,segSet,FONT}=KIT,TAU=Math.PI*2;
+const sm=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x);},rnd=(a,b)=>a+Math.random()*(b-a),h01=U.h01;
+const TXT={on:true};try{TXT.on=localStorage.getItem('cl-txt')!=='0';}catch(e){}
+document.querySelectorAll('.txtTog').forEach(c=>{c.checked=TXT.on;c.onchange=e=>{TXT.on=e.target.checked;try{localStorage.setItem('cl-txt',TXT.on?'1':'0');}catch(_){}document.querySelectorAll('.txtTog').forEach(q=>q.checked=TXT.on);kick();};});
+const dockL=(cv,a,hb)=>{const r0=cv.getBoundingClientRect(),k=a.W/(r0.width||a.W);let x=a.W;document.querySelectorAll('.fsfix,.touchbtn,.stepbar,.fabtog,.fsMoreBtn').forEach(e=>{const r=e.getBoundingClientRect();if(r.width<4||r.bottom<r0.bottom-hb/k||r.top>r0.bottom||r.left<r0.left+r0.width*.6)return;x=Math.min(x,(r.left-r0.left)*k);});return x;};
+const hexA=s=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16)),mix=(a,b,t)=>{const p=hexA(a),q=hexA(b);return'rgb('+p.map((v,i)=>Math.round(lerp(v,q[i],t)))+')';},rgba=(c,a)=>{const p=hexA(c);return`rgba(${p[0]},${p[1]},${p[2]},${a})`;};
+let DP=1;const SPR={};const spr=(key,sz,f)=>{const z=Math.max(4,Math.round(sz)),k=key+z;if(SPR[k])return SPR[k];if(Object.keys(SPR).length>500)for(const q in SPR)delete SPR[q];const c=document.createElement('canvas');c.width=c.height=z*2;const g=c.getContext('2d');g.scale(z,z);g.translate(1,1);f(g);return SPR[k]=c;};
+/* 一顆有光澤的球；t＝上面的字 */
+const ballS=(c,sz)=>spr('q'+c,sz,g=>{const q=g.createRadialGradient(-.3,-.38,.05,0,0,1);q.addColorStop(0,'#ffffff');q.addColorStop(.28,c);q.addColorStop(.8,c);q.addColorStop(1,mix(c,'#0b1626',.55));g.fillStyle=q;g.beginPath();g.arc(0,0,.95,0,TAU);g.fill();});
+const orb=(g,x,y,r,c,t,o={})=>{if(r<.6)return;if(o.a!=null)g.globalAlpha=o.a;if(o.glow){const q=g.createRadialGradient(x,y,0,x,y,r*3);q.addColorStop(0,`rgba(255,255,255,${.55*o.glow})`);q.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=q;g.beginPath();g.arc(x,y,r*3,0,TAU);g.fill();}g.drawImage(ballS(c,r*DP),x-r,y-r,r*2,r*2);if(t&&r>7){const n=t.replace(/[⁺⁻²³]/g,'').length;g.font=`800 ${r*(n>3?.62:n>2?.74:n>1?.9:1.05)}px ${FONT}`;g.textAlign='center';g.textBaseline='middle';g.fillStyle=o.tc||'rgba(12,18,34,.94)';g.fillText(t,x,y+r*.05);}g.globalAlpha=1;};
+const bond2=(g,p,q,w,c='#d3deea')=>{g.lineCap='round';g.strokeStyle='rgba(10,20,36,.55)';g.lineWidth=w*1.5;g.beginPath();g.moveTo(...p);g.lineTo(...q);g.stroke();g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.moveTo(...p);g.lineTo(...q);g.stroke();g.lineCap='butt';};
+/* 平面圖的拖曳與縮放 */
+const panZ=(cv,home)=>{const Z={k:1,x:0,y:0},P=new Map();let pd=0;const zoom=(f,x,y)=>{const k=clamp(Z.k*f,.7,6),q=k/Z.k;Z.x=x-(x-Z.x)*q;Z.y=y-(y-Z.y)*q;Z.k=k;kick();},xy=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top];};cv.style.touchAction='none';
+  cv.addEventListener('pointerdown',e=>{P.set(e.pointerId,xy(e));try{cv.setPointerCapture(e.pointerId);}catch(_){}pd=0;});cv.addEventListener('pointermove',e=>{const l=P.get(e.pointerId);if(!l)return;const p=xy(e);P.set(e.pointerId,p);if(P.size===1){Z.x+=p[0]-l[0];Z.y+=p[1]-l[1];kick();}else{const[a,b]=[...P.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pd)zoom(d/pd,(a[0]+b[0])/2,(a[1]+b[1])/2);pd=d;}});
+  const up=e=>{P.delete(e.pointerId);pd=0;};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);cv.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*.0014),...xy(e));},{passive:false});const rs=()=>{Z.k=1;Z.x=Z.y=0;kick();};home.onclick=rs;cv.addEventListener('dblclick',rs);Z.reset=rs;return Z;};
+/* 把世界座標（寬 W、高 H，y 往下）放進畫布 */
+const fitV=(a,Z,W,H,top,bot)=>{const s0=Math.min((a.W-fs()*1.2)/W,(bot-top)/H),s=s0*Z.k,ox=(a.W-W*s0)/2*Z.k+Z.x,oy=(top+((bot-top)-H*s0)/2)*Z.k+Z.y;return{s,ox,oy,Q:(x,y)=>[ox+x*s,oy+y*s]};};
+/* 最下面：步驟、一句重點、圖例 [[顏色, 名稱]…] */
+const hbOf=a=>TXT.on?fs()*(a.nar?10.6:6.4):0;
+function strip(g,a,cv,hb,L,i,eq,leg=[]){const f=fs(),nar=a.nar,by=a.H-hb,bx=f*.9,bw=Math.min(a.W-f*.9,dockL(cv,a,hb)-f*.6)-bx;card(g,bx,by,bw,hb-f*.8);let x=bx+f*1.2,y=by+f*1.95;const z=1.02;
+  if(nar){L.forEach((_,j)=>{g.fillStyle=j===i?GOLD:j<i?'rgba(150,200,255,.55)':'rgba(150,190,230,.22)';g.beginPath();g.arc(x+f*.7+j*f*1.9,y,f*.62,0,TAU);g.fill();tx(g,String(j+1),x+f*.7+j*f*1.9,y+f*.04,{size:.78,align:'center',w:800,col:'#0b1d33'});});y+=f*2;tx(g,i>=0?L[i].n:'按「下一步」開始',x,y,{size:1.08,w:800,col:'#ffe7a8'});}
+  else{g.font='700 '+z*f+'px '+FONT;const ws=L.map(p=>g.measureText(p.n).width+f*2.9),tot=ws.reduce((p,q)=>p+q,0),k=Math.min(1,(bw-f*2)/tot);L.forEach((p,j)=>{const w=ws[j]*k,cu=j===i,dn=j<i;g.fillStyle=cu?'rgba(255,210,122,.18)':'rgba(150,190,230,.07)';g.strokeStyle=cu?'rgba(255,210,122,.75)':'rgba(150,190,230,.16)';g.lineWidth=1.1;g.beginPath();g.roundRect(x,y-f,w-f*.35,f*2,f);g.fill();g.stroke();g.fillStyle=cu?GOLD:dn?'rgba(150,200,255,.55)':'rgba(150,190,230,.2)';g.beginPath();g.arc(x+f*k,y,f*.66*k,0,TAU);g.fill();tx(g,String(j+1),x+f*k,y+f*.03,{size:.78*k,align:'center',w:800,col:cu||dn?'#0b1d33':SUB});tx(g,p.n,x+f*1.95*k,y,{size:z*k,w:cu?800:600,col:cu?'#ffe7a8':dn?INK:'rgba(180,202,230,.62)'});x+=w;});}
+  y+=f*2.35;x=bx+f*1.4;g.font='800 '+f*(nar?1:1.28)+'px '+FONT;const w0=g.measureText(eq).width,room=bw-f*2.4,w1=tx(g,eq,x,y,{size:(nar?1:1.28)*Math.min(1,room/w0),w:800,col:INK});if(nar)y+=f*2;else x+=w1+f*2.6;
+  for(const[c,t]of leg){g.font='700 '+f*.98+'px '+FONT;const w=g.measureText(t).width+f*2.2;if(x+w>bx+bw)break;g.drawImage(ballS(c,f*.62*DP),x,y-f*.62,f*1.24,f*1.24);tx(g,t,x+f*1.6,y,{size:.98,w:700,col:SUB});x+=w+f*.4;}}
+/* 一步一步的引擎：st＝模擬（要有 step(dt)、reset()），L()＝步驟，KEY＝要存的欄位 */
+class Runner{constructor(st,L,KEY,sync){Object.assign(this,{S:st,L,KEY,sync,i:-1,run:false,w:0,snap:[]});}
+  reset(){this.S.reset();this.i=-1;this.run=false;this.snap=[];}
+  next(){if(this.run){let n=0;while(this.run&&n++<6000)this.adv(.03);return;}const L=this.L();if(this.i>=L.length-1){this.reset();return;}this.snap[this.i+1]=structuredClone(Object.fromEntries(this.KEY.map(k=>[k,this.S[k]])));this.i++;L[this.i].go&&L[this.i].go(this.S);this.run=true;this.w=0;}
+  back(){if(this.i>=0&&this.snap[this.i]){Object.assign(this.S,structuredClone(this.snap[this.i]));this.i--;this.run=false;}}
+  adv(dt){this.S.step(dt);if(!this.run)return;const s=this.L()[this.i];if(s.ok(this.S)){this.w+=dt;if(this.w>=(s.dl??.35)){this.run=false;s.end&&s.end(this.S);this.sync();}}else this.w=0;}
+  say(d){const s=this.L()[this.i];return s?(typeof s.say==='function'?s.say(this.S):s.say):d;}
+  bind(P){for(const p of P){$(p+'Nx').onclick=()=>{this.next();this.sync();kick();};$(p+'Bk').onclick=()=>{this.back();this.sync();kick();};$(p+'Re').onclick=()=>{this.reset();this.sync();kick();};segOn($(p+'V'),v=>{SP.v=+v;this.sync();});}}
+  ui(P,d){const L=this.L(),last=this.i>=L.length-1&&!this.run;for(const p of P){$(p+'Nx').textContent=this.run?'直接看結果 ▸▸':last?'從頭再來':'下一步：'+L[this.i+1].n;$(p+'Bk').disabled=this.i<0;segSet($(p+'V'),String(SP.v));$(p+'Say').innerHTML=this.say(d);}}
+  tick(dt){dt=Math.min(.05,dt);this.adv(this.run?dt*SP.v:dt*.6);return true;}}
+const SP={v:1};
+/* ---- 3D ---- */
+const ballM=(tr)=>new THREE.ShaderMaterial({transparent:!!tr,vertexShader:`varying vec3 vN,vP,vC;void main(){\n#ifdef USE_INSTANCING_COLOR\nvC=instanceColor;\n#else\nvC=vec3(1.);\n#endif\nvec4 mv=modelViewMatrix*instanceMatrix*vec4(position,1.);vP=-mv.xyz;vN=normalize(normalMatrix*mat3(instanceMatrix)*normal);gl_Position=projectionMatrix*mv;}`,fragmentShader:`varying vec3 vN,vP,vC;void main(){vec3 n=normalize(vN),v=normalize(vP),l=normalize(vec3(-.45,.75,.65));float d=max(dot(n,l),0.),f=pow(1.-max(dot(n,v),0.),2.6),s=pow(max(dot(n,normalize(l+v)),0.),46.);vec3 c=vC*(.36+.78*d)+vC*f*.18+vec3(s*.7);gl_FragColor=vec4(c,1.);
+#include <colorspace_fragment>
+}`});
+class Sticks{constructor(n,c=0xb9c6d6){this.n=n;this.m=new THREE.InstancedMesh(new THREE.CylinderGeometry(1,1,1,14),ballM(),n);this.m.frustumCulled=false;this.o=new THREE.Object3D();this.y=V(0,1,0);this.c=new THREE.Color(c);}begin(){this.i=0;return this;}add(a,b,r=.055,c){if(this.i>=this.n)return;const o=this.o,d=b.clone().sub(a),l=d.length();if(l<1e-5)return;o.position.copy(a).addScaledVector(d,.5);o.scale.set(r,l,r);o.quaternion.setFromUnitVectors(this.y,d.multiplyScalar(1/l));o.updateMatrix();this.m.setMatrixAt(this.i,o.matrix);this.m.setColorAt(this.i++,c?new THREE.Color(c):this.c);}end(){this.m.count=this.i;this.m.instanceMatrix.needsUpdate=true;if(this.m.instanceColor)this.m.instanceColor.needsUpdate=true;}}
+const metal=(c=0xb9c6d6)=>std({color:c,metalness:.85,roughness:.28,envMapIntensity:1.1});
+const deskG=(r,y)=>{const tb=msh(new THREE.CircleGeometry(r,72),new THREE.MeshBasicMaterial({transparent:true,depthWrite:false,map:U.cvT(256,256,(c,w)=>{const q=c.createRadialGradient(w/2,w/2,0,w/2,w/2,w/2);q.addColorStop(0,'rgba(130,185,240,.34)');q.addColorStop(1,'rgba(130,185,240,0)');c.fillStyle=q;c.fillRect(0,0,w,w);})}));tb.rotation.x=-Math.PI/2;tb.position.y=y;tb.renderOrder=-2;return tb;};
+const freeG=g=>g.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material&&!o.isSprite)[].concat(o.material).forEach(m=>{m.map&&m.map.dispose();m.dispose();});});
+/* 3D 畫面：box＝[寬, 下, 上]，dir＝看的方向 */
+class View3{constructor(k,o={}){this.k=k;this.o=o;}init(){if(this.st)return;this.st=new Stage($('cv'+this.k),$('hud'+this.k),kick,{ratio:this.o.ratio||.55,max:980,nar:TXT.on?1.62:1.35,exposure:1.12});this.st.size();}
+  set(key,mk){if(this.mk===key)return;this.mk=key;if(this.G){this.st.root.remove(this.G.g);freeG(this.G.g);}this.G=mk();this.st.root.add(this.G.g);this.q='';}
+  ready(){return this.st&&this.st.size();}
+  cam(b,dir,now=true){const st=this.st,a=st.A;setF(a);const f=fs(),hb=hbOf(a),nar=a.nar,q=[TXT.on,(a.W/a.H).toFixed(2),b,dir].join('|');if(q===this.q)return;const first=!this.q;this.q=q;const Tn=Math.tan(st.o.fov*Math.PI/360),ft=(nar?f*7.4:f*(b[4]??3.4))/a.H,fb=1-(hb+f*.6)/a.H,H=Math.max((b[2]-b[1])/(fb-ft),(nar?b[3]??b[0]:b[0])/(a.W/a.H));st.go([dir,[0,(b[1]+b[2])/2-(.5-(ft+fb)/2)*H,0],H/2/Tn,a.W/a.H,[0,0]],now||first);}
+  un(p=V(0,0,0)){return Math.abs(this.st.pj(p.clone().add(V(0,1,0)))[1]-this.st.pj(p)[1])||60;}
+  /* 球上的字：[字, x, y, z, 半徑] ，前面的優先 */
+  labels(g,L){const st=this.st,cp=st.root.worldToLocal(st.cam.position.clone()),used=[],un=this.un();L.forEach(o=>o[5]=cp.distanceTo(V(o[1],o[2],o[3])));L.sort((a,b)=>a[5]-b[5]);for(const[t,x,y,z,s]of L){const q=st.pj(V(x,y,z)),r=s*un;if(used.some(u=>Math.hypot(u[0]-q[0],u[1]-q[1])<(u[2]+r)*.62))continue;used.push([q[0],q[1],r]);if(r<6.5||!t)continue;const n=t.replace(/[⁺⁻²³]/g,'').length;g.font=`800 ${r*(n>3?.62:n>2?.76:n>1?.92:1.1)}px ${FONT}`;g.textAlign='center';g.textBaseline='middle';g.fillStyle='rgba(12,18,34,.95)';g.fillText(t,...q);}}}
+const tag=(g,t,x,y,o={})=>tx(g,t,x,y,{align:'center',size:1.06,w:800,col:INK,pill:'rgba(6,20,40,.72)',...o});
+const B=KIT.benches(['w2','w3','m2','m3'],[]);const {DRAW,TICK,UI,kick}=B;
+/* ============ 去汙：模擬（平面 dim 2、立體 dim 3 共用） ============ 座標 y 往上，布在 y＝0、水面 y＝YS */
+const CF={k:'soap',w:'soft',lab:true},YS=6.3,TL=1.12,YB=.0;
+const isHard=()=>CF.w==='hard'&&CF.k==='soap';
+const sph=(i,n)=>{const y=1-2*(i+.5)/n,a=i*2.39996;return[Math.acos(clamp(y,-1,1)),a];};
+class Wash{constructor(d){this.d=d;this.reset();}
+  reset(){const d=this.d,n=d===2?[13,12,24]:[30,26,84];this.nm=n;this.m=[];let id=0;n.forEach((c,r)=>{for(let i=0;i<c;i++)this.m.push({r,i,id:id++,on:false,x:rnd(-8,8),y:YS+2,z:d===3?rnd(-2.2,2.2):0,a:rnd(0,6),b:d===3?rnd(-1,1):0,vx:0,vy:0,ph:rnd(0,9),dl:i*.045+r*.05,g:0});});
+    this.ca=[];if(CF.w==='hard')for(let i=0;i<(d===2?20:62);i++)this.ca.push({x:-8.4+16.8*((.5+i*.7549)%1),y:.9+4.9*((.5+i*.5698)%1),z:d===3?rnd(-2.2,2.2):0,ph:rnd(0,9),on:true});this.sc=[];this.t=0;this.ph=0;this.q=0;this.lift=0;this.sp=0;this.rub=0;this.rin=0;this.mol=0;this.ct=0;this.free=0;}
+  oil(){const q=sm(0,1,this.q),th=lerp(1.18,Math.PI,q),R1=1.32,f=this.d===2?t=>t-Math.sin(t)*Math.cos(t):t=>{const c=-Math.cos(t);return(2+c)*0+(2-3*Math.cos(t)+Math.cos(t)**3)/4*Math.PI;};const R=R1*(this.d===2?Math.sqrt(Math.PI/f(th)):Math.cbrt(Math.PI/f(th))),c=-R*Math.cos(th);const y=YB+c+this.lift*2.35,s=sm(0,1,this.sp),r3=lerp(R,R1*(this.d===2?.62:.74),s),dx=this.rin*22,O=[[-3.1,.55,.6],[.2,-.55,-.7],[3.6,.8,.4]];if(this.rin>=1)return[];
+    if(s<=0)return[{x:dx,y,z:0,R,th}];return O.map((o,i)=>({x:o[0]*s+dx+Math.sin(this.t*.7+i*2)*.14*s,y:y+o[1]*s+Math.cos(this.t*.6+i)*.12*s,z:this.d===3?o[2]*s*1.6:0,R:r3,th:Math.PI}));}
+  tgt(m){const d3=this.d===3,p=this.ph,n=this.nm;if(this.rin>0)return null;
+    if(m.r===0&&p>=2){const x=d3?-8.2+16.4*((m.i*.618034)%1):-8.2+16.4*(m.i+.5)/n[0],z=d3?-2.3+4.6*(m.i+.5)/n[0]:0;return[x,YS-.06,z,Math.PI/2,0];}
+    if(m.r===1&&p>=2){const c=[-6.5,3.7,0],R=TL+.16;if(d3){const[f,l]=sph(m.i,n[1]),u=[Math.sin(f)*Math.cos(l),Math.cos(f),Math.sin(f)*Math.sin(l)];return[c[0]+u[0]*R,c[1]+u[1]*R,c[2]+u[2]*R,null,null,u.map(v=>-v)];}const a=m.i/n[1]*TAU;return[c[0]+Math.cos(a)*R,c[1]+Math.sin(a)*R,0,a+Math.PI,0];}
+    if(m.r===2&&p>=3){const D=this.oil();if(!D.length)return null;const L=D.length,k=m.i%L,o=D[k],j=Math.floor(m.i/L),c=Math.ceil((n[2]-k)/L);let u;if(d3){const[f0,l]=sph(j,c),f=f0*Math.min(1,(o.th-.12)/Math.PI);u=[Math.sin(f)*Math.cos(l),Math.cos(f),Math.sin(f)*Math.sin(l)];}else{const tt=o.th-.2*(o.th<3.1?1:0),f=L===1?lerp(-tt,tt,(j+.5)/c):(j+.5)/c*TAU;u=[Math.sin(f),Math.cos(f),0];}const H=o.R+.13;return[o.x+u[0]*H,o.y+u[1]*H,o.z+u[2]*H,Math.atan2(-u[1],-u[0]),0,u.map(v=>-v)];}return null;}
+  step(dt){dt*=KIT.mol.on;if(!dt)return;this.t+=dt;const p=this.ph;if(p>=1)this.ct+=dt;if(this.go==='mol')this.mol=Math.min(1,this.mol+dt/1.6);
+    if(this.go==='rub'){this.rub=Math.min(1,this.rub+dt*2);this.q=Math.min(1,this.q+dt/3.6);if(this.q>=1)this.lift=Math.min(1,this.lift+dt/1.6);}else this.rub=Math.max(0,this.rub-dt*2);
+    if(this.go==='weak'){this.rub=Math.min(1,this.rub+dt*2);this.q=Math.min(.14,this.q+dt/20);this.wk=(this.wk||0)+dt;if(this.wk>3.2)this.go='';}
+    if(this.go==='split')this.sp=Math.min(1,this.sp+dt/2.6);if(this.go==='rinse')this.rin=Math.min(1,this.rin+dt/3.4);
+    for(const m of this.m){if(m.g)continue;if(!m.on){if(p>=1&&this.ct>m.dl*.8){m.on=true;m.y=YS+rnd(.6,1.6);m.vy=-2.6;m.x=rnd(-7.5,7.5);}else continue;}
+      if(this.rin>0){m.x+=dt*(5+3*h01(m.id,3))*Math.min(1,this.rin*4);m.y+=Math.sin(this.t*3+m.id)*.3*dt;continue;}
+      const T=this.ct>m.dl*.8+.7||p>2?this.tgt(m):null;if(T){const k=1-Math.exp(-dt*2.6);m.x+=(T[0]-m.x)*k;m.y+=(T[1]-m.y)*k;m.z+=(T[2]-m.z)*k;if(T[5]){m.u=T[5];}else m.u=null;if(T[3]!=null){let e=T[3]-m.a;e=Math.atan2(Math.sin(e),Math.cos(e));m.a+=e*k;}m.b+=(0-m.b)*k;m.w=1;if(m.u){m.dv=m.dv||[Math.cos(m.a),Math.sin(m.a),0];for(let i=0;i<3;i++)m.dv[i]+=(m.u[i]-m.dv[i])*k;const l=Math.hypot(...m.dv)||1;m.dv=m.dv.map(v=>v/l);}else m.dv=null;}
+      else{m.w=0;m.dv=null;m.ph+=dt;m.vx+=rnd(-1,1)*dt*3.4;m.vy+=rnd(-1,1)*dt*3.4;const f=Math.exp(-dt*1.6);m.vx*=f;m.vy*=f;m.x+=m.vx*dt;m.y+=m.vy*dt;m.a+=Math.sin(m.ph*.8+m.id)*.6*dt;if(m.y>YS-.5){m.vy-=dt*4;}if(m.y<1.2)m.vy+=dt*3;m.x=clamp(m.x,-8.6,8.6);if(p>=1&&p<3&&Math.abs(m.x)<2.4&&m.y<3.2)m.vy+=dt*4;m.z=clamp(m.z,-2.4,2.4);}}
+    /* 硬水：每個 Ca²⁺ 抓 2 個肥皂 → 皂垢 */if(isHard()&&p>=2){this.cn=(this.cn||0)-dt;if(this.cn<=0){const c=this.ca.find(c=>c.on&&!c.b),L=this.m.filter(m=>m.on&&!m.g&&!m.hd);if(c&&L.length>(this.d===2?9:24)){L.sort((a,b)=>Math.hypot(a.x-c.x,a.y-c.y,a.z-c.z)-Math.hypot(b.x-c.x,b.y-c.y,b.z-c.z));c.b=L.slice(0,2).map(m=>m.id);c.u=0;L.slice(0,2).forEach(m=>{m.hd=1;m.f=[m.x,m.y,m.z];});}this.cn=this.d===2?.2:.08;}}
+    for(const c of this.ca){if(!c.on)continue;if(this.rin>0){c.x+=dt*7;continue;}if(c.b){c.u+=dt/.8;const e=sm(0,1,c.u);c.b.forEach((id,i)=>{const m=this.m[id];m.x=lerp(m.f[0],c.x+(i?.26:-.26),e);m.y=lerp(m.f[1],c.y,e);m.z=lerp(m.f[2],c.z,e);m.a=lerp(m.a,i?0:Math.PI,e*.3);m.dv=null;});if(c.u>=1){c.on=false;c.b.forEach(id=>this.m[id].g=1);const k=this.sc.length;this.sc.push({x:c.x,y:c.y,z:c.z,t:0,ty:k%5===4?.7:YS-.05-.18*(k%3),ph:rnd(0,9),tx:c.x});}}else{c.ph+=dt;c.x+=Math.sin(c.ph*.9)*.22*dt;c.y+=Math.cos(c.ph*.7)*.22*dt;}}
+    for(const s of this.sc){s.t+=dt;if(this.go==='float'||this.flo){this.flo=1;s.y+=(s.ty-s.y)*Math.min(1,dt*.9);}s.x+=Math.sin(s.ph+this.t*.5)*.05*dt;}}
+  still(){return this.m.every(m=>m.on)&&this.ct>5.2;}}
+const KEYW=['m','ca','sc','ph','q','lift','sp','rub','rin','mol','ct','go','cn','flo','wk'];
+const nmK=()=>CF.k==='soap'?'肥皂':'合成清潔劑',MOLS={n:'認識一個分子',go:S=>{S.ph=0;S.mol=0;S.go='mol';},ok:S=>S.mol>=1,dl:.6,say:()=>CF.k==='soap'?'一個肥皂分子有兩端：長長的碳鏈<b>親油、不親水</b>；帶負電的 –COO⁻ <b>親水</b>。':'合成清潔劑（直鏈苯磺酸鈉）也有兩端：長碳鏈和苯環<b>親油</b>；帶負電的 –SO₃⁻ <b>親水</b>。',eq:'一端親油、一端親水'};
+const STW=()=>isHard()?[MOLS,
+  {n:'放進硬水：Ca²⁺ 抓走肥皂',go:S=>{S.go='';S.ph=2;},ok:S=>S.ct>3&&!S.ca.some(c=>c.on&&c.b)&&S.m.filter(m=>m.on&&!m.g&&!m.hd).length<=(S.d===2?9:24),dl:.6,say:()=>'硬水裡的 <b>1 個 Ca²⁺ 會抓住 2 個肥皂分子</b>，變成不溶於水的<b>皂垢</b>。',eq:'2 C₁₇H₃₅COO⁻ ＋ Ca²⁺ → (C₁₇H₃₅COO)₂Ca↓'},
+  {n:'皂垢浮在水面、沾在布上',go:S=>{S.go='float';S.ph=3;},ok:S=>S.sc.every(s=>Math.abs(s.y-s.ty)<.15),dl:.6,say:()=>'灰白色的皂垢浮在水面，也會沾在衣服上，所以洗完反而髒髒的。',eq:'皂垢不溶於水'},
+  {n:'剩下的太少，洗不乾淨',go:S=>{S.go='weak';S.wk=0;},ok:S=>S.go==='',dl:.4,say:()=>'剩下的肥皂太少，包不住油汙，搓了還是黏在布上。要先<b>軟化硬水</b>，或改用<b>合成清潔劑</b>（不會和 Ca²⁺ 變成沉澱）。',eq:'硬水降低肥皂的去汙力'}]:[MOLS,
+  {n:'放進水裡：排成一層、聚成微胞',go:S=>{S.go='';S.ph=2;},ok:S=>S.still(),dl:.5,say:()=>`${nmK()}一到水裡，親油端就想躲開水：有的在<b>水面</b>把親油端伸到空氣中，讓水的<b>表面張力變小</b>，容易滲進布的纖維；有的聚成一團，親油端朝內，叫<b>微胞</b>。${CF.w==='hard'?'硬水裡的 Ca²⁺ 不會讓它沉澱。':''}`,eq:'親油端躲開水 → 表面張力變小、形成微胞'},
+  {n:'親油端插進油汙',go:S=>{S.go='';S.ph=3;S.ct=9;},ok:S=>{const L=S.m.filter(m=>m.r===2);return L.every(m=>{const t=S.tgt(m);return t&&Math.hypot(t[0]-m.x,t[1]-m.y,t[2]-m.z)<.3;});},dl:.6,say:()=>'<b>親油端插進油汙</b>，親水端留在外面的水裡，把油汙的表面包起來。',eq:'親油端插進油，親水端留在水裡'},
+  {n:'搓洗：油汙捲起來，離開布',go:S=>{S.go='rub';},ok:S=>S.lift>=1,dl:.5,say:()=>'搓洗的時候，油汙被親水端往水裡拉，和布接觸的地方<b>越來越小</b>，最後捲成一顆球，離開纖維。',eq:'油汙和布的接觸面越來越小 → 脫離'},
+  {n:'分成小油滴，互相排斥（乳化）',go:S=>{S.go='split';},ok:S=>S.sp>=1,dl:1.2,say:()=>'大油滴分散成<b>小油滴</b>，表面都是親水端的<b>負電</b>，小油滴<b>互相排斥</b>，不會再黏在一起，穩定地懸浮在水中，這就是<b>乳化</b>。',eq:'表面都帶負電 → 互相排斥 → 乳化'},
+  {n:'用水沖掉',go:S=>{S.go='rinse';},ok:S=>S.rin>=1,dl:.4,say:()=>'小油滴跟著水一起被沖走，布就乾淨了。',eq:'油滴跟著水流走'}];
+const W2=new Wash(2);let W3=null;const R2=new Runner(W2,STW,KEYW,()=>syncW());let R3=null;
+const DW=()=>`選清潔劑和水，按「下一步」看油汙怎麼被洗掉。`;
+function syncW(){R2.ui(['a'],DW());if(R3)R3.ui(['b'],DW());for(const p of['a','b']){segSet($(p+'K'),CF.k);segSet($(p+'W'),CF.w);$(p+'Lb').checked=CF.lab;}}
+const both=f=>[R2,R3].forEach(r=>r&&f(r));R2.bind(['a']);
+for(const p of['a','b']){segOn($(p+'K'),v=>{CF.k=v;both(r=>r.reset());syncW();kick();});segOn($(p+'W'),v=>{CF.w=v;both(r=>r.reset());syncW();kick();});$(p+'Lb').onchange=e=>{CF.lab=e.target.checked;syncW();kick();};}
+const HC_=()=>CF.k==='soap'?'#4f9dff':'#ffb13d',LGW=()=>{const L=[[HC_(),'親水端 '+(CF.k==='soap'?'–COO⁻':'–SO₃⁻')],['#ffe2a0','親油端（碳鏈）'],['#c98a2b','油汙']];if(CF.w==='hard')L.push(['#ffcf33','Ca²⁺']);if(isHard())L.push(['#b9b3a2','皂垢']);return L;};
+/* 清潔劑分子的球棒座標（放大看一個分子用）：[元素, x, y, z] 與鍵 */
+const MOLG=()=>{const at=[],bd=[],C=(x,y,z=0)=>at.push(['C',x,y,z])-1,H=(i,x,y,z)=>{const a=at[i];at.push(['H',a[1]+x,a[2]+y,a[3]+z]);bd.push([i,at.length-1]);};let p=-1;const n=CF.k==='soap'?17:12,x0=CF.k==='soap'?-7.4:-7.7,dx=CF.k==='soap'?.72:.74;for(let i=0;i<n;i++){const u=i%2?1:-1,c=C(x0+i*dx,u*.24);if(p>=0)bd.push([p,c]);for(const z of[-1,1])H(c,0,u*.36,z*.46);if(!i)H(c,-.5,-.2,0);p=c;}
+  let x=x0+n*dx;if(CF.k==='soap'){const c=C(x+.05,-.05);bd.push([p,c]);for(const s of[-1,1]){at.push(['O',x+.62,s*.62-.05,0]);bd.push([c,at.length-1,s>0?2:1]);}at.push(['Na',x+2.5,-.1,0]);}
+  else{const R=.78,cx=x+R+.05,r=[];for(let k=0;k<6;k++){const a=Math.PI-k*TAU/6;r.push(C(cx+Math.cos(a)*R,Math.sin(a)*R));}bd.push([p,r[0]]);r.forEach((c,k)=>{bd.push([c,r[(k+1)%6],k%2?1:2]);if(k!==0&&k!==3){const a=at[c];at.push(['H',cx+(a[1]-cx)*1.62,a[2]*1.62,0]);bd.push([c,at.length-1]);}});at.push(['S',cx+R+.85,0,0]);const s=at.length-1;bd.push([r[3],s]);for(const[a,b,z]of[[.35,.78,.3],[.35,-.78,.3],[.6,0,-.72]]){at.push(['O',at[s][1]+a,b,z]);bd.push([s,at.length-1]);}at.push(['Na',at[s][1]+2.6,0,0]);}return{at,bd};};
+const EC={C:['#8a97a9',.3],H:['#eef4ff',.17],O:['#ff5a4e',.34],S:['#ffd03a',.42],Na:['#b795ff',.44],N:['#5f80ff',.34]};
+/* ============ 去汙 平面版 ============ */
+const ZA=panZ($('cvA'),$('aHome'));
+const surfm=(g,Q,s,m,col,o={})=>{/* 一個清潔劑分子 */const[hx,hy]=Q(m.x,m.y),d=m.dv||[Math.cos(m.a),Math.sin(m.a)],px=-d[1],py=d[0],n=8,L=TL*s,wv=.075*s;g.globalAlpha=o.a??1;g.lineJoin='round';g.lineCap='round';const path=()=>{g.beginPath();g.moveTo(hx,hy);for(let i=1;i<=n;i++){const u=i/n,k=(i%2?1:-1)*wv+Math.sin(W2.t*2+m.id+u*3)*.03*s*u;g.lineTo(hx+(d[0]*u*L+px*k),hy-(d[1]*u*L+py*k));}};path();g.strokeStyle='rgba(70,46,10,.6)';g.lineWidth=s*.115;g.stroke();path();g.strokeStyle='#ffe2a0';g.lineWidth=s*.075;g.stroke();
+  if(CF.k!=='soap'){const cx=hx+d[0]*s*.36,cy=hy-d[1]*s*.36;g.fillStyle='rgba(255,236,190,.95)';g.strokeStyle='#8a6a2a';g.lineWidth=s*.03;g.beginPath();for(let i=0;i<6;i++){const a=i*TAU/6+Math.atan2(-d[1],d[0]);g[i?'lineTo':'moveTo'](cx+Math.cos(a)*s*.15,cy+Math.sin(a)*s*.15);}g.closePath();g.fill();g.stroke();}
+  g.globalAlpha=1;orb(g,hx,hy,s*.185,col,'−',{tc:'#fff',a:o.a});g.lineCap='butt';};
+/* 布：上下兩排紗線交錯 */
+const cloth=(g,Q,s,sh)=>{const n=26,w=19.6/n;for(const r of[1,0]){for(let i=-1;i<=n;i++){const x=-9.8+(i+(r?.5:0))*w+sh,[cx,cy]=Q(x,-.42-r*.5),R=w*.56*s,q=g.createRadialGradient(cx-R*.3,cy-R*.4,R*.05,cx,cy,R);q.addColorStop(0,r?'#b9c4d4':'#f3f6fb');q.addColorStop(.6,r?'#8391a6':'#c9d4e4');q.addColorStop(1,r?'#4a586e':'#7787a0');g.fillStyle=q;g.beginPath();g.arc(cx,cy,R,0,TAU);g.fill();g.strokeStyle='rgba(60,76,100,.35)';g.lineWidth=1;for(let k=0;k<3;k++){g.beginPath();g.arc(cx,cy,R*(.35+k*.22),.4+k,2.2+k);g.stroke();}}}
+  for(const o of[0,1]){g.beginPath();for(let i=0;i<=200;i++){const x=-9.9+19.8*i/200,y=-.42+(o?-1:1)*Math.cos((x-sh+9.8)/w*Math.PI)*.34+0;const p=Q(x+0,y+.02);g[i?'lineTo':'moveTo'](...p);}g.strokeStyle='rgba(40,54,78,.55)';g.lineWidth=s*.25;g.stroke();g.strokeStyle=o?'#9fb0c8':'#dbe5f2';g.lineWidth=s*.19;g.stroke();g.strokeStyle='rgba(255,255,255,.55)';g.lineWidth=s*.05;g.save();g.translate(0,-s*.045);g.stroke();g.restore();}};
+const oilP=(g,Q,D,ex)=>{for(const o of D){const[x,y]=Q(o.x,o.y);g.moveTo(x+(o.R+ex)*1,y);const s=Math.abs(Q(1,0)[0]-Q(0,0)[0]),r=(o.R+ex)*s;if(o.th>3.1){g.moveTo(x+r,y);g.arc(x,y,r,0,TAU);}else{const a=o.th;g.moveTo(x+Math.sin(-a)*r,y-Math.cos(a)*r);g.arc(x,y,r,-Math.PI/2-a,-Math.PI/2+a);g.closePath();}}};
+function wash2(g,a,top,bot){const S=W2,v=fitV(a,ZA,a.nar?16.5:18.8,a.nar?11.6:10.1,top,bot),s=v.s,cx=v.ox+(a.nar?8.25:9.4)*s,by=v.oy+(a.nar?9.7:8.75)*s,sh=S.rub?Math.sin(S.t*9)*.16*S.rub:0,Q=(x,y)=>[cx+x*s,by-y*s],nar=a.nar,f=fs();
+  g.save();g.beginPath();g.rect(0,0,a.W,bot+f*.2);g.clip();
+  /* 水 */{const t=Q(0,YS)[1],b=Q(0,-1.3)[1],q=g.createLinearGradient(0,t,0,b);q.addColorStop(0,'rgba(96,178,236,.36)');q.addColorStop(1,'rgba(30,92,160,.30)');g.fillStyle=q;g.beginPath();g.moveTo(0,b);g.lineTo(0,t);for(let i=0;i<=60;i++){const x=a.W*i/60;g.lineTo(x,t+Math.sin(i*.55+S.t*1.4)*s*.05);}g.lineTo(a.W,b);g.closePath();g.fill();g.strokeStyle='rgba(200,236,255,.75)';g.lineWidth=s*.05;g.beginPath();for(let i=0;i<=60;i++){const x=a.W*i/60;g[i?'lineTo':'moveTo'](x,t+Math.sin(i*.55+S.t*1.4)*s*.05);}g.stroke();}
+  if(S.rin>0&&S.rin<1){g.strokeStyle='rgba(200,235,255,.35)';g.lineWidth=s*.05;for(let i=0;i<30;i++){const x=((h01(i,2)+S.t*.55)%1)*a.W*1.2-a.W*.1,y=Q(0,h01(i,5)*YS)[1];g.beginPath();g.moveTo(x,y);g.lineTo(x+s*1.3,y);g.stroke();}}
+  cloth(g,Q,s,sh);const D=S.oil().map(o=>({...o,x:o.x+(S.lift>0?0:sh*.6)}));
+  if(D.length){const s0=sm(0,1,S.sp);if(D.length>1&&s0<.55){/* 分開時中間還連著 */const w=(1-s0/.55)*D[0].R*1.5;g.strokeStyle='#8a5a14';g.lineCap='round';g.lineWidth=(w+.1)*s;g.beginPath();D.forEach((o,i)=>g[i?'lineTo':'moveTo'](...Q(o.x,o.y)));g.stroke();g.strokeStyle='#c98a2b';g.lineWidth=w*s;g.stroke();}
+    g.beginPath();oilP(g,Q,D,.045);g.fillStyle='#7a4d10';g.fill();for(const o of D){const[x,y]=Q(o.x,o.y),r=o.R*s,q=g.createRadialGradient(x-r*.35,y-r*.45,r*.05,x,y,r*1.05);q.addColorStop(0,'#ffe9b0');q.addColorStop(.35,'#e0a545');q.addColorStop(1,'#a56a18');g.fillStyle=q;g.beginPath();oilP(g,Q,[o],0);g.fill();g.fillStyle='rgba(255,255,255,.55)';g.beginPath();g.ellipse(x-r*.38,y-r*(o.th<3?.62:.5),r*.2,r*.09,-.5,0,TAU);g.fill();}}
+  for(const m of S.m)if(m.on&&!m.g)surfm(g,Q,s,m,HC_());
+  for(const c of S.ca)if(c.on){const p=Q(c.x,c.y);orb(g,...p,s*.27,'#ffcf33',CF.lab?'Ca²⁺':'',{glow:c.b?.5:0});}
+  for(const c of S.sc){const p=Q(c.x,c.y),z=s*.42;g.fillStyle='#8f8976';for(const[x,y,r]of[[-.5,.05,.42],[.05,-.1,.5],[.5,.08,.4]]){g.beginPath();g.arc(p[0]+x*z,p[1]+y*z,r*z,0,TAU);g.fill();}g.fillStyle='#d6d1c0';for(const[x,y,r]of[[-.52,-.04,.28],[.02,-.2,.34],[.48,0,.25]]){g.beginPath();g.arc(p[0]+x*z,p[1]+y*z,r*z,0,TAU);g.fill();}}
+  /* 互相排斥 */if(S.sp>.6&&S.rin<=0&&CF.lab){const al=sm(.6,1,S.sp);g.globalAlpha=al;for(const[i,j]of[[0,1],[1,2]]){const A_=Q(D[i].x,D[i].y),C=Q(D[j].x,D[j].y),mx=(A_[0]+C[0])/2,my=(A_[1]+C[1])/2,l=Math.hypot(C[0]-A_[0],C[1]-A_[1]),ux=(C[0]-A_[0])/l,uy=(C[1]-A_[1])/l;U.arr(g,mx-ux*s*.08,my-uy*s*.08,mx-ux*s*.62,my-uy*s*.62,GOLD,s*.07);U.arr(g,mx+ux*s*.08,my+uy*s*.08,mx+ux*s*.62,my+uy*s*.62,GOLD,s*.07);}g.globalAlpha=1;}
+  if(CF.lab){const L=(t,x,y,c)=>{const p=Q(x,y);tag(g,t,p[0],p[1],{col:c||INK,size:nar?.88:1.06});};L('布的纖維',nar?-6.4:-8.1,-.95);if(D.length&&S.ph<4&&S.sp<.05&&S.lift<.2)L('油汙',0,D[0].y+D[0].R*(1+Math.cos(D[0].th))*.5-(S.ph>=3?.35:0),'#ffe0a0');if(S.ph>=2&&!isHard()&&S.rin<=0&&S.ct>4){L('微胞',-6.5,1.75,'#bfe0ff');if(!nar)L('水面：親油端伸到空氣中',5.8,YS+1.55,'#ffe2a0');}if(isHard()&&S.sc.length>3)L('皂垢',nar?4.5:6.2,YS+.75,'#e4dfcf');if(S.sp>.95&&S.rin<=0)L('都帶負電，互相排斥',0,D[1].y-1.75,GOLD);}
+  g.restore();}
+function mol2(g,a,top,bot,Z,S){const nar=a.nar,v=fitV(a,Z,17.6,nar?10:6.6,top,bot),M=MOLG(),f=fs(),xs=M.at.map(p=>p[1]),c0=(Math.min(...xs)+Math.max(...xs))/2,s=v.s*Math.min(1,16.6/(Math.max(...xs)-Math.min(...xs)+.8)),cx=v.ox+8.8*v.s,cy=v.oy+(nar?5:3.3)*v.s,Q=(x,y)=>[cx+(x-c0)*s,cy-y*s],e=sm(0,1,S.mol),na=M.at.findIndex(p=>p[0]==='Na'),hi=M.at.findIndex(p=>p[0]==='O')-1,hx=M.at[hi][1],x0=Math.min(...xs)-.5,xE=M.at[na-1][1]+(CF.k==='soap'?.75:.95);
+  const box=(x,w,c,t,sub,up)=>{const p=Q(x,1.75),h=3.5*s;g.fillStyle=rgba(c,.13*e);g.strokeStyle=rgba(c,.75*e);g.lineWidth=1.6;g.beginPath();g.roundRect(p[0],p[1],w*s,h,s*.35);g.fill();g.stroke();g.globalAlpha=e;const mx=clamp(p[0]+w*s/2,f*6.5,a.W-f*6.5);tx(g,t,mx,p[1]-f*(nar?3.1:2.6),{align:'center',size:nar?1.15:1.5,w:900,col:c});tx(g,sub,mx,p[1]-f*1.1,{align:'center',size:nar?.86:1.06,w:600,col:SUB});g.globalAlpha=1;};
+  const sp=hx-(CF.k==='soap'?.45:.55);if(nar){box(x0,sp-x0-.1,'#ffd98a','親油端','不喜歡水');box(sp+.1,xE-sp,'#8cc4ff','親水端','帶負電');}else{box(x0,sp-x0-.1,'#ffd98a','親油端','長碳鏈，和油互溶、不喜歡水');box(sp+.1,xE-sp,'#8cc4ff','親水端',(CF.k==='soap'?'–COO⁻':'–SO₃⁻')+' 帶負電，喜歡水');}
+  for(const[i,j,o]of M.bd){const p=Q(M.at[i][1],M.at[i][2]+M.at[i][3]*.25),q=Q(M.at[j][1],M.at[j][2]+M.at[j][3]*.25);if(o===2){const l=Math.hypot(q[0]-p[0],q[1]-p[1]),nx=-(q[1]-p[1])/l*s*.09,ny=(q[0]-p[0])/l*s*.09;bond2(g,[p[0]+nx,p[1]+ny],[q[0]+nx,q[1]+ny],s*.07);bond2(g,[p[0]-nx,p[1]-ny],[q[0]-nx,q[1]-ny],s*.07);}else bond2(g,p,q,s*.1);}
+  [...M.at].sort((p,q)=>p[3]-q[3]).forEach(p=>{const dx=p[0]==='Na'?(1-e)*-.9:0,q=Q(p[1]+dx,p[2]+p[3]*.25);orb(g,...q,EC[p[0]][1]*s,EC[p[0]][0],CF.lab&&p[0]!=='H'&&p[0]!=='C'?(p[0]==='Na'?'Na⁺':p[0]):'');});
+  {const q=Q(M.at[na-1][1]+(CF.k==='soap'?.5:.55),CF.k==='soap'?-1.05:-1.1);orb(g,...q,s*.24,'#8cc4ff','−');}
+  tx(g,CF.k==='soap'?'硬脂酸鈉 C₁₇H₃₅COONa':'直鏈苯磺酸鈉 C₁₂H₂₅–C₆H₄–SO₃Na',a.W/2,cy+2.6*s+f*(nar?1.5:.6),{align:'center',size:nar?.98:1.3,w:800,col:INK});}
+const headW=R=>R.i>=0?STW()[R.i].n:'肥皂怎麼去汙？';
+DRAW.w2=()=>{const cv=$('cvA'),n=(cv.clientWidth||900)<620,{g,W,H}=KIT.fit(cv,n?(TXT.on?1.5:1.25):.55,380,980),a={W,H,nar:n};DP=Math.min(3,(cv.width/W)||1);setF(a);const f=fs(),hb=hbOf(a),top=f*(n?5.6:.6),bot=H-hb-f*.3;
+  if(R2.i===0)mol2(g,a,top+f*(n?2:5),bot,ZA,W2);else wash2(g,a,top,bot);title(g,`${nmK()}　${CF.w==='hard'?'硬水':'軟水'}　平面版`,headW(R2),{nar:n});if(TXT.on)strip(g,a,cv,hb,STW(),R2.i,STW()[Math.max(0,R2.i)].eq,LGW());};
+UI.w2=()=>{ZA.reset();syncW();};TICK.w2=dt=>R2.tick(dt);
+/* ============ 去汙 3D 版 ============ */
+const KX=.5,VB=new View3('B');const Pw=(x,y,z)=>V(x*KX,(y-3.0)*KX,z*KX*1.0);
+const OILM=()=>new THREE.MeshPhysicalMaterial({color:0xb8720f,transparent:true,opacity:.78,roughness:.12,clearcoat:1,envMapIntensity:1.1,depthWrite:false});
+const capG=(R,th)=>lathe(Array.from({length:41},(_,i)=>{const f=th*i/40;return[Math.sin(f)*R,Math.cos(f)*R];}),56);
+function mkW(){const g=new THREE.Group(),o={g};
+  /* 布：兩個方向的紗線交錯 */const cl=o.cl=new THREE.Group();g.add(cl);const M1=std({color:0xe6edf7,roughness:.92,sheen:.6}),M2=std({color:0xc5d1e2,roughness:.92,sheen:.6}),nx=27,nz=8,dx=18.6/nx,dz=5.6/nz;for(let k=0;k<nz;k++){const z=-2.8+(k+.5)*dz,p=[];for(let i=0;i<=nx*3;i++){const x=-9.3+18.6*i/(nx*3);p.push(Pw(x,Math.cos((x+9.3)/dx*Math.PI)*(k%2?1:-1)*.15-.02,z));}cl.add(U.tube(p,.115,nx*6,M1));}
+  for(let i=0;i<nx;i++){const x=-9.3+(i+.5)*dx*1,p=[];for(let k=0;k<=nz*3;k++){const z=-2.8+5.6*k/(nz*3);p.push(Pw(x,Math.cos((z+2.8)/dz*Math.PI)*(i%2?-1:1)*.15-.02,z));}cl.add(U.tube(p,.115,nz*6,M2));}
+  const wb=msh(new THREE.BoxGeometry(18.6*KX,(YS+.4)*KX,5.6*KX),new THREE.MeshBasicMaterial({color:0x3f97dc,transparent:true,opacity:.07,depthWrite:false}));wb.position.copy(Pw(0,(YS-.4)/2,0));wb.renderOrder=-1;g.add(wb);const sf=o.sf=msh(new THREE.PlaneGeometry(18.6*KX,5.6*KX,60,12),new THREE.MeshPhysicalMaterial({color:0x9fd6ff,transparent:true,opacity:.26,roughness:.08,clearcoat:1,depthWrite:false,side:THREE.DoubleSide}));sf.rotation.x=-Math.PI/2;sf.position.copy(Pw(0,YS,0));sf.renderOrder=20;g.add(sf);
+  o.oil=[0,1,2].map(()=>{const m=msh(capG(1,1.2),OILM());m.renderOrder=12;g.add(m);return m;});o.hk=[];o.ball=new Swarm(new THREE.SphereGeometry(1,20,14),ballM(),1500);o.ball.m.renderOrder=8;g.add(o.ball.m);o.st=new Sticks(1400);o.st.m.renderOrder=8;g.add(o.st.m);o.cu=new Swarm(new THREE.DodecahedronGeometry(1,0),std({color:0xd6d1c0,roughness:.8,flatShading:true}),200);g.add(o.cu.m);return o;}
+function updW(o){const S=W3,t=S.t,B_=o.ball.begin(),T=o.st.begin(),sh=S.rub?Math.sin(t*9)*.16*S.rub:0;o.cl.position.x=sh*KX;o.lab=[];{const p=o.sf.geometry.attributes.position;for(let i=0;i<p.count;i++)p.setZ(i,Math.sin(p.getX(i)*2.2+t*1.4)*.02+Math.cos(p.getY(i)*3+t)*.012);p.needsUpdate=true;}
+  const D=S.oil();o.oil.forEach((m,i)=>{const d=D[i];m.visible=!!d;if(!d)return;const k=d.R.toFixed(3)+d.th.toFixed(3);if(m.k!==k){m.k=k;U.reG(m,capG(d.R*KX,d.th));}m.position.copy(Pw(d.x+(S.lift>0?0:sh*.6),d.y,d.z));});
+  const hc=HC_(),tl='#ffe2a0',q=new THREE.Vector3();for(const m of S.m){if(!m.on||m.g)continue;const d=m.dv?V(...m.dv):V(Math.cos(m.a)*Math.cos(m.b),Math.sin(m.a)*Math.cos(m.b),Math.sin(m.b)),h=Pw(m.x,m.y,m.z);let c=null;/* 微胞：切掉靠近我們的一塊，看得到裡面 */if(m.r===1&&m.w&&m.dv&&m.dv[2]<-.35)continue;B_.add(h.x,h.y,h.z,.078);B_.col(hc);o.lab.push(['−',h.x,h.y,h.z,.078]);const n=5;let a=h;const e=Math.abs(d.y)<.9?V(0,1,0):V(1,0,0),s1=e.clone().cross(d).normalize();for(let i=1;i<=n;i++){const b=h.clone().addScaledVector(d,TL*KX*i/n).addScaledVector(s1,(i%2?1:-1)*.034+Math.sin(t*2+m.id+i)*.012);T.add(a,b,.022,tl);a=b;}if(CF.k!=='soap'){const p=h.clone().addScaledVector(d,.17);B_.add(p.x,p.y,p.z,.055);B_.col('#fff0c0');}}
+  for(const c of S.ca)if(c.on){const p=Pw(c.x,c.y,c.z);B_.add(p.x,p.y,p.z,.115);B_.col('#ffcf33');o.lab.push(['Ca²⁺',p.x,p.y,p.z,.115]);}
+  const K=o.cu.begin();for(const c of S.sc){const p=Pw(c.x,c.y,c.z);for(let i=0;i<3;i++)K.add(p.x+[0,.1,-.1][i],p.y+[0,.03,.02][i],p.z+[0,.05,-.06][i],.1);}K.end();B_.end();T.end();}
+/* 放大看一個分子 */
+function mkM(){const g=new THREE.Group(),M=MOLG(),xs=M.at.map(p=>p[1]),c0=(Math.min(...xs)+Math.max(...xs))/2,K=.52,P=p=>V((p[1]-c0)*K,p[2]*K,p[3]*K),b=new Swarm(new THREE.SphereGeometry(1,30,20),ballM(),120),t=new Sticks(160);g.add(b.m,t.m);b.begin();t.begin();const lab=[];for(const p of M.at){const q=P(p),e=EC[p[0]];b.add(q.x,q.y,q.z,e[1]*K);b.col(e[0]);if(p[0]!=='H'&&p[0]!=='C')lab.push([p[0]==='Na'?'Na⁺':p[0],q.x,q.y,q.z,e[1]*K]);}for(const[i,j,o]of M.bd){const p=P(M.at[i]),q=P(M.at[j]);if(o===2){const n=q.clone().sub(p).cross(V(0,0,1)).normalize().multiplyScalar(.05);t.add(p.clone().add(n),q.clone().add(n),.026);t.add(p.clone().sub(n),q.clone().sub(n),.026);}else t.add(p,q,.042);}b.end();t.end();const hi=M.at.findIndex(p=>p[0]==='O')-1,na=M.at.findIndex(p=>p[0]==='Na');return{g,lab,x0:P(M.at[0]).x,xh:P(M.at[hi]).x,xe:P(M.at[na-1]).x,mol:1};}
+UI.w3=()=>{if(!W3){W3=new Wash(3);R3=new Runner(W3,STW,KEYW,()=>syncW());R3.bind(['b']);}VB.init();syncW();kick();};TICK.w3=dt=>{R3.tick(dt);VB.st.tick(dt);return true;};
+DRAW.w3=()=>{if(!W3||!VB.ready())return;const ml=R3.i===0;VB.set((ml?'m':'w')+CF.k,ml?mkM:mkW);VB.cam(ml?[9.4,-1.7,1.9,9.4]:[9.7,-1.95,2.75,8.6,2.6],ml?[.16,.22,1]:[.14,.20,1]);const G=VB.G;if(!ml)updW(G);const g=VB.st.draw();if(!g)return;const a=VB.st.A,f=(setF(a),fs()),hb=hbOf(a),nar=a.nar,S=W3;DP=Math.min(3,a.d);if(CF.lab)VB.labels(g,G.lab);title(g,`${nmK()}　${CF.w==='hard'?'硬水':'軟水'}　3D 版`,headW(R3),{nar});const L=(t,p,o)=>{const q=VB.st.pj(p);tag(g,t,q[0],q[1],{size:nar?.88:1.06,...o});};
+  if(ml){L(nar?'親油端':'親油端：長碳鏈，和油互溶',V((G.x0+G.xh)/2,1.05,0),{col:'#ffd98a',size:nar?1.05:1.4});L(nar?'親水端':'親水端：帶負電',V((G.xh+G.xe)/2+.1,1.05,0),{col:'#9ccfff',size:nar?1.05:1.4});L(CF.k==='soap'?'硬脂酸鈉 C₁₇H₃₅COONa':'直鏈苯磺酸鈉',V(0,-1.15,0),{pill:null,size:nar?1:1.25});}
+  else if(CF.lab){const D=S.oil();L('布的纖維',Pw(7.3,1.15,-1));if(D.length&&S.sp<.05&&S.lift<.2)L('油汙',Pw(0,D[0].y+D[0].R*(1+Math.cos(D[0].th))*.5,0),{col:'#ffe0a0'});if(S.ph>=2&&!isHard()&&S.rin<=0&&S.ct>4)L('微胞（切開看）',Pw(-6.5,1.75,0),{col:'#bfe0ff'});if(S.sp>.95&&S.rin<=0)L('都帶負電，互相排斥',Pw(0,D[1].y-1.7,0),{col:GOLD});if(isHard()&&S.sc.length>5)L('皂垢',Pw(6.4,YS+.7,0),{col:'#e4dfcf'});}
+  if(TXT.on)strip(g,a,VB.st.cv,hb,STW(),R3.i,STW()[Math.max(0,R3.i)].eq,LGW());};
+/* ============ 做肥皂：皂化與鹽析（平面、立體共用） ============ */
+class Make{constructor(d){this.d=d;this.reset();}reset(){this.p=[0,0,0,0,0,0];this.go=-1;this.t=0;this.s=0;}
+  step(dt){dt*=KIT.mol.on;if(!dt)return;this.t+=dt;if(this.go>=0)this.p[this.go]=Math.min(1,this.p[this.go]+dt/[1.2,2.4,2.8,1.8,2.6,4.2][this.go]);}
+  /* 三條酯鍵：第 j 條的進度錯開 */
+  e(i,j=0){return sm(0,1,clamp(this.p[i]*1.5-j*.25,0,1));}
+  mol(){const at=[],bd=[],A_=(e,x,y,z=0,o)=>at.push({e,x,y,z,...o})-1,b=(i,j,o=1,a=1)=>a>.03&&bd.push([i,j,o,a]),n=9,G=[],up=this.e(3);
+    for(let j=0;j<3;j++){const y=(1-j)*2.35,e1=this.e(1,j),e2=this.e(2,j),gx=-6.3-e2*.55,sx=e2*2.15,sy=e2*(1-j)*.25;const g=A_('C',gx,y,j%2?.25:-.25);G.push(g);for(const z of[-1,1])if(j!==1||z<0){const h=A_('H',gx-.42,y+(j===0?.3:j===2?-.3:0)+z*.14,z*.5);b(g,h);}
+      const o1=A_('O',gx+1.15,y,0);b(g,o1);const c=A_('C',-3.95+sx,y+sy,0),o2=A_('O',-3.95+sx-.12,y+sy+.92,0);b(c,o2,2);b(o1,c,1,1-sm(.15,.5,e2));
+      let p=c;for(let i=0;i<n;i++){const q=A_('C',-3.95+sx+.72*(i+1),y+sy+(i%2?-.2:.2)-.05,0);b(p,q);for(const z of[-1,1]){const h=A_('H',-3.95+sx+.72*(i+1),y+sy+(i%2?-.2:.2)*2.5-.05,z*.46,{mini:1});b(q,h);}p=q;}
+      /* OH⁻ 從右上飛進來，接到羰基碳上；H 給甘油的 O */const fx=lerp(1.5+j*2.4,-4.35,e1),fy=lerp(6.4+j*.8,y-.98,e1),fz=lerp(1.6,.25,e1),ox=lerp(fx,-3.95+sx-.62,sm(0,.5,e2)),oy=lerp(fy,y+sy-.78,sm(0,.5,e2)),oz=lerp(fz,0,e2);const o3=A_('O',ox,oy,oz,{ion:e2<.5?'OH⁻':'O⁻',a:e1>0||this.p[1]>0?1:0});b(c,o3,1,sm(.1,.45,e2));
+      const he=sm(.3,.75,e2),hx=lerp(ox+.42,gx+1.15+.44,he),hy=lerp(oy-.28,y-.34,he);const h=A_('H',hx,hy,lerp(oz,.15,he),{a:e1>0||this.p[1]>0?1:0});if(this.p[1]>0){if(he<.35)b(o3,h);else if(he>.65)b(o1,h);}
+      A_('Na',lerp(3+j*2.2,-3.95+sx-1.65+up*.15,e1),lerp(7.4+j*.7,y+sy-1.02,e1)+0*j,lerp(1.4,.5,e1),{a:this.p[1]>0?1:0});}
+    b(G[0],G[1]);b(G[1],G[2]);return{at:at.map(q=>({a:1,...q})),bd};}
+  /* 燒杯：肥皂、甘油、食鹽 */
+  jar(){const d3=this.d===3,L=[],n=d3?64:30,s=this.p[4],f=this.p[5],R=4.05;for(let i=0;i<n;i++){const rx=(.5+i*.7549)%1*2-1,ry=(.5+i*.5698)%1,rz=(.5+i*.3819)%1*2-1,q=d3?Math.sqrt(Math.max(0,1-rx*rx)):1,x0=rx*3.3+Math.sin(this.t*.7+i)*.18,y0=.6+ry*4.5+Math.cos(this.t*.6+i*2)*.16,z0=d3?rz*q*3.2:0;const e=sm(0,1,clamp(f*1.7-h01(i,4)*.7,0,1));let tx_,ty,tz;if(d3){const r=R*.93*Math.sqrt((i%32+.5)/32),a=(i%32)*2.39996+(i>31?.6:0);tx_=Math.cos(a)*r;tz=Math.sin(a)*r;ty=5.25-(i>31?.75:0);}else{tx_=-3.75+7.5*((i%10)+.5+(Math.floor(i/10)%2?.25:-.25))/10;ty=5.45-Math.floor(i/10)*.62;tz=0;}
+        L.push({k:'soap',x:lerp(x0,tx_,e),y:lerp(y0,ty,e),z:lerp(z0,tz,e),a:lerp(Math.sin(i*3.3)*3+Math.sin(this.t*.5+i)*.4,d3?-Math.PI/2:(i%2?0:Math.PI),e),i});}
+    for(let i=0;i<(d3?22:12);i++){const rx=(.3+i*.7549)%1*2-1,rz=(.2+i*.4142)%1*2-1;L.push({k:'gly',x:rx*3.7+Math.sin(this.t*.6+i*2)*.2,y:.6+((.4+i*.5698)%1)*lerp(4.4,3.1,sm(0,1,f)),z:d3?rz*Math.sqrt(1-rx*rx)*3.6:0,i});}
+    if(s>0)for(let i=0;i<(d3?70:34);i++){const u=clamp(s*2.1-h01(i,2),0,1),rx=(.1+i*.7549)%1*2-1,rz=(.6+i*.4142)%1*2-1;if(u<=0)continue;const y1=.45+((.2+i*.5698)%1)*lerp(4.8,3.3,sm(0,1,f));L.push({k:i%2?'Na':'Cl',x:lerp(rx*.7,rx*3.9,sm(.45,1,u))+Math.sin(this.t*.8+i)*.12,y:lerp(8.3,y1,sm(0,1,u)),z:d3?lerp(rz*.6,rz*Math.sqrt(1-rx*rx)*3.8,sm(.45,1,u)):0,i});}return L;}}
+const KEYM=['p','go','s'],G_=(i)=>({go:S=>{S.go=i;S.s=i;S.p[i]=0;},ok:S=>S.p[i]>=1,dl:.5});
+const STM=()=>[{n:'油脂分子',...G_(0),say:'油脂是<b>甘油</b>和 3 個<b>脂肪酸</b>用<b>酯鍵</b>接起來的分子。',eq:'油脂 ＝ 甘油 ＋ 3 個脂肪酸'},
+  {n:'加入 NaOH，加熱',...G_(1),say:'加入<b>氫氧化鈉</b>並加熱。3 個 <b>OH⁻</b> 分別靠近 3 個酯鍵。',eq:'NaOH → Na⁺ ＋ OH⁻'},
+  {n:'酯鍵斷開（皂化）',...G_(2),say:'OH⁻ 把<b>酯鍵切斷</b>：左邊變成<b>甘油</b>（3 個 –OH），右邊變成 3 個<b>脂肪酸根</b>。這個反應叫<b>皂化</b>。',eq:'酯鍵斷開 → 甘油 ＋ 脂肪酸根'},
+  {n:'得到 1 個甘油、3 個肥皂',...G_(3),say:'脂肪酸根和 Na⁺ 就是<b>肥皂（脂肪酸鈉）</b>。1 個油脂要用 <b>3 個 NaOH</b>，得到 <b>1 個甘油、3 個肥皂</b>。',eq:'油脂 ＋ 3 NaOH → 甘油 ＋ 3 肥皂'},
+  {n:'加飽和食鹽水',...G_(4),say:'反應完，肥皂和甘油混在一起。倒入<b>飽和食鹽水</b>，水裡多了很多 Na⁺、Cl⁻。',eq:'肥皂不溶於食鹽水'},
+  {n:'鹽析：肥皂浮上來',...G_(5),say:'肥皂在食鹽水中<b>溶不了</b>，密度又比較小，就聚在一起<b>浮到上面</b>；甘油還溶在下面的水裡。這個步驟叫<b>鹽析</b>，把肥皂撈起來就好了。',eq:'鹽析：肥皂浮在上面，甘油留在水裡'}];
+const M2=new Make(2);let M3=null;const Q2=new Runner(M2,STM,KEYM,()=>syncM());let Q3=null;const DM='油脂加氫氧化鈉就能做出肥皂。按「下一步」看分子怎麼變。';
+function syncM(){Q2.ui(['c'],DM);if(Q3)Q3.ui(['d'],DM);for(const p of['c','d'])$(p+'Lb').checked=CF.lab;}Q2.bind(['c']);for(const p of['c','d'])$(p+'Lb').onchange=e=>{CF.lab=e.target.checked;syncM();kick();};
+const LGM=i=>i>=4?[['#4f9dff','肥皂'],['#8fe08a','甘油'],['#b795ff','Na⁺'],['#35d6b8','Cl⁻']]:[['#8a97a9','C'],['#eef4ff','H'],['#ff5a4e','O'],['#b795ff','Na⁺']],isJ=R=>R.i>=4;
+const ZC=panZ($('cvC'),$('cHome'));
+function make2(g,a,top,bot){const S=M2,nar=a.nar,f=fs(),v=fitV(a,ZC,nar?13.6:18,nar?11:9.2,top,bot),s=v.s,cx=v.ox+(nar?7.9:9.3)*s,cy=v.oy+(nar?5.4:4.9)*s,Q=(x,y)=>[cx+x*s,cy-y*s],M=S.mol(),e3=S.e(3);
+  const box=(x0,x1,y0,y1,c,t,al)=>{if(al<.02)return;const p=Q(x0,y1);g.fillStyle=rgba(c,.12*al);g.strokeStyle=rgba(c,.8*al);g.lineWidth=1.7;g.beginPath();g.roundRect(p[0],p[1],(x1-x0)*s,(y1-y0)*s,s*.35);g.fill();g.stroke();g.globalAlpha=al;if(t){const q=Q((x0+x1)/2,y1);tx(g,t,q[0],q[1]-f*1.1,{align:'center',size:nar?.95:1.2,w:800,col:c});}g.globalAlpha=1;};
+  const i=Q2.i;if(CF.lab&&i===0||i<0){const al=i<0?.0:S.e(0);box(-7.2,-4.55,-3.05,3.25,'#8fe08a','甘油的部分',al);box(-4.45,3.4,-3.05,3.75,'#ffd98a',nar?'3 個脂肪酸':'3 個脂肪酸的部分（長碳鏈）',al);}
+  if(CF.lab&&e3>0){box(-7.8,-4.75,-3.15,3.25,'#8fe08a','甘油',e3);for(let j=0;j<3;j++){const y=(1-j)*2.6;box(-4.0,5.6,y-1.28,y+1.24,'#8cc4ff',j?'':nar?'肥皂 × 3':'肥皂（脂肪酸鈉）× 3',e3);}}
+  for(const[i_,j,o,al]of M.bd){const A_=M.at[i_],C=M.at[j];if(!A_.a||!C.a)continue;const p=Q(A_.x,A_.y+A_.z*.2),q=Q(C.x,C.y+C.z*.2);g.globalAlpha=al;if(o===2){const l=Math.hypot(q[0]-p[0],q[1]-p[1]),nx=-(q[1]-p[1])/l*s*.09,ny=(q[0]-p[0])/l*s*.09;bond2(g,[p[0]+nx,p[1]+ny],[q[0]+nx,q[1]+ny],s*.07);bond2(g,[p[0]-nx,p[1]-ny],[q[0]-nx,q[1]-ny],s*.07);}else bond2(g,p,q,s*.1);g.globalAlpha=1;}
+  [...M.at].sort((p,q)=>p.z-q.z).forEach(p=>{if(!p.a)return;const q=Q(p.x,p.y+p.z*.2);orb(g,...q,EC[p.e][1]*s*(p.mini?.72:1),EC[p.e][0],CF.lab&&p.e!=='C'&&p.e!=='H'?(p.e==='Na'?'Na⁺':p.ion||'O'):'',{glow:p.ion==='OH⁻'?.35:0});});
+  if(CF.lab&&(i===0||i===1||i===2&&S.p[2]<.35)){for(let j=0;j<3;j++){const p=Q(-4.55,(1-j)*2.35);g.save();g.setLineDash([s*.12,s*.1]);g.strokeStyle='#ff9d8f';g.lineWidth=s*.05;g.beginPath();g.ellipse(...p,s*.95,s*.42,0,0,TAU);g.stroke();g.restore();}const p=Q(-4.55,-3.05);tag(g,'酯鍵',p[0],p[1]+f*.9,{col:'#ffb3a8'});}
+  if(CF.lab&&i===0&&!nar){const p=Q(0,-3.4);tx(g,'每條碳鏈其實是 C₁₇H₃₅，這裡只畫 9 個碳',p[0],p[1]+f*.6,{align:'center',size:.98,w:600,col:SUB});}
+  if(i===1&&S.p[1]>0){/* 火焰提示加熱 */const p=Q(nar?4.6:7.2,-2.4);tag(g,'加熱 △',p[0],p[1],{col:'#ffb27a',size:nar?1:1.3});}}
+function jar2(g,a,top,bot){const S=M2,nar=a.nar,f=fs(),v=fitV(a,ZC,nar?11.5:18,10,top,bot),s=v.s,cx=v.ox+(nar?5.75:9)*s,by=v.oy+9.3*s,Q=(x,y)=>[cx+x*s,by-y*s],x=cx-4.5*s,w=9*s,h=8*s,y=by-h,yw=Q(0,6)[1];
+  {const y0=by+s*.05,q=g.createLinearGradient(0,y0,0,y0+s);q.addColorStop(0,'rgba(140,185,230,.2)');q.addColorStop(1,'rgba(140,185,230,0)');g.fillStyle=q;g.fillRect(0,y0,a.W,s);g.fillStyle='rgba(190,220,250,.35)';g.fillRect(0,y0,a.W,1.2);}
+  const r=w*.07,q=g.createLinearGradient(0,yw,0,by);q.addColorStop(0,'rgba(140,196,238,.32)');q.addColorStop(1,'rgba(50,120,190,.46)');g.fillStyle=q;g.beginPath();g.moveTo(x,yw);g.lineTo(x+w,yw);g.lineTo(x+w,by-r);g.arcTo(x+w,by,x+w-r,by,r);g.lineTo(x+r,by);g.arcTo(x,by,x,by-r,r);g.closePath();g.fill();
+  const f5=sm(0,1,S.p[5]);if(f5>.4){const al=(f5-.4)/.6,p=Q(-4.42,6.05);const k=g.createLinearGradient(0,p[1],0,p[1]+2.1*s);k.addColorStop(0,`rgba(255,250,232,${.62*al})`);k.addColorStop(1,`rgba(232,222,190,${.40*al})`);g.fillStyle=k;g.beginPath();g.roundRect(p[0],p[1],8.84*s,2.1*s,s*.2);g.fill();}
+  g.fillStyle='rgba(190,232,255,.5)';g.beginPath();g.ellipse(cx,yw,w/2,w*.03,0,0,TAU);g.fill();
+  for(const m of S.jar()){if(m.k==='soap'){W2.t=S.t;const k0=CF.k;CF.k='soap';surfm(g,(X,Y)=>Q(X,Y),s,{x:m.x-Math.cos(m.a)*.55,y:m.y-Math.sin(m.a)*.55,a:m.a,id:m.i},'#4f9dff');CF.k=k0;}else{const p=Q(m.x,m.y);if(m.k==='gly'){for(const o of[-1,0,1])orb(g,p[0]+o*s*.21,p[1]+(o?s*.07:-s*.05),s*.17,'#8fe08a','');}else orb(g,...p,s*.24,EC2[m.k][0],CF.lab?EC2[m.k][1]:'');}}
+  /* 倒食鹽水的燒杯 */if(S.p[4]>0&&S.p[4]<.8){const al=1-sm(.65,.8,S.p[4]),p=Q(2.6,9.2);g.save();g.globalAlpha=al;g.translate(...p);g.rotate(-1.05);g.fillStyle='rgba(120,190,240,.45)';g.fillRect(-s*.75,-s*.5,s*1.5,s*1.3);g.strokeStyle='rgba(225,240,255,.9)';g.lineWidth=s*.07;g.beginPath();g.moveTo(-s*.75,-s*1);g.lineTo(-s*.75,s*.8);g.lineTo(s*.75,s*.8);g.lineTo(s*.75,-s*1);g.stroke();g.restore();}
+  g.strokeStyle='rgba(215,235,255,.88)';g.lineWidth=Math.max(1.5,s*.09);g.beginPath();g.moveTo(x-w*.03,y);g.quadraticCurveTo(x,y+s*.05,x,y+s*.5);g.lineTo(x,by-r);g.arcTo(x,by,x+r,by,r);g.lineTo(x+w-r,by);g.arcTo(x+w,by,x+w,by-r,r);g.lineTo(x+w,y+s*.5);g.quadraticCurveTo(x+w,y+s*.05,x+w*1.03,y);g.stroke();
+  if(CF.lab&&f5>.85){const p=Q(nar?0:6.7,5.2),q2=Q(nar?0:6.7,2.2);if(nar){tag(g,'肥皂（浮在上面）',p[0],Q(0,6.7)[1],{col:'#fff3cf'});tag(g,'甘油、食鹽水',q2[0],q2[1],{col:'#b8f0b4'});}else{tag(g,'肥皂浮在上面',p[0],p[1],{col:'#fff3cf',size:1.2});tag(g,'甘油留在食鹽水裡',q2[0],q2[1],{col:'#b8f0b4',size:1.2});}}
+  if(CF.lab&&S.p[4]>0&&S.p[4]<.8){const p=Q(nar?2.4:5.6,9.1);tag(g,'飽和食鹽水',p[0],p[1],{col:GOLD});}}
+const EC2={Na:['#b795ff','Na⁺'],Cl:['#35d6b8','Cl⁻']},headM=R=>R.i>=0?STM()[R.i].n:'油脂怎麼變成肥皂？';
+DRAW.m2=()=>{const cv=$('cvC'),n=(cv.clientWidth||900)<620,{g,W,H}=KIT.fit(cv,n?(TXT.on?1.5:1.25):.55,380,980),a={W,H,nar:n};DP=Math.min(3,(cv.width/W)||1);setF(a);const f=fs(),hb=hbOf(a),bot=H-hb-f*.3;if(isJ(Q2))jar2(g,a,f*(n?6:1),bot);else make2(g,a,f*(n?6.5:3),bot);title(g,(isJ(Q2)?'鹽析':'皂化')+'　平面版',headM(Q2),{nar:n});if(TXT.on)strip(g,a,cv,hb,STM(),Q2.i,STM()[Math.max(0,Q2.i)].eq,LGM(Q2.i));};
+UI.m2=()=>{ZC.reset();syncM();};TICK.m2=dt=>Q2.tick(dt);
+/* ---- 3D ---- */
+const VD=new View3('D'),K4=.62;
+function mkMk(){const g=new THREE.Group(),b=new Swarm(new THREE.SphereGeometry(1,28,18),ballM(),260),t=new Sticks(320);g.add(b.m,t.m);return{g,b,t,lab:[]};}
+function updMk(o){const M=M3.mol(),P=p=>V((p.x+1.2)*K4,p.y*K4,p.z*K4),b=o.b.begin(),t=o.t.begin();o.lab=[];for(const p of M.at){if(!p.a)continue;const q=P(p),r=EC[p.e][1]*K4*(p.mini?.75:1);b.add(q.x,q.y,q.z,r);b.col(EC[p.e][0]);if(p.e==='O'||p.e==='Na')o.lab.push([p.e==='Na'?'Na⁺':p.ion||'O',q.x,q.y,q.z,r]);}for(const[i,j,k,al]of M.bd){const A_=M.at[i],C=M.at[j];if(!A_.a||!C.a)continue;const p=P(A_),q=P(C);if(k===2){const n=q.clone().sub(p).cross(V(0,0,1)).normalize().multiplyScalar(.055);t.add(p.clone().add(n),q.clone().add(n),.028);t.add(p.clone().sub(n),q.clone().sub(n),.028);}else t.add(p,q,.045*al);}b.end();t.end();}
+const K6=.52,Pj=(x,y,z)=>V(x*K6,(y-3.6)*K6,z*K6);
+function mkJ(){const g=new THREE.Group(),R=4.45*K6;const b=msh(lathe([[0,0],[R-.2,0],[R-.05,.07],[R,.2],[R,4.2],[R+.03,4.32],[R+.13,4.42]],80),glassM({a0:.045,a1:.9,pw:2}));b.position.y=Pj(0,0,0).y;b.renderOrder=23;const w=msh(new THREE.CylinderGeometry(R-.06,R-.06,6*K6,72),U.water(0x4aa6e0,.12));w.position.y=Pj(0,3,0).y;w.renderOrder=5;const sf=msh(new THREE.CircleGeometry(R-.06,72),new THREE.MeshPhysicalMaterial({color:0xbfe6ff,transparent:true,opacity:.28,roughness:.08,depthWrite:false,side:THREE.DoubleSide}));sf.rotation.x=-Math.PI/2;sf.position.y=Pj(0,6,0).y;sf.renderOrder=6;const cake=msh(new THREE.CylinderGeometry(R-.09,R-.09,1.9*K6,72),new THREE.MeshPhysicalMaterial({color:0xfff3d2,transparent:true,opacity:0,roughness:.6,depthWrite:false}));cake.position.y=Pj(0,5.05,0).y;cake.renderOrder=7;const ball=new Swarm(new THREE.SphereGeometry(1,20,14),ballM(),460),t=new Sticks(420);g.add(b,w,sf,cake,ball.m,t.m,deskG(7,Pj(0,0,0).y-.03));
+  const j2=new THREE.Group();j2.add(msh(lathe([[0,0],[.5,0],[.55,.06],[.55,1.2],[.62,1.28]],56),glassM({a0:.06,a1:.95,pw:1.8})),msh(new THREE.CylinderGeometry(.5,.5,.7,48),U.water(0x6fc0f0,.5),0,.38,0));j2.position.copy(Pj(3.4,9.3,0));j2.rotation.z=1.15;g.add(j2);return{g,cake,ball,t,j2,lab:[]};}
+function updJ(o){const S=M3,b=o.ball.begin(),t=o.t.begin();o.lab=[];o.cake.material.opacity=.42*sm(.4,1,S.p[5]);o.j2.visible=S.p[4]>0&&S.p[4]<.8;for(const m of S.jar()){const p=Pj(m.x,m.y,m.z);if(m.k==='soap'){const d=V(Math.cos(m.a),Math.sin(m.a),Math.sin(m.i*1.7)*.5*(1-sm(0,1,S.p[5]))).normalize();p.addScaledVector(d,-.28*(1-sm(0,1,S.p[5])));b.add(p.x,p.y,p.z,.085);b.col('#4f9dff');o.lab.push(['−',p.x,p.y,p.z,.085]);const e=Math.abs(d.y)<.9?V(0,1,0):V(1,0,0),s1=e.clone().cross(d).normalize();let q=p;for(let i=1;i<=5;i++){const r=p.clone().addScaledVector(d,i*.115).addScaledVector(s1,(i%2?1:-1)*.03);t.add(q,r,.024,'#ffe2a0');q=r;}}else if(m.k==='gly'){for(const k of[-1,0,1]){b.add(p.x+k*.115,p.y+(k?-.04:.03),p.z,.09);b.col('#8fe08a');}}else{b.add(p.x,p.y,p.z,.115);b.col(EC2[m.k][0]);o.lab.push([EC2[m.k][1],p.x,p.y,p.z,.115]);}}b.end();t.end();}
+UI.m3=()=>{if(!M3){M3=new Make(3);Q3=new Runner(M3,STM,KEYM,()=>syncM());Q3.bind(['d']);}VD.init();syncM();kick();};TICK.m3=dt=>{Q3.tick(dt);VD.st.tick(dt);return true;};
+DRAW.m3=()=>{if(!M3||!VD.ready())return;const J=isJ(Q3),i=Q3.i,S=M3;VD.set(J?'j':'m',J?mkJ:mkMk);VD.cam(J?[8.4,-2.1,2.95,6,2.4]:[11,-2.75,2.6,9.6,5],J?[.08,.16,1]:[-.12,.12,1]);J?updJ(VD.G):updMk(VD.G);const g=VD.st.draw();if(!g)return;const a=VD.st.A,f=(setF(a),fs()),hb=hbOf(a),nar=a.nar;DP=Math.min(3,a.d);if(CF.lab)VD.labels(g,VD.G.lab);title(g,(J?'鹽析':'皂化')+'　3D 版',headM(Q3),{nar});const L=(t,p,o)=>{const q=VD.st.pj(p);tag(g,t,q[0],q[1],{size:nar?.88:1.15,...o});};
+  if(CF.lab){const P=(x,y)=>V((x+1.2)*K4,y*K4,0);if(J){if(S.p[5]>.85){L('肥皂浮在上面',nar?Pj(0,7,0):Pj(6.6,5.2,0),{col:'#fff3cf'});L('甘油留在食鹽水裡',nar?Pj(0,1.4,4.4):Pj(6.9,2.2,0),{col:'#b8f0b4'});}else if(S.p[4]>0&&S.p[4]<.8)L('飽和食鹽水',Pj(5.6,8.4,0),{col:GOLD});}
+    else{if(i===0){L('甘油的部分',P(-6.2,3.4),{col:'#b8f0b4'});L('3 個脂肪酸的部分',P(.2,3.9),{col:'#ffd98a'});}if(i>=0&&(i<2||i===2&&S.p[2]<.35))L('酯鍵',P(-4.6,-3.2),{col:'#ffb3a8'});if(S.e(3)>.5){L('甘油',P(-6.3,3.3),{col:'#b8f0b4'});L('肥皂（脂肪酸鈉）× 3',P(1.2,3.9),{col:'#9ccfff'});}if(i===1)L('加熱 △',P(6,-2.8),{col:'#ffb27a'});}}
+  if(TXT.on)strip(g,a,VD.st.cv,hb,STM(),i,STM()[Math.max(0,i)].eq,LGM(i));};
+B.start();
+
+</script>
+</body>
+</html>
