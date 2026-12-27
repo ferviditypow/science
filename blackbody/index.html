@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>黑體輻射實驗</title>
+<meta name="description" content="把實驗裝置一件一件裝起來：空腔、小洞、三稜鏡、偵測器，一種波長一種波長量出黑體輻射曲線，再看普朗克怎麼解釋。">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="自然科模擬動畫">
+<meta property="og:title" content="黑體輻射實驗">
+<meta property="og:description" content="把實驗裝置一件一件裝起來：空腔、小洞、三稜鏡、偵測器，一種波長一種波長量出黑體輻射曲線，再看普朗克怎麼解釋。">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700;800&family=Noto+Serif+TC:wght@700;900&display=swap">
+<link rel="stylesheet" href="../shared/ui.css">
+<link rel="stylesheet" href="../shared/kit.css">
+<style>
+.wrap{max-width:1500px}
+.stage3{position:relative;padding:0!important;border-radius:18px;overflow:hidden;background:radial-gradient(85% 75% at 50% 36%,#2a5180 0%,#15304f 42%,#091729 82%,#060f1c 100%);box-shadow:inset 0 0 0 1px rgba(150,200,255,.14),0 18px 50px -22px rgba(8,24,48,.6)}
+.stage3 canvas{display:block;width:100%;touch-action:none}
+.stage3 .hud{position:absolute;left:0;top:0;pointer-events:none}
+.stage3.white{background:#fff;box-shadow:inset 0 0 0 1px var(--line)}
+.pic{padding:0!important;border:0!important;background:none!important;box-shadow:none!important}
+.btn:disabled{opacity:.4}.wide{grid-column:1/-1}.tbw{overflow-x:auto}@media(max-width:700px){.tbw .tb{font-size:.84em}}.tgrp{display:contents}.tgrp[hidden],[hidden]{display:none!important}
+</style>
+<!-- pwa -->
+<link rel="manifest" href="../manifest.webmanifest">
+<meta name="theme-color" content="#c2410c">
+<link rel="icon" type="image/png" href="../icons/favicon-64.png">
+<link rel="apple-touch-icon" href="../icons/apple-180.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="自然科動畫">
+<script src="../shared/pwa.js" defer></script>
+<!-- /pwa -->
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <div class="eyebrow"><a href="../">自然科模擬動畫</a> · 高1 物理 · <a href="../quantum/">光電效應與物質波</a></div>
+      <h1>黑體輻射實驗</h1>
+    </div>
+    <p>按「下一步」，把實驗裝置一件一件裝起來，量出黑體輻射曲線。</p>
+  </header>
+  <nav hidden><span class="seg" id="benchSeg"><button data-v="flat" aria-pressed="true">平面版</button></span></nav>
+  <section class="bench" id="b-flat">
+    <section class="panel"><div class="toolbar"><button class="btn" id="fBk">◀ 上一步</button><button class="btn primary" id="fNx">下一步：</button><button class="btn" id="fGo">▶ 一直跑</button><button class="btn" id="fRp">↻ 再看這一步</button><button class="btn" id="fRe">⟲ 重來</button><span class="tlabel">速度</span><span class="seg" id="fV"><button data-v="0.35" aria-pressed="false">慢</button><button data-v="1" aria-pressed="true">正常</button><button data-v="2" aria-pressed="false">快</button></span><label class="tog"><input type="checkbox" class="txtTog" checked> 顯示文字</label><button class="btn" id="fHome">⟲ 畫面還原</button></div>
+      <div class="toolbar"><span class="tlabel">看</span><span class="seg" id="fA"><button data-v="0" aria-pressed="true">1 燙的東西會發光</button><button data-v="1" aria-pressed="false">2 實驗裝置</button><button data-v="2" aria-pressed="false">3 為什麼用小洞</button><button data-v="3" aria-pressed="false">4 換溫度、換盒子</button><button data-v="4" aria-pressed="false">5 普朗克</button><button data-v="5" aria-pressed="false">自己動手</button></span><span class="tlabel">溫度</span><span class="seg" id="fTs"><button data-v="book" aria-pressed="true">3000～5000 K</button><button data-v="real" aria-pressed="false">1100～1600 K（當年做得到）</button></span></div>
+      <div class="toolbar" id="fG0" hidden><span class="tlabel">洞的大小</span><span class="seg" id="fHs"><button data-v="0" aria-pressed="true">小</button><button data-v="1" aria-pressed="false">中</button><button data-v="2" aria-pressed="false">大</button></span><span class="slider" style="min-width:min(330px,100%)"><span class="tlabel">每撞一次吃掉</span><input type="range" id="fB" min="10" max="90" step="5" value="30"><output id="fBo"></output></span></div>
+      <div class="toolbar" id="fG4" hidden><span class="slider" style="min-width:min(330px,100%)"><span class="tlabel">溫度</span><input type="range" id="fT" min="1000" max="6000" step="50" value="4000"><output id="fTo"></output></span><button class="btn" id="fKp">📌 記住這條曲線</button><button class="btn" id="fKc">✕ 清掉記住的</button><label class="tog"><input type="checkbox" id="fRj"> 古典理論</label><span class="tlabel">材料</span><span class="seg" id="fM"><button data-v="0" aria-pressed="true">鎢</button><button data-v="1" aria-pressed="false">陶瓷</button><button data-v="2" aria-pressed="false">石墨</button></span><span class="tlabel">形狀</span><span class="seg" id="fH"><button data-v="0" aria-pressed="true">圓筒</button><button data-v="1" aria-pressed="false">圓球</button><button data-v="2" aria-pressed="false">方盒</button></span></div></section>
+    <section class="panel pic"><div class="cbox three3d stage3" id="stgF"><canvas id="cvF" aria-label="黑體輻射實驗平面圖"></canvas></div></section>
+    <div class="verdict" id="fSay"></div>
+  </section>
+<!--SOLID-->  <section class="panel box wide"><h3>重點整理</h3><div class="tbw"><table class="tb"><tr><th>常見的誤會</th><th>應該這樣想</th></tr><tr><td>光照進小洞就不會反射</td><td>會反射，只是反射很多次，每次都被牆吃掉一部分，回到洞口時幾乎沒剩</td></tr><tr><td>黑體就是黑色的東西</td><td>黑體是「光進得去、出不來」的那個洞口；夠燙的時候，洞口是亮的</td></tr><tr><td>黑體輻射和盒子的材料、形狀有關</td><td>只和溫度有關：溫度越高，曲線越高，峰值的波長越短</td></tr><tr><td>普朗克提出光是一顆一顆的</td><td>普朗克說的是物體放出、吸收的能量一份一份（E＝nhf）；光本身是一顆一顆，是愛因斯坦 1905 年提出的</td></tr></table></div><p class="hint">裝置和光的路線是示意圖：真正的三稜鏡分開的角度並不平均，紅外線和紫外線的顏色也是假想的。實驗點加了一點點誤差。3000 K 以上的溫度是用普朗克公式算的；1900 年前後的空腔，大約只能精確量到 1500 ℃ 以下。</p></section>
+</div>
+<script src="../shared/site.js"></script>
+<script src="../shared/kit.js"></script>
+<script type="importmap">{"imports":{"three":"../vendor/three/three.module.min.js"}}</script>
+<script type="module">
+/*MAIN*/
+import * as A from '../shared/anatomy.js';
+import * as U from '../shared/studio.js';
+const {THREE,V,lerp,clamp,Stage}=A,{INK,SUB,GOLD,GOOD,BAD,fs,setF,tx,std,msh,card,title,Swarm,glassM,lathe}=U,{$,segOn,segSet,FONT}=KIT,TAU=Math.PI*2;
+const B=KIT.benches(['flat'],[]);const {DRAW,TICK,UI,kick}=B;
+const sm=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x);},hh=U.h01;
+const TXT={on:true};try{TXT.on=localStorage.getItem('bbd-txt')!=='0';}catch(e){}
+const dockL=(cv,a,hb)=>{const r0=cv.getBoundingClientRect(),k=a.W/(r0.width||a.W);let x=a.W;document.querySelectorAll('.fsfix,.touchbtn,.stepbar,.fabtog,.fsMoreBtn').forEach(e=>{const r=e.getBoundingClientRect();if(r.width<4||r.bottom<r0.bottom-hb/k||r.top>r0.bottom||r.left<r0.left+r0.width*.6)return;x=Math.min(x,(r.left-r0.left)*k);});return x;};
+/* ============ 物理 ============ */
+const C2=1.4388e7,WB=2.8978e6;/* nm·K */
+/* 普朗克曲線（相對值）：λ 以 nm */
+const plk=(l,T)=>l<20?0:1e15/Math.pow(l,5)/(Math.exp(Math.min(700,C2/(l*T)))-1),pkL=T=>WB/T,pkI=T=>plk(pkL(T),T);
+/* 古典理論（瑞立–京士）：長波長時和普朗克一樣 */
+const rj=(l,T)=>1e15/Math.pow(l,4)*T/C2;
+const rgbN=l=>{let r=0,g=0,b=0;if(l<440){r=-(l-440)/60;b=1;}else if(l<490){g=(l-440)/50;b=1;}else if(l<510){g=1;b=-(l-510)/20;}else if(l<580){r=(l-510)/70;g=1;}else if(l<645){r=1;g=-(l-645)/65;}else r=1;return[r,g,b].map(v=>Math.round(255*Math.pow(clamp(v,0,1),.8)));};
+/* 看不見的用假想的顏色：紅外線暗紅、紫外線淡紫 */
+const colL=l=>l<385?[158,120,255]:l<400?[140,70,255]:l<700?rgbN(l):l<780?[225,30,25]:[Math.round(lerp(200,140,clamp((l-780)/3000,0,1))),58,52];
+const css=(c,a=1)=>`rgba(${c[0]|0},${c[1]|0},${c[2]|0},${a})`,hot=c=>c.map(v=>Math.round(lerp(v,255,.4)));
+const bandN=l=>l<400?'紫外線':l<=700?'可見光':'紅外線';
+/* 高溫物體看起來的顏色與亮度（0～1） */
+const KF=[[700,60,6,2],[950,150,20,6],[1150,225,52,12],[1350,255,120,24],[1550,255,190,78],[1750,255,228,150],[3000,255,238,196],[4000,255,246,226],[5000,250,248,246],[6000,232,240,255],[9000,200,220,255]];
+const inc=T=>{T=clamp(T,700,9000);let k=0;while(T>KF[k+1][0]&&k<KF.length-2)k++;const a=KF[k],b=KF[k+1],u=(T-a[0])/(b[0]-a[0]);return[1,2,3].map(m=>lerp(a[m],b[m],u));},incA=T=>sm(680,1250,T);
+/* ============ 設定 ============ */
+const MAT=[['鎢',[150,162,178],0xa9b4c2],['陶瓷',[222,214,200],0xe6ded0],['石墨',[82,88,98],0x565c66]],SHP=['圓筒','圓球','方盒'],MK=['c','t','s'];
+const TSET={book:[3000,4000,5000],real:[1100,1350,1600]};
+const CF={act:0,sp:1,ab:.3,hole:0,keepOn:false,set:'book',mat:0,shp:0,T:4000,lam:null,rj:false,keep:[]};
+const TS=()=>TSET[CF.set],LMs=()=>CF.set==='book'?3000:8000,LM3=()=>Math.round(1.6e7/TS()[1]/500)*500;
+/* ============ 場景座標：x 往右、y 往下；空腔在左、小洞朝右 ============ */
+const HR=[6.2,25,68].map(d=>d*Math.PI/180),HN=['小','中','大'];/* 洞的半張角 */
+const CV={x:6.2,y:3.8,r:2.55,w:.42},HO=[CV.x+CV.r,CV.y],AL=16*Math.PI/180,LMP=[15.2,CV.y-(15.2-HO[0])*Math.tan(AL)],DET0=[15.2,CV.y+(15.2-HO[0])*Math.tan(AL)],FC=[7.5,CV.y];
+/* 外面的光用藍色、自己發的光用橘色 */
+const OUT=[86,178,255],MY=[255,158,66];
+/* 量測裝置 */
+const FU={x0:1.7,x1:5.9,y:3.7,h:1.3,w:.36},SL=7.35,LE=8.5,PR=[10.2,3.7],RR=4.6,AN=[-22,22].map(d=>d*Math.PI/180),HW=.24;
+const LN0=200,NP=29;
+const lm=()=>CF.act===4?LM3():CF.act===5?(CF.T>=2500&&CF.keep.every(t=>t>=2500)?3000:CF.T>=1500&&CF.keep.every(t=>t>=1500)?6000:10000):LMs(),lam0=()=>lm()/15,lamI=i=>lam0()+(lm()-lam0())*i/(NP-1);
+const angL=l=>lerp(AN[1],AN[0],clamp((l-lam0())/(lm()-lam0()),-.03,1.03)),onR=(l,r=RR)=>{const a=angL(l);return[PR[0]+Math.cos(a)*r,PR[1]+Math.sin(a)*r];};
+const lamAt=(x,y)=>{const a=Math.atan2(y-PR[1],x-PR[0]);return lam0()+(lm()-lam0())*clamp((AN[1]-a)/(AN[1]-AN[0]),0,1);};
+/* 量到的點：有一點點誤差，換材料誤差不一樣 */
+const meas=(i,T,m=0,)=>plk(lamI(i),T)*(1+(hh(i*3+m*71+T*.013,2.3)-.5)*.045)+pkI(T)*(hh(i*5+m*31,4.1)-.5)*.012;
+/* 光在圓形空腔裡反彈：每次撞的位置照反射定律算；撞到洞的位置就跑出去 */
+const BN=[0,1,2].map(h=>{const L=[[LMP[0]-.75*Math.cos(AL),LMP[1]+.75*Math.sin(AL)],HO.slice()];let out=-1;/* 圓裡面每次反射，位置都轉同樣的角度，直接算才不會累積誤差 */const al=Math.asin(Math.sin(AL)),st=Math.PI-2*al,at=k=>[CV.x+CV.r*Math.cos(k*st),CV.y+CV.r*Math.sin(k*st)];for(let k=1;k<=24;k++){const a=Math.atan2(Math.sin(k*st),Math.cos(k*st)),q=at(k);L.push(q);if(Math.abs(a)<HR[h]){const o=at(k-1),m=Math.hypot(q[0]-o[0],q[1]-o[1]);L.push([q[0]+(q[0]-o[0])/m*5,q[1]+(q[1]-o[1])/m*5]);out=k-1;break;}}
+  const T=[0,2.0];for(let k=2;k<L.length;k++)T.push(T.at(-1)+(out>0&&k===L.length-1?1.3:Math.max(.3,1.2*Math.pow(.82,k-2))));return{L,T,n:out};});
+const left=k=>Math.pow(1-CF.ab,k),pc=v=>v>=.0995?Math.round(v*100)+'%':v>=.00095?(v*100).toFixed(1)+'%':'不到 0.1%';
+/* ============ 步驟 ============ */
+const ACT=['燙的東西會發光','實驗裝置：要量什麼','為什麼用小洞','換溫度、換盒子','普朗克','自己動手'];
+const K_=T=>`${T} K`,nmS=l=>`${Math.round(l)} nm`;
+const STEPS=[[
+  {n:'鐵塊加熱：暗紅 → 橙黃 → 白',D:9,say:()=>'把鐵塊一直加熱，它會<b>自己發光</b>：先是<b>暗紅</b>，再變<b>橙黃</b>，最後接近<b>白色</b>。溫度不一樣，發出來的光就不一樣。',eq:'溫度變高 → 光的顏色改變'},
+  {n:'為什麼會發光？',D:8,say:()=>'放大來看，物體裡的<b>帶電粒子</b>不停地振動。振動也是加速度運動，所以會放出<b>電磁波</b>。溫度越高，振動越劇烈，放出的電磁波越強。',eq:'帶電粒子振動 → 放出電磁波（熱輻射）'},
+  {n:'人也在發光，只是看不見',D:7,say:()=>'所有有溫度的東西都會放出電磁波。人的體溫大約 310 K，發出的主要是<b>紅外線</b>，眼睛看不到，要用<b>熱像儀</b>才看得到。你平常看到別人的臉，是他<b>反射</b>的光。',eq:'人發出的是紅外線（約 9300 nm）'}],[
+  {n:'空腔：挖空的盒子，開一個小洞',p:0,D:3.4,say:()=>'我們想知道的是：<b>「溫度」和「發出什麼光」有什麼關係？</b>先準備要量的東西：一個中間挖空的盒子，叫做<b>空腔</b>，側面開一個<b>小洞</b>，讓裡面的光跑出來。（為什麼要用小洞，下一段再講。）',eq:'要量的是：從小洞跑出來的光'},
+  {n:'電熱線、電源、隔熱層',p:1,D:3.8,say:()=>'外面繞上<b>電熱線</b>，接到<b>電源</b>，通電就會發熱，把整個盒子加熱。最外面包一層<b>隔熱層</b>，讓每一面牆的溫度都一樣。',eq:'電熱線 → 把空腔加熱'},
+  {n:'溫度計',p:2,D:3,say:()=>'插進一支耐高溫的<b>溫度計</b>（熱電偶），隨時讀出空腔的溫度。電源會自動調整，讓溫度<b>固定不變</b>。',eq:'溫度計 → 知道現在幾 K'},
+  {n:'狹縫和透鏡',p:3,D:3.6,say:()=>'從小洞出來的光會往四面八方散開。<b>狹縫</b>只留下細細一道，<b>透鏡</b>再把它變成平行的光。',eq:'狹縫、透鏡 → 細細一束平行光'},
+  {n:'三稜鏡：把波長分開',p:4,D:3.6,say:()=>'<b>三稜鏡</b>讓不同波長的光偏向不同的角度。這裡要用<b>紅外線也能通過</b>的材料（例如螢石），因為普通玻璃會把比較長的紅外線吸收掉。',eq:'三稜鏡 → 一種波長一個方向'},
+  {n:'偵測器和電表',p:5,D:4.6,say:()=>'<b>偵測器</b>是一小片塗黑的金屬，光照到它會變熱，<b>電表</b>的指針就會偏轉：光越強，指針偏得越多。它可以沿著軌道移動，停在哪裡，就量哪一種波長。',eq:'偵測器停的位置 ＝ 波長；電表 ＝ 強度'},
+  {n:()=>`通電，加熱到 ${K_(TS()[0])}`,D:6,say:()=>`裝置都準備好了，開始加熱。空腔從室溫升到 <b>${K_(TS()[0])}</b>，小洞也慢慢亮起來。等溫度不再改變才開始量。`,eq:()=>`溫度固定在 ${K_(TS()[0])}`},
+  {n:'光從小洞出來，依波長分開',D:8,say:()=>'光從小洞出來，經過狹縫、透鏡、三稜鏡，不同波長散開到不同的位置。眼睛只看得到其中一小段，紅光的外側還有很強的<b>紅外線</b>。',eq:'小洞出來的光 → 分成各種波長'},
+  {n:'一種波長一種波長地量',D:14,say:()=>'偵測器從短波長開始，<b>移動一格、停下來、讀電表</b>，就在圖上點一個點。橫軸是波長，縱軸是強度。',eq:'停一格 → 讀電表 → 點一個點'},
+  {n:'連起來：黑體輻射曲線',D:5,say:()=>`把點連起來，就是 <b>${K_(TS()[0])} 的黑體輻射曲線</b>。它是<b>連續</b>的：每一種波長都有；而且有一個最強的地方，叫做<b>峰值</b>，在 <b>${nmS(pkL(TS()[0]))}</b>（${bandN(pkL(TS()[0]))}）。`,eq:()=>`連續，而且有峰值：${nmS(pkL(TS()[0]))}`}],[
+  {n:'直接量鐵塊：燈光也反射進來',D:8.6,say:()=>'如果不用盒子，直接拿偵測器對著燒熱的鐵塊量：<b style="color:#d9730d">鐵塊自己發的光</b>和<b style="color:#1f7fd1">外面照過來、被反射的光</b>會混在一起，分不出哪些才是它自己發的。',eq:'收到的 ＝ 自己發的 ＋ 反射的'},
+  {n:'塗成黑色也不行',D:7.6,say:()=>'塗黑只是把<b>可見光</b>吸收掉，<b>紅外線</b>照到它，一樣可能反射進偵測器。所以<b>黑體不是「黑色的東西」</b>。',eq:'黑色的東西 ≠ 黑體'},
+  {n:'一道光照進小洞',D:()=>BN[CF.hole].T.at(-1)+.5,say:()=>{const b=BN[CF.hole];return `外面的光照進小洞，<b>裡面還是會反射</b>。可是每撞一次牆，就被吃掉 ${Math.round(CF.ab*100)}%：撞 1 次剩 ${pc(left(1))}、5 次剩 ${pc(left(5))}、10 次剩 ${pc(left(10))}。這道光撞了 <b>${b.n} 次</b>才碰到洞口，出來時只剩 <b>${pc(left(b.n))}</b>。`;},eq:()=>`反射 ${BN[CF.hole].n} 次才回到洞口 → 只剩 ${pc(left(BN[CF.hole].n))}`},
+  {n:'一直照，也一直被吃掉',D:9,say:()=>`洞一直開著，光當然<b>一直進去</b>，也<b>一直被牆吃掉</b>，變成熱。重點不是有沒有進去，而是<b>出不出得來</b>：跑出來的只有 ${pc(left(BN[CF.hole].n))}。盒子的溫度由電源控制，燈光帶來的一點點熱可以不管。`,eq:()=>`一直進去、一直被吃掉，跑出來的只有 ${pc(left(BN[CF.hole].n))}`},
+  {n:'加熱：內壁自己會發光',D:8.5,say:()=>'把盒子加熱，內壁自己也會發光，一部分從洞口跑出來。所以在洞口量到的，<b>幾乎都是內壁自己發的光</b>，只跟溫度有關。夠燙的時候，洞口看起來是<b>亮的</b>。',eq:'洞口量到的 ＝ 內壁自己發的光'},
+  {n:'黑體 ＝ 那個洞口',D:5,say:()=>'<b>黑體</b>：把照到它的電磁波完全吸收、完全不反射。符合這個條件的不是盒子，是<b>那個洞口</b>。白天看遠方大樓沒開燈的窗戶是黑的，也是一樣的道理。可以把「洞的大小」調大看看：光彈一兩次就跑出來，就不像黑體了。',eq:'光進得去、出不來 → 洞口就是黑體'}],[
+  {n:()=>`升到 ${K_(TS()[1])}，再量一次`,D:7.5,say:()=>`${K_(TS()[0])} 的曲線留在圖上。升到 <b>${K_(TS()[1])}</b> 再從頭量一次：<b>整條曲線變高</b>，峰值往<b>短波長</b>移到 ${nmS(pkL(TS()[1]))}。`,eq:'溫度高 → 整條曲線變高'},
+  {n:()=>`升到 ${K_(TS()[2])}，再量一次`,D:7.5,say:()=>`升到 <b>${K_(TS()[2])}</b>：更高，峰值又往短波長移到 ${nmS(pkL(TS()[2]))}。每一種波長的強度都變大，放出的總能量也變多。`,eq:'溫度高 → 峰值波長變短（頻率變高）'},
+  {n:'峰值波長 × 溫度',D:6,say:()=>'三個峰值波長各自乘上絕對溫度，答案都大約是 <b>2.9×10⁶ nm·K</b>，所以峰值波長和絕對溫度成<b>反比</b>。耳溫槍、由星星的顏色推溫度，都是用這個關係。',eq:'峰值波長 × 絕對溫度 ＝ 定值 → 成反比'},
+  {n:'換材料、換形狀：還是同一條',D:12,say:()=>`溫度維持 ${K_(TS()[2])}，換成<b>陶瓷圓球</b>，再換成<b>石墨方盒</b>，量到的點都落在<b>同一條曲線</b>上。黑體輻射只和<b>溫度</b>有關，和材料、形狀無關。`,eq:'只和溫度有關，和材料、形狀無關'}],[
+  {n:'古典理論：短波長衝到無限大',D:7.5,say:()=>'用古典的電磁學和熱學去算，只有<b>長波長</b>那一端和實驗接近；波長越短，算出來越強，衝向<b>無限大</b>，後來被稱為「<b>紫外災變</b>」。',eq:'只有長波長吻合 → 一定有什麼想錯了'},
+  {n:'普朗克：能量只能一份一份',D:8,say:()=>'1900 年，<b>普朗克</b>假設：物體放出、吸收能量時，只能是 <b>hf 的整數倍</b>。古典的想法像<b>斜坡</b>，停在任何高度都可以；普朗克說是<b>樓梯</b>，而且波長越短（頻率越高），一階就越高。',eq:'E ＝ nhf：1 份、2 份、3 份，不能半份'},
+  {n:'短波長一階太高，跳不上去',D:10,say:()=>'熱能給帶電粒子的能量大約就這麼多（橘色線）。<b>長波長</b>一階很矮，容易跳上去；<b>短波長</b>一階太高，幾乎都停在最下面，就放不出短波長的光，所以曲線在短波長會<b>降下來</b>。',eq:'一階 hf 太高 → 跳不上去 → 短波長的光很少'},
+  {n:'算出來和實驗完全吻合',D:6,say:()=>'用「一份一份」算出來的曲線，通過<b>每一個</b>實驗點。能量<b>量子化</b>從這裡開始，開啟了近代物理。',eq:'能量量子化 → 和實驗完全吻合'}],[]];
+const SY_=q=>typeof q==='function'?q():q,FL=()=>STEPS[CF.act];
+/* ============ 進度：畫面只由（第幾段、第幾步、第幾秒）決定 ============ */
+const S={i:-1,s:0,t:0,run:false,auto:false,w:0,q:0,vb:null,lam:null,drag:false};
+const DUR=i=>{const s=FL()[i];return s?SY_(s.D):1;};
+const isF=()=>CF.act===5,cur=()=>S.i,ended=()=>!isF()&&S.i>=FL().length-1&&!S.run,pr=()=>S.i<0?0:clamp(S.s/DUR(S.i),0,1);
+function goStep(i){S.i=i;S.s=0;S.run=i>=0;S.w=0;}
+function next(){if(isF())return;if(S.run){S.s=DUR(S.i);S.run=false;return;}if(ended())return;goStep(S.i+1);}
+const backS=()=>{if(isF()||S.i<0)return;S.auto=false;S.i--;S.run=false;if(S.i>=0)S.s=DUR(S.i);else S.s=0;};
+const goAct=a=>{CF.act=a;S.i=-1;S.s=0;S.run=S.auto=false;S.w=0;S.t=0;if(a===5){S.run=true;}};
+function adv(dt){S.t+=dt;if(isF())return;if(S.run){S.s+=dt;if(S.s>=DUR(S.i)){S.s=DUR(S.i);S.run=false;S.w=0;sync();}}else if(S.auto){S.w+=dt;if(S.w>1.4){if(ended())S.auto=false;else goStep(S.i+1);sync();}}}
+/* 圖佔多少（0＝沒有、1＝全部）；鏡頭看哪裡 [x0,x1,y0,y1] */
+const shareT=()=>{const a=CF.act,i=S.i;return a===0||a===2?0:a===1?(i>=8?.4:0):a===3?.44:a===4?(i===1||i===2?.36:1):.4;};
+const VBA=[1.9,16.6,.3,7.3],VBF=[-1.0,16.6,-.1,7.7],VBG=[-.6,16.4,.2,7.6];
+const viewT=()=>{const a=CF.act,i=S.i;if(S.nar&&a===1&&i<7)return i<=2||i===6?[-1,8.6,.6,7.7]:[4.4,16.3,.4,7.7];return a===0||a===2?VBA:a===1&&i<8?VBF:VBG;};
+/* 目前溫度 */
+const Tn=()=>{const a=CF.act,i=S.i,q=TS();if(a===5)return CF.T;if(a===0)return i===0?lerp(300,1750,sm(.06,.9,pr())):i===1?1500:300;if(a===2)return i===4?lerp(300,2600,sm(.05,.45,pr())):i===5?2600:i===1?860:i<1?1150:300;if(a===1)return i<6?300:i===6?lerp(300,q[0],Math.pow(sm(.03,.85,pr()),1.1)):q[0];if(a===3)return i<0?q[0]:i===0?lerp(q[0],q[1],sm(0,1.5,S.s)):i===1?lerp(q[1],q[2],sm(0,1.5,S.s)):q[2];return q[1];};
+/* 裝置的零件（0 空腔、1 加熱、2 溫度計、3 狹縫透鏡、4 三稜鏡、5 偵測器）出現了多少 */
+const part=k=>CF.act!==1?1:S.i<k?0:S.i===k?sm(0,.8,S.s):1,isNew=k=>CF.act===1&&S.i===k;
+const matN=()=>CF.act===5?CF.mat:CF.act===3&&S.i===3?(S.s<1.2?0:S.s<6.6?1:2):0,shpN=()=>CF.act===5?CF.shp:matN();
+/* 量測進度：回傳 [量到第幾個點（小數）] */
+const swp=(s,t0,t1)=>clamp((s-t0)/(t1-t0),0,1)*NP;
+const scan=()=>{const a=CF.act,i=S.i;if(a===1)return i<8?0:i===8?swp(S.s,.6,13.4):NP;if(a===3)return i<0?NP:i<=1?swp(S.s,1.7,5.6):i===3?(S.s<1.2?NP:S.s<6.6?swp(S.s,2.2,6.0):swp(S.s,7.6,11.4)):NP;return NP;};
+/* 偵測器停在哪個波長：走一下、停一下 */
+const detL=()=>{if(CF.act===5)return CF.lam!=null?clamp(CF.lam,lam0(),lm()):Math.min(lm()*.95,pkL(CF.T)*1.7);const a=CF.act,i=S.i,n=scan();if(a===1&&i===5)return lerp(lam0(),lm(),.5-.5*Math.cos(sm(.25,1,pr())*TAU));if(a===1&&i<8)return lamI(0);if(a===3&&i===2)return pkL(TS()[2]);if(n>=NP)return a===1&&i===9?lerp(lamI(NP-1),pkL(TS()[0]),sm(.55,.9,pr())):lamI(NP-1);const k=Math.floor(n),f=n-k;return lamI(clamp(k-1+sm(0,.42,f),0,NP-1));};
+/* 圖上要畫什麼 */
+function gState(){const a=CF.act,i=S.i,q=TS(),p=pr(),G={LM:lm(),L:[],P:[],pk:[],rj:0,pl:0,top:0};
+  if(a===1){G.top=pkI(q[0])*1.18;if(i>=8)G.P.push({T:q[0],m:0,n:Math.floor(scan()+ .55)});if(i===9){G.L.push({T:q[0],u:sm(0,.5,p)});G.pk.push({T:q[0],a:sm(.55,.8,p)});}}
+  if(a===3){const e=sm(1.5,3.2,S.s),t=i<0?pkI(q[0]):i===0?lerp(pkI(q[0]),pkI(q[1]),e):i===1?lerp(pkI(q[1]),pkI(q[2]),e):pkI(q[2]);G.top=t*1.17;G.L.push({T:q[0],u:1});G.pk.push({T:q[0],a:1});for(const k of[1,2]){if(i>k-1||i===k-1){const now=i===k-1,n=now?scan():NP;G.P.push({T:q[k],m:0,n:Math.floor(n+.55),a:now?1:.55});G.L.push({T:q[k],u:now?sm(5.5,6.6,S.s):1});G.pk.push({T:q[k],a:now?sm(6.5,7.2,S.s):1});}}
+    if(i===3){if(S.s>=1.2)G.P.push({T:q[2],m:1,n:Math.floor((S.s<6.6?scan():NP)+.55),big:1});if(S.s>=6.6)G.P.push({T:q[2],m:2,n:Math.floor(scan()+.55),big:1});}G.tab=i===2?sm(0,.8,p):0;}
+  if(a===4){G.top=pkI(q[1])*1.5;G.P.push({T:q[1],m:0,n:NP});G.T=q[1];G.rj=i<0?0:i===0?sm(.05,.8,p):1;G.rjA=i===3?.35:1;G.pl=i===3?sm(.05,.75,p):0;G.dis=i===0?sm(.7,.9,p):i>0&&i<3?1:0;G.fit=i===3?sm(.75,.95,p):0;G.one=1;}
+  if(a===5){G.L=CF.keep.map(T=>({T,u:1,k:1})).concat([{T:CF.T,u:1}]);G.pk=[{T:CF.T,a:1}];G.top=Math.max(...G.L.map(l=>pkI(l.T)))*1.17;G.rj=CF.rj?1:0;G.rjA=1;G.T=CF.T;G.one=0;G.now=1;}
+  return G;}
+/* ============ 飛行中的光子 ============ */
+/* 從 s0 秒開始，每 gap 秒一顆，速度 v，走 A→B */
+const strm=(O,A_,B_,o)=>{const L=Math.hypot(B_[0]-A_[0],B_[1]-A_[1]),d=[(B_[0]-A_[0])/L,(B_[1]-A_[1])/L],s=o.s??S.s;const k1=Math.floor((s-o.s0)/o.gap);for(let k=Math.max(o.k0??0,k1-Math.ceil(L/o.v/o.gap)-1);k<=k1;k++){const t=s-o.s0-k*o.gap,x=t*o.v;if(x<0||x>L)continue;const nm=o.nm(k);if(nm==null)continue;const j=(hh(k*7.3+(o.w||0)*9+A_[0],1.7)-.5)*(o.w||0);O.push({p:[A_[0]+d[0]*x-d[1]*j,A_[1]+d[1]*x+d[0]*j],d,nm,a:clamp(Math.min(x/.35,(L-x)/.25),0,1),z:(hh(k*3.1,5.7)-.5)*(o.w||0),sz:o.sz||1,tag:o.tag});}};
+/* 光子的顏色：第 1、3 段用「外面的光／自己發的光」兩種顏色，其他照波長 */
+const phC=q=>q.tag==='out'?OUT:q.tag==='own'?MY:q.tag==='ir'?[255,96,70]:colL(q.nm);
+const lampF=[LMP[0]-.8*Math.cos(AL),LMP[1]+.8*Math.sin(AL)],detF=[DET0[0]-.6*Math.cos(AL),DET0[1]-.6*Math.sin(AL)];
+function phot(){const O=[],a=CF.act,i=S.i,s=S.s;
+  if(a===0&&i===2)strm(O,[7.0,3.5],[12.0,3.5],{s0:.8,gap:.5,v:2.1,nm:()=>9300,w:2.2,tag:'ir',sz:1.05});
+  if(a===2){if(i===0||i===1){const v=2.7,fl=[FC[0],FC[1]],L1=Math.hypot(lampF[0]-fl[0],lampF[1]-fl[1])/v,on=i?.2:2.8;strm(O,fl,detF,{s0:i?-6:.3,gap:.62,v,nm:()=>1200,k0:-99,w:.6,tag:'own'});strm(O,lampF,fl,{s0:on,gap:.46,v,nm:k=>i&&k%2===0?1000:560,w:.5,tag:'out'});strm(O,fl,detF,{s0:on+L1,gap:.46,v,nm:k=>i?(k%2===0?1000:null):560,w:.5,tag:'out'});}
+    if(i>=4){const v=2.4,s0=i===4?3.0:-9;strm(O,[HO[0]-.5,HO[1]],[15.4,HO[1]],{s0,gap:.42,v,nm:()=>1100,k0:-99,w:.36,tag:'own'});/* 內壁互相照 */for(let k=0;k<16;k++){const t=(s-(i===4?1.6:-9))/1.5+hh(k,4.4);if(t<0)continue;const n=Math.floor(t),f=t-n,g=hh(k*9.1+n*3.7,1.3)*TAU,h=g+Math.PI+(hh(k*5+n,7.7)-.5)*1.5,A_=[CV.x+Math.cos(g)*(CV.r-.1),CV.y+Math.sin(g)*(CV.r-.1)],B_=[CV.x+Math.cos(h)*(CV.r-.1),CV.y+Math.sin(h)*(CV.r-.1)],L=Math.hypot(B_[0]-A_[0],B_[1]-A_[1]),d=[(B_[0]-A_[0])/L,(B_[1]-A_[1])/L];O.push({p:[lerp(A_[0],B_[0],f),lerp(A_[1],B_[1],f)],d,nm:1100,a:clamp(Math.min(f,1-f)*7,0,1),z:(hh(k,2.2)-.5)*2,sz:.72,tag:'own'});}}}
+  if(a===3||a===5||a===1&&i>=7){/* 小洞 → 狹縫 → 三稜鏡 → 分開 */const T=Tn(),v=3,h=[FU.x1+.1,FU.y],P=[PR[0]-.2,PR[1]],st=a===1&&i===7?s:S.t,s0=a===1&&i===7?.3:-20,L=lm(),pick=k=>{/* 依曲線抽波長 */const r=hh(((k%997)+997)%997*1.37,3.3),z=CDF(T,L);let t=z.length-1;for(let j=0;j<z.length;j++)if(z[j]>=r){t=j;break;}return lam0()+(L-lam0())*(t+.5)/z.length;};
+    strm(O,h,P,{s:st,s0,gap:.36,v,nm:pick,k0:s0>0?0:-99,w:.14,sz:.8});const L1=Math.hypot(P[0]-h[0],P[1]-h[1])/v,k1=Math.floor((st-s0-L1)/.36);for(let k=Math.max(s0>0?0:-99,k1-6);k<=k1;k++){const nm=pick(k),x=(st-s0-L1-k*.36)*v;if(x<0||x>RR-.35)continue;const g=angL(nm),d=[Math.cos(g),Math.sin(g)];O.push({p:[PR[0]+d[0]*x,PR[1]+d[1]*x],d,nm,a:clamp(Math.min(x/.4,(RR-.35-x)/.3),0,1),z:(hh(k,8.1)-.5)*.3,sz:.72});}}
+  return O;}
+const cdf={};function CDF(T,L){const k=Math.round(T/20)+'_'+L;if(cdf[k])return cdf[k];const n=60,z=[];let t=0;for(let j=0;j<n;j++){t+=Math.pow(plk(lam0()+(L-lam0())*(j+.5)/n,T),.7);z.push(t);}return cdf[k]=z.map(v=>v/t);}
+/* 分開後的光有多亮（畫扇形用） */
+const fanA=()=>{const a=CF.act,i=S.i;return a===1?(i<7?0:i===7?sm(3.2,6.2,S.s):1):a===3||a===5?1:0;};
+/* ============ 能量階梯：四欄，第 0 欄是古典的斜坡 ============ */
+const LAD=()=>[4000,1000,300].map(l=>l*4000/TS()[1]),hfe=l=>1240/l,kT=()=>TS()[1]/11604,EMX=()=>13.6*kT();
+/* 第 c 欄第 b 顆球現在在第幾階（依溫度的分布抽，隔一段時間換一次） */
+const ballN=(c,b,t)=>{const x=hfe(LAD()[c])/kT(),per=1.3,ph=hh(b*3.7+c,6.1)*per,k=Math.floor((t+ph)/per),f=(t+ph)/per-k,n=j=>j<=0?0:Math.min(9,Math.floor(-Math.log(Math.max(1e-6,hh(j*13.1+b*7.7+c*3.3,2.9)))/x));return[n(k),n(k+1),sm(.55,1,f)];};
+/* ============ 控制 ============ */
+function sync(){for(const p of['f','s']){if(!$(p+'Nx'))continue;const F=isF();$(p+'Nx').textContent=F?'拖偵測器、調溫度':S.run?'直接看結果 ▸▸':ended()?'播完了':'下一步：'+SY_(FL()[S.i+1].n);$(p+'Nx').disabled=F||ended();$(p+'Bk').disabled=F||S.i<0;$(p+'Rp').disabled=F||S.i<0;$(p+'Go').textContent=(F?S.run:S.auto)?'❚❚ 停':F?'▶ 動':'▶ 一直跑';segSet($(p+'V'),String(CF.sp));segSet($(p+'A'),String(CF.act));segSet($(p+'Ts'),CF.set);
+    $(p+'G0').hidden=CF.act!==2;$(p+'G4').hidden=!F;$(p+'B').value=CF.ab*100;$(p+'Bo').textContent=Math.round(CF.ab*100)+'%';segSet($(p+'Hs'),String(CF.hole));$(p+'T').value=CF.T;$(p+'To').textContent=CF.T+' K';segSet($(p+'M'),String(CF.mat));segSet($(p+'H'),String(CF.shp));$(p+'Rj').checked=CF.rj;$(p+'Kc').disabled=!CF.keep.length;
+    $(p+'Say').innerHTML=F?`${K_(CF.T)}：峰值波長 <b>${nmS(pkL(CF.T))}</b>（${bandN(pkL(CF.T))}），總能量是 ${K_(TS()[0])} 的 <b>${(()=>{const r=Math.pow(CF.T/TS()[0],4);return r>=10?Math.round(r):r.toFixed(r<.1?3:1);})()}</b> 倍。拖曳偵測器，可以量任何一種波長的強度。`:S.i>=0?SY_(FL()[S.i].say):['鐵、燈泡、太陽、人……燙的東西會自己發光。先看溫度和光有什麼關係。','<b>要回答的問題：「溫度」和「發出什麼光」有什麼關係？</b>按「下一步」，把實驗裝置一件一件裝起來。','剛才為什麼不直接量一塊燒紅的鐵，要用開了小洞的盒子？',`剛才量好了 ${K_(TS()[0])}。溫度升高，曲線會怎麼變？`,`實驗量得很準，可是理論算得出來嗎？圖上是 ${K_(TS()[1])} 的實驗點。`][CF.act];}}
+document.querySelectorAll('.txtTog').forEach(c=>{c.checked=TXT.on;c.onchange=e=>{TXT.on=e.target.checked;try{localStorage.setItem('bbd-txt',TXT.on?'1':'0');}catch(_){}document.querySelectorAll('.txtTog').forEach(q=>q.checked=TXT.on);kick();};});
+for(const p of['f','s']){if(!$(p+'Nx'))continue;const on=(id,f)=>$(p+id).onclick=()=>{f();sync();kick();};on('Nx',next);on('Bk',backS);on('Rp',()=>{if(S.i>=0)goStep(S.i);});on('Re',()=>{if(isF()){Object.assign(CF,{T:4000,lam:null,keep:[],rj:false,mat:0,shp:0});}else goAct(CF.act);});on('Go',()=>{if(isF())S.run=!S.run;else{S.auto=!S.auto;if(S.auto&&!S.run){if(ended())goAct(CF.act);S.auto=true;goStep(S.i+1);}}});on('Kp',()=>{if(!CF.keep.includes(CF.T))CF.keep=[...CF.keep,CF.T].slice(-4);});on('Kc',()=>{CF.keep=[];});
+  segOn($(p+'V'),v=>{CF.sp=+v;sync();});segOn($(p+'A'),v=>{goAct(+v);sync();kick();});segOn($(p+'Ts'),v=>{CF.set=v;if(isF()){CF.T=TS()[1];CF.keep=[];CF.lam=null;}else goAct(CF.act);sync();kick();});segOn($(p+'M'),v=>{CF.mat=+v;sync();kick();});segOn($(p+'H'),v=>{CF.shp=+v;sync();kick();});
+  segOn($(p+'Hs'),v=>{CF.hole=+v;if(CF.act===2&&S.i>=2&&S.i<=3)goStep(S.i);else if(CF.act===2&&S.i===5)goStep(2);sync();kick();});$(p+'B').oninput=e=>{CF.ab=+e.target.value/100;sync();kick();};$(p+'T').oninput=e=>{CF.T=+e.target.value;sync();kick();};$(p+'Rj').onchange=e=>{CF.rj=e.target.checked;kick();};}
+/* 鏡頭與圖的大小慢慢變過去 */
+const ease_=dt=>{const k=1-Math.exp(-dt*4.2),q=shareT(),v=viewT();let mv=false;if(!S.vb){S.vb=v.slice();S.q=q;}if(Math.abs(q-S.q)>.002){S.q+=(q-S.q)*k;mv=true;}else S.q=q;S.vb=S.vb.map((x,j)=>{if(Math.abs(v[j]-x)>.005){mv=true;return x+(v[j]-x)*k;}return v[j];});return mv;};
+const tick=dt=>{dt=Math.min(.05,dt);const go=S.run||S.auto;if(go)adv(dt*CF.sp);return ease_(dt)||go;};
+/* ---- 從三種光譜搬來的小工具 ---- */
+const bulb=(g,x,y,r,h,ang=0)=>{g.save();g.translate(x,y);g.rotate(ang);if(h>.02){const q=g.createRadialGradient(0,0,r*.2,0,0,r*3.2);q.addColorStop(0,`rgba(255,244,214,${.85*h})`);q.addColorStop(.3,`rgba(255,226,160,${.30*h})`);q.addColorStop(1,'rgba(255,220,150,0)');g.fillStyle=q;g.beginPath();g.arc(0,0,r*3.2,0,TAU);g.fill();}
+  /* 燈座在左邊 */g.fillStyle='#8896a8';g.beginPath();g.roundRect(-r*1.9,-r*.46,r*.95,r*.92,r*.1);g.fill();g.fillStyle='rgba(255,255,255,.35)';g.fillRect(-r*1.85,-r*.36,r*.85,r*.14);g.strokeStyle='rgba(30,42,60,.65)';g.lineWidth=r*.06;for(let i=0;i<4;i++){g.beginPath();g.moveTo(-r*(1.78-i*.2),-r*.46);g.lineTo(-r*(1.74-i*.2),r*.46);g.stroke();}
+  const q=g.createRadialGradient(-r*.2,-r*.35,r*.1,0,0,r);q.addColorStop(0,h>.02?`rgba(255,252,235,${.35+.6*h})`:'rgba(255,255,255,.32)');q.addColorStop(1,h>.02?`rgba(255,220,130,${.2+.5*h})`:'rgba(130,165,205,.16)');g.fillStyle=q;g.strokeStyle='rgba(225,240,255,.85)';g.lineWidth=r*.05;g.beginPath();g.arc(0,0,r,Math.PI*.86,Math.PI*1.14,true);g.lineTo(-r*1.05,-r*.36);g.lineTo(-r*1.05,r*.36);g.closePath();g.fill();g.stroke();
+  g.strokeStyle=h>.05?`rgb(255,${Math.round(110+140*h)},${Math.round(40+170*h)})`:'#7d8ca0';g.lineWidth=r*.07;if(h>.05){g.shadowColor='#ffb040';g.shadowBlur=r*.7*h;}g.beginPath();g.moveTo(-r,-r*.22);g.lineTo(0,-r*.42);for(let i=0;i<=8;i++)g.lineTo(i%2?r*.16:-r*.10,-r*.42+i*r*.105);g.lineTo(-r,r*.22);g.stroke();g.restore();};
+const wave=(g,x,y,dx,dy,s,c,ph,o={})=>{/* 一顆光子：一小段波 */const L=.95*s,am=.15*s,ux_=dx,uy=dy;g.save();g.globalAlpha=o.a??1;g.translate(x,y);g.rotate(Math.atan2(uy,ux_));g.lineCap='round';const p=()=>{g.beginPath();for(let i=0;i<=30;i++){const t=i/30,e=Math.sin(Math.PI*t);g[i?'lineTo':'moveTo']((t-1)*L,Math.sin(t*(o.n||4)*TAU+ph)*am*e);}};p();g.strokeStyle=css(c,.38);g.lineWidth=s*.17;g.stroke();p();g.strokeStyle=css(hot(c));g.lineWidth=s*.065;g.stroke();g.fillStyle=css(hot(c));g.beginPath();g.moveTo(s*.22,0);g.lineTo(-s*.03,-s*.11);g.lineTo(-s*.03,s*.11);g.closePath();g.fill();g.restore();};
+const nW=l=>clamp(5.6-l/480,2.4,5.4);/* 波長短的波比較密 */
+const rr=(g,x,y,w,h,r)=>{g.beginPath();g.roundRect(x,y,w,h,r);},ln=(g,...P)=>{g.beginPath();P.forEach((p,i)=>g[i?'lineTo':'moveTo'](p[0],p[1]));};
+const metalV=(g,y0,y1,a='#5d6b7e',b='#e9f0f8')=>{const q=g.createLinearGradient(0,y0,0,y1);q.addColorStop(0,a);q.addColorStop(.28,b);q.addColorStop(.6,'#8d9bad');q.addColorStop(1,a);return q;};
+/* ============ 曲線圖 ============ */
+const nice=m=>{const k=Math.pow(10,Math.floor(Math.log10(m)));return[.2,.5,1,2,5,10].map(v=>v*k).find(v=>m/v<=6.5);};
+function gr(g,x,y,w,h,nar){const f=fs(),G=gState(),L0=0,L1=G.LM,X=l=>x+(l-L0)/(L1-L0)*w,Y=v=>y+h-v/G.top*h;
+  /* 可見光的底色 */{const n=60;for(let i=0;i<n;i++){const l=400+300*i/n;g.fillStyle=css(colL(l),.20);g.fillRect(X(l),y,X(l+300/n)-X(l)+.7,h);}tx(g,'可見光',X(550),y+h-f*.9,{align:'center',size:nar?.72:.84,col:'#eaf3ff',w:700});if(G.LM<9000){tx(g,'紅外線 →',Math.max(X(730)+f*.5,X(550)+f*2.4),y+h-f*.9,{size:nar?.72:.84,col:'#ff9d8a',w:700});}}
+  g.strokeStyle='rgba(170,200,235,.13)';g.lineWidth=1;const st=nice(L1);for(let l=st;l<=L1;l+=st){ln(g,[X(l),y],[X(l),y+h]);g.stroke();tx(g,String(l),X(l),y+h+f*1.0,{align:'center',size:.88,col:SUB});}tx(g,'0',x,y+h+f*1.0,{align:'center',size:.88,col:SUB});
+  g.strokeStyle='rgba(215,232,255,.75)';g.lineWidth=1.8;ln(g,[x,y-f*.4],[x,y+h],[x+w+f*.3,y+h]);g.stroke();tx(g,'強度',x-f*.2,y-f*1.2,{size:1.05,w:800});tx(g,'波長（nm）→',x+w+f*.3,y+h+f*2.35,{align:'right',size:1,w:700,col:INK});
+  const cT=T=>{const k=TS().indexOf(T);return k<0?[255,225,170]:[[255,142,98],[255,214,120],[214,232,255]][k];};
+  /* 量到的點排下來的虛線 */const T0=Tn();
+  for(const l of G.L){const c=l.k?[150,170,200]:G.now&&!l.k?[255,240,205]:cT(l.T),n=160,m=Math.floor(n*l.u);if(m<1)continue;g.save();g.beginPath();g.rect(x,y-f*2,w+2,h+f*2);g.clip();g.beginPath();g.moveTo(x,Y(0));for(let i=0;i<=m;i++){const L=L1*i/n;g.lineTo(X(L),Y(plk(L,l.T)));}g.lineTo(X(L1*m/n),Y(0));g.closePath();const q=g.createLinearGradient(0,Y(pkI(l.T)),0,y+h);q.addColorStop(0,css(c,.26));q.addColorStop(1,css(c,.02));g.fillStyle=q;g.fill();g.beginPath();for(let i=0;i<=m;i++){const L=L1*i/n;g[i?'lineTo':'moveTo'](X(L),Y(plk(L,l.T)));}g.strokeStyle=css(c);g.lineWidth=f*.17;g.lineJoin='round';g.shadowColor=css(c);g.shadowBlur=f*.5;g.stroke();g.restore();}
+  if(G.now)for(const l of G.L)if(l.k&&l.T!==CF.T){const px=X(pkL(l.T)),py=Y(pkI(l.T));if(py<y+h-f*2)tx(g,l.T+' K',px+f*1.6,py-f*.5,{size:nar?.85:1,w:800,col:'#b9c8e0'});}
+  /* 古典理論 */if(G.rj>0){const a=L1,u=Math.pow(1-G.rj,1.7),lo=lerp(L1,lam0()*.6,1-u);g.save();g.globalAlpha=G.rjA;g.beginPath();g.rect(x,y-f*.2,w+2,h+f*.2);g.clip();g.beginPath();for(let i=0;i<=200;i++){const l=lerp(a,lo,Math.pow(i/200,.6)),yy=Y(rj(l,G.T));g[i?'lineTo':'moveTo'](X(l),Math.max(yy,y-f*9));}g.strokeStyle='#ff6a5c';g.lineWidth=f*.2;g.shadowColor='#ff6a5c';g.shadowBlur=f*.7;g.stroke();g.restore();
+    let lt=lo;for(let l=lo;l<L1;l+=L1/400)if(Y(rj(l,G.T))>=y){lt=l;break;}const near=Math.max(l_(G.T,G.top),lo);if(G.rjA>.5&&lo<=lt+L1/300){U.arr(g,X(lt),y+f*1.7,X(lt),y-f*.7,'#ff6a5c',f*.26);tx(g,(G.now?`古典理論（${G.T} K）`:'古典理論')+'：衝向無限大 ↑',X(lt)+f*1.1,y+f*(G.now?2.6:.7),{size:nar?.9:1.12,w:800,col:'#ff9d8f',pill:'rgba(8,24,46,.8)'});}
+    if(G.dis>0&&G.one){g.save();g.globalAlpha=G.dis;if(S.i===0){const l=X(L1*.8);tx(g,'長波長：接近',l,Y(rj(L1*.8,G.T))-f*2.2,{align:'center',size:1.05,w:800,col:GOOD});U.arr(g,l,Y(rj(L1*.8,G.T))-f*1.4,l,Y(rj(L1*.8,G.T))-f*.4,GOOD,f*.16);}g.restore();}}
+  if(G.pl>0){const m=Math.floor(200*G.pl);g.save();g.beginPath();for(let i=0;i<=m;i++){const l=lerp(L1,1,i/200);g[i?'lineTo':'moveTo'](X(l),Y(plk(l,G.T)));}g.strokeStyle='#7ff0c0';g.lineWidth=f*.24;g.shadowColor='#7ff0c0';g.shadowBlur=f*.8;g.stroke();g.restore();}
+  /* 量到的點 */for(const q of G.P){g.save();g.globalAlpha=q.a??1;const c=q.m?MAT[q.m][1].map(v=>lerp(v,255,.25)):G.one?[255,232,180]:cT(q.T),r=f*(nar?.24:q.big?.34:.27);for(let i=0;i<q.n;i++){const px=X(lamI(i)),py=Y(meas(i,q.T,q.m)),nw=i===q.n-1&&S.run&&q.n<NP;g.fillStyle=css(nw?[255,255,255]:c);g.strokeStyle='rgba(6,18,36,.85)';g.lineWidth=1.2;if(nw){g.shadowColor='#fff';g.shadowBlur=f;}const R=nw?r*1.5:r;g.beginPath();if(q.m===1){g.moveTo(px,py-R*1.25);g.lineTo(px+R*1.15,py+R*.8);g.lineTo(px-R*1.15,py+R*.8);g.closePath();}else if(q.m===2)g.rect(px-R*.9,py-R*.9,R*1.8,R*1.8);else g.arc(px,py,R,0,TAU);g.fill();g.stroke();g.shadowBlur=0;if(nw){g.strokeStyle='rgba(255,255,255,.4)';g.setLineDash([4,4]);ln(g,[px,py+R],[px,y+h]);g.stroke();g.setLineDash([]);}}g.restore();}
+  /* 峰值 */for(const q of G.pk){if(q.a<=0)continue;const l=pkL(q.T),px=X(l),py=Y(pkI(q.T));g.save();g.globalAlpha=q.a;g.strokeStyle=GOLD;g.lineWidth=1.5;g.setLineDash([5,5]);ln(g,[px,py],[px,y+h]);g.stroke();g.setLineDash([]);g.fillStyle=GOLD;g.beginPath();g.arc(px,py,f*.28,0,TAU);g.fill();tx(g,`${q.T} K`,px,py-f*(nar?G.pk.length>1?1:2:2.35),{align:'center',size:nar?.9:1.12,w:900,col:css(cT(q.T))});if(!(nar&&G.pk.length>1))tx(g,`峰值 ${Math.round(l)} nm`,px,py-f*(nar?.9:1.0),{align:'center',size:nar?.8:.98,w:800,col:GOLD});g.restore();}
+  /* 圖例、表格 */if(CF.act===3&&S.i===3){let yy=y+f*1.2;[0,1,2].forEach(m=>{const on=m===0||m===1&&S.s>=1.2||m===2&&S.s>=6.6;g.globalAlpha=on?1:.3;const px=x+w-f*8.2;g.fillStyle=css(m?MAT[m][1].map(v=>lerp(v,255,.25)):cT(TS()[2]));g.beginPath();if(m===1){g.moveTo(px,yy-f*.42);g.lineTo(px+f*.4,yy+f*.3);g.lineTo(px-f*.4,yy+f*.3);g.closePath();}else if(m===2)g.rect(px-f*.33,yy-f*.33,f*.66,f*.66);else g.arc(px,yy,f*.33,0,TAU);g.fill();tx(g,MAT[m][0]+SHP[m],px+f*1,yy,{size:1.05,w:700});yy+=f*1.8;});g.globalAlpha=1;}
+  if(G.tab>0){const T=TS(),cw=f*(nar?5.3:7.6),rh=f*2,W=cw*3+f,X0=x+w-W,Y0=y-f*.4;g.save();g.globalAlpha=sm(0,.15,G.tab);g.fillStyle='rgba(8,24,46,.92)';g.strokeStyle='rgba(150,200,255,.35)';rr(g,X0,Y0,W,rh*4+f*.6,f*.6);g.fill();g.stroke();['溫度','峰值波長','兩個相乘'].forEach((t,i)=>tx(g,t,X0+cw*(i+.5)+f*.5,Y0+rh*.65,{align:'center',size:.95,w:700,col:SUB}));T.forEach((t,j)=>{const a=clamp((G.tab-.2-j*.22)*6,0,1),yy=Y0+rh*(j+1.65);g.globalAlpha=a;tx(g,t+' K',X0+cw*.5+f*.5,yy,{align:'center',size:1.05,w:800,col:css(cT(t))});tx(g,Math.round(pkL(t))+' nm',X0+cw*1.5+f*.5,yy,{align:'center',size:1.05,w:800,col:GOLD});tx(g,'2.9×10⁶',X0+cw*2.5+f*.5,yy,{align:'center',size:1.05,w:800,col:GOOD});});g.restore();}
+  if(G.fit>0){g.save();g.globalAlpha=G.fit;tx(g,'普朗克：每一點都對上',X(L1*.42),Y(G.top*.52),{size:1.3,w:900,col:'#7ff0c0'});{let q=L1;while(q>80&&rj(q,G.T)<G.top*.86)q-=L1/300;tx(g,'古典理論',X(q)+f*1.2,Y(G.top*.88),{size:1.05,w:700,col:'#ff9d8f'});}g.restore();}
+  /* 自己動手：偵測器現在量的那一點 */if(G.now){const l=detL(),v=plk(l,CF.T),px=X(l),py=Y(v);g.strokeStyle='rgba(255,154,60,.8)';g.lineWidth=1.8;ln(g,[px,y],[px,y+h]);g.stroke();U.knob(g,px,py,'h',.8);tx(g,`${Math.round(l)} nm　強度 ${Math.round(v/pkI(CF.T)*100)}%`,nar?x+w-f*6:clamp(px,x+f*6,x+w-f*6),y-f*.2,{align:'center',size:1,w:800,col:'#ffc48a',pill:'rgba(8,24,46,.9)'});}
+  return{X,Y,x,y,w,h};}
+const l_=(T,v)=>Math.pow(1e15*T/C2/v,.25);
+/* ============ 零件 ============ */
+const wv=(g,q,Q,s,T)=>{const[x,y]=Q(q.p);wave(g,x,y,q.d[0],q.d[1],s*q.sz*.95,phC(q),-T*9+q.nm,{n:q.tag==='ir'?2.4:q.tag==='out'&&q.nm>750?2:q.tag?3.2:nW(q.nm),a:q.a});};
+const glowAt=(g,x,y,r,c,a)=>{if(a<.01)return;const q=g.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,css(c,a));q.addColorStop(.4,css(c,a*.4));q.addColorStop(1,css(c,0));g.fillStyle=q;g.beginPath();g.arc(x,y,r,0,TAU);g.fill();};
+/* 鐵塊：圓角方塊，溫度越高越亮；blk＝塗黑 */
+function block(g,Q,s,x0,y0,w,h,T,blk){const[a,b]=Q([x0,y0]),W=w*s,H=h*s,c=inc(T),k=incA(T),cx=a+W/2,cy=b+H/2;g.save();glowAt(g,cx,cy,W*1.5,c,k*.75);
+  /* 耐火座 */g.fillStyle=metalV(g,b+H,b+H+s*.35,'#6d5a48','#cdb89d');rr(g,a-s*.25,b+H-s*.02,W+s*.5,s*.34,s*.08);g.fill();g.fillStyle='#3a4658';for(const u of[.12,.88])g.fillRect(a+W*u-s*.1,b+H+s*.3,s*.2,s*.75);
+  rr(g,a,b,W,H,s*.16);const q=g.createLinearGradient(a,b,a+W,b+H);const base=blk?['#33363c','#17191d','#0c0d10']:['#aab5c2','#76828f','#4c5663'];base.forEach((v,i)=>q.addColorStop(i/2,v));g.fillStyle=q;g.fill();g.save();g.clip();if(!blk){g.globalAlpha=.10;g.strokeStyle='#fff';g.lineWidth=1;for(let i=0;i<46;i++){const yy=b+H*hh(i,1.1),xx=a+W*hh(i,2.7)*.7;ln(g,[xx,yy],[xx+W*(.1+.3*hh(i,3.9)),yy]);g.stroke();}g.globalAlpha=1;}
+  if(k>0){const e=g.createRadialGradient(cx,cy,W*.05,cx,cy,W*.8);e.addColorStop(0,css(c.map(v=>lerp(v,255,.45*k)),Math.min(1,k*1.5)));e.addColorStop(1,css(c,Math.min(1,k*1.3)));g.fillStyle=e;g.fillRect(a,b,W,H);}const t=g.createLinearGradient(a,b,a,b+H*.35);t.addColorStop(0,`rgba(255,255,255,${(blk?.13:.35)*(1-k*.8)})`);t.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=t;g.fillRect(a,b,W,H*.35);g.restore();g.strokeStyle='rgba(255,255,255,.28)';g.lineWidth=1.3;rr(g,a,b,W,H,s*.16);g.stroke();g.restore();}
+/* 第三段的偵測器：正對著物體 */
+function eye(g,Q,s,p,ang,lit){const[x,y]=Q(p);g.save();g.translate(x,y);g.rotate(ang);g.fillStyle=metalV(g,-s*.42,s*.42,'#38465a','#b9c7d8');rr(g,-s*.1,-s*.42,s*1.35,s*.84,s*.14);g.fill();g.strokeStyle='rgba(255,255,255,.3)';g.lineWidth=1.2;g.stroke();g.fillStyle=metalV(g,-s*.5,s*.5,'#1d2838','#6d7d92');rr(g,-s*.42,-s*.5,s*.4,s,s*.08);g.fill();g.fillStyle='#0a1220';rr(g,-s*.46,-s*.36,s*.1,s*.72,s*.04);g.fill();if(lit>0)glowAt(g,-s*.42,0,s*.75,[255,210,150],lit*.5);g.restore();}
+/* 空腔的外形：回傳從洞的上緣繞一圈到洞的下緣的折線（out＝往外推多少） */
+function outl(sh,out){const P=[],x1=FU.x1,y0=FU.y,hw=HW,add=(x,y)=>P.push([x,y]);
+  if(sh===1){const R=1.72+out,cx=x1-FU.w-1.72+.02,a0=Math.asin(Math.min(.9,hw/R));for(let i=0;i<=80;i++){const a=-a0-(TAU-2*a0)*i/80;add(cx+Math.cos(a)*R,y0+Math.sin(a)*R);}}
+  else{const h=(sh?1.55:FU.h)+out,xr=x1-FU.w+out,xl=(sh?2.45:FU.x0)-out,r=(sh?.12:.5)+out;add(xr,y0-hw);for(const[cx,cy,b]of[[xr-r,y0-h+r,0],[xl+r,y0-h+r,1],[xl+r,y0+h-r,2],[xr-r,y0+h-r,3]])for(let i=0;i<=18;i++){const a=-(b+i/18)*Math.PI/2;add(cx+Math.cos(a)*r,cy+Math.sin(a)*r);}add(xr,y0+hw);}
+  return P;}
+const pathQ=(g,Q,P)=>{g.beginPath();P.forEach((p,i)=>{const q=Q(p);g[i?'lineTo':'moveTo'](q[0],q[1]);});};
+const along=(P,step)=>{const O=[];let d=step*.5,a=P[0];for(let i=1;i<P.length;i++){const b=P[i],L=Math.hypot(b[0]-a[0],b[1]-a[1]);while(d<=L){O.push([a[0]+(b[0]-a[0])*d/L,a[1]+(b[1]-a[1])*d/L]);d+=step;}d-=L;a=b;}return O;};
+/* 加熱爐：空腔剖面＋電熱線＋隔熱層 */
+function oven(g,Q,s,T,nar){const f=fs(),sh=shpN(),m=matN(),c=inc(T),k=incA(T),w=FU.w*s,p0=part(0),p1=part(1),mc=MAT[m][1],pin=outl(sh,0),pw=outl(sh,FU.w/2),pc_=outl(sh,FU.w+.17),pj=outl(sh,FU.w+.56),R=S.t;g.save();
+  /* 隔熱層 */if(p1>0){g.globalAlpha=p1;pathQ(g,Q,pj);g.lineCap='butt';g.lineJoin='round';g.strokeStyle='#8b9bb0';g.lineWidth=s*.50;g.stroke();g.strokeStyle='#26354a';g.lineWidth=s*.43;g.stroke();g.strokeStyle='#c9c6bd';g.lineWidth=s*.36;g.stroke();g.save();g.globalAlpha=p1*.5;g.strokeStyle='#8d8b84';g.lineWidth=1;for(const[i,q]of along(pj,.09).entries()){const[x,y]=Q(q),a=hh(i,3.3)*6,L=s*.12;ln(g,[x-Math.cos(a)*L,y-Math.sin(a)*L],[x+Math.cos(a)*L,y+Math.sin(a)*L]);g.stroke();}g.restore();}
+  g.globalAlpha=p0;/* 腔內 */{const cc=Q([(FU.x0+FU.x1)/2,FU.y]);pathQ(g,Q,pin);g.closePath();g.fillStyle='#070d18';g.fill();if(k>0){const q=g.createRadialGradient(cc[0],cc[1],s*.1,cc[0],cc[1],s*2.7);q.addColorStop(0,css(hot(c),Math.min(1,k*1.05)));q.addColorStop(1,css(c,Math.min(1,k*.95)));g.fillStyle=q;g.fill();}}
+  /* 牆 */pathQ(g,Q,pw);g.lineJoin='round';g.strokeStyle='rgba(8,16,30,.9)';g.lineWidth=w+3;g.stroke();g.strokeStyle=css(mc);g.lineWidth=w;g.stroke();g.strokeStyle=css(mc.map(v=>lerp(v,255,.45)),.55);g.lineWidth=w*.25;g.stroke();if(k>0){g.strokeStyle=css(c,Math.min(1,k*1.05));g.lineWidth=w;g.stroke();g.strokeStyle=css(hot(c),Math.min(1,k*.9));g.lineWidth=w*.4;g.stroke();}
+  /* 電熱線 */if(p1>0){const D=along(pc_,.34),n=Math.ceil(D.length*(isNew(1)?sm(.3,1.8,S.s):1)),on=T>320?1:0,ck=on?Math.max(.55,k):0;for(let i=0;i<n;i++){const[x,y]=Q(D[i]),r=s*.105;if(ck)glowAt(g,x,y,r*3.2,[255,120,40],ck*.55);const q=g.createRadialGradient(x-r*.3,y-r*.3,r*.1,x,y,r);q.addColorStop(0,ck?'#fff3d0':'#f3dcc0');q.addColorStop(1,ck?`rgb(255,${lerp(90,150,ck)|0},40)`:'#a8703c');g.fillStyle=q;g.beginPath();g.arc(x,y,r,0,TAU);g.fill();}}
+  /* 洞口的光 */if(k>0){const h=Q([FU.x1+(p1>0?.72:.1),FU.y]);glowAt(g,...h,s*1.1,c,k*.75);}
+  g.restore();}
+/* 電源、溫度計、電表：會顯示數字的儀器 */
+function boxI(g,Q,s,x,y,w,h,name,val,o={}){const[a,b]=Q([x,y]),W=w*s,H=h*s,f=fs();g.save();g.globalAlpha=o.a??1;g.fillStyle='rgba(0,0,0,.35)';rr(g,a+s*.05,b+s*.08,W,H,s*.12);g.fill();g.fillStyle=metalV(g,b,b+H,'#2b3a50','#55698a');rr(g,a,b,W,H,s*.12);g.fill();g.strokeStyle=o.on?GOLD:'rgba(200,225,255,.45)';g.lineWidth=o.on?2.4:1.3;if(o.on){g.shadowColor=GOLD;g.shadowBlur=f;}g.stroke();g.shadowBlur=0;if(val!=null){g.fillStyle='#04120c';rr(g,a+W*.08,b+H*.12,W*.84,H*.5,s*.06);g.fill();const z=Math.min(H*.36/f,W*.78/f/(val.length*.62));tx(g,val,a+W/2,b+H*.38,{align:'center',size:z,w:800,col:o.vc||'#7dffb0'});}tx(g,name,a+W/2,b+H*(val!=null?.81:.5),{align:'center',size:Math.min(.95,H*.24/f),w:700,col:INK});g.restore();return[a,b,W,H];}
+function gauge2(g,Q,s,x,y,v,o={}){const[a,b]=Q([x,y]),R=s*.92,f=fs();g.save();g.globalAlpha=o.a??1;g.fillStyle=metalV(g,b-R,b+R*.5,'#2b3a50','#5d7294');rr(g,a-R*1.25,b-R*1.15,R*2.5,R*1.85,s*.14);g.fill();g.strokeStyle=o.on?GOLD:'rgba(200,225,255,.45)';g.lineWidth=o.on?2.4:1.3;if(o.on){g.shadowColor=GOLD;g.shadowBlur=f;}g.stroke();g.shadowBlur=0;g.fillStyle='#f4f1e6';g.beginPath();g.arc(a,b+R*.12,R*1.02,Math.PI*1.1,Math.PI*1.9);g.lineTo(a+R*.25,b+R*.22);g.lineTo(a-R*.25,b+R*.22);g.closePath();g.fill();for(let i=0;i<=10;i++){const t=Math.PI*(1.15+.7*i/10),r0=R*(i%5?.86:.78);g.strokeStyle='#1c2a3d';g.lineWidth=i%5?1:1.8;ln(g,[a+Math.cos(t)*r0,b+R*.12+Math.sin(t)*r0],[a+Math.cos(t)*R*.95,b+R*.12+Math.sin(t)*R*.95]);g.stroke();}const t=Math.PI*(1.15+.7*clamp(v,0,1));g.strokeStyle='#d8321f';g.lineWidth=Math.max(2,s*.035);ln(g,[a,b+R*.12],[a+Math.cos(t)*R*.88,b+R*.12+Math.sin(t)*R*.88]);g.stroke();g.fillStyle='#1c2a3d';g.beginPath();g.arc(a,b+R*.12,R*.09,0,TAU);g.fill();tx(g,'電表：光的強度',a,b+R*.46,{align:'center',size:Math.min(.95,R*.26/f),w:700,col:INK});g.restore();return[a,b+R*.7];}
+/* 新零件的說明牌：一條線連到零件 */
+function call(g,Q,to,at,t1,t2,a,nar){if(a<=0||!TXT.on&&0)return;const p=Q(to),q=Q(at),f=fs();g.save();g.globalAlpha=a;g.strokeStyle=GOLD;g.lineWidth=1.8;ln(g,p,q);g.stroke();g.fillStyle=GOLD;g.beginPath();g.arc(p[0],p[1],f*.26,0,TAU);g.fill();g.font=`800 ${f*(nar?1.05:1.35)}px ${FONT}`;const w1=g.measureText(t1).width;g.font=`600 ${f*(nar?.85:1.02)}px ${FONT}`;const W=Math.max(w1,g.measureText(t2).width)+f*2,H=f*(nar?3.4:4),x=clamp(q[0]-W/2,f*.5,S.rw-W-f*.5),y=q[1]-(q[1]<p[1]?H:0);g.fillStyle='rgba(20,30,48,.95)';g.strokeStyle=GOLD;rr(g,x,y,W,H,f*.6);g.fill();g.stroke();tx(g,t1,x+W/2,y+H*.32,{align:'center',size:nar?1.05:1.35,w:800,col:'#ffe7a8'});tx(g,t2,x+W/2,y+H*.72,{align:'center',size:nar?.85:1.02,w:600,col:INK});g.restore();}
+/* ============ 整套量測裝置 ============ */
+function rig(g,a,Q,s){const nar=a.nar,f=fs(),T=Tn(),k=incA(T),act=CF.act,i=S.i,big=!nar&&S.q<.2,LT=(t,x,y,o)=>{const q=Q([x,y]);tx(g,t,q[0],q[1],{align:'center',size:nar?.76:1,w:700,col:SUB,...o});};
+  /* 桌面 */{const q=Q([-.2,6.35]),e=Q([16.4,6.35]);const l=g.createLinearGradient(0,q[1],0,q[1]+s*.5);l.addColorStop(0,'rgba(150,185,230,.20)');l.addColorStop(1,'rgba(150,185,230,0)');g.fillStyle=l;g.fillRect(q[0],q[1],e[0]-q[0],s*.5);}
+  const rod=(x,y,al)=>{g.save();g.globalAlpha=al;const p=Q([x,y]),e=Q([x,6.35]);g.fillStyle=(()=>{const q=g.createLinearGradient(p[0]-s*.06,0,p[0]+s*.06,0);q.addColorStop(0,'#4b596d');q.addColorStop(.4,'#dfe8f2');q.addColorStop(1,'#4b596d');return q;})();g.fillRect(p[0]-s*.06,p[1],s*.12,e[1]-p[1]);rr(g,p[0]-s*.45,e[1]-s*.12,s*.9,s*.16,s*.05);g.fill();g.restore();};
+  /* 光束 */const fa=fanA(),lit=(act!==1||i>=7)?k:act===1&&i===6?k*sm(.2,1,pr()):0;
+  if(part(3)>0&&lit>0){const e=act===1&&i===6?0:act===1&&i===7?sm(.3,2.6,S.s):1,c=inc(T);if(e>0){g.save();g.globalAlpha=.55*lit;g.fillStyle=css(hot(c),.5);const p=Q([FU.x1+.6,FU.y]),x1=lerp(FU.x1+.6,PR[0],e),up=[[FU.x1+.6,.1],[SL,.55],[SL,.10],[LE,.24],[PR[0]-.3,.24]];const Pn=up.filter(q=>q[0]<=x1);g.beginPath();Pn.forEach((q,j)=>{const z=Q([q[0],FU.y-q[1]]);g[j?'lineTo':'moveTo'](...z);});Pn.slice().reverse().forEach(q=>g.lineTo(...Q([q[0],FU.y+q[1]])));g.closePath();g.fill();g.restore();}}
+  if(fa>0){const n=90,G=pkI(T);g.save();g.globalCompositeOperation='lighter';const p0=Q([PR[0]+.1,PR[1]]);for(let j=0;j<n;j++){const l=lam0()+(lm()-lam0())*(j+.5)/n,v=Math.pow(plk(l,T)/G,.55),h=(lm()-lam0())/n/2*1.15;g.fillStyle=css(colL(l),.42*v*fa);g.beginPath();g.moveTo(...p0);g.lineTo(...Q(onR(l-h)));g.lineTo(...Q(onR(l+h)));g.closePath();g.fill();}g.restore();}
+  if(part(0)>0)oven(g,Q,s,T,nar);
+  /* 電源與電線 */{const al=part(1);if(al>0){g.save();g.globalAlpha=al;g.strokeStyle='#e0913a';g.lineWidth=s*.055;g.lineJoin='round';for(const x of[3.2,4.7]){ln(g,Q([x,FU.y+FU.h+FU.w+.17+(shpN()?.2:0)]),Q([x,6.3]));g.stroke();}g.restore();const on=T>320;boxI(g,Q,s,2.6,6.2,2.7,1.2,'電源',on?`${(8+T/140).toFixed(1)} V`:'關',{a:al,on:isNew(1),vc:on?'#ffcf7a':'#5f7a70'});}}
+  /* 溫度計 */{const al=part(2);if(al>0){g.save();g.globalAlpha=al;const y=2.95,tip=Q([shpN()===1?3.0:2.55,FU.y]),e=Q([.55,6.3]),m=Q([.55,FU.y]);g.strokeStyle='#e9eef6';g.lineWidth=s*.13;g.lineCap='round';ln(g,m,tip);g.stroke();g.strokeStyle='#97a6b8';g.lineWidth=s*.05;ln(g,m,tip);g.stroke();g.fillStyle=k>0?css(hot(inc(T))):'#dfe8f2';g.beginPath();g.arc(...tip,s*.11,0,TAU);g.fill();g.strokeStyle='#5fc7a0';g.lineWidth=s*.05;ln(g,m,e);g.stroke();g.restore();boxI(g,Q,s,-.5,6.2,2.6,1.2,'溫度計',`${Math.round(T/10)*10} K`,{a:al,on:isNew(2)});}}
+  /* 狹縫、透鏡 */{const al=part(3);if(al>0){g.save();g.globalAlpha=al;for(const v of[-1,1]){const p=Q([SL-.08,v<0?1.9:FU.y+.1]);const q=g.createLinearGradient(p[0],0,p[0]+s*.16,0);q.addColorStop(0,'#1c2a3d');q.addColorStop(.5,'#6b7e97');q.addColorStop(1,'#1c2a3d');g.fillStyle=q;g.fillRect(p[0],p[1],s*.16,s*1.7);}
+      const c=Q([LE,FU.y]),h=s*.95,b=s*.27,q=g.createLinearGradient(c[0]-b,0,c[0]+b,0);q.addColorStop(0,'rgba(190,225,255,.55)');q.addColorStop(.5,'rgba(190,225,255,.16)');q.addColorStop(1,'rgba(190,225,255,.55)');g.fillStyle=q;g.strokeStyle='rgba(235,247,255,.95)';g.lineWidth=Math.max(1.4,s*.03);g.beginPath();g.moveTo(c[0],c[1]-h);g.quadraticCurveTo(c[0]+b*2,c[1],c[0],c[1]+h);g.quadraticCurveTo(c[0]-b*2,c[1],c[0],c[1]-h);g.fill();g.stroke();g.restore();rod(LE,FU.y+.98,al);rod(SL,FU.y+1.75,al);
+      if(isNew(3)){}else{LT('狹縫',SL,1.55);LT('透鏡',LE+.1,2.35);}}}
+  /* 三稜鏡 */{const al=part(4);if(al>0){rod(PR[0],PR[1]+.75,al);g.save();g.globalAlpha=al;const p=[[PR[0]-.85,PR[1]+.75],[PR[0]+.85,PR[1]+.75],[PR[0],PR[1]-.8]].map(Q),q=g.createLinearGradient(p[0][0],p[2][1],p[1][0],p[1][1]);q.addColorStop(0,'rgba(225,242,255,.55)');q.addColorStop(.5,'rgba(150,200,245,.20)');q.addColorStop(1,'rgba(225,242,255,.42)');g.fillStyle=q;g.strokeStyle='rgba(235,247,255,.95)';g.lineWidth=Math.max(1.4,s*.04);g.lineJoin='round';ln(g,...p);g.closePath();g.fill();g.stroke();g.restore();if(!isNew(4))LT('三稜鏡',PR[0],PR[1]-1.12,{col:big?INK:SUB});}}
+  /* 軌道與刻度 */{const al=part(5);if(al>0){g.save();g.globalAlpha=al;const arc=(r,w,c)=>{g.strokeStyle=c;g.lineWidth=w;g.beginPath();const c0=Q(PR);g.arc(c0[0],c0[1],r*s,AN[0]-.05,AN[1]+.05);g.stroke();};arc(RR+.12,s*.17,'#33445c');arc(RR+.12,s*.06,'#a7b8cc');
+      /* 軌道上的顏色 */for(let j=0;j<60;j++){const l=lam0()+(lm()-lam0())*(j+.5)/60,p=Q(onR(l,RR+.02)),e=Q(onR(l+(lm()-lam0())/60,RR+.02));g.strokeStyle=css(colL(l),l>780||l<385?.55:1);g.lineWidth=s*.09;ln(g,p,e);g.stroke();}
+      const st=nice(lm());for(let l=st;l<=lm();l+=st){const p=Q(onR(l,RR+.22)),e=Q(onR(l,RR+.36));g.strokeStyle='#cfe0f5';g.lineWidth=1.4;ln(g,p,e);g.stroke();}g.restore();
+      /* 偵測器 */const l=detL(),p=onR(l,RR+.12),an=angL(l),c=Q(p),v=lit>0||act!==1?plk(l,T)/pkI(T):0,on=act!==1||i>=8?1:i===7?sm(4,6,S.s):0;S.dp=c;
+      g.save();g.globalAlpha=al;const ch=Q([14.2,6.0]);g.strokeStyle='#5fc7a0';g.lineWidth=s*.05;g.beginPath();const bk=Q(onR(l,RR+1.15));g.moveTo(...bk);g.bezierCurveTo(bk[0]+s*.55,bk[1]+s*.2,ch[0]+s*1.7,ch[1]+s*.6,ch[0]+s*.1,ch[1]+s*.65);g.stroke();g.translate(c[0],c[1]);g.rotate(an);g.fillStyle=metalV(g,-s*.24,s*.24,'#38465a','#cdd9e6');rr(g,s*.02,-s*.24,s*1.05,s*.48,s*.08);g.fill();g.strokeStyle=isNew(5)?GOLD:'rgba(255,255,255,.5)';g.lineWidth=isNew(5)?2.4:1.2;if(isNew(5)||act===5){g.shadowColor='#ff9a3c';g.shadowBlur=f;}g.stroke();g.shadowBlur=0;g.fillStyle='#101722';rr(g,-s*.07,-s*.17,s*.11,s*.34,s*.03);g.fill();if(on*v>.02)glowAt(g,0,0,s*.6,colL(l),v*on*.8);g.restore();
+      if(act===5)U.knob(g,...Q(onR(l,RR+.65)),'v',.8);
+      gauge2(g,Q,s,13.1,6.7,v*on,{a:al,on:isNew(5)});if(on&&(act===5||i===8&&act===1||act===3&&i<=1&&S.run))tx(g,nmS(l),...(q=>[q[0],q[1]])(Q(onR(l,RR-(nar?1.3:1.0)))),{align:'center',size:nar?.8:1.02,w:800,col:'#ffe7a8',pill:'rgba(6,18,36,.85)'});}}
+  /* 哪一段看得到 */if(fa>.2&&S.q<.2){g.save();g.globalAlpha=fa;const u=onR(lerp(780,lm(),.62),RR*.66),b=onR(500,RR*.62);if(lm()<5000){LT('紅外線（眼睛看不到）',u[0],u[1],{col:'#ffc0b4',w:800,size:nar?.8:1.2,pill:'rgba(20,10,20,.6)'});LT('可見光',b[0],b[1]+.55,{col:'#fff3c4',w:800,size:nar?.8:1.2});}else LT('幾乎都是紅外線（眼睛看不到）',u[0],u[1],{col:'#ffc0b4',w:800,pill:'rgba(20,10,20,.6)'});g.restore();}
+  for(const q of phot())wv(g,q,Q,s,S.t);
+  if(act===1&&i>=0&&i<=5){const a_=sm(.4,1,S.s),C=[[[FU.x1-.05,FU.y],[7.6,2.0],'空腔','挖空的盒子，右邊開一個小洞'],[[FU.x0+1.4,FU.y-FU.h-FU.w-.17],[7.9,1.2],'電熱線＋隔熱層','通電發熱，把整個盒子均勻加熱'],[[2.4,FU.y],[7.9,1.6],'溫度計','隨時讀出空腔的溫度'],[[SL,FU.y],[9.8,1.5],'狹縫＋透鏡','變成細細一束平行光'],[[PR[0],PR[1]-.2],[10.9,1.35],'三稜鏡','不同波長，偏到不同方向'],[onR(detL(),RR+.5),[12.4,1.0],'偵測器＋電表','停在哪裡，就量哪一種波長']][i];call(g,Q,C[0],C[1],C[2],C[3],a_,nar);}
+  if(act===3&&i===3||act===5){LT(MAT[matN()][0]+SHP[shpN()],(FU.x0+FU.x1)/2-.2,FU.y,{size:nar?.9:1.15,w:800,col:'#fff',pill:'rgba(6,18,36,.72)'});}
+  if(act===1&&i===6&&pr()>=1)LT('溫度固定，開始量',FU.x1+1.5,1.2,{col:GOOD,w:800,size:nar?.9:1.2});}
+/* ============ 第一段：燙的東西會發光 ============ */
+function micro(g,Q,s,c,R,T,nar){/* 放大鏡：晶格裡的帶電粒子振動，放出電磁波 */const p=Q(c),r=R*s,f=fs(),A_=clamp(T/1500,.15,1.2);g.save();g.beginPath();g.arc(...p,r,0,TAU);const q=g.createLinearGradient(p[0]-r,0,p[0]+r,0);q.addColorStop(0,'#5a2415');q.addColorStop(.52,'#3a1a1c');q.addColorStop(.56,'#0b1a33');q.addColorStop(1,'#0b1a33');g.fillStyle=q;g.fill();g.clip();const E=[];
+  for(let i=0;i<5;i++)for(let j=0;j<8;j++){const bx=c[0]-R*.86+i*.46,by=c[1]-R*.9+j*.60,pos=(i+j)%2===0,k=i*8+j,am=.085*A_,x=bx+Math.sin(S.t*(9+k%4)+k*2.1)*am,y=by+Math.cos(S.t*(8+k%5)+k*1.3)*am;E.push([x,y,pos,k,bx,by]);}
+  g.strokeStyle='rgba(255,220,190,.22)';g.lineWidth=s*.035;for(const e of E)for(const h of E)if(h[3]>e[3]&&Math.hypot(e[4]-h[4],e[5]-h[5])<.62){ln(g,Q([e[0],e[1]]),Q([h[0],h[1]]));g.stroke();}
+  for(const e of E){const w=Q([e[0],e[1]]),z=s*(e[2]?.17:.13),o=g.createRadialGradient(w[0]-z*.3,w[1]-z*.35,0,...w,z);o.addColorStop(0,'#fff');o.addColorStop(.4,e[2]?'#ff9b86':'#8cc8ff');o.addColorStop(1,e[2]?'#b0321f':'#1c62b8');g.fillStyle=o;g.beginPath();g.arc(...w,z,0,TAU);g.fill();tx(g,e[2]?'＋':'−',w[0],w[1],{align:'center',size:z/f*1.25,w:900,col:e[2]?'#fff':'#06264a'});}
+  for(let k=0;k<11;k++){const t=(S.s-.8)/2.3+hh(k,5.5);if(t<0)continue;const n=Math.floor(t),u=t-n,j=Math.floor(hh(k*3+n,2.2)*8),an=(hh(k+n*5,3.8)-.5)*.7,x0=c[0]-R*.86+4*.46+.1,y0=c[1]-R*.9+j*.6,d=[Math.cos(an),Math.sin(an)];wave(g,...Q([x0+d[0]*u*3.4,y0+d[1]*u*3.4]),...d,s*.8,colL([680,1400,1000,620,2000][k%5]),-S.t*9+k,{n:3.4,a:clamp(Math.min(u*6,(1-u)*4),0,1)});}
+  g.restore();g.strokeStyle='rgba(255,235,205,.95)';g.lineWidth=Math.max(2,s*.05);g.beginPath();g.arc(...p,r,0,TAU);g.stroke();const u=.0;tx(g,'裡面：帶電粒子一直振動',...Q([c[0]-R*.45,c[1]+R+.32]),{align:'center',size:nar?.8:1.1,w:700,col:INK});tx(g,'外面：放出電磁波',...Q([c[0]+R*.62,c[1]-R-.3]),{align:'center',size:nar?.8:1.1,w:700,col:GOLD});}
+function person(g,Q,s,x,y,h,fill){const p=(a,b)=>Q([x+a*h,y+b*h]);g.beginPath();const c=p(0,-.40);g.arc(c[0],c[1],h*.105*s,0,TAU);g.fillStyle=fill;g.fill();g.beginPath();g.moveTo(...p(-.05,-.31));g.bezierCurveTo(...p(-.2,-.27),...p(-.24,-.22),...p(-.25,-.02));g.lineTo(...p(-.26,.16));g.quadraticCurveTo(...p(-.225,.2),...p(-.19,.16));g.lineTo(...p(-.165,-.08));g.lineTo(...p(-.15,.5));g.lineTo(...p(-.02,.5));g.lineTo(...p(0,.16));g.lineTo(...p(.02,.5));g.lineTo(...p(.15,.5));g.lineTo(...p(.165,-.08));g.lineTo(...p(.19,.16));g.quadraticCurveTo(...p(.225,.2),...p(.26,.16));g.lineTo(...p(.25,-.02));g.bezierCurveTo(...p(.24,-.22),...p(.2,-.27),...p(.05,-.31));g.closePath();g.fill();}
+function hotS(g,a,Q,s){const nar=a.nar,i=S.i,T=Tn(),LT=(t,x,y,o)=>{const q=Q([x,y]);tx(g,t,q[0],q[1],{align:'center',size:nar?.86:1.15,w:700,col:INK,...o});};
+  if(i<=0){block(g,Q,s,7.6,2.2,3.0,3.0,T);const C=Math.round((T-273)/10)*10,n=T<800?'還看不出發光':T<1280?'暗紅':T<1580?'橙黃':'接近白色';LT(`${Math.round(T/10)*10} K（${C} ℃）`,9.1,1.55,{size:nar?1.1:1.6,w:900});LT(n,9.1,6.85,{size:nar?1.1:1.6,w:900,col:css(T<800?[170,195,225]:hot(inc(T)))});
+    /* 噴燈 */const p=Q([4.7,6.2]),e=Q([7.7,4.9]);g.save();g.strokeStyle='#8a97a8';g.lineCap='round';g.lineWidth=s*.34;ln(g,Q([3.6,6.68]),p);g.stroke();g.strokeStyle='#d8e2ee';g.lineWidth=s*.1;g.stroke();if(S.run||T>400){const L=lerp(.6,1,sm(0,.5,pr())),fl=.06*Math.sin(S.t*23);for(const[w,c,k]of[[.62,'rgba(80,150,255,.35)',1],[.36,'rgba(140,200,255,.6)',.85],[.16,'rgba(240,250,255,.95)',.6]]){const d=[(e[0]-p[0])*L*(k+fl),(e[1]-p[1])*L*(k+fl)],z=w*s/2,m=Math.hypot(...d),nx=-d[1]/m*z,ny=d[0]/m*z;g.fillStyle=c;g.beginPath();g.moveTo(p[0],p[1]);g.quadraticCurveTo(p[0]+d[0]*.5+nx,p[1]+d[1]*.5+ny,p[0]+d[0],p[1]+d[1]);g.quadraticCurveTo(p[0]+d[0]*.5-nx,p[1]+d[1]*.5-ny,p[0],p[1]);g.fill();}}g.restore();}
+  else if(i===1){block(g,Q,s,2.5,2.5,2.7,2.7,1500);const c=[10.6,3.75],R=2.75,e=sm(0,.9,S.s),h=Q([5.0,3.3]);g.save();g.globalAlpha=e;const q=Q(c);g.strokeStyle='rgba(255,220,160,.6)';g.lineWidth=1.5;for(const v of[-1,1]){ln(g,h,[q[0]-R*s*.35,q[1]+v*R*s*.94]);g.stroke();}g.beginPath();g.arc(...h,s*.16,0,TAU);g.strokeStyle='#ffe7a8';g.lineWidth=2;g.stroke();micro(g,Q,s,c,R*lerp(.8,1,e),1500,nar);g.restore();}
+  else{const y=3.75,h=5.6;person(g,Q,s,4.9,y,h,(()=>{const q=g.createLinearGradient(...Q([3.6,1]),...Q([6.2,6.5]));q.addColorStop(0,'#7f95b3');q.addColorStop(1,'#4d6180');return q;})());glowAt(g,...Q([4.9,3.3]),s*3,[255,96,70],.20*sm(.4,2,S.s));for(const q of phot())wv(g,q,Q,s,S.t);
+    /* 熱像儀 */const[ax,ay]=Q([12.1,1.7]),W=3.7*s,H=4.1*s;g.fillStyle=metalV(g,ay,ay+H,'#26354a','#4a5d7a');rr(g,ax,ay,W,H,s*.22);g.fill();g.strokeStyle='rgba(200,225,255,.5)';g.lineWidth=1.4;g.stroke();g.save();rr(g,ax+s*.2,ay+s*.2,W-s*.4,H-s*.85,s*.08);g.clip();g.fillStyle='#120a3c';g.fillRect(ax,ay,W,H);const e=sm(2.6,5,S.s);if(e>0){g.globalAlpha=e;const cx=13.95,q=g.createRadialGradient(...Q([cx,2.7]),s*.1,...Q([cx,3.4]),s*1.9);q.addColorStop(0,'#fff6c0');q.addColorStop(.35,'#ffb52e');q.addColorStop(.7,'#ef4a1f');q.addColorStop(1,'#8a1f6a');person(g,Q,s,cx,3.55,3.0,q);}g.restore();LT('熱像儀',13.95,5.45,{size:nar?.8:1.1});LT('紅外線 →',9.4,1.35,{col:'#ff9d8a',w:800,size:nar?.9:1.25});LT('眼睛看不到',9.4,5.9,{col:SUB});LT('體溫約 310 K',4.9,7.0,{w:800,size:nar?.9:1.25});}}
+/* ============ 第三段：為什麼用小洞 ============ */
+function hole3(g,a,Q,s){const nar=a.nar,i=S.i,T=Tn(),f=fs(),LT=(t,x,y,o)=>{const q=Q([x,y]);tx(g,t,q[0],q[1],{align:'center',size:nar?.86:1.12,w:700,col:INK,...o});},lampOn=i===0?sm(2.3,2.8,S.s):i>=1&&i<=3?1:i===-1?0:0;
+  const lamp=()=>{g.save();const L=Q(LMP);bulb(g,...L,s*.62,lampOn,Math.PI-AL);g.restore();LT('外面的燈光',LMP[0]+(nar?-.4:0),LMP[1]-1.05,{col:css(hot(OUT)),w:800});};
+  if(i<=1){block(g,Q,s,4.7,2.35,2.8,2.9,T,i===1);LT(i===1?'塗黑的鐵塊':'燒熱的鐵塊',6.1,1.95,{w:800,size:nar?.95:1.25});lamp();if(i===1)for(let k=0;k<3;k++){const t=(S.s-.2-2.85-k)/3;if(t<0)continue;}
+    const tot=i<0?0:1;eye(g,Q,s,DET0,AL,tot*.5);LT('偵測器',DET0[0]+.3,DET0[1]+.95,{});for(const q of phot())wv(g,q,Q,s,S.t);
+    if(i>=0){/* 收到的光 */const own=i?1:sm(3,3.8,S.s),re=i?sm(6.0,6.8,S.s):sm(8.0,8.5,S.s),x=8.7,y=6.45,W=3.6,p=Q([x,y]),h=s*.42;const re_=i?.45:.8;g.fillStyle='rgba(8,24,46,.85)';g.strokeStyle='rgba(150,200,255,.35)';rr(g,p[0]-s*.2,p[1]-s*.62,W*s*1.0+s*.4,s*1.35,s*.12);g.fill();g.stroke();tx(g,'偵測器收到的',p[0],p[1]-s*.3,{size:nar?.78:1,w:700});const w1=W*s*.5*own,w2=W*s*.5*re_*re;g.fillStyle=css(MY);g.fillRect(p[0],p[1],w1,h);g.fillStyle=css(OUT);g.fillRect(p[0]+w1,p[1],w2,h);if(own>.9)tx(g,'自己發的',p[0]+w1/2,p[1]+h/2,{align:'center',size:nar?.7:.95,w:800,col:'#3a1c00'});if(re>.9)tx(g,i?'反射':'反射的',p[0]+w1+w2/2,p[1]+h/2,{align:'center',size:nar?.7:.95,w:800,col:'#04223f'});}
+    if(i===1&&S.s>3){LT('可見光：被吸收',9.3,2.3,{col:GOOD,w:800});LT('紅外線：還是反射',11.5,3.7,{col:css(hot(OUT)),w:800});LT('自己發的光',9.3,5.35,{col:css(hot(MY)),w:800});}if(i===0){if(S.s>1.6)LT('自己發的光',9.3,5.35,{col:css(hot(MY)),w:800});if(S.s>5.8)LT('反射的燈光',12.4,4.05,{col:css(hot(OUT)),w:800});}return;}
+  /* 空腔剖面（圓的比較好看反射） */const h=HR[CF.hole],R=CV.r*s,W=CV.w*s,c=Q([CV.x,CV.y]),gl=i>=4?incA(T):0,ic=inc(T);
+  if(gl>0)glowAt(g,...c,R*1.7,ic,gl*.35);g.fillStyle='#060c17';g.beginPath();g.arc(...c,R,0,TAU);g.fill();if(gl>0){const q=g.createRadialGradient(...c,R*.1,...c,R);q.addColorStop(0,css(ic,gl*.42));q.addColorStop(1,css(ic,gl*.78));g.fillStyle=q;g.beginPath();g.arc(...c,R,0,TAU);g.fill();}
+  const arcW=(r,w,col)=>{g.strokeStyle=col;g.lineWidth=w;g.lineCap='butt';g.beginPath();g.arc(...c,r,h,TAU-h);g.stroke();};arcW(R+W/2,W+3,'rgba(6,14,28,.95)');arcW(R+W/2,W,'#8e9bac');arcW(R+W*.72,W*.3,'rgba(255,255,255,.35)');arcW(R+W*.2,W*.36,'#5f6b7c');if(gl>0){arcW(R+W/2,W,css(ic,Math.min(1,gl*.95)));arcW(R+W*.12,W*.24,css(hot(ic),gl));}
+  if(i<2||i>3)LT('空腔',CV.x,CV.y+CV.r+CV.w+.38,{w:800,size:nar?.95:1.25});
+  if(i<=3)lamp();const b=BN[CF.hole];
+  if(i===2||i===3){/* 光走過的路 */const t=i===3?1e9:S.s,n=b.L.length-1;g.save();g.lineCap='round';g.lineJoin='round';for(let k=0;k<n;k++){const t0=b.T[k],t1=b.T[k+1]??b.T[k]+1;if(t<=t0)break;const u=clamp((t-t0)/(t1-t0),0,1),hits=Math.max(0,k),v=left(b.n>0&&k===n-1?b.n:hits===0?0:hits-1+0),P0=Q(b.L[k]),P1=Q(b.L[k+1]),e=[lerp(P0[0],P1[0],u),lerp(P0[1],P1[1],u)],al=Math.max(.05,Math.pow(v,.6)),w=s*(.05+.15*Math.pow(v,.7));g.strokeStyle=css(OUT,al*.35);g.lineWidth=w*2.4;ln(g,P0,e);g.stroke();g.strokeStyle=css(hot(OUT),al);g.lineWidth=w;ln(g,P0,e);g.stroke();if(u<1&&i===2){glowAt(g,...e,s*.5,OUT,.8*Math.max(.25,al));g.fillStyle='#fff';g.beginPath();g.arc(...e,s*.07,0,TAU);g.fill();}
+      if(i===3&&v>.004){/* 一直有光在走 */const L=Math.hypot(P1[0]-P0[0],P1[1]-P0[1]),d=[(P1[0]-P0[0])/L,(P1[1]-P0[1])/L];for(let z=(S.t*s*2.2)%(s*1.5);z<L;z+=s*1.5){const m=[P0[0]+d[0]*z,P0[1]+d[1]*z];wave(g,...m,...d,s*.7*Math.max(.5,Math.pow(v,.3)),OUT,-S.t*8,{n:3.2,a:Math.min(1,.25+Math.pow(v,.6))*clamp(Math.min(z,L-z)/(s*.3),0,1)});}}}
+    /* 撞壁：變熱＋剩幾 % */for(let k=2;k<b.L.length-(b.n>0?2:0)+0;k++){if(t<b.T[k])break;const hit=k-1;if(hit>b.n&&b.n>0)break;const p=Q(b.L[k]),v=left(hit),d=t-b.T[k];glowAt(g,...p,s*.5,[255,120,50],(i===3?.5+.25*Math.sin(S.t*5+k):.25+.6*Math.exp(-d*1.6))*Math.max(.18,Math.pow(left(hit-1),.4)));if(hit<=5||hit===10){const nx=(b.L[k][0]-CV.x)/CV.r,ny=(b.L[k][1]-CV.y)/CV.r,q=Q([CV.x+nx*(CV.r+CV.w+.62),CV.y+ny*(CV.r+CV.w+.42)]);tx(g,`${hit} 次：剩 ${pc(v)}`,...q,{align:'center',size:nar?.76:1.05,w:800,col:v>.3?'#cfe6ff':'#9fb9d8',pill:'rgba(6,18,36,.8)'});}}
+    g.restore();if(b.n>0&&t>=b.T.at(-1)-.1){LT(`彈了 ${b.n} 次才跑出來，只剩 ${pc(left(b.n))}`,nar?11.2:12.8,nar?8.1:CV.y+(CF.hole?1.5:0),{w:900,size:nar?.95:1.4,col:left(b.n)<.02?GOOD:BAD,pill:'rgba(6,18,36,.85)'});}
+    if(i===3){LT('一直進去',10.9,2.35,{col:css(hot(OUT)),w:800,size:nar?.95:1.3});LT('一直被牆吃掉，變成熱',nar?11.2:12.8,nar?9.1:HO[1]+1.0,{col:'#ffb27a',w:800,size:nar?.95:1.3});}}
+  if(i>=4){for(const q of phot())wv(g,q,Q,s,S.t);if(gl>.3){g.save();g.globalAlpha=sm(.3,.7,gl);glowAt(g,...Q([HO[0]+.2,HO[1]]),s*1.3,ic,.8);LT('內壁自己發的光',12.2,HO[1]-.85,{col:css(hot(MY)),w:800,size:nar?.95:1.35});g.restore();}LT(`${Math.round(T/10)*10} K`,CV.x,CV.y,{w:900,size:nar?1.1:1.7,col:'#fff',pill:'rgba(6,18,36,.75)'});eye(g,Q,s,[15.6,HO[1]],0,gl*.8);LT('偵測器',15.6,HO[1]+.9);
+    if(i===5){const p=Q([HO[0]+.18,HO[1]]),e=sm(.2,1,S.s),r=s*lerp(1.5,.62,e);g.strokeStyle=GOLD;g.lineWidth=s*.06;g.globalAlpha=e;g.beginPath();g.ellipse(p[0],p[1],r*.6,r*(CF.hole?1+CF.hole*1.3:1),0,0,TAU);g.stroke();LT(CF.hole?'洞太大：不像黑體了':'黑體 ＝ 這個洞口',11.9,HO[1]+1.55,{col:CF.hole?BAD:GOLD,w:900,size:nar?1.1:1.8});LT(CF.hole?`外面的光彈 ${BN[CF.hole].n} 次就跑出來，還剩 ${pc(left(BN[CF.hole].n))}`:'光進得去、出不來',11.9,HO[1]+2.3,{w:700,size:nar?.95:1.25});g.globalAlpha=1;}}}
+/* ============ 第五段：能量階梯 ============ */
+function ladd(g,x,y,w,h,nar){const f=fs(),L=LAD(),n=4,cw=w/n,yb=y+h-f*4.4,H=yb-y-f*3.2,EM=EMX(),Ye=e=>yb-e/EM*H,k=kT(),i=S.i,p=pr();card(g,x,y,w,h);
+  for(let c=0;c<n;c++){const x0=x+cw*c+f*.9,W=cw-f*1.8,cl=c===0,l=cl?0:L[c-1],e=cl?0:hfe(l),show=i===1?sm(.05+c*.2,.22+c*.2,p):1;g.save();g.globalAlpha=show*(cl&&i===2?.4:1);const col=cl?[255,120,105]:colL(l);
+    if(c)(g.strokeStyle='rgba(150,190,230,.16)',g.lineWidth=1,ln(g,[x+cw*c,y+f],[x+cw*c,y+h-f]),g.stroke());
+    if(cl){g.beginPath();g.moveTo(x0,yb);g.lineTo(x0+W,Ye(EM*.93));g.lineTo(x0+W,yb);g.closePath();const q=g.createLinearGradient(0,y,0,yb);q.addColorStop(0,css(col,.5));q.addColorStop(1,css(col,.12));g.fillStyle=q;g.fill();g.strokeStyle=css(hot(col));g.lineWidth=f*.17;ln(g,[x0,yb],[x0+W,Ye(EM*.93)]);g.stroke();if(i===1){const u=.12+.7*(.5-.5*Math.cos(S.s*1.3));ballE(g,x0+W*u,Ye(EM*.93*u)-f*.45,f*.5);}}
+    else{const m=Math.min(14,Math.ceil(EM/e)),sw=W/Math.max(3,Math.min(m,8));const q=g.createLinearGradient(0,y,0,yb);q.addColorStop(0,css(col,.42));q.addColorStop(1,css(col,.10));for(let j=0;j<m;j++){const y1=Ye(e*(j+1));if(y1<y+f*2.2)break;const xa=x0+Math.min(W*.86,W/ (m) * j*.9),yy=Ye(e*j);g.fillStyle=q;g.fillRect(xa+W*.12,y1,x0+W-xa-W*.12,yy-y1);g.strokeStyle=css(hot(col),.95);g.lineWidth=f*.13;ln(g,[xa+W*.12,yy],[xa+W*.12,y1],[Math.min(x0+W,xa+W*.12+W/m*.9),y1],[x0+W,y1]);g.stroke();}
+      if(i>=1){const y1=Ye(e),mx=x0-f*.1;if(y1>y+f*2&&yb-y1>f*1.6&&!(i===2&&c===1)){g.strokeStyle='#ffe7a8';g.lineWidth=1.5;ln(g,[mx,yb],[mx,y1]);g.stroke();for(const[yy,d]of[[yb,-1],[y1,1]]){ln(g,[mx-f*.25,yy+d*f*.4],[mx,yy],[mx+f*.25,yy+d*f*.4]);g.stroke();}tx(g,'一份 hf',mx+f*.5,(yb+y1)/2,{size:nar?.72:1,w:800,col:'#ffe7a8',pill:'rgba(8,24,46,.8)'});}else if(yb-y1<=f*3&&!nar&&i===1)tx(g,'一份 hf 很小',x0+W*.02,y1-f*6.2,{size:1,w:800,col:'#ffe7a8'});}
+      if(i===2){const nb=nar?8:12;for(let b=0;b<nb;b++){const[a0,a1,u]=ballN(c-1,b,Math.max(0,S.s-1)),x1=x0+W*(.2+.76*(b+.5)/nb),ya=Ye(e*a0),y1=Ye(e*a1),yy=lerp(ya,y1,u)-Math.sin(u*Math.PI)*f*(a1>a0?.8:.25),tr=a1===0&&hh(b+c*5,9.1)<.5?Math.max(0,Math.sin(S.t*5+b*2))*Math.min(k/EM*H,yb-Ye(e))*.75:0;ballE(g,x1,yy-f*.42-tr,f*.42);}const av=(e/k)/(Math.exp(e/k)-1);tx(g,av>.4?'常常跳得上去':av>.03?'只有少數跳得上去':'幾乎都跳不上去',x+cw*(c+.5),y+f*1.5,{align:'center',size:nar?.72:1.08,w:800,col:av>.4?GOOD:av>.03?GOLD:BAD});}}
+    tx(g,cl?'古典的想法':`${Math.round(l/50)*50} nm`,x+cw*(c+.5),yb+f*1.3,{align:'center',size:nar?.8:1.15,w:800,col:cl?'#ff9d8f':css(hot(col))});tx(g,cl?'多少都可以':bandN(l)+(c===1?'（長）':c===3?'（短）':''),x+cw*(c+.5),yb+f*2.9,{align:'center',size:nar?.7:.98,w:600,col:SUB});g.restore();}
+  g.strokeStyle='rgba(215,232,255,.7)';g.lineWidth=1.6;ln(g,[x+f*.6,yb],[x+w-f*.6,yb]);g.stroke();
+  if(i===2){const a=sm(.02,.12,p),yy=Ye(k);g.save();g.globalAlpha=a;g.strokeStyle='#ff9a3c';g.lineWidth=f*.16;g.setLineDash([f*.7,f*.4]);ln(g,[x+cw*.95,yy],[x+w-f*.6,yy]);g.stroke();g.setLineDash([]);tx(g,'熱能大約給這麼多',x+cw*.92,yy,{align:'right',size:nar?.72:1.05,w:800,col:'#ffb878',pill:'rgba(8,24,46,.9)'});g.restore();}}
+const ballE=(g,x,y,r)=>{const q=g.createRadialGradient(x-r*.3,y-r*.35,0,x,y,r);q.addColorStop(0,'#fff');q.addColorStop(.4,'#7cc0ff');q.addColorStop(1,'#1c62b8');g.fillStyle=q;g.beginPath();g.arc(x,y,r,0,TAU);g.fill();};
+/* ============ 版面 ============ */
+const hbOf=a=>TXT.on?fs()*(a.nar?8.2:6.4):0;
+function strip(g,a,cv,hb){const f=fs(),nar=a.nar,by=a.H-hb,bx=f*.9,bw=Math.min(a.W-f*.9,dockL(cv,a,hb)-f*.6)-bx,L=FL().map(s=>({n:SY_(s.n),eq:SY_(s.eq)})),on=S.i;card(g,bx,by,bw,hb-f*.8);let x=bx+f*1.2,y=by+f*1.95;
+  if(CF.act===5){tx(g,'自己動手',x,y,{size:1.1,w:800,col:'#ffe7a8'});tx(g,nar?'拖偵測器、調溫度、換材料':'拖曳橘色的偵測器量任何一種波長；調溫度、換材料和形狀；按「記住這條曲線」可以留下來比較',x,y+f*2.2,{size:nar?.95:1.1,w:600});return;}
+  const lone=nar||L.length>7;if(lone){L.forEach((_,j)=>{g.fillStyle=j===on?GOLD:j<on?'rgba(150,200,255,.55)':'rgba(150,190,230,.22)';g.beginPath();g.arc(x+f*.7+j*f*1.9,y,f*.72,0,TAU);g.fill();tx(g,String(j+1),x+f*.7+j*f*1.9,y+f*.04,{size:.82,align:'center',w:800,col:'#0b1d33'});});const t=on>=0?L[on].n:ACT[CF.act];if(nar)y+=f*2;tx(g,t,nar?x:x+L.length*f*1.9+f,y,{size:nar?1.05:1.2,w:800,col:'#ffe7a8'});y+=f*(nar?1.9:2.3);const e=on>=0?L[on].eq:L[0].eq;g.font=`700 ${f*.98}px ${FONT}`;const z=Math.min(1,(bw-f*2)/g.measureText(e).width);tx(g,e,x,y,{size:nar?.98*z:1.25,w:nar?700:800});return;}
+  const z=1.02;g.font='700 '+z*f+'px '+FONT;const ws=L.map(p=>g.measureText(p.n).width+f*2.9),tot=ws.reduce((p,q)=>p+q,0),k=Math.min(1,(bw-f*2)/tot);L.forEach((p,j)=>{const w=ws[j]*k,cu=j===on,dn=j<on;g.fillStyle=cu?'rgba(255,210,122,.18)':'rgba(150,190,230,.07)';g.strokeStyle=cu?'rgba(255,210,122,.75)':'rgba(150,190,230,.16)';g.lineWidth=1.1;rr(g,x,y-f,w-f*.35,f*2,f);g.fill();g.stroke();g.fillStyle=cu?GOLD:dn?'rgba(150,200,255,.55)':'rgba(150,190,230,.2)';g.beginPath();g.arc(x+f*k,y,f*.66*k,0,TAU);g.fill();tx(g,String(j+1),x+f*k,y+f*.03,{size:.78*k,align:'center',w:800,col:cu||dn?'#0b1d33':SUB});tx(g,p.n,x+f*1.95*k,y,{size:z*k,w:cu?800:600,col:cu?'#ffe7a8':dn?INK:'rgba(180,202,230,.62)'});x+=w;});
+  if(on>=0)tx(g,L[on].eq,bx+f*1.4,y+f*2.35,{size:1.25,w:800});}
+const headT=()=>S.i>=0&&CF.act<5?SY_(FL()[S.i].n):ACT[CF.act];
+/* 裝置放哪、圖放哪 */
+function lay(a){const f=fs(),n=a.nar,hb=hbOf(a),bot=a.H-hb-f*.3,top=f*(n?6:.8),q=S.q;let dv,gb;
+  if(n){const H=bot-top,gh=q>=.99?H:H*Math.min(1,q*1.12);dv=[0,top,a.W,H-gh];gb=[f*3,bot-gh+f*2.6,a.W-f*4.6,gh-f*6];}
+  else{const gw=a.W*q;dv=[0,top,a.W-gw,bot-top];const full=sm(.6,1,q);gb=[a.W-gw+f*lerp(3.2,5,full),lerp(f*7.2,f*8.4,full),gw-f*lerp(5.6,9,full),0];gb[3]=bot-gb[1]-f*3.4;}
+  return{f,n,hb,bot,top,dv,gb};}
+const camOf=(dv)=>{const v=S.vb||viewT(),s=Math.min(dv[2]/(v[1]-v[0]),dv[3]/(v[3]-v[2])),ox=dv[0]+(dv[2]-(v[1]-v[0])*s)/2-v[0]*s,oy=dv[1]+(dv[3]-(v[3]-v[2])*s)/2-v[2]*s;return{s,ox,oy};};
+const Z2={k:1,x:0,y:0};let FR=null;
+{const cv=$('cvF'),P=new Map();let pd=0,hold=null;const zoom=(f,x,y)=>{const k=clamp(Z2.k*f,.7,6),q=k/Z2.k;Z2.x=x-(x-Z2.x)*q;Z2.y=y-(y-Z2.y)*q;Z2.k=k;kick();},xy=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*(FR?FR.W/r.width:1),(e.clientY-r.top)*(FR?FR.H/r.height:1)];};cv.style.touchAction='none';
+  const setL=p=>{const u=hold==='g'?(p[0]-FR.g.x)/FR.g.w*lm():lamAt((p[0]-FR.ox)/FR.s,(p[1]-FR.oy)/FR.s);CF.lam=clamp(u,lam0(),lm());kick();};
+  cv.addEventListener('pointerdown',e=>{const p=xy(e);P.set(e.pointerId,p);try{cv.setPointerCapture(e.pointerId);}catch(_){}pd=0;hold=null;if(CF.act===5&&FR&&P.size===1){if(S.dp&&Math.hypot(p[0]-S.dp[0]-FR.s*.5,p[1]-S.dp[1])<Math.max(46,FR.s*1.1))hold='d';else if(FR.g&&p[0]>FR.g.x-9&&p[0]<FR.g.x+FR.g.w+9&&p[1]>FR.g.y-20&&p[1]<FR.g.y+FR.g.h+30)hold='g';if(hold)setL(p);}});
+  cv.addEventListener('pointermove',e=>{const l=P.get(e.pointerId);if(!l)return;const p=xy(e);P.set(e.pointerId,p);if(hold){setL(p);return;}if(P.size===1){Z2.x+=p[0]-l[0];Z2.y+=p[1]-l[1];kick();}else{const[a,b]=[...P.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pd)zoom(d/pd,(a[0]+b[0])/2,(a[1]+b[1])/2);pd=d;}});
+  const up=e=>{P.delete(e.pointerId);pd=0;if(!P.size)hold=null;};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);cv.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*.0014),...xy(e));},{passive:false});const home=()=>{Z2.k=1;Z2.x=Z2.y=0;kick();};$('fHome').onclick=home;cv.addEventListener('dblclick',home);}
+DRAW.flat=()=>{const cv=$('cvF'),n=(cv.clientWidth||900)<620,{g,W,H}=KIT.fit(cv,n?(CF.act===0||CF.act===2?1.3:TXT.on?1.75:1.55):.57,400,1000),a={W,H,nar:n};setF(a);if(S.nar!==n){S.nar=n;S.vb=null;}if(!S.vb)ease_(0);const y=lay(a),c=camOf(y.dv),s=c.s*Z2.k,ox=c.ox*Z2.k+Z2.x,oy=c.oy*Z2.k+Z2.y,Q=p=>[ox+p[0]*s,oy+p[1]*s];S.rw=y.dv[2];FR={W,H,s,ox,oy};
+  if(S.q<.985&&!(CF.act===4)){g.save();g.beginPath();g.rect(0,0,y.dv[2]+(S.q?0:1),y.dv[1]+y.dv[3]+y.f*.3);g.clip();(CF.act===0?hotS:CF.act===2?hole3:rig)(g,a,Q,s);g.restore();}
+  if(CF.act===4&&S.q<.8){g.save();g.globalAlpha=sm(.8,.45,S.q);const t=y.f*(n?6:6.2);ladd(g,y.f*.9,t,y.dv[2]-y.f*(n?1.8:1.4),(n?y.dv[1]+y.dv[3]:y.bot)-t-y.f*.3,n);g.restore();}
+  if(S.q>.12){g.save();g.globalAlpha=sm(.12,.34,S.q);if(!n){card(g,y.gb[0]-y.f*2.4,y.gb[1]-y.f*2.6,y.gb[2]+y.f*3.6,y.gb[3]+y.f*5.8);}FR.g=gr(g,...y.gb,n);g.restore();}
+  title(g,'黑體輻射實驗　平面版',headT(),{nar:n});if(TXT.on)strip(g,a,cv,y.hb);};
+UI.flat=()=>sync();TICK.flat=tick;goAct(0);
+B.start();
+
+</script>
+</body>
+</html>
