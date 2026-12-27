@@ -98,7 +98,7 @@ header .eyebrow b{color:var(--ink)}
   /* 全螢幕時字小、圖大：工具列和說明壓扁，空間讓給畫面 */
   @media (min-width:701px){
     section.bench:fullscreen .toolbar{padding:5px 10px;gap:5px 9px}
-    section.bench:fullscreen .panel:has(>.toolbar+.toolbar):not(:has(>:not(.toolbar))){display:flex;flex-wrap:wrap;align-items:center}
+    section.bench:fullscreen .panel:has(>.toolbar+.toolbar):not(:has(>:not(.toolbar))){display:flex;flex-wrap:wrap;align-items:flex-start}
     section.bench:fullscreen .panel:has(>.toolbar+.toolbar):not(:has(>:not(.toolbar)))>.toolbar{border-top:0}
     section.bench:fullscreen .panel:has(>.toolbar+.toolbar):not(:has(>:not(.toolbar)))>.toolbar:has(.slider){flex:1 1 auto}
     section.bench:fullscreen .toolbar .btn,section.bench:fullscreen .toolbar .seg button,section.bench:fullscreen .toolbar .tog{min-height:35px;font-size:.88rem}
@@ -181,6 +181,29 @@ header .eyebrow b{color:var(--ink)}
     const h = document.querySelector('header');
     if (h) h.insertAdjacentElement('afterend', el); else document.body.insertAdjacentElement('afterbegin', el);
     requestAnimationFrame(() => { const c = el.querySelector('a.u[aria-current]'); if (c) { const u = el.querySelector('.units'); u.scrollLeft = c.offsetLeft - u.offsetLeft - 12; } });
+  }
+
+  /* 「下一步：……」的字每一步都不一樣長，按鈕寬度跟著變，旁邊的按鈕就會跑位、上課容易按錯（12/27）。
+     所以寬度固定：字太長就縮小一點；同一條工具列裡會換字的按鈕（一直跑／停）只會撐寬、不會縮回去。 */
+  function steadyBtns() {
+    const g = document.createElement('canvas').getContext('2d'), L = new Map();
+    const fit = b => {
+      b.style.fontSize = ''; const c = getComputedStyle(b), f = parseFloat(c.fontSize), rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+      g.font = `${c.fontWeight} ${f}px ${c.fontFamily}`;
+      const room = 15 * rem - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight) - 4, w = g.measureText(b.textContent.trim()).width;
+      if (w > room) b.style.fontSize = Math.max(f * .7, f * room / w).toFixed(2) + 'px';
+    };
+    const isNx = b => /Nx$/.test(b.id), on = b => { b.classList.add('nxfix'); fit(b); };
+    const seen = b => {
+      const t = b.textContent; if (L.get(b) === t) return; const first = !L.has(b); L.set(b, t);
+      if (isNx(b)) { if (b.classList.contains('nxfix')) fit(b); else if (!first || /：/.test(t)) on(b); }
+      else if (!first && b.offsetWidth) b.style.minWidth = Math.max(parseFloat(b.style.minWidth) || 0, b._w || 0, b.getBoundingClientRect().width) + 'px';
+      if (!isNx(b) && b.offsetWidth) b._w = b.getBoundingClientRect().width;
+    };
+    const mo = new MutationObserver(R => { const S = new Set(); R.forEach(r => { const e = r.target.nodeType === 1 ? r.target : r.target.parentElement, b = e && e.closest('button.btn'); if (b) S.add(b); }); S.forEach(seen); });
+    document.querySelectorAll('.toolbar').forEach(t => { if (!t.querySelector('button[id$="Nx"]')) return; t.querySelectorAll('button.btn').forEach(seen); mo.observe(t, { childList: true, characterData: true, subtree: true }); });
+    const all = () => document.querySelectorAll('.nxfix').forEach(fit);
+    addEventListener('fullscreenchange', () => setTimeout(all, 60)); document.fonts && document.fonts.ready.then(all);
   }
 
   /* 頁首小字：首頁 › 年級 主題：同主題的其他頁（資料來自 shared/map.js，只有這一份） */
@@ -856,7 +879,7 @@ header .eyebrow b{color:var(--ink)}
     });
     if (n) [0, 120].forEach(t => setTimeout(() => dispatchEvent(new Event('resize')), t));
   }
-  function init() { sideStack(); fold(); nav(); crumbs(); touchMode(); zoomRedraw(); fsBtns(); frameStep(); inkLayer(); fab(); benchScroll(); }
+  function init() { sideStack(); fold(); nav(); crumbs(); steadyBtns(); touchMode(); zoomRedraw(); fsBtns(); frameStep(); inkLayer(); fab(); benchScroll(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
 

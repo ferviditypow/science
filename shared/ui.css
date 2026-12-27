@@ -148,3 +148,6 @@ th{background:var(--accent-soft);font-weight:700}
   input[type=range]{min-height:36px}
   button:not([class]){min-height:36px}
 }
+/* 下一步：寬度固定，旁邊的按鈕不會跟著跑（shared/site.js 的 steadyBtns） */
+.toolbar .btn.nxfix{width:15rem;max-width:100%;flex:none;overflow:hidden;white-space:nowrap;text-align:center;padding-left:8px;padding-right:8px}
+.toolbar .btn[id$="Go"]{min-width:6.4rem}
