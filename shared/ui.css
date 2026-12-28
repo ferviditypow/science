@@ -8,12 +8,15 @@
      多選一用 .seg（選中墨色），開關用 .tog，快速情境用 .chip。
    - 可拖曳的東西與目前狀態用 --accent（橘），第二種顏色用 --blue。
 */
+/* 上標、下標（Ca²⁺、HCO₃⁻）：Noto Sans TC 缺 ⁺ ⁻，會掉到別的字型變很小；只有這幾個字改用 Segoe UI／Roboto */
+@font-face{font-family:"SciSup";font-weight:100 550;src:local("Segoe UI"),local("Roboto");unicode-range:U+B2,U+B3,U+B9,U+2070-209F}
+@font-face{font-family:"SciSup";font-weight:551 900;src:local("Segoe UI Bold"),local("SegoeUI-Bold"),local("Roboto Bold"),local("Roboto-Bold");unicode-range:U+B2,U+B3,U+B9,U+2070-209F}
 :root{
   --bg:#eaeef2; --panel:#ffffff; --ink:#16202a; --muted:#56616d; --line:#d3dae1; --grid:#e3e8ee;
   --accent:#c2410c; --accent-soft:#fbe7dc; --blue:#1c68ad; --blue-soft:#dcebf8; --green:#1f8a5b; --red:#d23b2f; --purple:#6a4fb3;
   --fg:var(--ink);
   --f-display:"Noto Serif TC","Songti TC","PMingLiU",serif;
-  --f-body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+  --f-body:"SciSup","Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
   --f-mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
   --tap:40px; --radius:10px;
 }

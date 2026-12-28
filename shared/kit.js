@@ -23,7 +23,7 @@ function fit(cv,ratio,minH,maxH){const w=Math.max(10,cv.clientWidth);if(!cv.clie
   const g=cv.getContext('2d');g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,w,h);return{g,W:w,H:h};}
 function segSet(el,v){el.querySelectorAll('button[data-v]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===String(v))));}
 function segOn(el,fn){el.addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(b&&!b.disabled)fn(b.dataset.v);});}
-const FONT='"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif';
+const FONT='"SciSup","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif';
 function text(g,s,x,y,{col=C.ink,size=13,bold=false,align='left',base='alphabetic',bg=null,mono=false}={}){
   g.font=`${bold?700:500} ${size}px ${mono?'"IBM Plex Mono",monospace':FONT}`;g.textAlign=align;g.textBaseline=base;
   const w=g.measureText(s).width,cw=g.canvas.clientWidth||1e9;let px=align==='center'?x-w/2:align==='right'?x-w:x;x+=Math.max(4-px,0)+Math.min(cw-4-(px+w),0);
