@@ -58,6 +58,17 @@
   .ovpick{gap:6px 10px;padding-bottom:4px}.ovchip{min-height:38px;padding:2px 9px;font-size:.92rem}
   .ovquick{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.ovquick::-webkit-scrollbar{display:none}.ovquick .chip{flex:none}
   .ovcell .ptitle small{display:none}}
+/* 全螢幕：上面的按鈕縮小、排成一排接一排，圖才會大 */
+@media (min-width:900px){
+  :fullscreen .ovpick{gap:3px 10px;padding:0 0 4px}:fullscreen .ovgrp{gap:3px}:fullscreen .ovgrp>span{display:none}
+  :fullscreen .ovchip{min-height:30px;padding:0 8px;gap:4px;font-size:.8rem;border-radius:8px}:fullscreen .ovchip i{width:9px;height:9px}
+  :fullscreen .ovquick{padding:0 0 4px;gap:4px 6px}:fullscreen .ovquick .chip{min-height:28px;padding:0 9px;font-size:.78rem}
+  :fullscreen .ovopts{display:flex;flex-wrap:wrap;gap:4px 10px;padding-bottom:4px}:fullscreen .ovopts .toolbar{display:contents}
+  :fullscreen .ovpanel .tlabel,.ovpanel:fullscreen .tlabel{font-size:.76rem}:fullscreen .ovopts .seg button,:fullscreen .ovopts .btn,:fullscreen .ovopts .tog{min-height:30px;padding-top:0;padding-bottom:0;padding-left:8px;padding-right:8px;font-size:.8rem}
+  :fullscreen .ovgrid~.hint,.ovpanel:fullscreen .ovfs,:fullscreen .ovcell .ptitle small,:fullscreen .ovgrid:not([data-lay="both"]) .ptitle{display:none!important}
+  .ovpanel:fullscreen .ovopts{align-items:center}:fullscreen .ovcell .ptitle{font-size:.85rem;margin:0}}
+.ovcap{position:absolute;left:10px;bottom:10px;max-width:min(72%,46em);padding:.4em .8em;border-radius:10px;border:1px solid var(--line);background:color-mix(in srgb,var(--panel) 88%,transparent);font-size:.92rem;line-height:1.5;pointer-events:none}.ovcap[hidden]{display:none}
+@media (max-width:760px){.ovcap{font-size:.8rem;max-width:calc(100% - 20px)}}
 .kv dt{color:var(--muted)}.kv dd{margin:0;font-family:var(--f-mono);font-weight:600}
 .qgrid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:10px;align-items:start}@media (max-width:860px){.qgrid{grid-template-columns:minmax(0,1fr)}}
 .q3cap{position:absolute;left:10px;top:8px;right:54px;font-size:.92rem;line-height:1.45;pointer-events:none}.q3cap b{font-size:1.05rem}
@@ -205,16 +216,19 @@
         <span class="seg" id="ovSize"><button data-v="real" aria-pressed="true">真實比例</button><button data-v="same" aria-pressed="false">一樣大（只比形狀）</button></span>
         <span class="tlabel">平面切在</span>
         <span class="seg" id="ovPl"><button data-v="xz" aria-pressed="true">xz 面</button><button data-v="xy" aria-pressed="false">xy 面</button><button data-v="yz" aria-pressed="false">yz 面</button></span>
+        <span class="tlabel">透明平面</span>
+        <span class="seg" id="ovPn"><button data-v="yz" aria-pressed="false">yz 面</button><button data-v="xz" aria-pressed="false">xz 面</button><button data-v="xy" aria-pressed="false">xy 面</button></span>
+        <button class="btn" id="ovEdge" disabled>從側面看</button>
         <label class="tog"><input type="checkbox" id="ovCut"> 立體版切開一半</label>
         <label class="tog"><input type="checkbox" id="ovAx" checked> 座標軸</label>
         <button class="btn" id="ovReset">⟲ 視角歸位</button>
-        <span class="tlabel">全螢幕</span><span class="seg" id="ovFS"><button data-v="3d" aria-pressed="false">⛶ 只看立體</button><button data-v="2d" aria-pressed="false">⛶ 只看平面</button><button data-v="both" aria-pressed="false">⛶ 兩個一起</button></span>
+        <span class="tlabel ovfs">全螢幕</span><span class="seg ovfs" id="ovFS"><button data-v="3d" aria-pressed="false">⛶ 只看立體</button><button data-v="2d" aria-pressed="false">⛶ 只看平面</button><button data-v="both" aria-pressed="false">⛶ 兩個一起</button></span>
       </div>
       </div>
       <div class="ovgrid" id="ovGrid" data-lay="both">
         <div class="ovcell" id="ovC3">
           <p class="ptitle">立體版 <small>單指（滑鼠拖曳）自由旋轉・兩指（滾輪）縮放、扭轉、平移</small></p>
-          <div class="cbox three3d"><canvas id="cvO3" aria-label="軌域疊加 立體版"></canvas></div>
+          <div class="cbox three3d" style="position:relative"><canvas id="cvO3" aria-label="軌域疊加 立體版"></canvas><div class="ovcap" id="ovCap" hidden></div></div>
         </div>
         <div class="ovcell" id="ovC2">
           <p class="ptitle">平面版 <small id="ovPlT">通過原子核的剖面</small></p>
@@ -586,7 +600,7 @@ function placeLabels(v){if(!v.labels||!v.labels.length)return;v.cam.updateMatrix
   for(const L of v.labels){let ok=false;
     for(let t=1.1;t>=.04;t-=.035){_lp.copy(L.dir).multiplyScalar(L.len*t).applyMatrix4(v.root.matrixWorld);L.sp.position.copy(L.dir).multiplyScalar(L.len*t);
       const d=_lp.distanceTo(v.cam.position);_lp.project(v.cam);
-      if(_lp.z>-1&&_lp.z<1&&Math.abs(_lp.x)<.9&&Math.abs(_lp.y)<.86){const h=2*d*tf*.06;L.sp.scale.set(h*L.sp.userData.ar,h,1);ok=true;break;}}
+      if(_lp.z>-1&&_lp.z<1&&Math.abs(_lp.x)<.9&&Math.abs(_lp.y)<.86){const h=2*d*tf*Math.min(.06,30/(v.h||500));L.sp.scale.set(h*L.sp.userData.ar,h,1);ok=true;break;}}
     L.sp.visible=ok;}}
 const SCACHE={};
 function pts(key,cnt){const k=key+'_'+cnt;if(!SCACHE[k])SCACHE[k]=sample(key,cnt);return SCACHE[k];}
@@ -712,7 +726,7 @@ const OVSET={'4f':['4fz3','4fxz2','4fyz2','4fxyz','4fzx2','4fx3','4fy3'],'2p':['
 const PLN={xy:{u:[1,0,0],v:[0,1,0],un:'x',vn:'y',nn:'z',keep:[0,0,-1],cam:[.35,-.5,1]},
            xz:{u:[1,0,0],v:[0,0,1],un:'x',vn:'z',nn:'y',keep:[0,1,0],cam:[.6,-1,.5]},
            yz:{u:[0,1,0],v:[0,0,1],un:'y',vn:'z',nn:'x',keep:[-1,0,0],cam:[1,.6,.5]}};
-const OV={sel:new Set(['2px','2py','2pz']),lay:'both',mode:'shell',col:'orb',size:'real',pl:'xz',cut:false,ax:true,
+const OV={sel:new Set(['2px','2py','2pz']),lay:'both',mode:'shell',col:'orb',size:'real',pl:'xz',cut:false,ax:true,pn:new Set(),
   touched:false,d2:true,w2:0,h2:0};
 const O2={s:1,rot:0,tx:0,ty:0,touched:false,lo:false,timer:0,ic:null,fitExt:0};
 let VO=null;
@@ -774,13 +788,25 @@ function ovBuild(){OV.d2=true;if(!VO)return;const g=VO.root;clearG(g);VO.labels=
       const ge=new THREE.BufferGeometry().setFromPoints([v.clone().negate(),v]);
       g.add(new THREE.Line(ge,new THREE.LineBasicMaterial({color:lw,transparent:true,opacity:.5})));
       const sp=mkLabel(nm,lw,ext*.1);sp.position.copy(v).multiplyScalar(1.1);g.add(sp);VO.labels.push({sp,dir:v.clone().normalize(),len:L});});}
+  /* 透明平面：像一片玻璃，看哪些軌域在這個面上剛好是 0 */
+  for(const q of OV.pn){const e=PLN[q],L=ext*.98,u=new THREE.Vector3(...e.u),v=new THREE.Vector3(...e.v),at=(a,b)=>u.clone().multiplyScalar(a*L).addScaledVector(v,b*L),c4=[at(1,1),at(1,-1),at(-1,-1),at(-1,1)],
+      put=(o,r)=>{o.renderOrder=r;g.add(o);},col=C.dark?'#ced4da':'#495057';
+    put(new THREE.Mesh(new THREE.BufferGeometry().setFromPoints([c4[0],c4[1],c4[2],c4[0],c4[2],c4[3]]),new THREE.MeshBasicMaterial({color:C.dark?'#adb5bd':'#748ffc',transparent:true,opacity:C.dark?.2:.2,side:THREE.DoubleSide,depthWrite:false})),60);
+    const gd=[];for(let i=-3;i<=3;i++)gd.push(at(i/4,-1),at(i/4,1),at(-1,i/4),at(1,i/4));
+    put(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(gd),new THREE.LineBasicMaterial({color:col,transparent:true,opacity:.13,depthWrite:false})),61);
+    put(new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(c4),new THREE.LineBasicMaterial({color:col,transparent:true,opacity:.75})),62);
+    const sp=mkLabel(q+' 面',col,1);g.add(sp);VO.labels.push({sp,dir:at(.86,.92).normalize(),len:L*Math.hypot(.86,.92)/1.1});}
   if(OV.lay==='both'||OV.cut){/* 平面版切的那個面 */
     const L=ext*1.18,U=new THREE.Vector3(...pl.u).multiplyScalar(L),Vv=new THREE.Vector3(...pl.v).multiplyScalar(L);
     const P=[U.clone().add(Vv),U.clone().sub(Vv),U.clone().negate().sub(Vv),U.clone().negate().add(Vv)];
     g.add(new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(P),new THREE.LineBasicMaterial({color:C.accent,transparent:true,opacity:.85})));
-    if(!OV.cut){const geo=new THREE.BufferGeometry().setFromPoints([P[0],P[1],P[2],P[0],P[2],P[3]]);
+    if(!OV.cut&&!OV.pn.has(OV.pl)){const geo=new THREE.BufferGeometry().setFromPoints([P[0],P[1],P[2],P[0],P[2],P[3]]);
       g.add(new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:C.accent,transparent:true,opacity:.07,side:THREE.DoubleSide,depthWrite:false})));}}
   if(!OV.touched)ovFit();kick();}
+/* 哪些選到的軌域在這個平面上處處是 0（＝節面） */
+const ovNodal=q=>{const e=PLN[q];return ovKeys().filter(k=>{const A=ANG[ORB[k].a];for(let i=0;i<24;i++){const t=(i+.3)*Math.PI/12,c=Math.cos(t),s=Math.sin(t);if(Math.abs(A(c*e.u[0]+s*e.v[0],c*e.u[1]+s*e.v[1],c*e.u[2]+s*e.v[2]))>1e-6)return false;}return true;});};
+function ovCapUp(){const L=[...OV.pn];$('ovCap').hidden=!L.length||!ovKeys().length;
+  $('ovCap').innerHTML=L.map(q=>{const z=ovNodal(q).map(k=>ORB[k].tag).join('、');return `<b>${q} 面</b>（${PLN[q].nn}＝0）：`+(z?`<b>${z}</b> 的機率＝0，在這個面上找不到 ${z} 的電子`:'選到的軌域在這個面上都有電子');}).join('<br>');}
 function ovFit(dir){if(!VO)return;const R=ovExtent()*1.3,t=Math.tan(VO.cam.fov*Math.PI/360);
   const d=Math.max(R/t,R/(t*Math.max(.5,VO.cam.aspect)))*1.02;
   VO.ctl.setView(dir||(OV.cut?PLN[OV.pl].cam:[.9,.5,.75]),OV.cut&&OV.pl==='xy'?[0,1,0]:[0,0,1],d);OV.touched=false;kick();}
@@ -844,6 +870,9 @@ function drawO2(){const cv=$('cvO2');if(!cv.parentElement.clientWidth)return;
       let tm=1e9;if(Math.abs(dx)>1e-6)tm=Math.min(tm,((dx>0?w-16:16)-cx)/dx);if(Math.abs(dy)>1e-6)tm=Math.min(tm,((dy>0?h-16:16)-cy)/dy);
       if(tm>0&&tm<1e8)text(g,nm,cx+dx*tm-dy*12,cy+dy*tm+dx*12,C.ink,15,'center',700,true);});
     g.restore();}
+  for(const q of OV.pn){if(q===OV.pl)continue;const e=PLN[q],a=e.nn===pl.un?[0,1]:[1,0],dx=a[0]*cs-a[1]*sn,dy=-(a[0]*sn+a[1]*cs),L=ovExtent()*S*.98;
+    g.save();g.globalAlpha=.3;line(g,cx-dx*L,cy-dy*L,cx+dx*L,cy+dy*L,'#748ffc',9);g.restore();line(g,cx-dx*L,cy-dy*L,cx+dx*L,cy+dy*L,C.dark?'#ced4da':'#495057',1.6);
+    text(g,q+' 面',cx+dx*L*.93+dy*30,cy+dy*L*.93-dx*16,C.ink,13,'center',700,true);}
   g.fillStyle=C.ink;g.beginPath();g.arc(cx,cy,3.5,0,7);g.fill();
   /* 比例尺 */
   if(OV.size==='real'){let len=1;for(const c of[.5,1,2,5,10,20,50,100]){len=c;if(c*S>=70)break;}
@@ -851,6 +880,7 @@ function drawO2(){const cv=$('cvO2');if(!cv.parentElement.clientWidth)return;
     text(g,len+' a₀（'+(len*.529).toFixed(len<1?2:1)+' Å）',x0,y0-14,C.ink,12,'left',600,true);}
   else text(g,'每個軌域都縮放成一樣大，只比形狀',14,h-16,C.muted,12,'left',600);
   text(g,pl.un+pl.vn+' 面（'+pl.nn+' ＝ 0）',12,16,C.accent,13,'left',700);
+  {const z=ovNodal(OV.pl);if(z.length)text(g,z.join('、')+' 在這個面上機率＝0，所以看不到',12,36,C.muted,12.5,'left',600);}
   if(!keys.length)text(g,'點上面的軌域，把它加進來',w/2,h/2-24,C.muted,15,'center',600);
   OV.d2=false;}
 function ovTouch2(){O2.lo=true;OV.d2=true;clearTimeout(O2.timer);O2.timer=setTimeout(()=>{O2.lo=false;OV.d2=true;},170);}
@@ -902,6 +932,7 @@ function ovSay(){const keys=ovKeys(),pl=PLN[OV.pl],n=keys.length;
   $('ovLg').innerHTML=OV.col==='ph'?`<span><b style="background:var(--pos)"></b>ψ ＞ 0</span><span><b style="background:var(--neg)"></b>ψ ＜ 0</span>`
     :OV.col==='sum'?`<span><b style="background:var(--accent)"></b>所有選到的軌域加總</span>`
     :keys.map(k=>`<span><b style="background:${OVC[k]}"></b>${tg(k)}</span>`).join('');
+  ovCapUp();
   $('ovPlT').textContent='通過原子核的剖面（'+pl.nn+' ＝ 0）';}
 function ovChips(){$('ovPick').innerHTML=OVGRP.map(([nm,arr])=>`<span class="ovgrp">`
   +arr.map(k=>`<button class="ovchip" data-k="${k}" style="--c:${OVC[k]}" aria-pressed="${OV.sel.has(k)}"><i></i><span>${ORB[k].tag}</span></button>`).join('')+'</span>').join('');}
@@ -1311,6 +1342,9 @@ segOn($('ovMode'),v=>{OV.mode=v;segSet($('ovMode'),v);ovBuild();ovSay();});
 segOn($('ovCol'),v=>{OV.col=v;segSet($('ovCol'),v);ovBuild();ovSay();});
 segOn($('ovSize'),v=>{OV.size=v;segSet($('ovSize'),v);OV.touched=false;ovReset2();ovBuild();ovSay();});
 segOn($('ovPl'),v=>{OV.pl=v;segSet($('ovPl'),v);ovBuild();if(OV.cut)ovFit();ovSay();});
+$('ovPn').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const v=b.dataset.v;OV.pn.has(v)?OV.pn.delete(v):OV.pn.add(v);b.setAttribute('aria-pressed',OV.pn.has(v));$('ovEdge').disabled=!OV.pn.size;ovBuild();ovSay();});
+/* 從側面看：平面變成一條線，兩邊有電子、中間沒有 */
+$('ovEdge').onclick=()=>{const q=[...OV.pn].pop();if(q)ovFit(q==='yz'?[0,-1,0]:[1,0,0]);};
 $('ovCut').onchange=e=>{OV.cut=e.target.checked;ovBuild();ovFit();};
 $('ovAx').onchange=e=>{OV.ax=e.target.checked;ovBuild();};
 $('ovReset').onclick=()=>{ovReset2();ovFit();};
