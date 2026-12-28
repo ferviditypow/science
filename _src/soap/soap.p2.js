@@ -28,6 +28,6 @@ function mol2(g,a,top,bot,Z,S){const nar=a.nar,v=fitV(a,Z,17.6,nar?10:6.6,top,bo
   {const q=Q(M.at[na-1][1]+(CF.k==='soap'?.5:.55),CF.k==='soap'?-1.05:-1.1);orb(g,...q,s*.24,'#8cc4ff','−');}
   tx(g,CF.k==='soap'?'硬脂酸鈉 C₁₇H₃₅COONa':'直鏈苯磺酸鈉 C₁₂H₂₅–C₆H₄–SO₃Na',a.W/2,cy+2.6*s+f*(nar?1.5:.6),{align:'center',size:nar?.98:1.3,w:800,col:INK});}
 const headW=R=>R.i>=0?STW()[R.i].n:'肥皂怎麼去汙？';
-DRAW.w2=()=>{const cv=$('cvA'),n=(cv.clientWidth||900)<620,{g,W,H}=KIT.fit(cv,n?(TXT.on?1.5:1.25):.55,380,980),a={W,H,nar:n};DP=Math.min(3,(cv.width/W)||1);setF(a);const f=fs(),hb=hbOf(a),top=f*(n?5.6:.6),bot=H-hb-f*.3;
+DRAW.w2=()=>{const cv=$('cvA'),n=(cv.clientWidth||900)<620,{g,W,H}=KIT.fit(cv,n?(TXT.on?1.5:1.25):.55,380,KIT.hmax(980,n)),a={W,H,nar:n};DP=Math.min(3,(cv.width/W)||1);setF(a);const f=fs(),hb=hbOf(a),top=f*(n?5.6:.6),bot=H-hb-f*.3;
   if(R2.i===0)mol2(g,a,top+f*(n?2:5),bot,ZA,W2);else wash2(g,a,top,bot);title(g,`${nmK()}　${CF.w==='hard'?'硬水':'軟水'}　平面版`,headW(R2),{nar:n});if(TXT.on)strip(g,a,cv,hb,STW(),R2.i,STW()[Math.max(0,R2.i)].eq,LGW());};
 UI.w2=()=>{ZA.reset();syncW();};TICK.w2=dt=>R2.tick(dt);

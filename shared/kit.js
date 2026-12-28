@@ -76,5 +76,29 @@ KIT.benches=function(list,extraColors){(extraColors||[]).forEach(k=>CKEYS.includ
 KIT.mol={k:.35,on:1};
 KIT.motion=function(ids,kick,{slow=true,label='分子',at=null}={}){const sync=()=>document.querySelectorAll('.molseg').forEach(s=>s.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(s.dataset.slow==='1'?+b.dataset.v===KIT.mol.k:(+b.dataset.v>0)===(KIT.mol.k>0)))));
   ids.forEach(id=>{const t=at?document.querySelector(at):document.querySelector('#b-'+id+' .toolbar');if(!t)return;if(!KIT.mol.ui){KIT.mol.ui=1;try{const v=localStorage.getItem('sci-mol');if(['0','.35','1'].includes(v)){KIT.mol.k=+v;KIT.mol.on=+v>0?1:0;}}catch(e){}}const w=document.createElement('span');w.className='molw';w.style.cssText='display:inline-flex;align-items:center;gap:8px';w.innerHTML='<span class="tlabel">'+label+'</span><span class="seg molseg" role="group" data-slow="'+(slow?1:0)+'">'+(slow?[['0','⏸ 停住'],['.35','慢'],['1','正常']]:[['0','⏸ 停住'],['1','動']]).map(q=>'<button type="button" data-v="'+q[0]+'">'+q[1]+'</button>').join('')+'</span>';t.appendChild(w);segOn(w.lastChild,v=>{KIT.mol.k=!slow&&+v>0&&KIT.mol.k>0?KIT.mol.k:+v;KIT.mol.on=KIT.mol.k>0?1:0;try{localStorage.setItem('sci-mol',v==='1'?'1':v);}catch(e){}sync();kick();});});sync();};
+/* 平面圖的放大與拖曳（全站共用）。Z＝{k,x,y}（或左右兩半的陣列），畫的時候：畫面座標 ＝ 原本座標×k ＋ (x,y)。
+   最小就是滿版、拖不出邊界。全螢幕：滾輪直接縮放；平常頁面：滾輪捲動頁面，Ctrl＋滾輪才縮放。home 左邊自動加 －、＋。
+   範圍：cv._zr()＝[左,上,右,下]；沒有就用整張畫布扣掉下面的文字條 cv._zb；左右兩半看 cv._split()。 */
+KIT.hmax=(m,n)=>n||document.fullscreenElement?m:Math.min(m,Math.max(400,innerHeight-28));
+KIT.pan=(cv,ZZ,home,kick,o={})=>{const A=Array.isArray(ZZ)?ZZ:[ZZ],P=new Map(),mx=o.max||6;let sd=0,tip=0,tT=0,sz=null,bo,bi;
+  const reg=j=>{if(cv._zr)return cv._zr(j);const W=cv.clientWidth,H=cv.clientHeight,t=document.querySelector('.txtTog'),B=H-(!t||t.checked?cv._zb||0:0);if(A.length<2)return[0,0,W,B];const m=cv._split?cv._split():[W/2,0];return m[1]?j?[0,m[1],W,B]:[0,0,W,m[1]]:j?[m[0],0,W,B]:[0,0,m[0],B];};
+  const fix=()=>{if(!cv.clientWidth)return;A.forEach((z,j)=>{const[L,T,R,B]=reg(j);z.k=clamp(z.k,1,mx);z.x=clamp(z.x,R-R*z.k,L-L*z.k);z.y=clamp(z.y,B-B*z.k,T-T*z.k);});const one=A.every(z=>z.k<=1.001);if(bo){bo.disabled=home.disabled=one;bi.disabled=A.every(z=>z.k>=mx-.01);}};
+  const zoom=(z,f,x,y)=>{const k=clamp(z.k*f,1,mx),q=k/z.k;z.x=x-(x-z.x)*q;z.y=y-(y-z.y)*q;z.k=k;fix();kick();};
+  const xy=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top];},side=p=>{if(A.length<2)return 0;const m=cv._split?cv._split():[cv.clientWidth/2,0];return m[1]?+(p[1]>m[1]):+(p[0]>m[0]);};
+  cv.style.touchAction='none';
+  cv.addEventListener('pointerdown',e=>{if(e.button)return;const p=xy(e);if(!P.size)sd=side(p);P.set(e.pointerId,p);try{cv.setPointerCapture(e.pointerId);}catch(_){}});
+  cv.addEventListener('pointermove',e=>{const l=P.get(e.pointerId),p=xy(e);if(!l){if(!o.cursor)cv.style.cursor=A[side(p)].k>1.001?'grab':'';return;}const z=A[sd];
+    if(P.size===1){P.set(e.pointerId,p);if(z.k<=1.001)return;z.x+=p[0]-l[0];z.y+=p[1]-l[1];fix();kick();return;}
+    const md=()=>{const[a,b]=[...P.values()];return[(a[0]+b[0])/2,(a[1]+b[1])/2,Math.hypot(a[0]-b[0],a[1]-b[1])];},m0=md();P.set(e.pointerId,p);const m1=md();z.x+=m1[0]-m0[0];z.y+=m1[1]-m0[1];zoom(z,m0[2]>4?m1[2]/m0[2]:1,m1[0],m1[1]);});
+  const up=e=>P.delete(e.pointerId);cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+  const say=()=>{if(tip>=2)return;const h=cv.parentElement;let t=h.querySelector(':scope>.zTip');if(!t){if(getComputedStyle(h).position==='static')h.style.position='relative';t=document.createElement('div');t.className='zTip';t.textContent='按住 Ctrl 再滾，可以放大縮小';t.style.cssText='position:absolute;left:50%;top:14px;transform:translateX(-50%);padding:.45em 1em;border-radius:99px;background:rgba(8,24,46,.92);color:#ffe7a8;font-weight:700;font-size:.95rem;pointer-events:none;z-index:4';h.appendChild(t);}t.hidden=false;clearTimeout(tT);tT=setTimeout(()=>{t.hidden=true;tip++;},1500);};
+  cv.addEventListener('wheel',e=>{if(!document.fullscreenElement&&!e.ctrlKey&&!e.metaKey){say();return;}e.preventDefault();const p=xy(e);zoom(A[side(p)],Math.exp(-KIT.wheel(e)*.0016),p[0],p[1]);},{passive:false});
+  const rs=()=>{A.forEach(z=>{z.k=1;z.x=z.y=0;});fix();kick();};
+  if(home){const sp=document.createElement('span');sp.style.cssText='display:inline-flex;gap:8px;white-space:nowrap';home.before(sp);sp.append(home);const mk=(t,n)=>{const b=document.createElement('button');b.type='button';b.className='btn zbtn';b.textContent=t;b.setAttribute('aria-label',n);home.before(b);return b;},st=f=>()=>A.forEach((z,j)=>{const[L,T,R,B]=reg(j);zoom(z,f,(L+R)/2,(T+B)/2);});bo=mk('－','縮小');bi=mk('＋','放大');bo.onclick=st(1/1.3);bi.onclick=st(1.3);home.onclick=rs;}
+  cv.addEventListener('dblclick',rs);
+  /* 畫面大小變了（全螢幕、轉向）就回到滿版 */new ResizeObserver(()=>{const w=cv.clientWidth,h=cv.clientHeight;if(!w)return;if(sz&&(Math.abs(sz[0]-w)>2||Math.abs(sz[1]-h)>2))rs();sz=[w,h];fix();}).observe(cv);
+  document.addEventListener('click',()=>setTimeout(fix,60));ZZ.reset=rs;ZZ.fix=fix;return ZZ;};
+/* 滾輪一格最多算 100：有些滑鼠一格送出好幾百 */
+KIT.wheel=e=>clamp(e.deltaMode===1?e.deltaY*33:e.deltaMode===2?e.deltaY*300:e.deltaY,-100,100);
 window.KIT=KIT;
 })();

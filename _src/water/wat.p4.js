@@ -68,7 +68,7 @@ function soft2(g,a,top,bot){const S=SF,nar=a.nar,f=fs(),W=nar?11:18.6,H=nar?12.4
     const v=verd(j),nx=x-sh+w/2;tx(g,GN[j],nx-(nar?0:s*1.9),oy+(nar?.55:1.05)*s,{align:'center',size:nar?1.15:1.45,w:900,serif:1,col:INK});tx(g,v[0],nx+(nar?0:s*1.4),oy+(nar?1.25:1.05)*s,{align:'center',size:nar?.98:1.2,w:800,col:v[1],pill:'rgba(6,20,40,.72)'});}
   if(S.pour>0&&S.pk&&!nar)tx(g,S.pk,ox+9.25*s,oy+1.75*s,{align:'center',size:1.1,w:800,col:GOLD});}
 const heS=()=>SF.i>=0?SL()[SF.i].n:MT[SFx.m];
-DRAW.sf2=()=>{const cv=$('cvG'),n=(cv.clientWidth||900)<620,{g,W,H}=KIT.fit(cv,n?(TXT.on?1.62:1.35):.55,380,980),a={W,H,nar:n};DP=Math.min(3,(cv.width/W)||1);setF(a);const f=fs(),hb=hbOf(a);soft2(g,a,f*(n?5.6:1.2),H-hb-f*.3);title(g,'軟化方法：'+MT[SFx.m]+'　平面版',heS(),{nar:n});if(TXT.on)strip(g,a,cv,hb,SL(),SF.i,SL()[Math.max(0,SF.i)].eq,LEGS());};
+DRAW.sf2=()=>{const cv=$('cvG'),n=(cv.clientWidth||900)<620,{g,W,H}=KIT.fit(cv,n?(TXT.on?1.62:1.35):.55,380,KIT.hmax(980,n)),a={W,H,nar:n};DP=Math.min(3,(cv.width/W)||1);setF(a);const f=fs(),hb=hbOf(a);soft2(g,a,f*(n?5.6:1.2),H-hb-f*.3);title(g,'軟化方法：'+MT[SFx.m]+'　平面版',heS(),{nar:n});if(TXT.on)strip(g,a,cv,hb,SL(),SF.i,SL()[Math.max(0,SF.i)].eq,LEGS());};
 UI.sf2=()=>{Z2.k=1;Z2.x=Z2.y=0;syncS();};TICK.sf2=tickS;pan2($('cvG'),$('gHome'));
 /* ---- 3D ---- */
 const S5={fit:0,asp:1};let sg=null,G5=null;

@@ -47,7 +47,7 @@ function jar2(g,a,top,bot){const S=M2,nar=a.nar,f=fs(),v=fitV(a,ZC,nar?11.5:18,1
   if(CF.lab&&f5>.85){const p=Q(nar?0:6.7,5.2),q2=Q(nar?0:6.7,2.2);if(nar){tag(g,'肥皂（浮在上面）',p[0],Q(0,6.7)[1],{col:'#fff3cf'});tag(g,'甘油、食鹽水',q2[0],q2[1],{col:'#b8f0b4'});}else{tag(g,'肥皂浮在上面',p[0],p[1],{col:'#fff3cf',size:1.2});tag(g,'甘油留在食鹽水裡',q2[0],q2[1],{col:'#b8f0b4',size:1.2});}}
   if(CF.lab&&S.p[4]>0&&S.p[4]<.8){const p=Q(nar?2.4:5.6,9.1);tag(g,'飽和食鹽水',p[0],p[1],{col:GOLD});}}
 const EC2={Na:['#b795ff','Na⁺'],Cl:['#35d6b8','Cl⁻']},headM=R=>R.i>=0?STM()[R.i].n:'油脂怎麼變成肥皂？';
-DRAW.m2=()=>{const cv=$('cvC'),n=(cv.clientWidth||900)<620,{g,W,H}=KIT.fit(cv,n?(TXT.on?1.5:1.25):.55,380,980),a={W,H,nar:n};DP=Math.min(3,(cv.width/W)||1);setF(a);const f=fs(),hb=hbOf(a),bot=H-hb-f*.3;if(isJ(Q2))jar2(g,a,f*(n?6:1),bot);else make2(g,a,f*(n?6.5:3),bot);title(g,(isJ(Q2)?'鹽析':'皂化')+'　平面版',headM(Q2),{nar:n});if(TXT.on)strip(g,a,cv,hb,STM(),Q2.i,STM()[Math.max(0,Q2.i)].eq,LGM(Q2.i));};
+DRAW.m2=()=>{const cv=$('cvC'),n=(cv.clientWidth||900)<620,{g,W,H}=KIT.fit(cv,n?(TXT.on?1.5:1.25):.55,380,KIT.hmax(980,n)),a={W,H,nar:n};DP=Math.min(3,(cv.width/W)||1);setF(a);const f=fs(),hb=hbOf(a),bot=H-hb-f*.3;if(isJ(Q2))jar2(g,a,f*(n?6:1),bot);else make2(g,a,f*(n?6.5:3),bot);title(g,(isJ(Q2)?'鹽析':'皂化')+'　平面版',headM(Q2),{nar:n});if(TXT.on)strip(g,a,cv,hb,STM(),Q2.i,STM()[Math.max(0,Q2.i)].eq,LGM(Q2.i));};
 UI.m2=()=>{ZC.reset();syncM();};TICK.m2=dt=>Q2.tick(dt);
 /* ---- 3D ---- */
 const VD=new View3('D'),K4=.62;
