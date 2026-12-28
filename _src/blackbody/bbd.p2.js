@@ -142,15 +142,29 @@ function lay(a){const f=fs(),n=a.nar,hb=hbOf(a),bot=a.H-hb-f*.3,top=f*(n?6:.8),q
   else{const gw=a.W*q;dv=[0,top,a.W-gw,bot-top];const full=sm(.6,1,q);gb=[a.W-gw+f*lerp(3.2,5,full),lerp(f*7.2,f*8.4,full),gw-f*lerp(5.6,9,full),0];gb[3]=bot-gb[1]-f*3.4;}
   return{f,n,hb,bot,top,dv,gb};}
 const camOf=(dv)=>{const v=S.vb||viewT(),s=Math.min(dv[2]/(v[1]-v[0]),dv[3]/(v[3]-v[2])),ox=dv[0]+(dv[2]-(v[1]-v[0])*s)/2-v[0]*s,oy=dv[1]+(dv[3]-(v[3]-v[2])*s)/2-v[2]*s;return{s,ox,oy};};
-const Z2={k:1,x:0,y:0};let FR=null;
-{const cv=$('cvF'),P=new Map();let pd=0,hold=null;const zoom=(f,x,y)=>{const k=clamp(Z2.k*f,.7,6),q=k/Z2.k;Z2.x=x-(x-Z2.x)*q;Z2.y=y-(y-Z2.y)*q;Z2.k=k;kick();},xy=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*(FR?FR.W/r.width:1),(e.clientY-r.top)*(FR?FR.H/r.height:1)];};cv.style.touchAction='none';
+/* 放大：裝置和曲線圖當成同一張圖一起放大。最小就是剛好滿版，放大後也拖不出邊界，所以不會跑掉。
+   全螢幕：滾輪直接縮放。平常頁面：滾輪留給捲動頁面，按住 Ctrl 再滾才縮放（或用 －、＋）。 */
+const Z2={k:1,x:0,y:0,w:0,h:0};let FR=null;
+const zFix=()=>{if(!FR)return;Z2.k=clamp(Z2.k,1,6);Z2.x=clamp(Z2.x,FR.W*(1-Z2.k),0);Z2.y=clamp(Z2.y,FR.zh*(1-Z2.k),0);if($('fHome')){$('fHome').disabled=$('fZo').disabled=Z2.k<=1.001;$('fZi').disabled=Z2.k>=5.99;}};
+{const cv=$('cvF'),P=new Map();let hold=null,tip=0,tT=0;
+  const zoom=(f,x,y)=>{const k=clamp(Z2.k*f,1,6),q=k/Z2.k;Z2.x=x-(x-Z2.x)*q;Z2.y=y-(y-Z2.y)*q;Z2.k=k;zFix();kick();};
+  const xy=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*(FR?FR.W/r.width:1),(e.clientY-r.top)*(FR?FR.H/r.height:1)];},un=p=>[(p[0]-Z2.x)/Z2.k,(p[1]-Z2.y)/Z2.k];cv.style.touchAction='none';
   const setL=p=>{const u=hold==='g'?(p[0]-FR.g.x)/FR.g.w*lm():lamAt((p[0]-FR.ox)/FR.s,(p[1]-FR.oy)/FR.s);CF.lam=clamp(u,lam0(),lm());kick();};
-  cv.addEventListener('pointerdown',e=>{const p=xy(e);P.set(e.pointerId,p);try{cv.setPointerCapture(e.pointerId);}catch(_){}pd=0;hold=null;if(CF.act===5&&FR&&P.size===1){if(S.dp&&Math.hypot(p[0]-S.dp[0]-FR.s*.5,p[1]-S.dp[1])<Math.max(46,FR.s*1.1))hold='d';else if(FR.g&&p[0]>FR.g.x-9&&p[0]<FR.g.x+FR.g.w+9&&p[1]>FR.g.y-20&&p[1]<FR.g.y+FR.g.h+30)hold='g';if(hold)setL(p);}});
-  cv.addEventListener('pointermove',e=>{const l=P.get(e.pointerId);if(!l)return;const p=xy(e);P.set(e.pointerId,p);if(hold){setL(p);return;}if(P.size===1){Z2.x+=p[0]-l[0];Z2.y+=p[1]-l[1];kick();}else{const[a,b]=[...P.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pd)zoom(d/pd,(a[0]+b[0])/2,(a[1]+b[1])/2);pd=d;}});
-  const up=e=>{P.delete(e.pointerId);pd=0;if(!P.size)hold=null;};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);cv.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*.0014),...xy(e));},{passive:false});const home=()=>{Z2.k=1;Z2.x=Z2.y=0;kick();};$('fHome').onclick=home;cv.addEventListener('dblclick',home);}
-DRAW.flat=()=>{const cv=$('cvF'),n=(cv.clientWidth||900)<620,{g,W,H}=KIT.fit(cv,n?(CF.act===0||CF.act===2?1.3:TXT.on?1.75:1.55):.57,400,1000),a={W,H,nar:n};setF(a);if(S.nar!==n){S.nar=n;S.vb=null;}if(!S.vb)ease_(0);const y=lay(a),c=camOf(y.dv),s=c.s*Z2.k,ox=c.ox*Z2.k+Z2.x,oy=c.oy*Z2.k+Z2.y,Q=p=>[ox+p[0]*s,oy+p[1]*s];S.rw=y.dv[2];FR={W,H,s,ox,oy};
+  const grab=q=>{if(CF.act!==5||!FR)return null;if(S.dp&&Math.hypot(q[0]-S.dp[0]-FR.s*.5,q[1]-S.dp[1])<Math.max(46/Z2.k,FR.s*.8))return'd';return FR.g&&q[0]>FR.g.x-9&&q[0]<FR.g.x+FR.g.w+9&&q[1]>FR.g.y-20&&q[1]<FR.g.y+FR.g.h+30?'g':null;};
+  cv.addEventListener('pointerdown',e=>{if(e.button)return;const p=xy(e);P.set(e.pointerId,p);try{cv.setPointerCapture(e.pointerId);}catch(_){}hold=P.size===1?grab(un(p)):null;if(hold)setL(un(p));});
+  cv.addEventListener('pointermove',e=>{const l=P.get(e.pointerId),p=xy(e);if(!l){cv.style.cursor=grab(un(p))?'ew-resize':Z2.k>1.001?'grab':'';return;}
+    if(hold){P.set(e.pointerId,p);setL(un(p));return;}
+    if(P.size===1){P.set(e.pointerId,p);Z2.x+=p[0]-l[0];Z2.y+=p[1]-l[1];zFix();kick();return;}
+    /* 兩指：中點跟著手指走，兩指距離決定倍率 */const A=[...P.values()].slice(0,2),d0=Math.hypot(A[0][0]-A[1][0],A[0][1]-A[1][1]),m0=[(A[0][0]+A[1][0])/2,(A[0][1]+A[1][1])/2];P.set(e.pointerId,p);const B_=[...P.values()].slice(0,2),d1=Math.hypot(B_[0][0]-B_[1][0],B_[0][1]-B_[1][1]),m1=[(B_[0][0]+B_[1][0])/2,(B_[0][1]+B_[1][1])/2];Z2.x+=m1[0]-m0[0];Z2.y+=m1[1]-m0[1];zoom(d0>4?d1/d0:1,...m1);});
+  const up=e=>{P.delete(e.pointerId);hold=null;};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+  const say=()=>{if(tip>=2)return;clearTimeout(tT);let t=$('fTip');if(!t){t=document.createElement('div');t.id='fTip';t.textContent='按住 Ctrl 再滾，可以放大縮小';t.style.cssText='position:absolute;left:50%;top:14px;transform:translateX(-50%);padding:.45em 1em;border-radius:99px;background:rgba(8,24,46,.92);color:#ffe7a8;font-weight:700;font-size:.95rem;pointer-events:none;z-index:4';cv.parentElement.appendChild(t);}t.hidden=false;tT=setTimeout(()=>{t.hidden=true;tip++;},1500);};
+  /* 每一格最多算 100，不然有些滑鼠一格就跳很大 */
+  cv.addEventListener('wheel',e=>{if(!document.fullscreenElement&&!e.ctrlKey&&!e.metaKey){say();return;}e.preventDefault();const d=e.deltaMode===1?e.deltaY*33:e.deltaMode===2?e.deltaY*300:e.deltaY;zoom(Math.exp(-clamp(d,-100,100)*.0016),...xy(e));},{passive:false});
+  const home=()=>{Z2.k=1;Z2.x=Z2.y=0;zFix();kick();},step=f=>()=>{if(FR)zoom(f,FR.W/2,FR.zh/2);};$('fHome').onclick=home;$('fZi').onclick=step(1.3);$('fZo').onclick=step(1/1.3);cv.addEventListener('dblclick',home);}
+DRAW.flat=()=>{const cv=$('cvF'),n=(cv.clientWidth||900)<620,{g,W,H}=KIT.fit(cv,n?(CF.act===0||CF.act===2?1.3:TXT.on?1.75:1.55):.57,n?400:360,n||document.fullscreenElement?1000:clamp(innerHeight-28,360,1000)/* 一個視窗看得完整張圖 */),a={W,H,nar:n};setF(a);if(S.nar!==n){S.nar=n;S.vb=null;}if(!S.vb)ease_(0);const y=lay(a),c=camOf(y.dv),{s,ox,oy}=c,Q=p=>[ox+p[0]*s,oy+p[1]*s];S.rw=y.dv[2];FR={W,H,s,ox,oy,zh:H-y.hb};
+  /* 換段落或畫面大小改變就回到滿版 */if(Z2.a!==CF.act||Math.abs(Z2.w-W)>2||Math.abs(Z2.h-H)>2){Z2.k=1;Z2.x=Z2.y=0;Z2.a=CF.act;Z2.w=W;Z2.h=H;}zFix();g.save();if(Z2.k>1){g.beginPath();g.rect(0,0,W,FR.zh-(y.hb?y.f*.35:0));g.clip();}g.translate(Z2.x,Z2.y);g.scale(Z2.k,Z2.k);
   if(S.q<.985&&!(CF.act===4)){g.save();g.beginPath();g.rect(0,0,y.dv[2]+(S.q?0:1),y.dv[1]+y.dv[3]+y.f*.3);g.clip();(CF.act===0?hotS:CF.act===2?hole3:rig)(g,a,Q,s);g.restore();}
   if(CF.act===4&&S.q<.8){g.save();g.globalAlpha=sm(.8,.45,S.q);const t=y.f*(n?6:6.2);ladd(g,y.f*.9,t,y.dv[2]-y.f*(n?1.8:1.4),(n?y.dv[1]+y.dv[3]:y.bot)-t-y.f*.3,n);g.restore();}
   if(S.q>.12){g.save();g.globalAlpha=sm(.12,.34,S.q);if(!n){card(g,y.gb[0]-y.f*2.4,y.gb[1]-y.f*2.6,y.gb[2]+y.f*3.6,y.gb[3]+y.f*5.8);}FR.g=gr(g,...y.gb,n);g.restore();}
-  title(g,'黑體輻射實驗　平面版',headT(),{nar:n});if(TXT.on)strip(g,a,cv,y.hb);};
+  title(g,'黑體輻射實驗　平面版',headT(),{nar:n});g.restore();if(TXT.on)strip(g,a,cv,y.hb);};
 UI.flat=()=>sync();TICK.flat=tick;goAct(0);

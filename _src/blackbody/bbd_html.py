@@ -36,7 +36,7 @@ H=f'''<!doctype html>
   </header>
   <nav hidden><span class="seg" id="benchSeg"><button data-v="flat" aria-pressed="true">平面版</button></span></nav>
   <section class="bench" id="b-flat">
-    <section class="panel">{ctl('f','<button class="btn" id="fHome">⟲ 畫面還原</button>')}</section>
+    <section class="panel">{ctl('f','<span class="tlabel">畫面</span><button class="btn" id="fZo" aria-label="縮小">－</button><button class="btn" id="fZi" aria-label="放大">＋</button><button class="btn" id="fHome">⟲ 還原</button>')}</section>
     <section class="panel pic"><div class="cbox three3d stage3" id="stgF"><canvas id="cvF" aria-label="黑體輻射實驗平面圖"></canvas></div></section>
     <div class="verdict" id="fSay"></div>
   </section>
