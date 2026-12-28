@@ -22,7 +22,9 @@ const inc=T=>{T=clamp(T,700,9000);let k=0;while(T>KF[k+1][0]&&k<KF.length-2)k++;
 /* ============ 設定 ============ */
 const MAT=[['鎢',[150,162,178],0xa9b4c2],['陶瓷',[222,214,200],0xe6ded0],['石墨',[82,88,98],0x565c66]],SHP=['圓筒','圓球','方盒'],MK=['c','t','s'];
 const TSET={book:[3000,4000,5000],real:[1100,1350,1600]};
-const CF={act:0,sp:1,ab:.3,hole:0,keepOn:false,set:'book',mat:0,shp:0,T:4000,lam:null,rj:false,keep:[]};
+const CF={act:0,sp:1,ab:.3,hole:0,keepOn:false,set:'book',mat:0,shp:0,T:5000,lam:null,rj:false,keep:[],ax:'fix'};
+/* 自己動手的縱軸：fix＝固定刻度（溫度越高曲線越高，看得出差多少），auto＝每條都撐滿（只看形狀） */
+const refT=()=>CF.set==='book'?6000:2000,isX=()=>CF.act===5&&CF.ax==='fix',pc1=v=>{v*=100;return v>=9.95?String(Math.round(v)):v>=.095?v.toFixed(1):v>=.0095?v.toFixed(2):'不到 0.01';};
 const TS=()=>TSET[CF.set],LMs=()=>CF.set==='book'?3000:8000,LM3=()=>Math.round(1.6e7/TS()[1]/500)*500;
 /* ============ 場景座標：x 往右、y 往下；空腔在左、小洞朝右 ============ */
 const HR=[6.2,25,68].map(d=>d*Math.PI/180),HN=['小','中','大'];/* 洞的半張角 */
@@ -32,7 +34,7 @@ const OUT=[86,178,255],MY=[255,158,66];
 /* 量測裝置 */
 const FU={x0:1.7,x1:5.9,y:3.7,h:1.3,w:.36},SL=7.35,LE=8.5,PR=[10.2,3.7],RR=4.6,AN=[-22,22].map(d=>d*Math.PI/180),HW=.24;
 const LN0=200,NP=29;
-const lm=()=>CF.act===4?LM3():CF.act===5?(CF.T>=2500&&CF.keep.every(t=>t>=2500)?3000:CF.T>=1500&&CF.keep.every(t=>t>=1500)?6000:10000):LMs(),lam0=()=>lm()/15,lamI=i=>lam0()+(lm()-lam0())*i/(NP-1);
+const lm=()=>CF.act===4?LM3():CF.act===5?isX()?LMs():(CF.T>=2500&&CF.keep.every(t=>t>=2500)?3000:CF.T>=1500&&CF.keep.every(t=>t>=1500)?6000:10000):LMs(),lam0=()=>lm()/15,lamI=i=>lam0()+(lm()-lam0())*i/(NP-1);
 const angL=l=>lerp(AN[1],AN[0],clamp((l-lam0())/(lm()-lam0()),-.03,1.03)),onR=(l,r=RR)=>{const a=angL(l);return[PR[0]+Math.cos(a)*r,PR[1]+Math.sin(a)*r];};
 const lamAt=(x,y)=>{const a=Math.atan2(y-PR[1],x-PR[0]);return lam0()+(lm()-lam0())*clamp((AN[1]-a)/(AN[1]-AN[0]),0,1);};
 /* 量到的點：有一點點誤差，換材料誤差不一樣 */
@@ -102,7 +104,7 @@ function gState(){const a=CF.act,i=S.i,q=TS(),p=pr(),G={LM:lm(),L:[],P:[],pk:[],
   if(a===3){const e=sm(1.5,3.2,S.s),t=i<0?pkI(q[0]):i===0?lerp(pkI(q[0]),pkI(q[1]),e):i===1?lerp(pkI(q[1]),pkI(q[2]),e):pkI(q[2]);G.top=t*1.17;G.L.push({T:q[0],u:1});G.pk.push({T:q[0],a:1});for(const k of[1,2]){if(i>k-1||i===k-1){const now=i===k-1,n=now?scan():NP;G.P.push({T:q[k],m:0,n:Math.floor(n+.55),a:now?1:.55});G.L.push({T:q[k],u:now?sm(5.5,6.6,S.s):1});G.pk.push({T:q[k],a:now?sm(6.5,7.2,S.s):1});}}
     if(i===3){if(S.s>=1.2)G.P.push({T:q[2],m:1,n:Math.floor((S.s<6.6?scan():NP)+.55),big:1});if(S.s>=6.6)G.P.push({T:q[2],m:2,n:Math.floor(scan()+.55),big:1});}G.tab=i===2?sm(0,.8,p):0;}
   if(a===4){G.top=pkI(q[1])*1.5;G.P.push({T:q[1],m:0,n:NP});G.T=q[1];G.rj=i<0?0:i===0?sm(.05,.8,p):1;G.rjA=i===3?.35:1;G.pl=i===3?sm(.05,.75,p):0;G.dis=i===0?sm(.7,.9,p):i>0&&i<3?1:0;G.fit=i===3?sm(.75,.95,p):0;G.one=1;}
-  if(a===5){G.L=CF.keep.map(T=>({T,u:1,k:1})).concat([{T:CF.T,u:1}]);G.pk=[{T:CF.T,a:1}];G.top=Math.max(...G.L.map(l=>pkI(l.T)))*1.17;G.rj=CF.rj?1:0;G.rjA=1;G.T=CF.T;G.one=0;G.now=1;}
+  if(a===5){G.L=CF.keep.map(T=>({T,u:1,k:1})).concat([{T:CF.T,u:1}]);G.pk=[{T:CF.T,a:1}];G.fix=isX();G.top=(G.fix?pkI(refT()):Math.max(...G.L.map(l=>pkI(l.T))))*1.17;G.rj=CF.rj?1:0;G.rjA=1;G.T=CF.T;G.one=0;G.now=1;}
   return G;}
 /* ============ 飛行中的光子 ============ */
 /* 從 s0 秒開始，每 gap 秒一顆，速度 v，走 A→B */
@@ -126,11 +128,12 @@ const LAD=()=>[4000,1000,300].map(l=>l*4000/TS()[1]),hfe=l=>1240/l,kT=()=>TS()[1
 const ballN=(c,b,t)=>{const x=hfe(LAD()[c])/kT(),per=1.3,ph=hh(b*3.7+c,6.1)*per,k=Math.floor((t+ph)/per),f=(t+ph)/per-k,n=j=>j<=0?0:Math.min(9,Math.floor(-Math.log(Math.max(1e-6,hh(j*13.1+b*7.7+c*3.3,2.9)))/x));return[n(k),n(k+1),sm(.55,1,f)];};
 /* ============ 控制 ============ */
 function sync(){for(const p of['f','s']){if(!$(p+'Nx'))continue;const F=isF();$(p+'Nx').textContent=F?'拖偵測器、調溫度':S.run?'直接看結果 ▸▸':ended()?'播完了':'下一步：'+SY_(FL()[S.i+1].n);$(p+'Nx').disabled=F||ended();$(p+'Bk').disabled=F||S.i<0;$(p+'Rp').disabled=F||S.i<0;$(p+'Go').textContent=(F?S.run:S.auto)?'❚❚ 停':F?'▶ 動':'▶ 一直跑';segSet($(p+'V'),String(CF.sp));segSet($(p+'A'),String(CF.act));segSet($(p+'Ts'),CF.set);
-    $(p+'G0').hidden=CF.act!==2;$(p+'G4').hidden=!F;$(p+'B').value=CF.ab*100;$(p+'Bo').textContent=Math.round(CF.ab*100)+'%';segSet($(p+'Hs'),String(CF.hole));$(p+'T').value=CF.T;$(p+'To').textContent=CF.T+' K';segSet($(p+'M'),String(CF.mat));segSet($(p+'H'),String(CF.shp));$(p+'Rj').checked=CF.rj;$(p+'Kc').disabled=!CF.keep.length;
-    $(p+'Say').innerHTML=F?`${K_(CF.T)}：峰值波長 <b>${nmS(pkL(CF.T))}</b>（${bandN(pkL(CF.T))}），總能量是 ${K_(TS()[0])} 的 <b>${(()=>{const r=Math.pow(CF.T/TS()[0],4);return r>=10?Math.round(r):r.toFixed(r<.1?3:1);})()}</b> 倍。拖曳偵測器，可以量任何一種波長的強度。`:S.i>=0?SY_(FL()[S.i].say):['鐵、燈泡、太陽、人……燙的東西會自己發光。先看溫度和光有什麼關係。','<b>要回答的問題：「溫度」和「發出什麼光」有什麼關係？</b>按「下一步」，把實驗裝置一件一件裝起來。','剛才為什麼不直接量一塊燒紅的鐵，要用開了小洞的盒子？',`剛才量好了 ${K_(TS()[0])}。溫度升高，曲線會怎麼變？`,`實驗量得很準，可是理論算得出來嗎？圖上是 ${K_(TS()[1])} 的實驗點。`][CF.act];}}
+    $(p+'G0').hidden=CF.act!==2;$(p+'G4').hidden=!F;$(p+'B').value=CF.ab*100;$(p+'Bo').textContent=Math.round(CF.ab*100)+'%';segSet($(p+'Hs'),String(CF.hole));$(p+'T').max=refT();$(p+'T').value=CF.T;segSet($(p+'Ax'),CF.ax);$(p+'To').textContent=CF.T+' K';segSet($(p+'M'),String(CF.mat));segSet($(p+'H'),String(CF.shp));$(p+'Rj').checked=CF.rj;$(p+'Kc').disabled=!CF.keep.length;
+    $(p+'Say').innerHTML=F?`${K_(CF.T)}：峰值波長 <b>${nmS(pkL(CF.T))}</b>（${bandN(pkL(CF.T))}），最高點的高度是 ${K_(refT())} 的 <b>${pc1(pkI(CF.T)/pkI(refT()))}%</b>；總能量是 ${K_(TS()[0])} 的 <b>${(()=>{const r=Math.pow(CF.T/TS()[0],4);return r>=10?Math.round(r):r.toFixed(r<.1?3:1);})()}</b> 倍。拖曳偵測器，可以量任何一種波長的強度。`:S.i>=0?SY_(FL()[S.i].say):['鐵、燈泡、太陽、人……燙的東西會自己發光。先看溫度和光有什麼關係。','<b>要回答的問題：「溫度」和「發出什麼光」有什麼關係？</b>按「下一步」，把實驗裝置一件一件裝起來。','剛才為什麼不直接量一塊燒紅的鐵，要用開了小洞的盒子？',`剛才量好了 ${K_(TS()[0])}。溫度升高，曲線會怎麼變？`,`實驗量得很準，可是理論算得出來嗎？圖上是 ${K_(TS()[1])} 的實驗點。`][CF.act];}}
 document.querySelectorAll('.txtTog').forEach(c=>{c.checked=TXT.on;c.onchange=e=>{TXT.on=e.target.checked;try{localStorage.setItem('bbd-txt',TXT.on?'1':'0');}catch(_){}document.querySelectorAll('.txtTog').forEach(q=>q.checked=TXT.on);kick();};});
-for(const p of['f','s']){if(!$(p+'Nx'))continue;const on=(id,f)=>$(p+id).onclick=()=>{f();sync();kick();};on('Nx',next);on('Bk',backS);on('Rp',()=>{if(S.i>=0)goStep(S.i);});on('Re',()=>{if(isF()){Object.assign(CF,{T:4000,lam:null,keep:[],rj:false,mat:0,shp:0});}else goAct(CF.act);});on('Go',()=>{if(isF())S.run=!S.run;else{S.auto=!S.auto;if(S.auto&&!S.run){if(ended())goAct(CF.act);S.auto=true;goStep(S.i+1);}}});on('Kp',()=>{if(!CF.keep.includes(CF.T))CF.keep=[...CF.keep,CF.T].slice(-4);});on('Kc',()=>{CF.keep=[];});
-  segOn($(p+'V'),v=>{CF.sp=+v;sync();});segOn($(p+'A'),v=>{goAct(+v);sync();kick();});segOn($(p+'Ts'),v=>{CF.set=v;if(isF()){CF.T=TS()[1];CF.keep=[];CF.lam=null;}else goAct(CF.act);sync();kick();});segOn($(p+'M'),v=>{CF.mat=+v;sync();kick();});segOn($(p+'H'),v=>{CF.shp=+v;sync();kick();});
+for(const p of['f','s']){if(!$(p+'Nx'))continue;const on=(id,f)=>$(p+id).onclick=()=>{f();sync();kick();};on('Nx',next);on('Bk',backS);on('Rp',()=>{if(S.i>=0)goStep(S.i);});on('Re',()=>{if(isF()){Object.assign(CF,{T:TS()[2],lam:null,keep:[],rj:false,mat:0,shp:0,ax:'fix'});}else goAct(CF.act);});on('Go',()=>{if(isF())S.run=!S.run;else{S.auto=!S.auto;if(S.auto&&!S.run){if(ended())goAct(CF.act);S.auto=true;goStep(S.i+1);}}});on('Kp',()=>{if(!CF.keep.includes(CF.T))CF.keep=[...CF.keep,CF.T].slice(-4);});on('Kc',()=>{CF.keep=[];});
+  segOn($(p+'V'),v=>{CF.sp=+v;sync();});segOn($(p+'A'),v=>{goAct(+v);sync();kick();});segOn($(p+'Ts'),v=>{CF.set=v;CF.T=TS()[2];CF.keep=[];CF.lam=null;if(!isF())goAct(CF.act);sync();kick();});segOn($(p+'M'),v=>{CF.mat=+v;sync();kick();});segOn($(p+'H'),v=>{CF.shp=+v;sync();kick();});
+  segOn($(p+'Ax'),v=>{CF.ax=v;sync();kick();});
   segOn($(p+'Hs'),v=>{CF.hole=+v;if(CF.act===2&&S.i>=2&&S.i<=3)goStep(S.i);else if(CF.act===2&&S.i===5)goStep(2);sync();kick();});$(p+'B').oninput=e=>{CF.ab=+e.target.value/100;sync();kick();};$(p+'T').oninput=e=>{CF.T=+e.target.value;sync();kick();};$(p+'Rj').onchange=e=>{CF.rj=e.target.checked;kick();};}
 /* 鏡頭與圖的大小慢慢變過去 */
 const ease_=dt=>{const k=1-Math.exp(-dt*4.2),q=shareT(),v=viewT();let mv=false;if(!S.vb){S.vb=v.slice();S.q=q;}if(Math.abs(q-S.q)>.002){S.q+=(q-S.q)*k;mv=true;}else S.q=q;S.vb=S.vb.map((x,j)=>{if(Math.abs(v[j]-x)>.005){mv=true;return x+(v[j]-x)*k;}return v[j];});return mv;};
