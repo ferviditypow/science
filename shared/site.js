@@ -607,7 +607,7 @@ header .eyebrow b{color:var(--ink)}
       // 沒有用共用 fit() 的頁面（畫布高度寫在 CSS 裡）：全螢幕時也讓它長高一點
       if (fe) {
         fe.querySelectorAll('canvas').forEach(c => {
-          if (c._usesFit) return;
+          if (c._usesFit || c.closest('.view3')) return;      // .view3：3D 畫面跟著外框，不另外拉高
           const r = c.getBoundingClientRect();
           if (!c._h0) c._h0 = r.height;
           const avail = Math.floor(innerHeight - r.top - 16);
