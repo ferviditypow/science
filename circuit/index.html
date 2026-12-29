@@ -447,7 +447,7 @@ function labelEl(g,c,e,o){const s=c.s,P=c.P[e.a],Q=c.P[e.b];const hz=Math.abs(Q[
   if(!hr&&isR&&!e.off&&!e.broken){const pp=[];
     if(o.sV)pp.push(fV(Math.abs(e.dV)));if(o.sI)pp.push(fI(Math.abs(e.I)));
     if(pp.length)rd.push(pp.join('，'));}
-  const dead=e.t==='bulb'&&e.broken;if(!nm&&!rd.length&&!dead){e.lbox=null;return;}
+  const dead=e.t==='bulb'&&e.broken;if(!nm&&!rd.length&&!dead){e.lbox=null;e.lbs=null;return;}
   const lf=o.lf||1,LH=14*lf,F1=12.5*lf,F2=11.5*lf;        // 元件字級（標準／大／特大）
   const d=s+(e.t==='bulb'?10:e.t==='bat'?14:8);
   let nx=mx,ny=my,al='center',rx=mx,ry=my;
@@ -475,6 +475,7 @@ function labelEl(g,c,e,o){const s=c.s,P=c.P[e.a],Q=c.P[e.b];const hz=Math.abs(Q[
     const w=Math.max(...rd.map(t=>g.measureText(t).width))+6,bx=al==='center'?rx-w/2:al==='right'?rx-w:rx;
     boxes.push([bx,ry-LH,bx+w,ry+(rd.length-1)*LH+4]);
     rd.forEach((t,i)=>text(g,t,rx,ry+i*LH,{size:F2,bold:false,align:al,col:col(t),bg:C.panel}));}
+  e.lbs=boxes;   // 每一塊字各自的範圍：只有真的按在字上才算拖標籤（整體外框會蓋到元件本身，按元件會變成拖走標籤）
   e.lbox=[Math.min(...boxes.map(b=>b[0])),Math.min(...boxes.map(b=>b[1])),
           Math.max(...boxes.map(b=>b[2])),Math.max(...boxes.map(b=>b[3]))];}
 function drawDots(g,c,o,vmin,vmax){if(o.noDots)return;const sp=18*ZK;for(const e of c.E){if(!e.L||e.t==='vm'||Math.abs(e.I)<2e-5||e.off||(e.t==='jump'&&!e.on))continue;
@@ -664,7 +665,7 @@ function edSolve(){edSync();const N={};for(const k in SP.N)N[k]=[SP.N[k].x,SP.N[
       if(e.t==='amm'&&Math.abs(e.I)>Math.max(20,4*(e.rng||5))){e.broken=true;ch=true;}}
     if(!ch)break;}}
 // ---------- 編輯動作 ----------
-const snapState=()=>JSON.stringify({N:SP.N,E:SP.E.map(e=>{const o={};for(const k in e)if(!['I','dV','P','pt','M','L','nv','lbox','ph'].includes(k))o[k]=e[k];return o;}),nid:SP.nid,eid:SP.eid,tp:SP.tp,tn:SP.tn});
+const snapState=()=>JSON.stringify({N:SP.N,E:SP.E.map(e=>{const o={};for(const k in e)if(!['I','dV','P','pt','M','L','nv','lbox','lbs','ph'].includes(k))o[k]=e[k];return o;}),nid:SP.nid,eid:SP.eid,tp:SP.tp,tn:SP.tn});
 function pushHist(s){SP.hist.push(s||snapState());if(SP.hist.length>80)SP.hist.shift();SP.edited=true;}
 function undo(){const s=SP.hist.pop();if(!s)return;const o=JSON.parse(s);SP.N=o.N;SP.E=o.E.map((e,i)=>Object.assign(e,{ph:rnd(i)*30}));SP.nid=o.nid;SP.eid=o.eid;SP.tp=o.tp;SP.tn=o.tn;if(o.vmp){SP.vm=true;[SP.vp,SP.vn]=o.vmp;spUI();}SP.selVm=false;
   if(!selEl())SP.sel=null;if(SP.selN&&!SP.N[SP.selN])SP.selN=null;edSolve();edPanel();kick();}
@@ -840,7 +841,7 @@ function elAt(x,y,tol=0){const c=SP.c;let best=null,bd=1e9;for(const e of SP.E){
   else{const P=c.P[e.a],Q=c.P[e.b],dx=Q[0]-P[0],dy=Q[1]-P[1],L2=dx*dx+dy*dy||1;const t=clamp(((x-P[0])*dx+(y-P[1])*dy)/L2,0,1);d=Math.hypot(x-P[0]-t*dx,y-P[1]-t*dy);
     if(e.t!=='wire'&&Math.hypot(x-e.M[0],y-e.M[1])<c.s+6)d=Math.min(d,1);}
   const lim=tol||(e.t==='wire'?6:9);if(d<lim&&(d<bd||(e.t!=='wire'&&best&&best.t==='wire'))){bd=d;best=e;}}return best;}
-function labAt(x,y){for(const e of SP.E){const b=e.lbox;if(b&&x>=b[0]&&x<=b[2]&&y>=b[1]&&y<=b[3])return{e};}if(SP.letters||SP.vm)for(const id in SP.N){const b=SP.N[id].lb;if(b&&x>=b[0]&&x<=b[2]&&y>=b[1]&&y<=b[3])return{n:id};}return null;}
+function labAt(x,y){for(const e of SP.E){if(e.lbox&&(e.lbs||[e.lbox]).some(b=>x>=b[0]&&x<=b[2]&&y>=b[1]&&y<=b[3]))return{e};}if(SP.letters||SP.vm)for(const id in SP.N){const b=SP.N[id].lb;if(b&&x>=b[0]&&x<=b[2]&&y>=b[1]&&y<=b[3])return{n:id};}return null;}
 const TCH=new Map();let gest=null;
 function gestStart(){const [p,q]=[...TCH.values()];const mx=(p[0]+q[0])/2,my=(p[1]+q[1])/2;gest={a0:Math.atan2(q[1]-p[1],q[0]-p[0]),d0:Math.hypot(q[0]-p[0],q[1]-p[1])||1,rot0:SP.rot||0,z0:SP.z,w:wxy(mx,my)};}
 function gestMove(){const [p,q]=[...TCH.values()];const mx=(p[0]+q[0])/2,my=(p[1]+q[1])/2;let r=gest.rot0+Math.atan2(q[1]-p[1],q[0]-p[0])-gest.a0;
@@ -1517,7 +1518,8 @@ SIZE.note=()=>SIZE.sp();DRAW.note=()=>DRAW.sp();TICK.note=dt=>TICK.sp(dt);UI.not
 
 {const ed=$('cvSp').closest('.panel');ed.id='spEd';ed.dataset.fspanel='1';const tb=document.createElement('button');tb.className='btn tbTog';tb.textContent='🛠 顯示工具列';ed.prepend(tb);
   const re=()=>{tb.textContent=ed.classList.contains('tbOpen')?'🛠 收起工具列':'🛠 顯示工具列';requestAnimationFrame(()=>{if(window.__fsSolve)window.__fsSolve();dispatchEvent(new Event('resize'));[60,250,500].forEach(t=>setTimeout(()=>{SIZE[bench]&&SIZE[bench]();if(bench==='sp'||bench==='note')edFit();kick();},t));});};
-  tb.addEventListener('click',()=>{ed.classList.toggle('tbOpen');re();});document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)ed.classList.remove('tbOpen');re();});}
+  tb.addEventListener('click',()=>{ed.classList.toggle('tbOpen');re();});document.addEventListener('fullscreenchange',()=>{const fe=document.fullscreenElement;if(!fe)ed.classList.remove('tbOpen');else if(fe===ed&&ed.classList.contains('inNote'))ed.classList.add('tbOpen');   // 講義電路：全螢幕一進去工具列就是打開的
+    re();});}
 // =====================================================================
 // 6 樓梯電燈：四種接法，兩個開關都可以按
 // =====================================================================
