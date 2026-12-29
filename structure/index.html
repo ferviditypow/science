@@ -58,10 +58,9 @@
 .side{border-left:1px solid var(--line);padding:8px 12px 12px;min-width:0}
 @media (max-width:900px){.side{border-left:0;border-top:1px solid var(--line)}}
 .side canvas{display:block;width:100%}
-/* 全螢幕（電腦、教室螢幕）：3D 模型放左邊用滿高度，資料表移到右邊欄；右邊欄不撐高畫面，太長就自己捲 */
+/* 全螢幕（電腦、教室螢幕）：分子：3D 模型放左邊用滿高度，資料表移到右邊欄（結構式下面），右邊欄不撐高畫面、太長自己捲。晶體：資料表收進「數值、說明與設定」，3D 用滿整個畫面 */
 @media (min-width:900px) and (min-height:560px){
   :is(#b-mol:fullscreen,:fullscreen #b-mol) .view{grid-template-columns:minmax(0,1.9fr) minmax(0,1fr)}
-  :is(#b-xtal:fullscreen,:fullscreen #b-xtal) .view{grid-template-columns:minmax(0,2.5fr) minmax(0,1fr)!important}
   :is(.bench:fullscreen,:fullscreen .bench) .view>.side{contain:size;overflow:auto;border-left:1px solid var(--line)!important;border-top:0!important;padding-bottom:96px}
   :is(.bench:fullscreen,:fullscreen .bench) .view>.side .ftab{font-size:.84rem}
   :is(.bench:fullscreen,:fullscreen .bench) .view>.side #mTabW{padding:8px 0 0!important}
@@ -174,7 +173,7 @@
       <div class="view" style="grid-template-columns:minmax(0,1fr)">
         <div class="v3"><canvas id="cvX" aria-label="晶體 3D 結構"></canvas><span class="tag" id="xTag"></span>
           <div class="ov"><button class="btn" id="xReset">⟲ 視角</button><button class="btn" id="xFull">⛶ 全螢幕</button></div></div>
-        <div class="side" style="border-left:0;border-top:1px solid var(--line)"><p class="big" id="xBig" style="font-size:1.2rem"></p><table class="ftab" id="xTab"></table></div>
+        <div class="side" data-fsmore style="border-left:0;border-top:1px solid var(--line)"><p class="big" id="xBig" style="font-size:1.2rem"></p><table class="ftab" id="xTab"></table></div>
       </div>
     </div>
     <div class="grid2">

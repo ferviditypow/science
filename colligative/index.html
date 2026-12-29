@@ -59,14 +59,13 @@ dl.fk dd{margin:0;font-family:var(--f-mono);font-weight:600;text-align:right}
 .checks li.no::before{content:'✕';background:#c0453b}
 .checks li.info::before{content:'i';background:var(--blue)}
 .formula2{font-family:var(--f-mono);font-size:.95rem;background:var(--accent-soft);border-radius:8px;padding:8px 10px;margin:6px 0}
-/* 全螢幕（電腦、教室螢幕）：粒子動畫放左邊用滿高度，速率圖和說明放右邊欄；冷卻曲線收進「其他圖表與設定」 */
+/* 全螢幕（電腦、教室螢幕）：粒子動畫放左邊用滿高度，速率圖放右邊欄，說明文字移到最下面一條；冷卻曲線收進「其他圖表與設定」 */
 @media (min-width:900px) and (min-height:560px){
   :is(#b-fp:fullscreen,:fullscreen #b-fp) #fpIce:not([hidden]){display:grid;grid-template-columns:minmax(0,2.6fr) minmax(0,1fr);gap:8px;align-items:stretch}
   :is(#b-fp:fullscreen,:fullscreen #b-fp) #fpIce>.grid2{contain:size;overflow:auto;display:block!important;margin:0}
-  :is(#b-fp:fullscreen,:fullscreen #b-fp) #fpIce>.grid2>.panel{min-height:100%;padding-bottom:96px}
+  :is(#b-fp:fullscreen,:fullscreen #b-fp) #fpIce>.grid2>.panel{min-height:100%}
   :is(#b-fp:fullscreen,:fullscreen #b-fp) #fpIce>.panel{margin:0}
-  :is(#b-fp:fullscreen,:fullscreen #b-fp) #fpIce>.grid2 .verdict{padding-left:14px!important}
-  :is(#b-fp:fullscreen,:fullscreen #b-fp) #fpIce>.panel>.legend{padding-left:205px;min-height:22px}
+  :is(#b-fp:fullscreen,:fullscreen #b-fp) #fpIce>.verdict{grid-column:1/-1;margin:0!important;padding-right:150px;font-size:.95rem;line-height:1.4}   /* 說明文字在最下面一條，不放圖的右邊 */
 }
 </style>
 <!-- pwa -->
@@ -1375,6 +1374,11 @@ function buildQ(){const box=$('qbox');box.innerHTML='';QG.forEach(gp=>{const d=d
   d.appendChild(w);box.appendChild(d);});}
 buildQ();
 setBench((location.hash||'').slice(1),true);
+/* 全螢幕：說明文字移到整台最下面一條（不放在圖的右邊），離開再搬回速率圖下面 */
+{const say=document.getElementById('fpSay'),home=say.parentElement,ice=document.getElementById('fpIce');
+ const put=()=>{const fe=document.fullscreenElement,on=!!fe&&fe.contains(ice)&&innerWidth>=900&&innerHeight>=560;
+   if(on&&say.parentElement!==ice)ice.appendChild(say);else if(!on&&say.parentElement===ice)home.appendChild(say);};
+ document.addEventListener('fullscreenchange',put);}
 </script>
 </body>
 </html>
