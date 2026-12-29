@@ -507,7 +507,7 @@ async function init3S(){if(S3D.ren||S3D.loading||S3D.fail)return;S3D.loading=tru
     Object.assign(S3D,R);$('load3').hidden=true;size3S();cam3S();kick();}
   catch(e){console.warn('3D 無法啟動，改用 2D',e);S3D.fail=true;S1.view='2d';UI.setup();kick();}
   S3D.loading=false;}
-function size3S(){if(!S3D.ren)return;const st=$('st3'),fs=document.fullscreenElement===st,w=Math.max(200,st.clientWidth),h0=fs?Math.min(innerHeight,Math.round(w*.62)):w<600?clamp(Math.round(w*1.2),340,560):clamp(Math.round(w*.74),380,780),h=(!fs&&window.FSK)?FSK(S3D.cv,h0):h0;
+function size3S(){if(!S3D.ren)return;const st=$('st3'),fs=document.fullscreenElement===st,w=Math.max(200,st.clientWidth),h0=fs?Math.min(innerHeight,Math.round(w*.62)):w<600?clamp(Math.round(w*1.2),340,560):clamp(Math.round(w*.74),380,(document.fullscreenElement?780:Math.min(780,Math.max(380,innerHeight-28)))),h=(!fs&&window.FSK)?FSK(S3D.cv,h0):h0;
   S3D.ren.setSize(w,h,false);S3D.cv.style.height=h+'px';S3D.cam.aspect=w/h;S3D.cam.updateProjectionMatrix();S3D.w=w;S3D.h=h;}
 const dep3=()=>Math.max(.65,S1.h*1.7);   // 水深也放大，讓水看起來是一塊有厚度的水體
 function ext3S(){const M=(S1.Hl+S1.Hs)/S1.Hl,yL=S1.Hl*K3,yP=-(dep3()+S1.Hs*K3),wd=M*TL*K3,dp=M*TZ*K3;return{M,yL,yP,wd,dp};}

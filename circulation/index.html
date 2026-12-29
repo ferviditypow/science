@@ -567,7 +567,7 @@ function hZoomAt(f,sx,sy){const k2=clamp(HZ.k*f,.6,6);const V=hMkView();const[mx
 window.hPan=(dx,dy)=>{if(HS.dim==='3'){window.H3&&window.H3.pan(dx,dy);return;}HZ.dx+=dx*hW*.12;HZ.dy+=dy*hH*.12;hView=hMkView();kick();};
 window.hZoom=f=>{if(HS.dim==='3'){window.H3&&window.H3.zoom(f);return;}if(f===0){HZ.k=1;HZ.dx=HZ.dy=0;hView=hMkView();kick();return;}hZoomAt(f,hW/2,hH/2);};
 {const cv=$('cvHeart');const pts=new Map();let pinch=0,panFrom=null;
-  cv.addEventListener('wheel',e=>{e.preventDefault();const r=cv.getBoundingClientRect();hZoomAt(Math.exp(-e.deltaY*.0015),e.clientX-r.left,e.clientY-r.top);},{passive:false});
+  cv.addEventListener('wheel',e=>{e.preventDefault();const r=cv.getBoundingClientRect();hZoomAt(Math.exp(-Math.max(-100,Math.min(100,e.deltaMode===1?e.deltaY*33:e.deltaMode===2?e.deltaY*300:e.deltaY))*.0015),e.clientX-r.left,e.clientY-r.top);},{passive:false});
   cv.addEventListener('pointerdown',e=>{pts.set(e.pointerId,[e.clientX,e.clientY]);cv.setPointerCapture(e.pointerId);if(pts.size===2){const[a,b]=[...pts.values()];pinch=Math.hypot(a[0]-b[0],a[1]-b[1]);}else panFrom=[e.clientX,e.clientY,HZ.dx,HZ.dy];});
   cv.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,[e.clientX,e.clientY]);const r=cv.getBoundingClientRect();
     if(pts.size===2){const[a,b]=[...pts.values()];const d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch){hZoomAt(d/pinch,(a[0]+b[0])/2-r.left,(a[1]+b[1])/2-r.top);}pinch=d;}

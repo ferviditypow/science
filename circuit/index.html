@@ -1593,7 +1593,7 @@ function drawStair(g,W,H){g.fillStyle=C.panel;g.fillRect(0,0,W,H);ST.hit=[];cons
     text(g,`(${q})`,bx+m*.8,by+lt*.95,{size:lt,bold:true});
     let cw=bw-(below?0:tw+m)-m,ch=bh-(below&&ST.tab?tf*14.2:0),lx=bx+m*.4;const s=Math.min((cw-m)/CWd,(ch-m*1.4)/CHt),ox=lx+Math.max(lt*(cw-CWd*s>lt*1.6?1.6:.2),(cw-CWd*s)/2)+14*s,oy=by+(ch-CHt*s)/2+(q==='C'?14:4)*s+m*.4,T=p=>[ox+p[0]*s,oy+p[1]*s];stCirc(g,q,T,s);
     if(ST.tab){const th=tf*9.75+tf*4;below?stTable(g,q,bx+(bw-tw)/2,by+bh-tf*14,tw,tf):stTable(g,q,bx+bw-tw-m,by+(bh-th)/2+tf*.6,tw,tf);}});}
-SIZE.stair=()=>{const cv=$('cvSt'),w=cv.clientWidth||900,n=w<620,one=ST.view!=='all';({W:ST.W,H:ST.H}=fit(cv,n?(one?2.0:3.15):.6,n?500:420,n?1500:1000));};
+SIZE.stair=()=>{const cv=$('cvSt'),w=cv.clientWidth||900,n=w<620,one=ST.view!=='all';({W:ST.W,H:ST.H}=fit(cv,n?(one?2.0:3.15):.6,n?500:420,n?1500:(document.fullscreenElement?1000:Math.min(1000,Math.max(420,innerHeight-28)))));};
 UI.stair=()=>{if(!ST.c.A)stReset();stUI();};
 DRAW.stair=()=>drawStair($('cvSt').getContext('2d'),ST.W,ST.H);
 TICK.stair=dt=>{ST.t=(ST.t||0)+dt;ST.fl=(ST.fl||0)+dt;let mv=ST.mode!=='off'&&STK.some(q=>Math.abs(ST.c[q].E.find(e=>e.t==='bat').I)>1e-3)||STK.some(q=>ST.c[q].short&&(ST.view==='all'||ST.view===q));const k=1-Math.exp(-dt*16),kb=1-Math.exp(-dt*13);

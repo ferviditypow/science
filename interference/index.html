@@ -1567,7 +1567,7 @@ const H={mode:'double',view:'2d',col:'red',lam:5,d:24,a:20,n:8,L:80,ph:0,run:tru
 const HCOL={red:['#e0402f',[1,.25,.18],0xe0402f],green:['#2e9e4f',[.3,.9,.4],0x2fbf5a],blue:['#2f6fe0',[.35,.55,1],0x3a7af0]};
 function srcH(){if(H.mode==='double')return[{x:0,y:-H.d/2},{x:0,y:H.d/2}];if(H.mode==='single'){const a=[];for(let k=0;k<H.n;k++)a.push({x:0,y:-H.a/2+H.a*(k+.5)/H.n});return a;}return H.free;}
 const cvH=$('cvH'),gH=cvH.getContext('2d');let WH=800,HH=533;const FH=Field();let dirtyH=true,normH=1,scrH=null;
-SIZE.huy=()=>{const r=fit(cvH,2/3,240,720);WH=r.W;HH=r.H;fieldResize(FH,WH,HH,WH<600?4:3);dirtyH=true;if(HZ.ren)resize3H();};
+SIZE.huy=()=>{const r=fit(cvH,2/3,240,innerWidth<700?720:(document.fullscreenElement?720:Math.min(720,Math.max(240,innerHeight-28))));WH=r.W;HH=r.H;fieldResize(FH,WH,HH,WH<600?4:3);dirtyH=true;if(HZ.ren)resize3H();};
 const hS=()=>WH/(HX1-HX0),hx=x=>(x-HX0)*hS(),hy=y=>(y-HY0)*hS();
 function rawH(S,k,x,y){let re=0,im=0;for(const s of S){const r=Math.hypot(x-s.x,y-s.y),a=1/Math.sqrt(Math.max(r,H.lam*.5)/H.lam);re+=a*Math.cos(k*r);im+=a*Math.sin(k*r);}return[re,im];}
 function fieldAtH(S,k,x,y){if(H.mode!=='free'&&x<0)return[Math.cos(k*x)*.9,Math.sin(k*x)*.9];const[re,im]=rawH(S,k,x,y);return[re*normH,im*normH];}

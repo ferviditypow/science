@@ -146,7 +146,7 @@ const camOf=(dv)=>{const v=S.vb||viewT(),s=Math.min(dv[2]/(v[1]-v[0]),dv[3]/(v[3
    全螢幕：滾輪直接縮放。平常頁面：滾輪留給捲動頁面，按住 Ctrl 再滾才縮放（或用 －、＋）。 */
 const Z2={k:1,x:0,y:0,w:0,h:0};let FR=null;
 const zFix=()=>{if(!FR)return;Z2.k=clamp(Z2.k,1,6);Z2.x=clamp(Z2.x,FR.W*(1-Z2.k),0);Z2.y=clamp(Z2.y,FR.zh*(1-Z2.k),0);if($('fHome')){$('fHome').disabled=$('fZo').disabled=Z2.k<=1.001;$('fZi').disabled=Z2.k>=5.99;}};
-{const cv=$('cvF'),P=new Map();let hold=null,tip=0,tT=0;
+{const cv=$('cvF'),P=new Map();let hold=null,tip=0,tT=0;cv.__wh=true;
   const zoom=(f,x,y)=>{const k=clamp(Z2.k*f,1,6),q=k/Z2.k;Z2.x=x-(x-Z2.x)*q;Z2.y=y-(y-Z2.y)*q;Z2.k=k;zFix();kick();};
   const xy=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*(FR?FR.W/r.width:1),(e.clientY-r.top)*(FR?FR.H/r.height:1)];},un=p=>[(p[0]-Z2.x)/Z2.k,(p[1]-Z2.y)/Z2.k];cv.style.touchAction='none';
   const setL=p=>{const u=hold==='g'?(p[0]-FR.g.x)/FR.g.w*lm():lamAt((p[0]-FR.ox)/FR.s,(p[1]-FR.oy)/FR.s);CF.lam=clamp(u,lam0(),lm());kick();};

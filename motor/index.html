@@ -302,7 +302,7 @@ const CAMS={main:[[.52,.6,1],[0,-1.75,2.2],37.5],mach:[[.6,.42,1],[0,-.4,1.4],29
 const qFor=d=>{const m=new THREE.Matrix4().lookAt(V(...d),V(0,0,0),V(0,1,0));return new THREE.Quaternion().setFromRotationMatrix(m);};
 const fitD=d=>{const asp=A.w/A.h;return d*Math.max(1,1.28/asp);};
 function goCam(k,now){const c=CAMS[k];S.cam=k;const T={q:qFor(c[0]),d:fitD(c[2]),t:V(...c[1])};if(now){ctl.q.copy(T.q);ctl.d=T.d;ctl.px=ctl.py=0;tgt.copy(T.t);S.camT=null;}else S.camT={q0:ctl.q.clone(),d0:ctl.d,x0:ctl.px,y0:ctl.py,t0:tgt.clone(),u:0,...T};kick();}
-function size(){const nar=(cv.parentElement.clientWidth||900)<700,w=cv.parentElement.clientWidth;if(!w)return false;const full=document.fullscreenElement===cv.parentElement;let h=full?innerHeight:Math.round(clamp(w*(nar?1.36:.6),360,760));if(!full&&window.FSK)h=FSK(cv,h);
+function size(){const nar=(cv.parentElement.clientWidth||900)<700,w=cv.parentElement.clientWidth;if(!w)return false;const full=document.fullscreenElement===cv.parentElement;let h=full?innerHeight:Math.round(clamp(w*(nar?1.36:.6),360,nar?760:(document.fullscreenElement?760:Math.min(760,Math.max(360,innerHeight-28)))));if(!full&&window.FSK)h=FSK(cv,h);
   const strip=nar&&(S.show.front||S.show.graph)?Math.round(w*.5):0;const d0=Math.min(2,devicePixelRatio||1),pr=d0;
   if(A.W!==w||A.H!==h||A.strip!==strip||A.pr!==pr){const first=A.W===1,oa=A.w/A.h;A={W:w,H:h,w,h:h-strip,strip,pr,nar};ren.setPixelRatio(pr);ren.setSize(w,h,false);cv.style.height=hud.style.height=h+'px';hud.width=Math.round(w*d0);hud.height=Math.round(h*d0);A.d=d0;cam.aspect=A.w/A.h;cam.updateProjectionMatrix();
     if(!first){const k=Math.max(1,1.28/(A.w/A.h))/Math.max(1,1.28/oa);ctl.d*=k;if(S.camT)S.camT.d*=k;}else goCam(S.cam||'main',true);}

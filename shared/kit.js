@@ -80,7 +80,7 @@ KIT.motion=function(ids,kick,{slow=true,label='分子',at=null}={}){const sync=(
    最小就是滿版、拖不出邊界。全螢幕：滾輪直接縮放；平常頁面：滾輪捲動頁面，Ctrl＋滾輪才縮放。home 左邊自動加 －、＋。
    範圍：cv._zr()＝[左,上,右,下]；沒有就用整張畫布扣掉下面的文字條 cv._zb；左右兩半看 cv._split()。 */
 KIT.hmax=(m,n)=>n||document.fullscreenElement?m:Math.min(m,Math.max(400,innerHeight-28));
-KIT.pan=(cv,ZZ,home,kick,o={})=>{const A=Array.isArray(ZZ)?ZZ:[ZZ],P=new Map(),mx=o.max||6;let sd=0,tip=0,tT=0,sz=null,bo,bi;
+KIT.pan=(cv,ZZ,home,kick,o={})=>{cv.__wh=true;const A=Array.isArray(ZZ)?ZZ:[ZZ],P=new Map(),mx=o.max||6;let sd=0,tip=0,tT=0,sz=null,bo,bi;
   const reg=j=>{if(cv._zr)return cv._zr(j);const W=cv.clientWidth,H=cv.clientHeight,t=document.querySelector('.txtTog'),B=H-(!t||t.checked?cv._zb||0:0);if(A.length<2)return[0,0,W,B];const m=cv._split?cv._split():[W/2,0];return m[1]?j?[0,m[1],W,B]:[0,0,W,m[1]]:j?[m[0],0,W,B]:[0,0,m[0],B];};
   const fix=()=>{if(!cv.clientWidth)return;A.forEach((z,j)=>{const[L,T,R,B]=reg(j);z.k=clamp(z.k,1,mx);z.x=clamp(z.x,R-R*z.k,L-L*z.k);z.y=clamp(z.y,B-B*z.k,T-T*z.k);});const one=A.every(z=>z.k<=1.001);if(bo){bo.disabled=home.disabled=one;bi.disabled=A.every(z=>z.k>=mx-.01);}};
   const zoom=(z,f,x,y)=>{const k=clamp(z.k*f,1,mx),q=k/z.k;z.x=x-(x-z.x)*q;z.y=y-(y-z.y)*q;z.k=k;fix();kick();};

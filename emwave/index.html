@@ -620,6 +620,12 @@ $('hand2').addEventListener('change',e=>{B2.hand=e.target.checked;kick();});
 $('lab2').addEventListener('change',e=>{B2.labels=e.target.checked;kick();});
 $('myth2t').addEventListener('change',e=>{B2.myth=e.target.checked;ui2();kick();});
 $('reset2').addEventListener('click',()=>{Object.assign(B2,{E:'+z',B:'-y',names:'xyz',play:true,t:0,speed:.5,obs:.62,labels:true,myth:false,hand:true,view:'free'});lastValid={E:'+z',B:'-y'};if(T3&&T3.orient){T3.orient();T3.setView('free');}ui2();kick();});
+/* 用右下角的全螢幕鈕時，放大的是整個實驗台；3D 畫面要把剩下的高度用滿，不然下面會空一大塊 */
+{const st=$('stage2'),fill=()=>{const fe=document.fullscreenElement,w=fe&&fe!==st&&fe.contains(st)&&(fe.querySelector(':scope>.fszoom')||fe);
+  if(!w){if(st.style.height){st.style.height='';dispatchEvent(new Event('resize'));}return;}
+  const cs=getComputedStyle(fe),h=Math.max(300,Math.round(fe.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)-10-(w.offsetHeight-st.offsetHeight)));
+  if(Math.abs(h-st.offsetHeight)>2){st.style.height=h+'px';dispatchEvent(new Event('resize'));}};
+ document.addEventListener('fullscreenchange',()=>{fill();setTimeout(fill,120);setTimeout(fill,500);});addEventListener('click',()=>{if(document.fullscreenElement)setTimeout(fill,80);},true);}
 $('fs2').addEventListener('click',()=>{const a=$('stage2');if(document.fullscreenElement)document.exitFullscreen();else(a.requestFullscreen||a.webkitRequestFullscreen).call(a);});
 let T3=null;
 async function init3(){

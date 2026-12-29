@@ -496,7 +496,7 @@ class OrbitControls extends EventDispatcher {
 
 		function getZoomScale( delta ) {
 
-			const normalized_delta = Math.abs( delta ) / ( 100 * ( window.devicePixelRatio | 0 ) );
+			const normalized_delta = Math.min( 100, Math.abs( delta ) ) / 100;   // 一格最多算 100（有些滑鼠一格送出好幾百）；原本除以 (devicePixelRatio|0)，瀏覽器縮小到 100% 以下會除以 0
 			return Math.pow( 0.95, scope.zoomSpeed * normalized_delta );
 
 		}

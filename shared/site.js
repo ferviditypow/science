@@ -196,12 +196,12 @@ header .eyebrow b{color:var(--ink)}
     const isNx = b => /Nx$/.test(b.id), on = b => { b.classList.add('nxfix'); fit(b); };
     const seen = b => {
       const t = b.textContent; if (L.get(b) === t) return; const first = !L.has(b); L.set(b, t);
-      if (isNx(b)) { if (b.classList.contains('nxfix')) fit(b); else if (!first || /：/.test(t)) on(b); }
+      if (isNx(b)) { if (b.classList.contains('nxfix')) fit(b); else on(b); }     /* 一開始就固定寬度：等到第一次換字才固定，按下去那一刻旁邊的按鈕會跳開 */
       else if (!first && b.offsetWidth) b.style.minWidth = Math.max(parseFloat(b.style.minWidth) || 0, b._w || 0, b.getBoundingClientRect().width) + 'px';
       if (!isNx(b) && b.offsetWidth) b._w = b.getBoundingClientRect().width;
     };
     const mo = new MutationObserver(R => { const S = new Set(); R.forEach(r => { const e = r.target.nodeType === 1 ? r.target : r.target.parentElement, b = e && e.closest('button.btn'); if (b) S.add(b); }); S.forEach(seen); });
-    document.querySelectorAll('.toolbar').forEach(t => { if (!t.querySelector('button[id$="Nx"]')) return; t.querySelectorAll('button.btn').forEach(seen); mo.observe(t, { childList: true, characterData: true, subtree: true }); });
+    document.querySelectorAll('.toolbar').forEach(t => { t.querySelectorAll('button.btn').forEach(seen); mo.observe(t, { childList: true, characterData: true, subtree: true }); });
     const all = () => document.querySelectorAll('.nxfix').forEach(fit);
     addEventListener('fullscreenchange', () => setTimeout(all, 60)); document.fonts && document.fonts.ready.then(all);
   }
@@ -350,7 +350,7 @@ header .eyebrow b{color:var(--ink)}
     /* 手機直拿：控制列本來就比較高，硬要塞進一頁會把圖縮到看不見。圖至少留半個螢幕高，放不下的往下捲 */
     /* 圖表和數字都畫在畫布裡的頁面（cv._keep）：縮小會擠在一起，所以維持原本大小、往下捲 */
     const ph = innerWidth < 700 && innerHeight > innerWidth, lo = cvs.some(c => c._keep) && (ph || innerHeight < 520) ? 1 : ph ? Math.min(1, Math.max(.42, FS.k * innerHeight * .5 / R)) : .42;
-    const k = Math.min(3.2, Math.max(lo, FS.k * (R + spare) / R));
+    const k = Math.min(4.4, Math.max(lo, FS.k * (R + spare) / R));   // 上限 4.4：平常只有 260 高的寬扁圖（energy#ke）在 1080 的螢幕也要能填滿
     /* 只有差得夠多才調整；而且如果這次要調回上上次的值（來回擺盪），就停在比較小的那個 */
     if (Math.abs(k - FS.k) > .02) {
       if (FS.prev && Math.abs(k - FS.prev) < .02) { FS.k = Math.min(k, FS.k); FS.prev = 0; fe._fsk0 = [key, FS.k]; dispatchEvent(new Event('resize')); return; }
@@ -365,7 +365,7 @@ header .eyebrow b{color:var(--ink)}
       let n = 0, t0 = performance.now();
       const step = () => {
         if (id !== FS.id) return;
-        const r = fsSolve(performance.now() - t0 > 900);      // 最多等 0.9 秒，有些圖不會重畫
+        const r = fsSolve(performance.now() - t0 > 2500);     // 最多等 2.5 秒（慢的電腦畫大型 3D 一格要一秒多），有些圖不會重畫
         if (r === 'wait') raw(step); else if (r && ++n < max) { t0 = performance.now(); raw(step); }
       };
       raw(step);
@@ -891,6 +891,38 @@ header .eyebrow b{color:var(--ink)}
   }
   function init() { sideStack(); fold(); nav(); crumbs(); steadyBtns(); touchMode(); zoomRedraw(); fsBtns(); frameStep(); inkLayer(); fab(); benchScroll(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
+
+/* 滾輪（2026-12-29，全站一致）：平常頁面的滾輪留給捲動頁面，按住 Ctrl 再滾才交給圖去放大縮小；全螢幕裡滾輪直接給圖。
+   做法：在最外層先攔下來，不讓圖收到；不呼叫 preventDefault，所以頁面照常捲動。Shift＋滾輪（電路圖旋轉）照舊。
+   圖會不會用滾輪：第一次先送一個 deltaY＝0 的假事件試試看，會 preventDefault 的才算，才顯示提示（KIT.pan 自己設 cv.__wh）。 */
+(function () {
+  if (window.__whGate) return; window.__whGate = true;
+  let probing = false, shown = 0, tT = 0;
+  const tip = cv => {
+    if (shown >= 2) return; const h = cv.closest('.cbox') || cv.parentElement; if (!h) return;
+    let t = h.querySelector(':scope > .zTip');
+    if (!t) {
+      if (getComputedStyle(h).position === 'static') h.style.position = 'relative';
+      t = document.createElement('div'); t.className = 'zTip'; t.textContent = '按住 Ctrl 再滾，可以放大縮小';
+      t.style.cssText = 'position:absolute;left:50%;top:14px;transform:translateX(-50%);padding:.45em 1em;border-radius:99px;background:rgba(8,24,46,.92);color:#ffe7a8;font-weight:700;font-size:.95rem;pointer-events:none;z-index:4;white-space:nowrap';
+      h.appendChild(t);
+    }
+    t.hidden = false; clearTimeout(tT); tT = setTimeout(() => { t.hidden = true; shown++; }, 1500);
+  };
+  addEventListener('wheel', e => {
+    if (probing || document.fullscreenElement || e.ctrlKey || e.metaKey || e.shiftKey || window.top !== window) return;
+    const t = e.target; if (!t || !t.closest) return;
+    const box = t.closest('.three3d,.stage3,.cbox'), cv = t.closest('canvas') || (box && box.querySelector('canvas'));
+    if (!cv || cv.id === 'inkCv') return;
+    if (document.documentElement.scrollHeight <= innerHeight + 8) return;      // 頁面沒得捲（嵌在別的地方），照原本的
+    e.stopImmediatePropagation();
+    if (cv.__wh == null) {
+      const p = new WheelEvent('wheel', { deltaY: 0, bubbles: true, cancelable: true, clientX: e.clientX, clientY: e.clientY });
+      probing = true; try { cv.dispatchEvent(p); } catch (x) {} probing = false; cv.__wh = p.defaultPrevented;
+    }
+    if (cv.__wh) tip(cv);
+  }, { capture: true, passive: true });
 })();
 
 /* 離開全螢幕後回到原本的位置（2026-12-07）：進全螢幕前記下各區塊在畫面上的位置，
