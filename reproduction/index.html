@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>生殖：花與果實（平面版與 3D 版）</title>
+<meta name="description" content="一朵花怎麼變成果實：花粉成熟、授粉、花粉管、受精、子房變果實，一步一步看。">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="自然科模擬動畫">
+<meta property="og:title" content="生殖：花與果實（平面版與 3D 版）">
+<meta property="og:description" content="一朵花怎麼變成果實：花粉成熟、授粉、花粉管、受精、子房變果實，一步一步看。">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700;800&family=Noto+Serif+TC:wght@700;900&display=swap">
+<link rel="stylesheet" href="../shared/ui.css">
+<link rel="stylesheet" href="../shared/kit.css">
+<style>
+.wrap{max-width:1500px}
+.stage3{position:relative;padding:0!important;border-radius:18px;overflow:hidden;background:radial-gradient(85% 75% at 50% 36%,#2a5180 0%,#15304f 42%,#091729 82%,#060f1c 100%);box-shadow:inset 0 0 0 1px rgba(150,200,255,.14),0 18px 50px -22px rgba(8,24,48,.6)}
+.stage3 canvas{display:block;width:100%;touch-action:none}
+.stage3 .hud{position:absolute;left:0;top:0;pointer-events:none}
+.stage3.white{background:#fff;box-shadow:inset 0 0 0 1px var(--line)}
+.pic{padding:0!important;border:0!important;background:none!important;box-shadow:none!important}
+.btn:disabled{opacity:.4}.wide{grid-column:1/-1}.tbw{overflow-x:auto}@media(max-width:700px){.tbw .tb{font-size:.84em}}.tgrp{display:contents}.tgrp[hidden],[hidden]{display:none!important}
+</style>
+<!-- pwa -->
+<link rel="manifest" href="../manifest.webmanifest">
+<meta name="theme-color" content="#c2410c">
+<link rel="icon" type="image/png" href="../icons/favicon-64.png">
+<link rel="apple-touch-icon" href="../icons/apple-180.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="自然科動畫">
+<script src="../shared/pwa.js" defer></script>
+<!-- /pwa -->
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <div class="eyebrow"><a href="../">自然科模擬動畫</a> · 國1 生物 · 下學期 第 1 章 生殖</div>
+      <h1>生殖</h1>
+    </div>
+    <p>新的個體是怎麼來的？一步一步看。</p>
+  </header>
+  <nav class="panel benchbar" aria-label="實驗台">
+    <span class="tlabel">實驗台</span>
+    <span class="seg" id="benchSeg" role="group"><button data-v="f2" aria-pressed="true"><span class="n">1</span>花與果實　平面版</button><button data-v="f3" aria-pressed="false"><span class="n">2</span>花與果實　3D 版</button></span>
+  </nav>
+  <section class="bench" id="b-f2">
+    <section class="panel"><div class="toolbar"><button class="btn" id="aBk">◀ 上一步</button><button class="btn primary" id="aNx">下一步</button><button class="btn" id="aRe">⟲ 重來</button><span class="tlabel">速度</span><span class="seg" id="aV"><button data-v="0.4" aria-pressed="false">慢</button><button data-v="1" aria-pressed="true">正常</button><button data-v="2.5" aria-pressed="false">快</button></span><label class="tog"><input type="checkbox" class="txtTog" checked> 顯示文字</label><button class="btn" id="aHome">⟲ 畫面還原</button></div><div class="toolbar"><span class="tlabel">子房裡的胚珠</span><span class="seg" id="aOv"><button data-v="1" aria-pressed="true">1 個（桃子、芒果）</button><button data-v="4" aria-pressed="false">很多個（番石榴、木瓜）</button></span><label class="tog"><input type="checkbox" id="aLb" checked> 標示名稱</label></div></section>
+    <section class="panel pic"><div class="cbox three3d stage3" id="stgA"><canvas id="cvA" aria-label="花的構造與受精平面圖"></canvas></div></section>
+    <div class="verdict" id="aSay"></div>
+  </section><section class="bench" id="b-f3" hidden>
+    <section class="panel"><div class="toolbar"><button class="btn" id="bBk">◀ 上一步</button><button class="btn primary" id="bNx">下一步</button><button class="btn" id="bRe">⟲ 重來</button><span class="tlabel">速度</span><span class="seg" id="bV"><button data-v="0.4" aria-pressed="false">慢</button><button data-v="1" aria-pressed="true">正常</button><button data-v="2.5" aria-pressed="false">快</button></span><label class="tog"><input type="checkbox" class="txtTog" checked> 顯示文字</label></div><div class="toolbar"><span class="tlabel">子房裡的胚珠</span><span class="seg" id="bOv"><button data-v="1" aria-pressed="true">1 個（桃子、芒果）</button><button data-v="4" aria-pressed="false">很多個（番石榴、木瓜）</button></span><label class="tog"><input type="checkbox" id="bLb" checked> 標示名稱</label></div></section>
+    <section class="panel pic"><div class="cbox three3d stage3" id="stgB"><canvas id="cvB" aria-label="花的構造與受精立體圖"></canvas><canvas class="hud" id="hudB" aria-hidden="true"></canvas></div></section>
+    <div class="verdict" id="bSay"></div>
+  </section>
+  <section class="panel box wide"><h3>常常弄混的三件事</h3><div class="tbw"><table class="tb"><tr><th></th><th>是什麼</th><th>地點</th></tr><tr><td><b>授粉</b></td><td>花粉落到雌蕊的柱頭上</td><td>柱頭</td></tr><tr><td><b>受精</b></td><td>精細胞和卵細胞結合，變成受精卵</td><td>子房裡的胚珠</td></tr><tr><td><b>結果</b></td><td>子房 → 果實；胚珠 → 種子；受精卵 → 胚</td><td>子房</td></tr></table></div></section>
+<section class="panel box wide"><h3>誰幫忙傳花粉</h3><div class="tbw"><table class="tb"><tr><th></th><th>靠昆蟲、鳥（蟲媒花）</th><th>靠風（風媒花）</th></tr><tr><td>花的樣子</td><td>花瓣大、顏色鮮豔，有香味或花蜜</td><td>花小、不鮮豔，沒有香味和花蜜</td></tr><tr><td>花粉</td><td>比較少，表面黏黏的或有刺，容易沾在昆蟲身上</td><td>很多、又小又輕，容易被風吹走</td></tr><tr><td>例子</td><td>百合、玫瑰、油菜花</td><td>稻、玉米、松樹</td></tr></table></div></section>
+</div>
+<script src="../shared/site.js"></script>
+<script src="../shared/kit.js"></script>
+<script type="importmap">{"imports":{"three":"../vendor/three/three.module.min.js"}}</script>
+<script type="module">
+/*MAIN*/
+/* ============ 共用工具（化學與生活各頁） ============ */
+import * as A from '../shared/anatomy.js';
+import * as U from '../shared/studio.js';
+const {THREE,V,lerp,clamp,Stage}=A,rbox=U.rbox,{INK,SUB,GOLD,GOOD,BAD,fs,setF,tx,lead,msh,std,card,title,Swarm,glassM,lathe}=U,{$,segOn,segSet,FONT}=KIT,TAU=Math.PI*2;
+const sm=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x);},rnd=(a,b)=>a+Math.random()*(b-a),h01=U.h01;
+const TXT={on:true};try{TXT.on=localStorage.getItem('cl-txt')!=='0';}catch(e){}
+document.querySelectorAll('.txtTog').forEach(c=>{c.checked=TXT.on;c.onchange=e=>{TXT.on=e.target.checked;try{localStorage.setItem('cl-txt',TXT.on?'1':'0');}catch(_){}document.querySelectorAll('.txtTog').forEach(q=>q.checked=TXT.on);kick();};});
+const dockL=(cv,a,hb)=>{const r0=cv.getBoundingClientRect(),k=a.W/(r0.width||a.W);let x=a.W;document.querySelectorAll('.fsfix,.touchbtn,.stepbar,.fabtog,.fsMoreBtn').forEach(e=>{const r=e.getBoundingClientRect();if(r.width<4||r.bottom<r0.bottom-hb/k||r.top>r0.bottom||r.left<r0.left+r0.width*.6)return;x=Math.min(x,(r.left-r0.left)*k);});return x;};
+const hexA=s=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16)),mix=(a,b,t)=>{const p=hexA(a),q=hexA(b);return'rgb('+p.map((v,i)=>Math.round(lerp(v,q[i],t)))+')';},rgba=(c,a)=>{const p=hexA(c);return`rgba(${p[0]},${p[1]},${p[2]},${a})`;};
+let DP=1;const SPR={};const spr=(key,sz,f)=>{const z=Math.max(4,Math.round(sz)),k=key+z;if(SPR[k])return SPR[k];if(Object.keys(SPR).length>500)for(const q in SPR)delete SPR[q];const c=document.createElement('canvas');c.width=c.height=z*2;const g=c.getContext('2d');g.scale(z,z);g.translate(1,1);f(g);return SPR[k]=c;};
+/* 一顆有光澤的球；t＝上面的字 */
+const ballS=(c,sz)=>spr('q'+c,sz,g=>{const q=g.createRadialGradient(-.3,-.38,.05,0,0,1);q.addColorStop(0,'#ffffff');q.addColorStop(.28,c);q.addColorStop(.8,c);q.addColorStop(1,mix(c,'#0b1626',.55));g.fillStyle=q;g.beginPath();g.arc(0,0,.95,0,TAU);g.fill();});
+const orb=(g,x,y,r,c,t,o={})=>{if(r<.6)return;if(o.a!=null)g.globalAlpha=o.a;if(o.glow){const q=g.createRadialGradient(x,y,0,x,y,r*3);q.addColorStop(0,`rgba(255,255,255,${.55*o.glow})`);q.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=q;g.beginPath();g.arc(x,y,r*3,0,TAU);g.fill();}g.drawImage(ballS(c,r*DP),x-r,y-r,r*2,r*2);if(t&&r>7){const n=t.replace(/[⁺⁻²³]/g,'').length;g.font=`800 ${r*(n>3?.62:n>2?.74:n>1?.9:1.05)}px ${FONT}`;g.textAlign='center';g.textBaseline='middle';g.fillStyle=o.tc||'rgba(12,18,34,.94)';g.fillText(t,x,y+r*.05);}g.globalAlpha=1;};
+const bond2=(g,p,q,w,c='#d3deea')=>{g.lineCap='round';g.strokeStyle='rgba(10,20,36,.55)';g.lineWidth=w*1.5;g.beginPath();g.moveTo(...p);g.lineTo(...q);g.stroke();g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.moveTo(...p);g.lineTo(...q);g.stroke();g.lineCap='butt';};
+/* 平面圖的拖曳與縮放 */
+const panZ=(cv,home)=>KIT.pan(cv,{k:1,x:0,y:0},home,kick);
+/* 把世界座標（寬 W、高 H，y 往下）放進畫布 */
+const fitV=(a,Z,W,H,top,bot)=>{const s0=Math.min((a.W-fs()*1.2)/W,(bot-top)/H),s=s0*Z.k,ox=(a.W-W*s0)/2*Z.k+Z.x,oy=(top+((bot-top)-H*s0)/2)*Z.k+Z.y;return{s,ox,oy,Q:(x,y)=>[ox+x*s,oy+y*s]};};
+/* 最下面：步驟、一句重點、圖例 [[顏色, 名稱]…] */
+const hbOf=a=>TXT.on?fs()*(a.nar?10.6:6.4):0;
+function strip(g,a,cv,hb,L,i,eq,leg=[]){cv._zb=hb;const f=fs(),nar=a.nar,by=a.H-hb,bx=f*.9,bw=Math.min(a.W-f*.9,dockL(cv,a,hb)-f*.6)-bx;g.clearRect(0,by-f*.3,a.W,hb+f*.3);/* 放大的東西不要透到文字條後面 */card(g,bx,by,bw,hb-f*.8);let x=bx+f*1.2,y=by+f*1.95;const z=1.02;
+  if(nar){L.forEach((_,j)=>{g.fillStyle=j===i?GOLD:j<i?'rgba(150,200,255,.55)':'rgba(150,190,230,.22)';g.beginPath();g.arc(x+f*.7+j*f*1.9,y,f*.62,0,TAU);g.fill();tx(g,String(j+1),x+f*.7+j*f*1.9,y+f*.04,{size:.78,align:'center',w:800,col:'#0b1d33'});});y+=f*2;tx(g,i>=0?L[i].n:'按「下一步」開始',x,y,{size:1.08,w:800,col:'#ffe7a8'});}
+  else{g.font='700 '+z*f+'px '+FONT;const ws=L.map(p=>g.measureText(p.n).width+f*2.9),tot=ws.reduce((p,q)=>p+q,0),k=Math.min(1,(bw-f*2)/tot);L.forEach((p,j)=>{const w=ws[j]*k,cu=j===i,dn=j<i;g.fillStyle=cu?'rgba(255,210,122,.18)':'rgba(150,190,230,.07)';g.strokeStyle=cu?'rgba(255,210,122,.75)':'rgba(150,190,230,.16)';g.lineWidth=1.1;g.beginPath();g.roundRect(x,y-f,w-f*.35,f*2,f);g.fill();g.stroke();g.fillStyle=cu?GOLD:dn?'rgba(150,200,255,.55)':'rgba(150,190,230,.2)';g.beginPath();g.arc(x+f*k,y,f*.66*k,0,TAU);g.fill();tx(g,String(j+1),x+f*k,y+f*.03,{size:.78*k,align:'center',w:800,col:cu||dn?'#0b1d33':SUB});tx(g,p.n,x+f*1.95*k,y,{size:z*k,w:cu?800:600,col:cu?'#ffe7a8':dn?INK:'rgba(180,202,230,.62)'});x+=w;});}
+  y+=f*2.35;x=bx+f*1.4;g.font='800 '+f*(nar?1:1.28)+'px '+FONT;const w0=g.measureText(eq).width,room=bw-f*2.4,w1=tx(g,eq,x,y,{size:(nar?1:1.28)*Math.min(1,room/w0),w:800,col:INK});if(nar)y+=f*2;else x+=w1+f*2.6;
+  for(const[c,t]of leg){g.font='700 '+f*.98+'px '+FONT;const w=g.measureText(t).width+f*2.2;if(x+w>bx+bw)break;g.drawImage(ballS(c,f*.62*DP),x,y-f*.62,f*1.24,f*1.24);tx(g,t,x+f*1.6,y,{size:.98,w:700,col:SUB});x+=w+f*.4;}}
+/* 一步一步的引擎：st＝模擬（要有 step(dt)、reset()），L()＝步驟，KEY＝要存的欄位 */
+class Runner{constructor(st,L,KEY,sync){Object.assign(this,{S:st,L,KEY,sync,i:-1,run:false,w:0,snap:[]});}
+  reset(){this.S.reset();this.i=-1;this.run=false;this.snap=[];}
+  next(){if(this.run){let n=0;while(this.run&&n++<6000)this.adv(.03);return;}const L=this.L();if(this.i>=L.length-1){this.reset();return;}this.snap[this.i+1]=structuredClone(Object.fromEntries(this.KEY.map(k=>[k,this.S[k]])));this.i++;L[this.i].go&&L[this.i].go(this.S);this.run=true;this.w=0;}
+  back(){if(this.i>=0&&this.snap[this.i]){Object.assign(this.S,structuredClone(this.snap[this.i]));this.i--;this.run=false;}}
+  adv(dt){this.S.step(dt);if(!this.run)return;const s=this.L()[this.i];if(s.ok(this.S)){this.w+=dt;if(this.w>=(s.dl??.35)){this.run=false;s.end&&s.end(this.S);this.sync();}}else this.w=0;}
+  say(d){const s=this.L()[this.i];return s?(typeof s.say==='function'?s.say(this.S):s.say):d;}
+  bind(P){for(const p of P){$(p+'Nx').onclick=()=>{this.next();this.sync();kick();};$(p+'Bk').onclick=()=>{this.back();this.sync();kick();};$(p+'Re').onclick=()=>{this.reset();this.sync();kick();};segOn($(p+'V'),v=>{SP.v=+v;this.sync();});}}
+  ui(P,d){const L=this.L(),last=this.i>=L.length-1&&!this.run;for(const p of P){$(p+'Nx').textContent=this.run?'直接看結果 ▸▸':last?'從頭再來':'下一步：'+L[this.i+1].n;$(p+'Bk').disabled=this.i<0;segSet($(p+'V'),String(SP.v));$(p+'Say').innerHTML=this.say(d);}}
+  tick(dt){dt=Math.min(.05,dt);this.adv(this.run?dt*SP.v:dt*.6);return true;}}
+const SP={v:1};
+/* ---- 3D ---- */
+const ballM=(tr)=>new THREE.ShaderMaterial({transparent:!!tr,vertexShader:`varying vec3 vN,vP,vC;void main(){\n#ifdef USE_INSTANCING_COLOR\nvC=instanceColor;\n#else\nvC=vec3(1.);\n#endif\nvec4 mv=modelViewMatrix*instanceMatrix*vec4(position,1.);vP=-mv.xyz;vN=normalize(normalMatrix*mat3(instanceMatrix)*normal);gl_Position=projectionMatrix*mv;}`,fragmentShader:`varying vec3 vN,vP,vC;void main(){vec3 n=normalize(vN),v=normalize(vP),l=normalize(vec3(-.45,.75,.65));float d=max(dot(n,l),0.),f=pow(1.-max(dot(n,v),0.),2.6),s=pow(max(dot(n,normalize(l+v)),0.),46.);vec3 c=vC*(.36+.78*d)+vC*f*.18+vec3(s*.7);gl_FragColor=vec4(c,1.);
+#include <colorspace_fragment>
+}`});
+class Sticks{constructor(n,c=0xb9c6d6){this.n=n;this.m=new THREE.InstancedMesh(new THREE.CylinderGeometry(1,1,1,14),ballM(),n);this.m.frustumCulled=false;this.o=new THREE.Object3D();this.y=V(0,1,0);this.c=new THREE.Color(c);}begin(){this.i=0;return this;}add(a,b,r=.055,c){if(this.i>=this.n)return;const o=this.o,d=b.clone().sub(a),l=d.length();if(l<1e-5)return;o.position.copy(a).addScaledVector(d,.5);o.scale.set(r,l,r);o.quaternion.setFromUnitVectors(this.y,d.multiplyScalar(1/l));o.updateMatrix();this.m.setMatrixAt(this.i,o.matrix);this.m.setColorAt(this.i++,c?new THREE.Color(c):this.c);}end(){this.m.count=this.i;this.m.instanceMatrix.needsUpdate=true;if(this.m.instanceColor)this.m.instanceColor.needsUpdate=true;}}
+const metal=(c=0xb9c6d6)=>std({color:c,metalness:.85,roughness:.28,envMapIntensity:1.1});
+const deskG=(r,y)=>{const tb=msh(new THREE.CircleGeometry(r,72),new THREE.MeshBasicMaterial({transparent:true,depthWrite:false,map:U.cvT(256,256,(c,w)=>{const q=c.createRadialGradient(w/2,w/2,0,w/2,w/2,w/2);q.addColorStop(0,'rgba(130,185,240,.34)');q.addColorStop(1,'rgba(130,185,240,0)');c.fillStyle=q;c.fillRect(0,0,w,w);})}));tb.rotation.x=-Math.PI/2;tb.position.y=y;tb.renderOrder=-2;return tb;};
+const freeG=g=>g.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material&&!o.isSprite)[].concat(o.material).forEach(m=>{m.map&&m.map.dispose();m.dispose();});});
+/* 3D 畫面：box＝[寬, 下, 上]，dir＝看的方向 */
+class View3{constructor(k,o={}){this.k=k;this.o=o;}init(){if(this.st)return;this.st=new Stage($('cv'+this.k),$('hud'+this.k),kick,{ratio:this.o.ratio||.55,max:980,nar:TXT.on?1.62:1.35,exposure:1.12});this.st.size();}
+  set(key,mk){if(this.mk===key)return;this.mk=key;if(this.G){this.st.root.remove(this.G.g);freeG(this.G.g);}this.G=mk();this.st.root.add(this.G.g);this.q='';}
+  ready(){return this.st&&this.st.size();}
+  cam(b,dir,now=true){const st=this.st,a=st.A;setF(a);const f=fs(),hb=hbOf(a),nar=a.nar,q=[TXT.on,(a.W/a.H).toFixed(2),b,dir].join('|');if(q===this.q)return;const first=!this.q;this.q=q;const Tn=Math.tan(st.o.fov*Math.PI/360),ft=(nar?f*7.4:f*(b[4]??3.4))/a.H,fb=1-(hb+f*.6)/a.H,H=Math.max((b[2]-b[1])/(fb-ft),(nar?b[3]??b[0]:b[0])/(a.W/a.H));st.go([dir,[0,(b[1]+b[2])/2-(.5-(ft+fb)/2)*H,0],H/2/Tn,a.W/a.H,[0,0]],now||first);}
+  un(p=V(0,0,0)){return Math.abs(this.st.pj(p.clone().add(V(0,1,0)))[1]-this.st.pj(p)[1])||60;}
+  /* 球上的字：[字, x, y, z, 半徑] ，前面的優先 */
+  labels(g,L){const st=this.st,cp=st.root.worldToLocal(st.cam.position.clone()),used=[],un=this.un();L.forEach(o=>o[5]=cp.distanceTo(V(o[1],o[2],o[3])));L.sort((a,b)=>a[5]-b[5]);for(const[t,x,y,z,s]of L){const q=st.pj(V(x,y,z)),r=s*un;if(used.some(u=>Math.hypot(u[0]-q[0],u[1]-q[1])<(u[2]+r)*.62))continue;used.push([q[0],q[1],r]);if(r<6.5||!t)continue;const n=t.replace(/[⁺⁻²³]/g,'').length;g.font=`800 ${r*(n>3?.62:n>2?.76:n>1?.92:1.1)}px ${FONT}`;g.textAlign='center';g.textBaseline='middle';g.fillStyle='rgba(12,18,34,.95)';g.fillText(t,...q);}}}
+const tag=(g,t,x,y,o={})=>tx(g,t,x,y,{align:'center',size:1.06,w:800,col:INK,pill:'rgba(6,20,40,.72)',...o});
+/* 左右兩半各自拖曳、縮放 */
+const panZ2=(cv,home)=>KIT.pan(cv,[{k:1,x:0,y:0},{k:1,x:0,y:0}],home,kick,{max:5});
+const h2o=(g,x,y,r,a)=>{for(const s of[-1,1])orb(g,x+s*r*.85,y+r*.6,r*.6,'#eef4ff','',{a});orb(g,x,y,r,'#ff5a4e','',{a});};
+const mixC=(a,b,k)=>'#'+[0,1,2].map(n=>Math.round(lerp(hexA(a)[n],hexA(b)[n],k)).toString(16).padStart(2,'0')).join('');
+/* 左右對照的平面圖：畫兩半，f(k,Q,s,x0,ww,y) */
+const duo2=(id,Z,w,h,f,hbf)=>{const cv=$(id),n=(cv.clientWidth||900)<620,{g,W,H}=KIT.fit(cv,n?(TXT.on?1.95:1.7):.55,380,KIT.hmax(1100,n)),a={W,H,nar:n};DP=Math.min(3,(cv.width/W)||1);setF(a);const z0=fs(),hb=hbf?(TXT.on?hbf(n):0):hbOf(a),bot=H-hb-z0*.4,top=z0*(n?6:6.2),hh=n?(bot-top)/2:bot-top,ww=n?W:W/2,sc=Math.min(ww/w,(hh-z0*2.6)/h);cv._split=()=>n?[0,(top+hh)*cv.clientHeight/H]:[cv.clientWidth/2,0];
+  for(const k of[0,1]){const x0=n?0:k*ww,y0=n?top+k*hh:top,z=Z[k];g.save();g.beginPath();g.rect(x0,n?y0-z0*.4:0,ww,n?hh:bot);g.clip();const s=sc*z.k,cx=(x0+ww/2)*z.k+z.x-x0*(z.k-1)*0,cy=(y0+z0*2.4+(hh-z0*2.4)/2)*z.k+z.y;f(g,a,k,(x,y)=>[cx+x*s,cy-y*s],s);g.restore();f.lab&&f.lab(g,a,k,x0+ww/2,y0+z0*(n?.9:.6));}
+  g.strokeStyle='rgba(160,200,240,.28)';g.lineWidth=1.4;g.beginPath();if(n){g.moveTo(z0,top+hh-z0*.4);g.lineTo(W-z0,top+hh-z0*.4);}else{g.moveTo(W/2,z0*1.2);g.lineTo(W/2,bot);}g.stroke();return{g,a,cv,hb,n};};
+const one2=(id,Z,W0,H0,W1,H1,top=1,rt=1.45,qz)=>{const cv=$(id),n=(cv.clientWidth||900)<620,{g,W,H}=KIT.fit(cv,n?(TXT.on?rt:rt-.3):.55,380,KIT.hmax(980,n)),a={W,H,nar:n};DP=Math.min(3,(cv.width/W)||1);setF(a);const f=fs(),hb=qz?f*(n?9:5):hbOf(a),v=fitV(a,Z,n?W1:W0,n?H1:H0,f*(n?6:top),H-hb-f*.3),s=v.s,cx=v.ox+(n?W1:W0)/2*s,cy=v.oy+(n?H1:H0)/2*s;return{g,a,cv,hb,n,s,f,Q:(x,y)=>[cx+x*s,cy-y*s]};};
+/* 酵素：一團珠子排成 C 形 */const ENZ=Array.from({length:46},(_,i)=>{const a=.75+(TAU-1.5)*((i*.618034)%1),r=.72+.5*h01(i,8);return[Math.cos(a)*r,Math.sin(a)*r,(h01(i,9)-.5)*1.1,.2+.1*h01(i,3),i%3];}),EC3=['#ff9f5a','#ffbd80','#f0803a'];
+const BENCH=['f2','f3'];const B=KIT.benches(BENCH,[]);const {DRAW,TICK,UI,kick}=B;const CF={lab:true,ov:1};
+/* 左右兩排名稱，自動排開不重疊。L：{t, q:[畫面 x, y], sd:0 左 1 右, c} */
+function lab2(g,a,L,xl,xr,top,bot){const f=fs();for(const sd of[0,1]){const it=L.filter(o=>o.sd===sd).sort((p,q)=>p.q[1]-q.q[1]),gp=f*2.2;let y=top-gp;it.forEach(o=>{o.y=Math.max(y+gp,o.q[1]);y=o.y;});let lim=bot;for(let i=it.length-1;i>=0;i--){it[i].y=Math.min(it[i].y,lim);lim=it[i].y-gp;}it.forEach(o=>{const x=sd?xr:xl;lead(g,x+(sd?-f*.5:f*.5),o.y,o.q[0],o.q[1],o.c||INK);tx(g,o.t,x,o.y,{align:sd?'left':'right',col:o.c||INK,size:a.nar?.92:1.1,w:700,pill:'rgba(6,20,40,.62)'});});}}
+const cols=(a,s)=>{const f=fs();return a.nar?[f*5.6,a.W-f*5.6]:[Math.max(f*9,a.W/2-s*6.2),Math.min(a.W-f*9,a.W/2+s*6.2)];};
+/* ============ 花：授粉、花粉管、受精、結果 ============ */
+const YC=2.1,MALE='#ffe27a',FEM='#c9f28c';
+const OVU=()=>CF.ov>1?[[-.4,1.42],[.4,1.42],[-.43,.6],[.43,.6]]:[[0,.95]],OVR=()=>CF.ov>1?.3:.5;
+const ANT=[[-2.55,3.15],[-1.6,3.8],[1.6,3.8],[2.55,3.15]],LAND=j=>{const n=OVU().length;return n>1?(j-1.5)*.13:0;};
+/* 花粉管：從柱頭經過花柱，到胚珠下面的卵細胞 */
+let TB=null;const TUBE=()=>TB||(TB=OVU().map(([x,y],j)=>{const r=OVR(),n=OVU().length,lx=LAND(j),sg=n>1?(x<0?1:-1):1,c=new THREE.CatmullRomCurve3([[lx,4.62],[lx*.5,4.2],[lx*.35,3],[lx*.4,2.02],[x+sg*(r+.12),y+r*.6],[x+sg*(r+.12),y-r*.45],[x+sg*r*.55,y-r-.08],[x,y-r*.6]].map(p=>V(p[0],p[1],0)),false,'centripetal');c.pts=c.getSpacedPoints(70);return c;}));
+const EGG=j=>{const[x,y]=OVU()[j],r=OVR();return[x,y-r*.42,r*.3];};
+/* 蜜蜂的位置（p：0～1） */
+const BEE=p=>{const A=[-7.6,6.6],S_=[-.05,5.02],N=[1.62,4.32],Z=[7.8,7];const L=(a,b,t,h)=>{t=sm(0,1,t);return[lerp(a[0],b[0],t),lerp(a[1],b[1],t)+Math.sin(t*Math.PI)*h];};return p<.35?L(A,S_,p/.35,.9):p<.55?S_:p<.72?L(S_,N,(p-.55)/.17,.7):p<.84?N:L(N,Z,(p-.84)/.16,.6);};
+class Flo{constructor(){this.reset();}reset(){Object.assign(this,{rip:0,pol:0,tube:0,fer:0,fr:0,go:'',t:0,zm:0});}
+  step(dt){this.t+=dt;const g=this.go,up=(k,T)=>{this[k]=Math.min(1,this[k]+dt/T);};if(g==='rip')up('rip',2.2);if(g==='pol')up('pol',5);if(g==='tube')up('tube',6);if(g==='fer')up('fer',4);if(g==='fr')up('fr',6.5);
+    const z=(g==='tube'&&this.tube>.42)||g==='fer'?1:0;this.zm+=(z-this.zm)*Math.min(1,dt*1.5);}}
+const KEYF=['rip','pol','tube','fer','fr','go','zm'];
+const STF=()=>[{n:'花粉成熟',go:S=>{S.go='rip';},ok:S=>S.rip>=1,dl:.4,say:'<b>雄蕊</b>頂端的<b>花藥</b>成熟後裂開，露出一粒一粒的<b>花粉</b>。每一粒花粉裡面都帶著<b>精細胞</b>。',eq:'雄蕊＝花絲＋花藥　　花藥製造花粉'},
+  {n:'授粉',go:S=>{S.go='pol';},ok:S=>S.pol>=1,dl:.4,say:'蜜蜂身上沾著<b>別朵花</b>的花粉，停在<b>柱頭</b>上，花粉就黏住了。花粉落到柱頭上，叫做<b>授粉</b>。這時候還<b>沒有受精</b>。',eq:'授粉：花粉 → 雌蕊的柱頭'},
+  {n:'長出花粉管',go:S=>{S.go='tube';},ok:S=>S.tube>=1,dl:.5,say:()=>'花粉長出<b>花粉管</b>，穿過花柱，一路伸到子房裡的<b>胚珠</b>。精細胞沿著花粉管往下走，所以<b>不需要水</b>。'+(CF.ov>1?'<b>一個胚珠要一條花粉管</b>：有 4 個胚珠，就要 4 粒花粉。':''),eq:'花粉管把精細胞送到胚珠'},
+  {n:'受精',go:S=>{S.go='fer';},ok:S=>S.fer>=1,dl:.5,say:'精細胞和胚珠裡的<b>卵細胞</b>結合，變成<b>受精卵</b>。這才是<b>受精</b>，地點在<b>胚珠裡面</b>。',eq:'受精：精細胞＋卵細胞 → 受精卵'},
+  {n:'結成果實',go:S=>{S.go='fr';},ok:S=>S.fr>=1,dl:.6,say:()=>'花瓣、雄蕊、花柱都枯萎掉落。<b>子房</b>長大變成<b>果實</b>，<b>胚珠</b>變成<b>種子</b>，受精卵變成種子裡的<b>胚</b>。'+(CF.ov>1?'子房裡有很多個胚珠，所以果實裡有<b>很多顆種子</b>。':'子房裡只有 1 個胚珠，所以果實裡只有 <b>1 顆種子</b>。'),eq:'子房 → 果實　　胚珠 → 種子　　受精卵 → 胚'}];
+const DF_='一朵花怎麼變成果實？按「下一步」，一步一步看。可以用手指放大、拖動畫面。',LGF=[['#ffe14d','花粉'],['#58b6ff','精細胞'],['#ffd36b','卵細胞'],['#ff7f50','受精卵']];
+const SF2=new Flo();let SF3,RF3;const RF2=new Runner(SF2,STF,KEYF,()=>sync());
+/* 目前該標哪些名稱：回傳 [字, 世界座標 x, y, 左右, 顏色] */
+function floLab(S){const R=OVR(),OV=OVU(),fr=S.fr,ko=1+1.3*sm(.2,1,fr),o=OV[OV.length-1],oy=y=>.05+(y-.05)*ko,e=EGG(OV.length-1),fz=S.fer>.62;
+  if(fr>.55)return[['果實（子房長成的）',.86*ko,oy(1.5),1,GOLD],['種子（胚珠變成的）',o[0]*ko+R*ko*.7,oy(o[1]),1,INK],['胚（受精卵變成的）',e[0]*ko,oy(e[1]),0,'#ffb08a']];
+  if(fr>.02)return[['子房',.86*ko,oy(1.45),1,FEM],['胚珠',o[0]*ko+R*ko*.7,oy(o[1]),1,INK]];
+  if(S.zm>.5){const L=[['子房',-.9,1.25,0,FEM],['胚珠',OV[0][0]-R*.8,OV[0][1]+R*.2,0,INK],[fz?'受精卵':'卵細胞',e[0],e[1],1,fz?'#ff9a70':'#ffd98a'],['花粉管',TUBE()[OV.length-1].pts[30].x,TUBE()[OV.length-1].pts[30].y,1,'#ffe14d']];if(!fz)L.push(['精細胞',...SPM(S,OV.length-1),1,'#8fd0ff']);return L;}
+  return[['花藥（雄蕊）',ANT[0][0],ANT[0][1],0,MALE],['花絲（雄蕊）',-1.86,1.8,0,MALE],['花瓣',-3.9,3.3,0,'#ffc0da'],['花萼',-2.1,.32,0,'#a8e08c'],['柱頭（雌蕊）',.22,4.52,1,FEM],['花柱（雌蕊）',.14,3.1,1,FEM],['子房（雌蕊）',.86,1.45,1,FEM],['胚珠',o[0]+R*.75,o[1],1,INK],['卵細胞',e[0],e[1],1,'#ffd98a']];}
+/* 精細胞現在在哪裡 */
+const SPM=(S,j)=>{const c=TUBE()[j],p=c.pts[Math.min(70,Math.round(70*S.tube))],e=EGG(j),u=sm(0,.6,S.fer);return[lerp(p.x,e[0],u),lerp(p.y,e[1],u)];};
+function bee2(g,x,y,z,t,fly){g.save();g.translate(x,y);const w=Math.sin(t*38)*(fly?.9:.15);for(const s of[-1,1]){g.save();g.translate(-z*.05,-z*.22);g.rotate(s*(.5+w*.5)-.2);g.fillStyle='rgba(225,242,255,.62)';g.strokeStyle='rgba(255,255,255,.8)';g.lineWidth=1;g.beginPath();g.ellipse(0,-z*.42,z*.2,z*.46,0,0,TAU);g.fill();g.stroke();g.restore();}
+  g.fillStyle='#ffc928';g.strokeStyle='#3a2a08';g.lineWidth=Math.max(1,z*.05);g.beginPath();g.ellipse(0,0,z*.52,z*.34,0,0,TAU);g.fill();g.stroke();g.save();g.clip();g.fillStyle='#2a1d08';for(const k of[-.12,.2])g.fillRect(z*k,-z*.4,z*.13,z*.8);g.restore();g.fillStyle='#2a1d08';g.beginPath();g.arc(z*.56,-z*.04,z*.2,0,TAU);g.fill();g.fillStyle='#fff';g.beginPath();g.arc(z*.63,-z*.09,z*.06,0,TAU);g.fill();g.restore();}
+function flo2(g,a,S,Q,s,n){const zm=sm(0,1,S.zm),fq=sm(.3,1,S.fr),k=1+1.55*zm+.5*fq,yc=lerp(lerp(YC,1.05,zm),1.25,fq),P=(x,y)=>Q(x*k,(y-yc)*k),u=s*k,fr=S.fr,fall=sm(0,.4,fr),R=OVR(),OV=OVU(),dy=-fall*2.4;
+  const bz=(p,fill,st,lw)=>{g.beginPath();g.moveTo(...P(p[0],p[1]));for(let i=2;i<p.length;i+=6)g.bezierCurveTo(...P(p[i],p[i+1]),...P(p[i+2],p[i+3]),...P(p[i+4],p[i+5]));if(fill){g.fillStyle=fill;g.fill();}if(st){g.strokeStyle=st;g.lineWidth=lw||u*.035;g.stroke();}};
+  const el=(T,x,y,rx,ry,fill,st,rot=0,z=u)=>{const p=T(x,y);g.beginPath();g.ellipse(p[0],p[1],rx*z,ry*z,rot,0,TAU);if(fill){g.fillStyle=fill;g.fill();}if(st){g.strokeStyle=st;g.lineWidth=z*.035;g.stroke();}};
+  const lg=(x0,y0,x1,y1,c0,c1)=>{const q=g.createLinearGradient(...P(x0,y0),...P(x1,y1));q.addColorStop(0,c0);q.addColorStop(1,c1);return q;};
+  g.lineJoin='round';/* 莖 */{const p=P(-.2,.05),q=P(.2,-2.5);g.fillStyle=lg(-.2,0,.2,0,'#3f8f3a','#74c45a');g.fillRect(p[0],p[1],q[0]-p[0],q[1]-p[1]);}
+  if(fall<1){g.globalAlpha=1-fall;/* 後面的花瓣 */bz([-2.4,.45+dy,-4.5,4.5+dy,-1.7,6.35+dy,0,5.8+dy,1.7,6.35+dy,4.5,4.5+dy,2.4,.45+dy,1.2,-.05+dy,-1.2,-.05+dy,-2.4,.45+dy],lg(0,.3,0,6,'#d85c98','#f39cc2'),'rgba(110,20,66,.55)');g.globalAlpha=1;}
+  /* 花萼 */for(const q of[-1,1])bz([q*.45,.02,q*1.4,-.55,q*2.5,-.25,q*2.75,.78,q*1.9,.5,q*1.0,.55,q*.45,.3],lg(q*.5,0,q*2.7,.6,'#3f8f3a','#7dc864'),'rgba(20,70,24,.6)');
+  if(fall<1){g.globalAlpha=1-fall;/* 兩側的花瓣（切面） */for(const q of[-1,1])bz([q*.55,.2+dy,q*2.3,.2+dy,q*4.7,1.7+dy,q*4.75,4.35+dy,q*3.4,4.45+dy,q*1.4,2.7+dy,q*.55,.5+dy],lg(q*.6,.3,q*4.7,4.2,'#ffd2e4','#ff8fbd'),'rgba(110,20,66,.6)');
+    /* 雄蕊 */ANT.forEach(([x,y],j)=>{const q=x<0?-1:1,b=[q*(j%3?0.78:1.02),.12+dy];g.strokeStyle='rgba(90,70,10,.7)';g.lineWidth=u*.13;g.lineCap='round';g.beginPath();g.moveTo(...P(...b));g.quadraticCurveTo(...P(q*(Math.abs(x)*.62+.3),1.5+dy),...P(x,y-.3+dy));g.stroke();g.strokeStyle='#f6ecbc';g.lineWidth=u*.085;g.stroke();
+      el(P,x,y+dy,.2,.37,'#f0b92a','rgba(90,60,0,.75)',q*.18);if(S.rip>0){g.globalAlpha=(1-fall)*S.rip;for(let i=0;i<9;i++){const an=i*.7+j,rr=.24+.05*h01(i+j*9,3);orb(g,...P(x+Math.cos(an)*rr*.8,y+dy+Math.sin(an)*rr*1.5),u*.065,'#ffe14d','');}g.globalAlpha=1-fall;}});g.globalAlpha=1;}
+  /* 花托 */el(P,0,.02,.74,.26,'#4f9c44','rgba(20,70,24,.6)');
+  /* 雌蕊 */const ko=1+1.3*sm(.2,1,fr),rp=sm(.3,1,fr),Po=(x,y)=>P(x*ko,.05+(y-.05)*ko),uo=u*ko,wt=sm(.12,.5,fr);
+  if(wt<1){g.globalAlpha=1-wt;const c=mix('#a9d56c','#8a6a3a',wt*1.5>1?1:wt*1.5),y0=1.85*ko;bz([-.2,y0,-.16,y0+1,-.12,y0+2,-.12,y0+2.5,0,y0+2.62,.12,y0+2.5,.12,y0+2.5,.16,y0+1,.2,y0,.2,y0],c,'rgba(30,70,20,.6)');el(P,0,y0+2.65,.36,.2,mix('#dcea70','#8a6a3a',Math.min(1,wt*1.5)),'rgba(60,80,10,.7)');g.globalAlpha=1;}
+  el(Po,0,1,.95,1,mix('#86c152','#ff9a48',rp),'rgba(30,70,20,.7)',0,uo);el(Po,0,1,.78,.83,mix('#e8f5c6','#ffe2b4',rp),'rgba(60,110,40,.35)',0,uo);
+  /* 花粉管 */if(S.tube>0&&fr<.35){g.globalAlpha=1-sm(0,.35,fr);TUBE().forEach(c=>{const m=Math.max(1,Math.round(70*S.tube));g.lineCap='round';for(const[w,col]of[[.1,'rgba(70,56,0,.8)'],[.062,'#ffe14d']]){g.strokeStyle=col;g.lineWidth=u*w;g.beginPath();for(let i=0;i<=m;i++){const p=P(c.pts[i].x,c.pts[i].y);i?g.lineTo(...p):g.moveTo(...p);}g.stroke();}});g.globalAlpha=1;}
+  /* 胚珠與卵細胞 */OV.forEach(([x,y],j)=>{el(Po,x,y,R,R,mix('#fff6d8','#9a6a35',sm(.35,1,fr)),'rgba(120,96,30,.8)',0,uo);const e=EGG(j),fz=sm(.6,1,S.fer),p=Po(e[0],e[1]);if(fz>0&&fz<1){const q=g.createRadialGradient(...p,0,...p,uo*e[2]*4);q.addColorStop(0,`rgba(255,240,180,${.8*Math.sin(fz*Math.PI)})`);q.addColorStop(1,'rgba(255,240,180,0)');g.fillStyle=q;g.beginPath();g.arc(...p,uo*e[2]*4,0,TAU);g.fill();}orb(g,...p,uo*e[2]*(1+.25*fz),fr>.3?mixC('#ff7f50','#ffeccd',sm(.3,1,fr)):mixC('#ffd36b','#ff7f50',fz),'');});
+  /* 精細胞 */if(S.tube>0&&S.fer<.62)OV.forEach((_,j)=>orb(g,...P(...SPM(S,j)),u*.075,'#58b6ff','',{glow:.5}));
+  /* 花粉與蜜蜂 */const np=OV.length+2,on=S.pol>=.45;if(S.pol>0&&fr<.3){g.globalAlpha=1-sm(0,.3,fr);const b=BEE(S.pol),bp=P(...b),fly=!(S.pol>.35&&S.pol<.55)&&!(S.pol>.72&&S.pol<.84);for(let j=0;j<np;j++){const lx=j<OV.length?LAND(j):(j-OV.length?-.27:.27);if(on)orb(g,...P(lx,4.69-Math.abs(lx)*.12),u*.07,'#ffe14d','');}
+    if(S.pol<1){bee2(g,bp[0],bp[1]-u*.3,u*.62,S.t,fly);const m=S.pol<.45?np:S.pol>.78?4:0;for(let j=0;j<m;j++)orb(g,bp[0]+u*(-.2+j*.13),bp[1]-u*.08,u*.06,'#ffe14d','');}g.globalAlpha=1;}
+  if(CF.lab){const[xl,xr]=cols(a,s),f=fs();lab2(g,a,floLab(S).map(([t,x,y,sd,c])=>({t,q:P(x,y),sd,c})),xl,xr,f*(n?7.5:6.6),a.H-hbOf(a)-f*1.6);}}
+const ZF=panZ($('cvA'),$('aHome'));
+DRAW.f2=()=>{const S=SF2,i=RF2.i,{g,a,cv,hb,n,s,f,Q}=one2('cvA',ZF,15.5,8.9,9.8,9.6,1.6,1.5);flo2(g,a,S,Q,s,n);title(g,'平面版',i>=0?STF()[i].n:'一朵花的構造',{nar:n});if(TXT.on)strip(g,a,cv,hb,STF(),i,i>=0?STF()[i].eq:'雄蕊：製造花粉　　雌蕊：柱頭、花柱、子房',LGF);};
+UI.f2=()=>{ZF.reset();sync();};TICK.f2=dt=>RF2.tick(dt);
+/* ---- 花 3D 版 ---- */
+const VB=new View3('B');const P3F={'花藥（雄蕊）':V(-1.6,3.63,-.92),'花絲（雄蕊）':V(-1.33,1.65,-.77),'花瓣':V(-2.2,1.5,-1.3),'花萼':V(-1.1,.3,.36)};
+const cols3=a=>{const f=fs();return a.nar?[f*5.6,a.W-f*5.6]:[a.W*.23,a.W*.77];};
+function mkF(){const g=new THREE.Group(),G={g},R=OVR(),OV=OVU(),grn=std({color:0x4f9a44,roughness:.7});
+  g.add(msh(new THREE.CylinderGeometry(.17,.2,2.4,20),grn,0,-1.2,0));{const r=msh(new THREE.SphereGeometry(.7,32,20),grn,0,-.02,0);r.scale.set(1,.42,1);g.add(r);}
+  const dir=(az,th)=>V(Math.cos(az)*Math.sin(th),Math.cos(th),-Math.sin(az)*Math.sin(th)),up=V(0,1,0);
+  /* 花萼 */const sg=U.leafGeo(1.7,.46,.25,.28),sm_=U.leafMat('#5aa84a','#2f6b2c');for(let i=0;i<5;i++){const az=(i*72+54)*Math.PI/180,m=msh(sg,sm_,Math.cos(az)*.4,.02,-Math.sin(az)*.4);m.quaternion.copy(U.basis(dir(az,1.35),up));g.add(m);}
+  /* 花瓣：正前方留一個缺口，才看得到裡面 */G.pm=U.leafMat('#ff8fbd','#ffe3ee','p').clone();G.pm.transparent=true;G.pt=new THREE.Group();const pg=U.leafGeo(4.5,1.75,.3,.1,t=>Math.pow(Math.sin(Math.PI*Math.pow(t,.62)),.7));for(const d of[90-36,90+36,90-104,90+104]){const az=d*Math.PI/180,m=msh(pg,G.pm,Math.cos(az)*.42,.12,-Math.sin(az)*.42);m.quaternion.copy(U.basis(dir(az,Math.abs(d-90)>90?1.05:.9),up));G.pt.add(m);}g.add(G.pt);
+  /* 雄蕊 */G.st=new THREE.Group();G.fm=std({color:0xf6ecbc,roughness:.6,transparent:true});G.am=std({color:0xf0b92a,roughness:.55,transparent:true});G.an=[];for(let i=0;i<6;i++){const az=(i*60+30)*Math.PI/180,c=Math.cos(az),s=-Math.sin(az),top=V(c*1.85,3.35,s*1.85);G.st.add(U.tube([V(c*.82,.1,s*.82),V(c*1.5,1.6,s*1.5),top],.04,24,G.fm));const an=msh(new THREE.SphereGeometry(1,20,16),G.am,top.x,top.y+.28,top.z);an.scale.set(.19,.36,.19);G.st.add(an);G.an.push(V(top.x,top.y+.28,top.z));}g.add(G.st);
+  /* 雌蕊 */G.sy=new THREE.Group();G.sym=std({color:0xa9d56c,roughness:.5,transparent:true,opacity:.55,depthWrite:false});G.sy.add(msh(U.stalk([V(0,1.85,0),V(0,3.2,0),V(0,4.42,0)],t=>lerp(.21,.13,t),30,18),G.sym));G.sgm=std({color:0xdcea70,roughness:.6,transparent:true});{const m=msh(new THREE.SphereGeometry(1,28,18),G.sgm,0,4.5,0);m.scale.set(.36,.2,.36);G.sy.add(m);}G.sy.children.forEach(m=>m.renderOrder=4);g.add(G.sy);
+  G.ov=new THREE.Group();G.ov.position.y=.05;G.ovm=std({color:0x86c152,roughness:.35,transparent:true,opacity:.36,depthWrite:false,side:THREE.DoubleSide,clearcoat:.5});{const m=msh(new THREE.SphereGeometry(1,48,32),G.ovm,0,.95,0);m.scale.set(.95,1,.95);m.renderOrder=5;G.ov.add(m);}
+  G.oum=std({color:0xfff6d8,roughness:.5,transparent:true,opacity:.5,depthWrite:false});G.egm=std({color:0xffd36b,roughness:.4,emissive:0x331a00});G.eg=[];OV.forEach(([x,y],j)=>{const o=msh(new THREE.SphereGeometry(R,32,22),G.oum,x,y-.05,0);o.renderOrder=3;G.ov.add(o);const e=EGG(j),m=msh(new THREE.SphereGeometry(e[2],24,16),G.egm,e[0],e[1]-.05,0);G.ov.add(m);G.eg.push(m);});g.add(G.ov);
+  /* 花粉管與精細胞 */G.tm=std({color:0xffe14d,roughness:.5,emissive:0x4a3c00});G.tb=TUBE().map(c=>{const m=msh(U.stalk(c.pts.filter((_,i)=>i%2===0),()=>.034,70,8),G.tm);m.frustumCulled=false;g.add(m);return m;});G.sp=OV.map(()=>{const m=msh(new THREE.SphereGeometry(.075,16,12),std({color:0x58b6ff,emissive:0x1b5fa8,roughness:.3}));g.add(m);return m;});
+  /* 花粉 */G.po=new Swarm(new THREE.SphereGeometry(1,12,10),ballM(),90);g.add(G.po.m);
+  /* 蜜蜂 */{const b=new THREE.Group(),y=std({color:0xffc928,roughness:.6}),k=std({color:0x2a1d08,roughness:.6});const bd=msh(new THREE.SphereGeometry(1,24,18),y);bd.scale.set(.36,.25,.25);b.add(bd);for(const x of[-.06,.14]){const r=msh(new THREE.TorusGeometry(.235,.035,10,28),k,x,0,0);r.rotation.y=Math.PI/2;r.scale.setScalar(x>0?.93:1);b.add(r);}b.add(msh(new THREE.SphereGeometry(.14,18,14),k,.4,.02,0));G.wg=[-1,1].map(s=>{const ge=new THREE.CircleGeometry(1,24);ge.translate(0,.9,0);const w=msh(ge,new THREE.MeshBasicMaterial({color:0xe6f3ff,transparent:true,opacity:.55,side:THREE.DoubleSide,depthWrite:false}),-.02,.2,s*.1);w.scale.set(.17,.4,1);w.userData.s=s;b.add(w);return w;});G.bee=b;g.add(b);}
+  return G;}
+function flo3(S,G){const fr=S.fr,fall=sm(0,.4,fr),OV=OVU(),ko=1+1.3*sm(.2,1,fr),rp=sm(.3,1,fr),wt=sm(.12,.5,fr);
+  G.pt.visible=G.st.visible=fall<1;G.pt.position.y=G.st.position.y=-fall*2.4;G.pm.opacity=G.fm.opacity=G.am.opacity=1-fall;
+  G.sy.visible=wt<1;G.sy.position.y=1.85*(ko-1);G.sym.opacity=.55*(1-wt);G.sgm.opacity=1-wt;G.sym.color.set(mixC('#a9d56c','#8a6a3a',Math.min(1,wt*1.5)));
+  G.ov.scale.setScalar(ko);G.ovm.color.set(mixC('#86c152','#ff9a48',rp));G.ovm.opacity=lerp(.36,.5,rp);G.oum.color.set(mixC('#fff6d8','#9a6a35',sm(.35,1,fr)));G.oum.opacity=lerp(.5,.8,sm(.35,1,fr));
+  const fz=sm(.6,1,S.fer);G.egm.color.set(fr>.3?mixC('#ff7f50','#ffeccd',sm(.3,1,fr)):mixC('#ffd36b','#ff7f50',fz));G.eg.forEach(m=>m.scale.setScalar(1+.25*fz));
+  const tv=S.tube>0&&fr<.35;G.tb.forEach(m=>{m.visible=tv;m.geometry.setDrawRange(0,Math.round(70*S.tube)*48);});G.sp.forEach((m,j)=>{m.visible=S.tube>0&&S.fer<.62;const p=SPM(S,j);m.position.set(p[0],p[1],0);});
+  const po=G.po.begin(),A=(x,y,z,r=.065)=>{po.add(x,y,z,r);po.col('#ffe14d');};if(S.rip>0&&fall<1)G.an.forEach((p,j)=>{for(let i=0;i<8;i++){const an=i*.8+j,h=(h01(i+j*8,2)-.5)*.5;A(p.x+Math.cos(an)*.2,p.y+h-fall*2.4,p.z+Math.sin(an)*.2,.06*S.rip);}});
+  const np=OV.length+2,pl=S.pol,bv=pl>0&&pl<1&&fr<.3;G.bee.visible=bv;if(pl>=.45&&fr<.3)for(let j=0;j<np;j++){const lx=j<OV.length?LAND(j):0,lz=j<OV.length?0:(j-OV.length?-.25:.25);A(lx,4.7-Math.abs(lx)*.12-Math.abs(lz)*.1,lz);}
+  if(bv){const b=BEE(pl),fly=!(pl>.35&&pl<.55)&&!(pl>.72&&pl<.84),zb=-.92*(sm(.55,.72,pl)-sm(.84,1,pl));G.bee.position.set(b[0],b[1]+.12,zb);G.wg.forEach(w=>{w.rotation.x=w.userData.s*(.5+Math.sin(S.t*38)*(fly?.7:.1));});const m=pl<.45?np:pl>.78?4:0;for(let j=0;j<m;j++)A(b[0]-.2+j*.13,b[1]-.08,zb+.2);}
+  po.end();}
+UI.f3=()=>{if(!SF3){SF3=new Flo();RF3=new Runner(SF3,STF,KEYF,()=>sync());RF3.bind(['b']);}VB.init();sync();kick();};TICK.f3=dt=>{RF3.tick(dt);VB.st.tick(dt);return true;};
+DRAW.f3=()=>{if(!SF3||!VB.ready())return;const S=SF3,i=RF3.i;VB.set('f'+CF.ov,mkF);const st=VB.st,z=S.zm>.5&&S.fr<.05;VB.cam(z?[4.8,-.2,2.7,4,5.2]:S.fr>.3?[8.6,-2.2,4.6,7.4,5]:[10,-2.2,5.5,9,3.4],[.2,.28,1],false);flo3(S,VB.G);const g=st.draw();if(!g)return;const a=st.A,f=(setF(a),fs()),hb=hbOf(a),n=a.nar;DP=Math.min(3,a.d);
+  if(CF.lab){const[xl,xr]=cols3(a);lab2(g,a,floLab(S).map(([t,x,y,sd,c])=>({t,q:st.pj(P3F[t]||V(x,y,.02)),sd,c})),xl,xr,f*(n?7.5:6.6),a.H-hb-f*1.6);}
+  title(g,'3D 版',i>=0?STF()[i].n:'一朵花的構造',{nar:n});if(TXT.on)strip(g,a,st.cv,hb,STF(),i,i>=0?STF()[i].eq:'雄蕊：製造花粉　　雌蕊：柱頭、花柱、子房',LGF);};
+function sync(){RF2.ui(['a'],DF_);if(RF3)RF3.ui(['b'],DF_);for(const p of'ab'){$(p+'Lb').checked=CF.lab;segSet($(p+'Ov'),String(CF.ov));}}
+RF2.bind(['a']);for(const p of'ab'){$(p+'Lb').onchange=e=>{CF.lab=e.target.checked;sync();kick();};segOn($(p+'Ov'),v=>{CF.ov=+v;TB=null;RF2.reset();if(RF3)RF3.reset();sync();kick();});}
+B.start();
+
+</script>
+</body>
+</html>
