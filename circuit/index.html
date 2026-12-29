@@ -86,7 +86,7 @@ kbd{font-family:var(--f-mono);font-size:.72rem;border:1px solid var(--line);bord
 .pal .btn{min-height:36px;padding:0 11px;cursor:grab}
 .reveal{font-family:var(--f-mono);font-weight:700;color:var(--accent)}
 #ntHost .toolbar:has(#spT){display:none}
-/* 電路編輯器全螢幕：工具列預設收起來，畫布才夠大；按「工具列」再展開 */
+/* 電路編輯器全螢幕：工具列預設打開（使用者要求）；要大畫面再按「收起工具列」 */
 #spEd .tbTog{display:none}
 #spEd:fullscreen .tbTog{display:inline-flex;position:absolute;top:8px;right:64px;z-index:6;min-height:32px;padding:4px 10px;font-size:13px}
 #spEd:fullscreen{position:relative}
@@ -1518,7 +1518,7 @@ SIZE.note=()=>SIZE.sp();DRAW.note=()=>DRAW.sp();TICK.note=dt=>TICK.sp(dt);UI.not
 
 {const ed=$('cvSp').closest('.panel');ed.id='spEd';ed.dataset.fspanel='1';const tb=document.createElement('button');tb.className='btn tbTog';tb.textContent='🛠 顯示工具列';ed.prepend(tb);
   const re=()=>{tb.textContent=ed.classList.contains('tbOpen')?'🛠 收起工具列':'🛠 顯示工具列';requestAnimationFrame(()=>{if(window.__fsSolve)window.__fsSolve();dispatchEvent(new Event('resize'));[60,250,500].forEach(t=>setTimeout(()=>{SIZE[bench]&&SIZE[bench]();if(bench==='sp'||bench==='note')edFit();kick();},t));});};
-  tb.addEventListener('click',()=>{ed.classList.toggle('tbOpen');re();});document.addEventListener('fullscreenchange',()=>{const fe=document.fullscreenElement;if(!fe)ed.classList.remove('tbOpen');else if(fe===ed&&ed.classList.contains('inNote'))ed.classList.add('tbOpen');   // 講義電路：全螢幕一進去工具列就是打開的
+  tb.addEventListener('click',()=>{ed.classList.toggle('tbOpen');re();});document.addEventListener('fullscreenchange',()=>{const fe=document.fullscreenElement;if(!fe)ed.classList.remove('tbOpen');else if(fe===ed)ed.classList.add('tbOpen');   // 電路編輯器、講義電路：全螢幕一進去工具列就是打開的（要大畫面再按「收起工具列」）
     re();});}
 // =====================================================================
 // 6 樓梯電燈：四種接法，兩個開關都可以按
