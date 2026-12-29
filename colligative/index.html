@@ -59,6 +59,15 @@ dl.fk dd{margin:0;font-family:var(--f-mono);font-weight:600;text-align:right}
 .checks li.no::before{content:'✕';background:#c0453b}
 .checks li.info::before{content:'i';background:var(--blue)}
 .formula2{font-family:var(--f-mono);font-size:.95rem;background:var(--accent-soft);border-radius:8px;padding:8px 10px;margin:6px 0}
+/* 全螢幕（電腦、教室螢幕）：粒子動畫放左邊用滿高度，速率圖和說明放右邊欄；冷卻曲線收進「其他圖表與設定」 */
+@media (min-width:900px) and (min-height:560px){
+  :is(#b-fp:fullscreen,:fullscreen #b-fp) #fpIce:not([hidden]){display:grid;grid-template-columns:minmax(0,2.6fr) minmax(0,1fr);gap:8px;align-items:stretch}
+  :is(#b-fp:fullscreen,:fullscreen #b-fp) #fpIce>.grid2{contain:size;overflow:auto;display:block!important;margin:0}
+  :is(#b-fp:fullscreen,:fullscreen #b-fp) #fpIce>.grid2>.panel{min-height:100%;padding-bottom:96px}
+  :is(#b-fp:fullscreen,:fullscreen #b-fp) #fpIce>.panel{margin:0}
+  :is(#b-fp:fullscreen,:fullscreen #b-fp) #fpIce>.grid2 .verdict{padding-left:14px!important}
+  :is(#b-fp:fullscreen,:fullscreen #b-fp) #fpIce>.panel>.legend{padding-left:205px;min-height:22px}
+}
 </style>
 <!-- pwa -->
 <link rel="manifest" href="../manifest.webmanifest">
@@ -201,7 +210,7 @@ dl.fk dd{margin:0;font-family:var(--f-mono);font-weight:600;text-align:right}
         <canvas class="cv" id="cvFPR" aria-label="凝固速率與熔化速率"></canvas>
         <div class="verdict" id="fpSay" style="margin-top:8px"></div>
       </section>
-      <section class="panel box">
+      <section class="panel box" data-fsmore>
         <h3>冷卻曲線 <small>純水與溶液放進 −10 ℃ 冷卻槽</small></h3>
         <div class="toolbar" style="padding:0 0 6px">
           <button class="btn primary" id="ccPlay">▶ 開始冷卻</button><button class="btn" id="ccReset">⟲ 重來</button>
@@ -362,8 +371,8 @@ const C={};
 function readColors(){const s=getComputedStyle(document.documentElement);
   ['bg','panel','ink','muted','line','accent','accent-soft','blue','green','red','purple','water','wsoft','sol','ion2','vol','ice','icebg','glass','liq','membrane','hot'].forEach(k=>C[k]=s.getPropertyValue('--'+k).trim());}
 readColors();
-function fit(cv,ratio,minH,maxH){const w=Math.max(10,cv.clientWidth);if(!cv.clientWidth&&cv.width>20){const d=DPR();return{W:cv.width/d,H:cv.height/d};}
-  let h=Math.round((window.FSK?FSK(cv,clamp(w*ratio,minH,maxH)):clamp(w*ratio,minH,maxH)));
+function fit(cv,ratio,minH,maxH,plain){const w=Math.max(10,cv.clientWidth);if(!cv.clientWidth&&cv.width>20){const d=DPR();return{W:cv.width/d,H:cv.height/d};}
+  let h=Math.round((window.FSK&&!plain?FSK(cv,clamp(w*ratio,minH,maxH)):clamp(w*ratio,minH,maxH)));   // plain：旁邊欄位的小圖，全螢幕時不跟著主圖放大
   if(cv._fh&&Math.abs(h-cv._fh)<=2)h=cv._fh;cv._fh=h;   // 遲滯：避免和捲軸互相拉扯
   cv.style.height=h+'px';const d=DPR();
   if(cv.width!==Math.round(w*d)||cv.height!==Math.round(h*d)){cv.width=Math.round(w*d);cv.height=Math.round(h*d);}
@@ -749,7 +758,7 @@ DRAW.fp=()=>{const cv=$('cvFP'),{W,H}=fit(cv,.46,260,440),g=cv.getContext('2d');
   text(g,`溫度 ${nf(FP.T,1)} ℃`,W/2,top-12,{align:'center',size:12.5,mono:true,bold:true});
   if(FP.mark)text(g,'藍圈＝可以黏上冰面的水分子；灰虛圈＝被溶質佔住的位置',W/2,H-5,{align:'center',size:11,col:C.muted});
   // 速率比較
-  const c2=$('cvFPR'),o=fit(c2,.52,190,260),h=c2.getContext('2d');h.clearRect(0,0,o.W,o.H);
+  const c2=$('cvFPR'),o=fit(c2,.52,190,260,true),h=c2.getContext('2d');h.clearRect(0,0,o.W,o.H);
   const mx=Math.max(8,...FP.box.map(b=>Math.max(b.fr,b.me)))*1.15,bx=96,bwid=o.W-bx-66;
   FP.box.forEach((b,k)=>{const y0=14+k*86;
     text(h,k?'溶液':'純水',4,y0+13,{size:12.5,bold:true,col:k?C.sol:C.water});

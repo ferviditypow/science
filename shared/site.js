@@ -576,7 +576,7 @@ header .eyebrow b{color:var(--ink)}
         const toolOnly = el => (el.matches('.toolbar') || !!el.querySelector(':scope > .toolbar, :scope > .slider')) && !el.querySelector('h2,h3,ul,ol,table,dl,.kv,select');
         if (cv || list.some(bigPic)) list.forEach((el, i) => {      // 整台都沒有圖（卡片、算式、內嵌頁）就全部留著
           if (i === mi || el.matches('.verdict') || el.closest('[data-fskeep]') || el.querySelector('[data-fskeep]')) return;   // 主圖、狀態列
-          if (i < mi ? hasCtl(el) && !bigPic(el) : toolOnly(el)) return;    // 主圖上面的控制列；下面只留單純的工具列
+          if (!el.matches('[data-fsmore]') && (i < mi ? hasCtl(el) && !bigPic(el) : toolOnly(el))) return;    // 主圖上面的控制列；下面只留單純的工具列（頁面標 data-fsmore 的一律收進抽屜）
           el.classList.add('fsAway'); DR.blocks.push(el);
         });
       } else {
@@ -586,6 +586,8 @@ header .eyebrow b{color:var(--ink)}
           if (c.contains(fe)) walk(c); else if (hasCtl(c)) DR.blocks.push(c); });
         if (host) walk(host);
       }
+      // 頁面自己標 data-fsmore 的區塊（不管在第幾層）：全螢幕時一律收進抽屜，讓主圖用滿
+      fe.querySelectorAll('[data-fsmore]').forEach(c => { if (!shown(c) || c.closest('.fsAway') || DR.blocks.includes(c)) return; c.classList.add('fsAway'); DR.blocks.push(c); });
       // 圖下方的說明框（sideStack）全螢幕時也收進抽屜，圖才能撐滿
       const side = [];
       fe.querySelectorAll('.sideStack').forEach(gd => { if (gd.closest('.fsAway')) return;

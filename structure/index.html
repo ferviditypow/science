@@ -58,6 +58,16 @@
 .side{border-left:1px solid var(--line);padding:8px 12px 12px;min-width:0}
 @media (max-width:900px){.side{border-left:0;border-top:1px solid var(--line)}}
 .side canvas{display:block;width:100%}
+/* 全螢幕（電腦、教室螢幕）：3D 模型放左邊用滿高度，資料表移到右邊欄；右邊欄不撐高畫面，太長就自己捲 */
+@media (min-width:900px) and (min-height:560px){
+  :is(#b-mol:fullscreen,:fullscreen #b-mol) .view{grid-template-columns:minmax(0,1.9fr) minmax(0,1fr)}
+  :is(#b-xtal:fullscreen,:fullscreen #b-xtal) .view{grid-template-columns:minmax(0,2.5fr) minmax(0,1fr)!important}
+  :is(.bench:fullscreen,:fullscreen .bench) .view>.side{contain:size;overflow:auto;border-left:1px solid var(--line)!important;border-top:0!important;padding-bottom:96px}
+  :is(.bench:fullscreen,:fullscreen .bench) .view>.side .ftab{font-size:.84rem}
+  :is(.bench:fullscreen,:fullscreen .bench) .view>.side #mTabW{padding:8px 0 0!important}
+  :is(.bench:fullscreen,:fullscreen .bench) .lib .row{gap:3px 5px}
+  :is(.bench:fullscreen,:fullscreen .bench) .mchip{min-height:28px;font-size:.82rem;padding:1px 8px}
+}
 .ftab{width:100%;border-collapse:collapse;font-size:.92rem;margin-top:6px}
 .ftab th,.ftab td{border:1px solid var(--line);padding:4px 6px;text-align:left;vertical-align:top}
 .ftab th{font-weight:600;white-space:nowrap;background:var(--accent-soft)}
@@ -132,7 +142,7 @@
           <canvas id="cvL" aria-label="路易斯結構式"></canvas>
         </div>
       </div>
-      <div style="padding:2px 12px 12px"><table class="ftab" id="mTab"></table></div>
+      <div id="mTabW" style="padding:2px 12px 12px"><table class="ftab" id="mTab"></table></div>
     </div>
     <div class="grid2">
       <section class="panel box"><p class="big" id="mBig"></p><ul class="checks" id="mC"></ul></section>
@@ -639,7 +649,11 @@ function loop(t){raf=0;const dt=lt?Math.min(.05,(t-lt)/1000):0;lt=t;let more=fal
 new ResizeObserver(()=>resize()).observe(document.querySelector('.wrap'));
 addEventListener('resize',()=>resize());
 [['mFull','cvM'],['xFull','cvX']].forEach(([b,c])=>$(b).addEventListener('click',()=>{const el=$(c).parentElement;if(document.fullscreenElement)document.exitFullscreen();else el.requestFullscreen&&el.requestFullscreen();}));
-document.addEventListener('fullscreenchange',()=>{if(VM)VM.w=0;if(VX)VX.w=0;setTimeout(resize,60);});
+/* 全螢幕時把分子資料表搬到右邊欄（結構式下面），離開再搬回 3D 圖下面 */
+function placeTab(){const fe=document.fullscreenElement,side=document.querySelector('#b-mol .view>.side'),tw=$('mTabW'),pn=side.closest('.panel');
+  const on=!!fe&&fe.contains(side)&&innerWidth>=900&&innerHeight>=560;
+  if(on&&tw.parentElement!==side)side.appendChild(tw);else if(!on&&tw.parentElement===side)pn.appendChild(tw);}
+document.addEventListener('fullscreenchange',()=>{placeTab();if(VM)VM.w=0;if(VX)VX.w=0;setTimeout(resize,60);});
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{readColors();if(VM){Object.values(cache).forEach(M=>M._lw=null);molAll();}if(VX)xDraw();});
 function showStory(t,p){$('storyT').textContent=t;$('storyP').innerHTML=p;$('story').hidden=false;}
 function hideStory(){$('story').hidden=true;}

@@ -584,11 +584,13 @@ function cnIt(){const I=parseNum($('cnI').value)*(CN.Iu==='mA'?1e-3:1),t=parseNu
 ['cnI','cnT'].forEach(id=>$(id).addEventListener('input',cnIt));segOn($('cnIu'),v=>{CN.Iu=v;cnIt();});segOn($('cnTu'),v=>{CN.Tu=v;cnIt();});
 const TRY=[['3.2×10⁻¹⁹ C',2],['4.0×10⁻¹⁹ C',2.5],['2.4×10⁻¹⁹ C',1.5],['8.0×10⁻¹⁹ C',5],['−2.5e',2.5],['1.6×10⁻¹⁸ C',10],['Ca²⁺',2],['PO₄³⁻',3]];
 {const b=$('cnTry');TRY.forEach(([n,v])=>{const x=document.createElement('button');x.className='chip';x.textContent=n;x.addEventListener('click',()=>{CN.v=v;CN.lab=n;kick();});b.appendChild(x);});}
-function drawNum(g,W,H){g.fillStyle=C.panel;g.fillRect(0,0,W,H);const L=30,R=W-30,y=H*.55,X=v=>L+v/12*(R-L);line(g,L,y,R,y,C.ink,2);
-  for(let k=0;k<=12;k++){line(g,X(k),y-10,X(k),y+10,C.ink,2);text(g,k+'e',X(k),y+26,{size:11,align:'center',col:C.muted});}
-  const v=CN.v,ok=Math.abs(v-Math.round(v))<.02;const x=X(v);line(g,x,y-34,x,y,ok?C.green:'#c0453b',2);handle(g,x,y-34,9);
-  text(g,`${CN.lab?CN.lab+' ＝ ':''}${nf(v,2)} e　${ok?'✓ 整數倍，可能存在':'✕ 不是整數倍，不可能'}`,clamp(x,120,W-120),y-48,{size:13,bold:true,col:ok?C.green:'#c0453b',align:'center',bg:C.panel});}
-dragger($('cvCn'),()=>{const L=30,R=WN-30,y=HN*.55,X=v=>L+v/12*(R-L);return [{x:X(CN.v),y:y-34,r:24,move:x=>{CN.v=clamp(Math.round((x-L)/(R-L)*12*20)/20,0,12);CN.lab='';}}];},()=>kick());
+/* 數線會跟著畫布高度等比例放大（全螢幕時畫布很高，刻度、字、橘點都要一起變大） */
+const numK=H=>clamp(H/160,1,2.8);
+function drawNum(g,W,H){g.fillStyle=C.panel;g.fillRect(0,0,W,H);const k=numK(H),L=30*k,R=W-30*k,y=H*.55,X=v=>L+v/12*(R-L);line(g,L,y,R,y,C.ink,2*k);
+  for(let i=0;i<=12;i++){line(g,X(i),y-10*k,X(i),y+10*k,C.ink,2*k);text(g,i+'e',X(i),y+26*k,{size:11*k,align:'center',col:C.muted});}
+  const v=CN.v,ok=Math.abs(v-Math.round(v))<.02;const x=X(v);line(g,x,y-34*k,x,y,ok?C.green:'#c0453b',2*k);handle(g,x,y-34*k,9*k);
+  text(g,`${CN.lab?CN.lab+' ＝ ':''}${nf(v,2)} e　${ok?'✓ 整數倍，可能存在':'✕ 不是整數倍，不可能'}`,clamp(x,120*k,W-120*k),y-54*k,{size:13*k,bold:true,col:ok?C.green:'#c0453b',align:'center',bg:C.panel});}
+dragger($('cvCn'),()=>{const k=numK(HN),L=30*k,R=WN-30*k,y=HN*.55,X=v=>L+v/12*(R-L);return [{x:X(CN.v),y:y-34*k,r:24*k,move:x=>{CN.v=clamp(Math.round((x-L)/(R-L)*12*20)/20,0,12);CN.lab='';}}];},()=>kick());
 $('cvCn').style.touchAction='none';
 SIZE.count=()=>{({W:WN,H:HN}=fit($('cvCn'),.16,130,170));};
 UI.count=()=>{cnFrom('Q');cnIt();};

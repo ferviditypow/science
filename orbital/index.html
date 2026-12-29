@@ -278,7 +278,7 @@
       <p class="hint">（n, ℓ, m<sub>ℓ</sub>）決定<b>一個軌域</b>；再加上 m<sub>s</sub>，（n, ℓ, m<sub>ℓ</sub>, m<sub>s</sub>）決定<b>一個電子</b>。同一個原子裡不可能有兩個電子的四個量子數完全相同（包立不相容原理）。</p>
     </div>
     <div class="verdict" id="qnSay"></div>
-    <div class="panel">
+    <div class="panel" data-fsmore>
       <div class="toolbar">
         <span class="tlabel">能階順序</span>
         <span class="seg" id="qnE"><button data-v="h" aria-pressed="true">單電子（H、He⁺、Li²⁺…）</button><button data-v="m">多電子原子（n＋ℓ 規則）</button></span>
@@ -980,8 +980,10 @@ function orbIcon(a,px){const k=a+'_'+px+(C.dark?'d':'l');if(ICON[k])return ICON[
   for(const q of P){g.globalAlpha=.55+.45*(q[2]*.5+.5);g.fillStyle=q[3]<0&&l>0?cn:cp;g.beginPath();g.arc(cx+q[0]*sc,cy-q[1]*sc,px*.05,0,7);g.fill();}
   g.globalAlpha=1;return ICON[k]=c;}
 let QHIT=[];window.__qhit=()=>QHIT;
-function drawQn(){const n=QN.n,{g,w,h}=fit($('cvQn'),.07*n+.14,150+70*n,150+104*n);
+function drawQn(){const n=QN.n,fsq=!!document.fullscreenElement&&innerWidth>=900,ft=fit($('cvQn'),.07*n+.14,fsq?560:150+70*n,fsq?560:150+104*n),g=ft.g;let w=ft.w,h=ft.h;
   g.fillStyle=C.panel;g.fillRect(0,0,w,h);QHIT=[];
+  /* 全螢幕：畫布跟右邊立體圖一樣高，整棵樹等比例放大（格子、字一起變大） */
+  const QK=fsq?clamp(Math.min(h/(150+104*n),w/520),1,2.6):1;if(QK!==1){g.scale(QK,QK);w/=QK;h/=QK;}
   const x0=Math.min(64,w*.1),x1=Math.min(x0+92,w*.25),x2=x1+40;
   const ty=30,rowH=clamp((h-ty-30)/n,56,104),ncy=ty+rowH*n/2,nr=Math.min(30,rowH*.45);
   g.fillStyle=C.accent;g.beginPath();g.arc(x0,ncy,nr,0,7);g.fill();
@@ -1006,7 +1008,7 @@ function drawQn(){const n=QN.n,{g,w,h}=fit($('cvQn'),.07*n+.14,150+70*n,150+104*
       text(g,msgn(mv),px+bw/2,y+bh/2-9,sel?C.accent:C.muted,11,'center',700,true);
       if(e){const ar=e===2?'↑↓':(QN.s>0||QN.fill?'↑':'↓');text(g,ar,px+bw-4,y+bh/2-22,C.red,e===2?15:17,'right',800);}
       else if(sel&&!QN.fill)text(g,QN.s>0?'↑':'↓',px+bw-4,y+bh/2-22,C.accent,17,'right',800);
-      QHIT.push({x:px,y:y-bh/2,w:bw,h:bh,l,m:mv});}
+      QHIT.push({x:px*QK,y:(y-bh/2)*QK,w:bw*QK,h:bh*QK,l,m:mv});}
     const tx=bx+cnt*(bw+5)+4;
     if(w-tx>150)text(g,`ℓ＝${l}　${cnt} 個軌域${QN.fill?`　${ne}/${2*cnt}`:'　可容納 '+2*cnt+' 個電子'}`,tx,y,on?C.ink:C.muted,12,'left',on?700:500);
     else if(w-tx>40)text(g,QN.fill?`${ne}/${2*cnt}`:`${cnt} 個`,tx,y,on?C.ink:C.muted,11,'left',on?700:500);}
