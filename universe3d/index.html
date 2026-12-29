@@ -64,7 +64,7 @@ tr.rock td:first-child{border-left:4px solid var(--rock)}tr.gas td:first-child{b
 .crit label{display:flex;align-items:center;gap:10px;min-height:var(--tap);border:1px solid var(--line);border-radius:8px;padding:4px 12px;cursor:pointer}
 .crit input{width:20px;height:20px;accent-color:var(--accent)}
 
-.stage3{position:relative;height:clamp(460px,68vh,860px);border-radius:12px;overflow:hidden;background:#05091c;touch-action:none;user-select:none;-webkit-user-select:none}
+.stage3{position:relative;height:clamp(500px,76vh,940px);border-radius:12px;overflow:hidden;background:#05091c;touch-action:none;user-select:none;-webkit-user-select:none}
 .stage3:fullscreen{height:100vh;border-radius:0}
 #c3{display:block;width:100%;height:100%;border-radius:0}
 #labels3{position:absolute;inset:0;pointer-events:none;overflow:hidden}
@@ -85,6 +85,15 @@ tr.rock td:first-child{border-left:4px solid var(--rock)}tr.gas td:first-child{b
 .ov .tog:has(input:checked){background:rgba(255,138,87,.35);border-color:#ff8a57}
 .ov .tlabel{color:#c9d2dd}
 .tabpane .two{padding:0}
+/* 控制項全部排在 3D 畫面的上面（兩排），不再疊在畫面上擋住圖 */
+.stage3{display:flex;flex-direction:column}
+.stage3>.fszoom{display:flex;flex-direction:column;flex:1 1 0;min-height:0;height:100%}
+.view3{position:relative;flex:1 1 0;min-height:0;order:2;overflow:hidden}
+.stage3 .ov{position:static;flex:none}
+.stage3 .ov.top{order:0;background:none;padding:6px 10px 3px}
+.stage3 .ov.bot{order:1;background:none;padding:3px 10px 6px;border-bottom:1px solid rgba(255,255,255,.14)}
+/* 手機：控制列排在上面後，3D 畫面自己保有固定高度，不被控制列吃掉 */
+@media (max-width:700px){.stage3:not(:fullscreen){height:auto}.stage3:not(:fullscreen) .view3{flex:none;height:min(58vh,500px)}.stage3 .ov{gap:5px 8px}}
 @media (max-width:700px){.stage3{height:min(80vh,640px)}.ov.top .tog{display:none}.ov.top #distSeg{display:none}}
 </style>
 <!-- pwa -->
@@ -109,8 +118,10 @@ tr.rock td:first-child{border-left:4px solid var(--rock)}tr.gas td:first-child{b
   </header>
 
   <section class="stage3" id="stage">
+    <div class="view3" id="view3">
     <canvas id="c3" data-nofs="1" aria-label="太陽系 3D 場景，可拖曳轉動、縮放，點天體選取"></canvas>
     <div id="labels3"></div>
+    </div>
     <div class="ov top">
       <span class="seg" id="viewSeg"><button data-v="free" aria-pressed="true">自由視角</button><button data-v="top" aria-pressed="false">北極上空</button><button data-v="side" aria-pressed="false">側面看軌道面</button><button data-v="focus" aria-pressed="false">聚焦選取的天體</button></span>
       <span class="seg" id="distSeg"><button data-v="sch" aria-pressed="true">示意距離</button><button data-v="real" aria-pressed="false">真實距離</button></span>
@@ -424,8 +435,8 @@ function loop3(now){const dt=lastT?Math.min(.1,(now-lastT)/1000):0;lastT=now;
     cam.position.lerpVectors(trans.p0,trans.p1,e);ctrl.target.lerpVectors(trans.t0,trans.t1,e);if(k>=1){trans=null;ctrl.enabled=true;}}
   else if(S.view==='focus'){const T=bodyPos(S.sel,S.t);cam.position.add(T.clone().sub(prevT));ctrl.target.copy(T);prevT.copy(T);}
   ctrl.update();renderer.render(scene,cam);labels();requestAnimationFrame(loop3);}
-function resize3(){const r=stage.getBoundingClientRect();VW=Math.max(1,r.width);VH=Math.max(1,r.height);renderer.setSize(VW,VH,false);cam.aspect=VW/VH;cam.updateProjectionMatrix();}
-new ResizeObserver(resize3).observe(stage);
+function resize3(){const r=$('view3').getBoundingClientRect();VW=Math.max(1,r.width);VH=Math.max(1,r.height);renderer.setSize(VW,VH,false);cam.aspect=VW/VH;cam.updateProjectionMatrix();}
+new ResizeObserver(resize3).observe($('view3'));
 $('fs').addEventListener('click',()=>{if(document.fullscreenElement)document.exitFullscreen();else(stage.requestFullscreen||stage.webkitRequestFullscreen).call(stage);});
 document.addEventListener('fullscreenchange',()=>{$('fs').textContent=document.fullscreenElement?'✕ 離開全螢幕':'⛶ 全螢幕';resize3();});
 // picking

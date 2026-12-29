@@ -39,7 +39,7 @@ table.cause th{background:var(--accent-soft);font-weight:700}
 .res{border:1px solid var(--line);border-radius:8px;padding:10px 14px;font-size:.93rem}
 .res .bigv{font-family:var(--f-mono);font-weight:600;font-size:1.4rem}
 
-.stage3{position:relative;height:clamp(460px,68vh,860px);border-radius:12px;overflow:hidden;background:#070d24;touch-action:none;user-select:none;-webkit-user-select:none}
+.stage3{position:relative;height:clamp(500px,76vh,940px);border-radius:12px;overflow:hidden;background:#070d24;touch-action:none;user-select:none;-webkit-user-select:none}
 .stage3:fullscreen{height:100vh;border-radius:0}
 #c3{display:block;width:100%;height:100%;border-radius:0}
 #labels3{position:absolute;inset:0;pointer-events:none;overflow:hidden}
@@ -61,6 +61,18 @@ table.cause th{background:var(--accent-soft);font-weight:700}
 .ov .tlabel{color:#c9d2dd}.ov output{color:#fff}
 .ov .slider{flex:1 1 100%;min-width:0}
 .ov .slider input{accent-color:#ff8a57}
+/* 控制項全部排在 3D 畫面的上面（兩排），不再疊在畫面上擋住圖 */
+.stage3{display:flex;flex-direction:column}
+.stage3>.fszoom{display:flex;flex-direction:column;flex:1 1 0;min-height:0;height:100%}
+.view3{position:relative;flex:1 1 0;min-height:0;order:2;overflow:hidden}
+.stage3 .ov{position:static;flex:none}
+.stage3 .ov.top{order:0;background:none;padding:6px 10px 3px}
+.stage3 .ov.bot{order:1;background:none;padding:3px 10px 6px;border-bottom:1px solid rgba(255,255,255,.14)}
+/* 手機：控制列排在上面後，3D 畫面自己保有固定高度，不被控制列吃掉 */
+@media (max-width:700px){.stage3:not(:fullscreen){height:auto}.stage3:not(:fullscreen) .view3{flex:none;height:min(58vh,500px)}.stage3 .ov{gap:5px 8px}}
+.stage3 .ov.bot{flex-direction:row;flex-wrap:wrap;align-items:center;gap:4px 18px}
+.stage3 .ov.bot>.row{flex:0 1 auto}
+.stage3 .ov.bot>.row:has(.slider){flex:1 1 300px}
 @media (max-width:700px){.stage3{height:min(80vh,640px)}.ov.top .tog,.hidephone{display:none}}
 </style>
 <!-- pwa -->
@@ -85,8 +97,10 @@ table.cause th{background:var(--accent-soft);font-weight:700}
   </header>
 
   <section class="stage3" id="stage">
+    <div class="view3" id="view3">
     <canvas id="c3" data-nofs="1" aria-label="太陽、地球公轉與自轉的 3D 場景，可拖曳轉動"></canvas>
     <div id="labels3"></div>
+    </div>
     <div class="ov top">
       <span class="seg" id="viewSeg"><button data-v="free" aria-pressed="true">自由視角</button><button data-v="top" aria-pressed="false">北極上空</button><button data-v="side" aria-pressed="false">黃道面側看</button><button data-v="follow" aria-pressed="false">跟著地球</button></span>
       <label class="tog"><input type="checkbox" id="tGhost" checked>四季位置</label>
@@ -415,7 +429,8 @@ function setView(v,instant){S.view=v;segSet('viewSeg',v);const g=geo(S.d),P=V(g.
   if(v==='top'){p=new THREE.Vector3(0,ORB*2.7*K,.01);t=new THREE.Vector3();}
   else if(v==='side'){const d=new THREE.Vector3(-P.z,0,P.x).normalize();p=d.multiplyScalar(ORB*2.4*K).add(new THREE.Vector3(0,ORB*.2,0));t=new THREE.Vector3();}
   else if(v==='follow'){const up=new THREE.Vector3(0,1,0),sd=new THREE.Vector3().crossVectors(sW,up);p=P.clone().add(sW.clone().multiplyScalar(4.4)).add(sd.multiplyScalar(3.2)).add(up.multiplyScalar(2.3));t=P.clone();}
-  else{p=new THREE.Vector3(ORB*.95,ORB*1.15,ORB*1.55).multiplyScalar(K);t=new THREE.Vector3();}
+  else{const KW=Math.min(1.4,Math.max(1,cam.aspect/1.62));   // 畫面又寬又扁時退遠一點，整圈軌道才看得到
+    p=new THREE.Vector3(ORB*.95,ORB*1.15,ORB*1.55).multiplyScalar(K*KW);t=new THREE.Vector3();}
   prevP.copy(P);
   if(instant){cam.position.copy(p);ctrl.target.copy(t);ctrl.update();trans=null;ctrl.enabled=true;return;}
   trans={p0:cam.position.clone(),t0:ctrl.target.clone(),p1:p,t1:t,s:performance.now(),d:1100};ctrl.enabled=false;}
@@ -438,8 +453,8 @@ function loop3(now){const g=geo(S.d);update3(g);const P=earth.g.position;
   if(trans){const k=clamp((now-trans.s)/trans.d,0,1),e=ease(k);cam.position.lerpVectors(trans.p0,trans.p1,e);ctrl.target.lerpVectors(trans.t0,trans.t1,e);if(k>=1){trans=null;ctrl.enabled=!drag;}}
   else if(S.view==='follow'){const d=P.clone().sub(prevP);cam.position.add(d);ctrl.target.copy(P);}
   prevP.copy(P);ctrl.update();renderer.render(scene,cam);labels(g,P);requestAnimationFrame(loop3);}
-function resize3(){const r=stage.getBoundingClientRect();VW=Math.max(1,r.width);VH=Math.max(1,r.height);renderer.setSize(VW,VH,false);cam.aspect=VW/VH;cam.updateProjectionMatrix();}
-new ResizeObserver(resize3).observe(stage);
+function resize3(){const r=$('view3').getBoundingClientRect();VW=Math.max(1,r.width);VH=Math.max(1,r.height);renderer.setSize(VW,VH,false);cam.aspect=VW/VH;cam.updateProjectionMatrix();}
+new ResizeObserver(resize3).observe($('view3'));
 $('fs').addEventListener('click',()=>{if(document.fullscreenElement)document.exitFullscreen();else(stage.requestFullscreen||stage.webkitRequestFullscreen).call(stage);});
 document.addEventListener('fullscreenchange',()=>{$('fs').textContent=document.fullscreenElement?'✕ 離開全螢幕':'⛶ 全螢幕';resize3();});
 const ray=new THREE.Raycaster(),ndc=new THREE.Vector2(),plane=new THREE.Plane(new THREE.Vector3(0,1,0),0);let drag=null;
@@ -876,7 +891,7 @@ syncUI();
 new ResizeObserver(req).observe(document.querySelector('.wrap'));
 render();
 
-setView('free',true);resize3();requestAnimationFrame(loop3);
+resize3();setView('free',true);requestAnimationFrame(loop3);
 </script>
 </body>
 </html>

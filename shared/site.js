@@ -72,8 +72,6 @@ header .eyebrow b{color:var(--ink)}
   .fsbox{position:relative}
   .fsbtn{position:absolute;top:6px;right:6px;z-index:6;width:34px;height:34px;padding:0;border-radius:9px;
     border:1.5px solid var(--line);background:var(--panel);color:var(--ink);font-size:16px;line-height:1;cursor:pointer;opacity:.85}
-  /* 四季、宇宙全螢幕：下面那排拉桿避開左下的抽屜鈕和右下的浮動鈕 */
-  .stage3:fullscreen .ov.bot,:fullscreen .stage3 .ov.bot{padding:8px 128px 54px 12px}
   .btn.rotbtn.in{position:static!important;box-shadow:none}
 .rotbtn{position:absolute;top:6px;right:46px;z-index:6;height:34px;padding:0 10px;border-radius:9px;display:inline-flex;align-items:center;gap:4px;
     border:1.5px solid var(--line);background:var(--panel);color:var(--ink);font-size:13px;font-weight:600;line-height:1;cursor:pointer;opacity:.85;white-space:nowrap}
@@ -297,7 +295,8 @@ header .eyebrow b{color:var(--ink)}
     if (!cv || cv._rot) return; cv._rot = true;
     const put = () => {
       const box = cv.closest('.cbox') || cv.parentElement; if (!box) return;
-      if (box.querySelector(':scope > .rotbtn, :scope > .ov.top .rotbtn')) return;
+      const st3 = box.closest('.stage3') || box;             // 四季、宇宙、電磁波：控制列在畫面上方（.ov.top），按鈕放進那一排
+      if (st3.querySelector('.rotbtn')) return;
       box.classList.add('fsbox');
       const b = document.createElement('button'); b.type = 'button'; b.className = 'rotbtn';
       b.addEventListener('click', e => {
@@ -305,8 +304,8 @@ header .eyebrow b{color:var(--ink)}
         try { localStorage.setItem('sci-rot', window.__rotLock ? 'h' : 'free'); } catch (e2) {}
         rotSync(); dispatchEvent(new CustomEvent('rotlock'));
       });
-      const slot = box.querySelector(':scope > .ov.top');     // 四季、宇宙：畫面上緣本來就有一排按鈕，放進那一排，不要疊在上面
-      if (slot) { b.className = 'btn rotbtn in'; slot.insertBefore(b, slot.querySelector('#fs') || null); } else box.appendChild(b);
+      const slot = st3.querySelector('.ov.top');     // 四季、宇宙：畫面上緣本來就有一排按鈕，放進那一排，不要疊在上面
+      if (slot) { b.className = 'btn rotbtn in'; slot.insertBefore(b, slot.querySelector('#fs,#fs2') || null); } else box.appendChild(b);
       /* 回正：轉亂了，一按回到一開始的角度。各種轉法在自己的畫布上放 cv._rotReset */
       if (slot && slot.querySelector('#resetAll')) { rotSync(); return; }   // 那一排本來就有「回復預設」，不用再多一顆
       const h = document.createElement('button'); h.type = 'button'; h.className = slot ? 'btn rotbtn in home' : 'rotbtn home'; h.textContent = '⟲ 回正'; h.title = '回到一開始的角度'; h.hidden = true; h._box = box;

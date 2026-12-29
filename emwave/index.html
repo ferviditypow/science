@@ -58,7 +58,7 @@
 .sym .q b span{color:var(--accent)}
 .reveal{font-family:var(--f-mono);font-size:.9rem;background:var(--accent-soft);border-radius:8px;padding:8px 10px;margin-top:6px}
 /* 3D 舞台 */
-.stage3{position:relative;height:clamp(440px,64vh,820px);border-radius:12px;overflow:hidden;background:#0b1226;touch-action:none;user-select:none;-webkit-user-select:none}
+.stage3{position:relative;height:clamp(480px,72vh,900px);border-radius:12px;overflow:hidden;background:#0b1226;touch-action:none;user-select:none;-webkit-user-select:none}
 .stage3:fullscreen{height:100vh;border-radius:0}
 #c2{display:block;width:100%;height:100%;border-radius:0}
 #labels2{position:absolute;inset:0;pointer-events:none;overflow:hidden}
@@ -80,9 +80,19 @@
 .ov .tlabel{color:#c9d2dd}.ov output{color:#fff}
 .ov .slider{min-width:200px}
 .ov .slider input{accent-color:#ff8a57}
-.myth{position:absolute;left:50%;top:62px;transform:translateX(-50%);background:rgba(192,69,59,.92);color:#fff;font-weight:700;padding:6px 14px;border-radius:8px;pointer-events:none;text-align:center;max-width:90%}
+.myth{position:absolute;left:50%;top:10px;transform:translateX(-50%);background:rgba(192,69,59,.92);color:#fff;font-weight:700;padding:6px 14px;border-radius:8px;pointer-events:none;text-align:center;max-width:90%}
 .gizcap{position:absolute;right:14px;width:120px;text-align:center;font-size:12px;color:#c9d2dd;pointer-events:none}
 .msg3d{position:absolute;inset:0;display:grid;place-items:center;color:#fff;padding:20px;text-align:center}
+/* 控制項全部排在 3D 畫面的上面（兩排），不再疊在畫面上擋住圖 */
+.stage3{display:flex;flex-direction:column}
+.stage3>.fszoom{display:flex;flex-direction:column;flex:1 1 0;min-height:0;height:100%}
+.view3{position:relative;flex:1 1 0;min-height:0;order:2;overflow:hidden}
+.stage3 .ov{position:static;flex:none}
+.stage3 .ov.top{order:0;background:none;padding:6px 10px 3px}
+.stage3 .ov.bot{order:1;background:none;padding:3px 10px 6px;border-bottom:1px solid rgba(255,255,255,.14)}
+/* 手機：控制列排在上面後，3D 畫面自己保有固定高度，不被控制列吃掉 */
+@media (max-width:700px){.stage3:not(:fullscreen){height:auto}.stage3:not(:fullscreen) .view3{flex:none;height:min(58vh,500px)}.stage3 .ov{gap:5px 8px}}
+.stage3 .ov.bot .slider{flex:1 1 220px}
 @media (max-width:700px){.stage3{height:min(78vh,620px)}.hidephone{display:none!important}}
 .pick{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
 .pick .tlabel{min-width:3.5em}
@@ -217,10 +227,12 @@
   <!-- ===================== 2 3D ===================== -->
   <section class="bench" id="b-wave" hidden>
     <section class="stage3" id="stage2">
-      <canvas id="c2" aria-label="電磁波 3D 示意，可拖曳轉動"></canvas>
+      <div class="view3" id="view3">
+      <canvas id="c2" data-nofs="1" aria-label="電磁波 3D 示意，可拖曳轉動"></canvas>
       <div id="labels2"></div>
       <div class="myth" id="myth2" hidden>✕ 迷思：電場、磁場「輪流」出現<br><span style="font-weight:500">這個圖像是錯的；真正的電磁波裡 E 和 B 同時最大、同時為零</span></div>
       <div class="gizcap" id="gizcap">座標軸</div>
+      </div>
       <div class="ov top">
         <span class="seg" id="view2"><button data-v="free" aria-pressed="true">斜看</button><button data-v="E">正面（看 E）</button><button data-v="B">側面（看 B）</button><button data-v="along" class="hidephone">順著前進方向</button></span>
         <label class="tog"><input type="checkbox" id="hand2" checked>右手定則</label>
@@ -685,8 +697,8 @@ async function init3(){
     controls.addEventListener('change',()=>{need=30;kick();});
     controls.addEventListener('start',()=>{trans=null;});
     let VW=1,VH=1;
-    function resize(){const r=stage.getBoundingClientRect();VW=Math.max(1,r.width);VH=Math.max(1,r.height);renderer.setSize(VW,VH,false);camera.aspect=VW/VH;camera.updateProjectionMatrix();}
-    new ResizeObserver(()=>{resize();kick();}).observe(stage);
+    function resize(){const r=$('view3').getBoundingClientRect();VW=Math.max(1,r.width);VH=Math.max(1,r.height);renderer.setSize(VW,VH,false);camera.aspect=VW/VH;camera.updateProjectionMatrix();}
+    new ResizeObserver(()=>{resize();kick();}).observe($('view3'));
     // labels
     const LB={},lbEl=$('labels2'),tv=new THREE.Vector3();
     function lbl(key,txt,cls){let el=LB[key];if(!el){el=document.createElement('div');el.className='lbl '+(cls||'');lbEl.appendChild(el);LB[key]=el;}if(el._t!==txt){el.textContent=txt;el._t=txt;}el._u=true;return el;}
@@ -705,7 +717,7 @@ async function init3(){
       else controls.update();
       renderer.setScissorTest(false);renderer.setViewport(0,0,VW,VH);renderer.render(scene,camera);
       // gizmo (top-right)
-      const gs=VW<560?92:120,gx=VW-gs-14,gyTop=(document.querySelector('#stage2 .ov.top').offsetHeight||56)+4;
+      const gs=VW<560?92:120,gx=VW-gs-14,gyTop=8;
       gCam.position.copy(camera.position).sub(controls.target).setLength(6.2);gCam.up.copy(camera.up);gCam.lookAt(0,0,0);gCam.aspect=1;gCam.updateProjectionMatrix();
       renderer.setScissorTest(true);renderer.setScissor(gx,VH-gyTop-gs,gs,gs);renderer.setViewport(gx,VH-gyTop-gs,gs,gs);renderer.render(gScene,gCam);renderer.setScissorTest(false);
       $('gizcap').style.top=(gyTop+gs+2)+'px';$('gizcap').style.width=gs+'px';
