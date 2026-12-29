@@ -33,6 +33,9 @@ canvas.cv{display:block;width:100%}
 .qgrp h4{margin:0 0 6px;font-size:.82rem;color:var(--muted);font-weight:500;letter-spacing:.06em}
 .qchips{display:flex;flex-wrap:wrap;gap:7px}
 .bgrp{display:inline-flex;flex-wrap:wrap;align-items:center;gap:8px}.bgrp[hidden]{display:none}
+/* 全螢幕：一次只看一張講義圖，放到最大 */
+#figList.one>.figcard{display:none;margin:0}#figList.one>.figcard.cur{display:block}
+#fgNav{margin:0 0 6px;gap:8px;align-items:center}:fullscreen #b-figs>.fszoom>p.hint,#b-figs:fullscreen p.hint{display:none}
 .figcard{margin-bottom:14px}.figbox{background:#fff;border-radius:10px;padding:8px;display:flex;justify-content:center}
 .qchip{border:1px solid var(--line);background:var(--panel);border-radius:999px;min-height:36px;padding:3px 13px;cursor:pointer;font-size:.88rem;text-align:left;color:var(--ink)}
 .qchip:hover{border-color:var(--accent)}
@@ -219,6 +222,7 @@ dl.fk dd{margin:0;font-family:var(--f-mono);font-weight:600;text-align:right}
 
   <section class="bench" id="b-figs" hidden>
     <p class="hint" style="margin:0 0 10px">講義裡的每一張圖都在這裡重畫，和上面的動畫用同一套畫法。按「下載 PNG」會存成白底、三倍解析度的圖，可以直接貼進 Word。</p>
+    <div class="toolbar" id="fgNav" hidden><button class="btn" id="fgPrev" aria-label="上一張">◀ 上一張</button><select class="pick" id="fgSel" aria-label="哪一張圖"></select><button class="btn" id="fgNext" aria-label="下一張">下一張 ▶</button><span class="mini" id="fgNo"></span><span class="mini">鍵盤 ← → 也可以換圖</span></div>
     <div id="figList"></div>
   </section>
 
@@ -771,10 +775,24 @@ function figCanvas(f,w,h,z,scale){const c=document.createElement('canvas');c.wid
 function figPNG(f){const z=f.k==='app'?1.15:1.25;const c=figCanvas(f,f.W,f.H,z,3);
   const a=document.createElement('a');a.download='講義圖-'+f.t.replace(/[（）()／\/：:，、～\s₁₂₃]/g,'')+'.png';a.href=c.toDataURL('image/png');document.body.appendChild(a);a.click();a.remove();}
 window.__figPNG=(k,w,h,z,scale)=>{const f=FIGS.find(x=>x.k===k);return figCanvas(f,w||f.W,h||f.H,z||1,scale||3).toDataURL('image/png');};
-DRAW.figs=()=>{buildFigs();FIGS.forEach(f=>{const cv=$('fg-'+f.k);if(!cv)return;const w=Math.min(cv.parentElement.clientWidth-16||f.W,f.W*1.2),h=w*f.H/f.W,d=Math.min(3,(devicePixelRatio||1));
+/* 全螢幕：一次只看一張圖，放到螢幕放得下的最大；◀ ▶、下拉選單或鍵盤左右鍵換圖 */
+let FGI=0;
+const figOne=()=>{const fe=document.fullscreenElement;return !!fe&&bench==='figs'&&fe.contains($('figList'));};
+function figNav(){buildFigs();const one=figOne(),L=$('figList');L.classList.toggle('one',one);$('fgNav').hidden=!one;
+  if(!$('fgSel').options.length)$('fgSel').innerHTML=FIGS.map((f,i)=>`<option value="${i}">${i+1}. ${f.t}</option>`).join('');
+  [...L.querySelectorAll('.figcard')].forEach((c,i)=>c.classList.toggle('cur',i===FGI));$('fgSel').value=FGI;$('fgNo').textContent=(FGI+1)+' / '+FIGS.length;}
+function figGo(i){FGI=(i+FIGS.length)%FIGS.length;figNav();kick();}
+$('fgPrev').onclick=()=>figGo(FGI-1);$('fgNext').onclick=()=>figGo(FGI+1);$('fgSel').onchange=()=>figGo(+$('fgSel').value);
+addEventListener('keydown',e=>{if(!figOne()||e.target.matches('input,select,textarea'))return;if(e.key==='ArrowRight'){figGo(FGI+1);e.preventDefault();}else if(e.key==='ArrowLeft'){figGo(FGI-1);e.preventDefault();}});
+document.addEventListener('fullscreenchange',()=>{if(bench==='figs'){figNav();[0,120,400].forEach(t=>setTimeout(kick,t));}});
+DRAW.figs=()=>{buildFigs();const one=figOne();if($('figList').classList.contains('one')!==one)figNav();
+  FIGS.forEach((f,i)=>{const cv=$('fg-'+f.k);if(!cv)return;cv._usesFit=true;if(one&&i!==FGI)return;
+  let w=Math.min(cv.parentElement.clientWidth-16||f.W,f.W*1.2);
+  if(one){const bx=cv.parentElement,aw=bx.clientWidth-16,ah=innerHeight-bx.getBoundingClientRect().top-34;w=Math.max(200,Math.min(aw,ah*f.W/f.H));}
+  const h=w*f.H/f.W,d=Math.min(3,(devicePixelRatio||1));
   if(cv.width!==Math.round(w*d)){cv.width=Math.round(w*d);cv.height=Math.round(h*d);cv.style.width=w+'px';cv.style.height=h+'px';}
   const g=cv.getContext('2d');g.setTransform(d*w/f.W,0,0,d*w/f.W,0,0);f.draw(g,f.W,f.H);});};
-UI.figs=()=>{buildFigs();};
+UI.figs=()=>{buildFigs();figNav();};
 
 // ======================================================================
 // 3 吸收光譜

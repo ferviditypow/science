@@ -18,6 +18,7 @@
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--rope:#8bb4e0;--spring:#8fd0a0;--hot:#ff8a4c;--hot2:#b9a2ff;--hot3:#5fd3d8;--ghost:#6b7570;--crest:#ff8a4c;--trough:#b9a2ff;--dense:#ff7a6b;--sparse:#6fb1ff;--arrow:#4fd18a;color-scheme:dark;}}
 :root[data-theme="dark"]{--rope:#8bb4e0;--spring:#8fd0a0;--hot:#ff8a4c;--hot2:#b9a2ff;--hot3:#5fd3d8;--ghost:#6b7570;--crest:#ff8a4c;--trough:#b9a2ff;--dense:#ff7a6b;--sparse:#6fb1ff;--arrow:#4fd18a;color-scheme:dark;}
 .wrap{max-width:1280px;margin:0 auto;padding:20px max(16px,env(safe-area-inset-left,0px)) 48px max(16px,env(safe-area-inset-right,0px));display:grid;gap:16px}
+.ctl3{display:contents}   /* 平常不影響排版；全螢幕時把這三排控制項接著排 */
 .stage{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px}
 #main{height:300px} #tl{height:46px;cursor:ew-resize} #pt{height:170px} #disp{height:130px}
 input[type=range]{width:120px;}
@@ -34,6 +35,8 @@ button.big{font-size:16px;padding:8px 18px}
   .wrap:fullscreen>.fszoom{display:flex;flex-direction:column;gap:5px;height:100%;min-height:0}
   .wrap:fullscreen>.fszoom>*{flex:none;margin:0}
   .wrap:fullscreen>.fszoom>.row{order:1;gap:4px 10px;font-size:.84rem}
+  .wrap:fullscreen>.fszoom>.ctl3{order:1;display:flex;flex-wrap:wrap;align-items:center;gap:4px 22px;font-size:.84rem}
+  .wrap:fullscreen>.fszoom>.ctl3>.row{flex:0 1 auto;gap:4px 10px}
   .wrap:fullscreen>.fszoom>.grpnav,.wrap:fullscreen>.fszoom>nav{order:0}
   .wrap:fullscreen>.fszoom>.stage{order:4;padding:6px 8px}
   .wrap:fullscreen>.fszoom>.stage:has(#main){order:2;flex:1 1 0;min-height:0;display:flex;flex-direction:column}
@@ -97,6 +100,7 @@ button.big{font-size:16px;padding:8px 18px}
     </div>
   </section>
 
+  <div class="ctl3">
   <div class="row">
     <button id="play" class="btn primary">▶ 播放</button>
     <span class="steps">
@@ -124,6 +128,7 @@ button.big{font-size:16px;padding:8px 18px}
     <label><input id="vel" type="checkbox" checked> 速度箭頭</label>
     <label><input id="only" type="checkbox"> 只看追蹤的質點</label>
     <label><input id="labels" type="checkbox" checked> 波峰／波谷標示</label>
+  </div>
   </div>
 
   <div class="verdict" id="status">點一下繩上的質點開始追蹤。</div>

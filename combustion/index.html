@@ -136,6 +136,22 @@ body.heating #flame2{animation:flick .2s infinite alternate}
 .qchip .pg{color:var(--muted);font-size:.76rem;margin-left:4px}
 .story p{white-space:pre-line}
 @media (prefers-reduced-motion:reduce){.steps li.new{animation:none}body.burning #flame{animation:none}}
+/* 全螢幕（電腦、教室螢幕）：控制項在最上面（併成兩排），裝置圖用滿中間，說明文字在最下面，一個畫面看得完 */
+@media (min-width:900px) and (min-height:560px){
+  .pm:fullscreen:has(#rigPanel:not([hidden])){overflow:hidden}
+  .pm:fullscreen>.fszoom:has(#rigPanel:not([hidden])){display:flex;flex-direction:column;height:100%;min-height:0;gap:6px}
+  .pm:fullscreen>.fszoom:has(#rigPanel:not([hidden]))>*{flex:none;margin:0}
+  .pm:fullscreen>.fszoom:has(#rigPanel:not([hidden]))>.bench:not([hidden]){display:contents}
+  .pm:fullscreen>.fszoom:has(#rigPanel:not([hidden]))>.bench:not([hidden])>*{flex:none;margin:0;order:2}
+  .pm:fullscreen>.fszoom:has(#rigPanel:not([hidden]))>.bench:not([hidden])>.panel:first-child{order:0;display:flex;flex-wrap:wrap;align-items:center;gap:2px 18px;padding-top:4px;padding-bottom:4px}
+  .pm:fullscreen>.fszoom:has(#rigPanel:not([hidden]))>.bench:not([hidden])>.panel:first-child>*{flex:0 0 100%;min-width:0}
+  .pm:fullscreen>.fszoom:has(#rigPanel:not([hidden]))>.bench:not([hidden])>.panel:first-child>.toolbar{flex:1 1 auto;border:0;padding:2px 0;margin:0}
+  .pm:fullscreen #rigPanel:not([hidden]){order:1;flex:1 1 0!important;min-height:0;display:flex;flex-direction:column}
+  .pm:fullscreen #rig{flex:1 1 0;min-height:0;height:100%!important;max-height:none!important}
+  .pm:fullscreen #rigPanel>.key{padding-left:215px!important}
+  .pm:fullscreen>.fszoom>#status2{order:2;padding:4px 150px 4px 215px;min-height:34px}   /* 左下、右下角有固定的按鈕 */
+  .pm:fullscreen>.fszoom:has(#rigPanel:not([hidden]))>.bench>.verdict{padding-left:215px!important;padding-right:150px}
+}
 </style>
 <!-- pwa -->
 <link rel="manifest" href="../manifest.webmanifest">
@@ -749,6 +765,12 @@ afterDS();
 setBench((location.hash||'#build').slice(1),true);
 if(bench!=='build'){slots={cuo:'CuO',jia:'Mg',yi:'NaOH'};built={...slots};setBench(bench,true);}
 window.addEventListener('hashchange',()=>setBench(location.hash.slice(1),true));
+/* 全螢幕：燃燒實驗台的狀態說明搬到整個畫面最下面，離開再搬回控制列底下 */
+{const st=document.getElementById('status2'),home=st.parentElement;
+ const put=()=>{const fe=document.fullscreenElement,z=fe&&fe.matches('.pm')&&fe.querySelector(':scope > .fszoom'),
+   on=!!z&&innerWidth>=900&&innerHeight>=560;if(on&&st.parentElement!==z)z.appendChild(st);else if(!on&&st.parentElement!==home)home.appendChild(st);};
+ document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)put();[0,90,300].forEach(t=>setTimeout(put,t));});   // 外框（.fszoom）是共用程式稍後才包上去的
+ new MutationObserver(()=>{st.style.display=document.getElementById('b-burn').hidden&&st.parentElement!==home?'none':'';}).observe(document.getElementById('b-burn'),{attributes:true,attributeFilter:['hidden']});}
 </script>
 </body>
 </html>

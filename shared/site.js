@@ -322,13 +322,30 @@ header .eyebrow b{color:var(--ink)}
     cv._fk = FS.k;                     // 記下這張圖是用哪個倍率畫的，fsSolve 才知道它重畫了沒
     return Math.max(120, Math.round(h * FS.k));
   };
+  /* 整台沒有圖（題目、算式、表格、文字卡片）：全螢幕時把整塊內容等比例放大到剛好填滿（最多 2 倍），教室後面才看得到字。
+     放大後一行排得下的字變少，高度不是照比例變，所以用二分法直接找「放得下的最大倍率」，一次算完、不會來回跳 */
+  function fsText(fe, wrap) {
+    const off = () => { if (wrap.style.zoom) { wrap.style.zoom = ''; wrap._tz = null; } };
+    if (innerWidth < 900 || innerHeight < 560 || fe.querySelector('.fsDrawer') || wrap.querySelector('[data-fsnozoom]')) return off();
+    const big = c => { const r = c.getBoundingClientRect(); return r.width >= 180 && r.height >= 100; };
+    if ([...wrap.querySelectorAll('canvas,svg,img,iframe,video')].some(big)) return off();
+    const cs = getComputedStyle(fe), avail = fe.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - 14;
+    const H = () => wrap.getBoundingClientRect().height, z0 = parseFloat(wrap.style.zoom) || 1, h0 = H(), m = wrap._tz;
+    if (h0 < 40) return;
+    if (m && m.z === z0 && Math.abs(m.h - h0) < 1.5 && m.a === avail) return;      // 內容和螢幕都沒變，不用重算
+    const fit = z => { wrap.style.zoom = z === 1 ? '' : z.toFixed(3); return H() <= avail; };
+    let z = 1;
+    if (fit(1)) { if (fit(2)) z = 2; else { let lo = 1, hi = 2; for (let i = 0; i < 7; i++) { const mid = (lo + hi) / 2; if (fit(mid)) lo = mid; else hi = mid; } z = lo; } }
+    z = +z.toFixed(3); fit(z);
+    wrap._tz = { z, h: H(), a: avail };
+  }
   function fsSolve(pass) {
     const fe = document.fullscreenElement;
     if (!fe) { if (FS.k !== 1) { FS.k = 1; FS.prev = 0; dispatchEvent(new Event('resize')); } return; }
     const wrap = fe.querySelector(':scope > .fszoom'); if (!wrap) return;
     if (window.__fsZoom && window.__fsZoom.s !== 1) return;          // 使用者正在放大看，不要動版面
     const cvs = [...wrap.querySelectorAll('canvas')].filter(c => c._fsk && c.clientHeight > 0 && c.getClientRects().length);
-    if (!cvs.length) return;
+    if (!cvs.length) return fsText(fe, wrap);
     /* 電腦忙的時候，改了倍率圖卻還沒重畫；這時量到的是舊高度，會越算越錯，最後停在太小的尺寸。先等它重畫 */
     if (!pass && cvs.some(c => c._fk != null && Math.abs(c._fk - FS.k) > 1e-6)) return 'wait';
     // 並排的畫布算同一列，取最高的那一張
@@ -371,8 +388,8 @@ header .eyebrow b{color:var(--ink)}
     };
     go(6);
     clearTimeout(FS.t); clearTimeout(FS.t2);
-    FS.t = setTimeout(() => go(2), 260);
-    FS.t2 = setTimeout(() => go(2), 620);
+    FS.t = setTimeout(() => go(3), 260);
+    FS.t2 = setTimeout(() => go(3), 620);
   }
   window.__fsSolve = fsSettle;
   // 全螢幕裡切換實驗台、勾選項目都可能改變內容高度，重新算一次
