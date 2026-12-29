@@ -319,7 +319,8 @@ header .eyebrow b{color:var(--ink)}
   window.FSK = function (cv, h) {
     cv._usesFit = true; cv._fsk = true;
     const fe = document.fullscreenElement;
-    if (!fe || fe === cv || !fe.contains(cv)) return h;
+    if (!fe || fe === cv || !fe.contains(cv)) { cv._fk = -1; return h; }
+    cv._fk = FS.k;                     // 記下這張圖是用哪個倍率畫的，fsSolve 才知道它重畫了沒
     return Math.max(120, Math.round(h * FS.k));
   };
   function fsSolve(pass) {
@@ -329,6 +330,8 @@ header .eyebrow b{color:var(--ink)}
     if (window.__fsZoom && window.__fsZoom.s !== 1) return;          // 使用者正在放大看，不要動版面
     const cvs = [...wrap.querySelectorAll('canvas')].filter(c => c._fsk && c.clientHeight > 0 && c.getClientRects().length);
     if (!cvs.length) return;
+    /* 電腦忙的時候，改了倍率圖卻還沒重畫；這時量到的是舊高度，會越算越錯，最後停在太小的尺寸。先等它重畫 */
+    if (!pass && cvs.some(c => c._fk != null && Math.abs(c._fk - FS.k) > 1e-6)) return 'wait';
     // 並排的畫布算同一列，取最高的那一張
     const rs = cvs.map(c => c.getBoundingClientRect()).sort((a, b) => a.top - b.top);
     let R = 0, top = -1e9, bot = -1e9;
@@ -358,12 +361,19 @@ header .eyebrow b{color:var(--ink)}
      後面兩次是保險：有些頁面的內容會晚一點才變高，已經對了就什麼都不做 */
   function fsSettle() {
     const raw = window.__rafRaw || requestAnimationFrame, id = FS.id = (FS.id || 0) + 1;
-    let n = 0;
-    const step = () => { if (id !== FS.id) return; if (fsSolve() && ++n < 6) raw(step); };
-    raw(step);
+    const go = max => {
+      let n = 0, t0 = performance.now();
+      const step = () => {
+        if (id !== FS.id) return;
+        const r = fsSolve(performance.now() - t0 > 900);      // 最多等 0.9 秒，有些圖不會重畫
+        if (r === 'wait') raw(step); else if (r && ++n < max) { t0 = performance.now(); raw(step); }
+      };
+      raw(step);
+    };
+    go(6);
     clearTimeout(FS.t); clearTimeout(FS.t2);
-    FS.t = setTimeout(() => { if (fsSolve()) raw(() => fsSolve()); }, 260);
-    FS.t2 = setTimeout(() => { if (fsSolve()) raw(() => fsSolve()); }, 620);
+    FS.t = setTimeout(() => go(2), 260);
+    FS.t2 = setTimeout(() => go(2), 620);
   }
   window.__fsSolve = fsSettle;
   // 全螢幕裡切換實驗台、勾選項目都可能改變內容高度，重新算一次
