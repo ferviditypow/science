@@ -28,6 +28,26 @@ button.big{font-size:16px;padding:8px 18px}
 .steps{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 #status{font-size:14px}
 @media (max-width:600px){#main{height:240px} input[type=range]{width:100px} .hidemobile{display:none}}
+/* 全螢幕（電腦、教室螢幕）：控制項全部排在圖的上面，波形圖用掉剩下的高度，位移－時間圖在最下面，整個畫面不用捲 */
+@media (min-width:900px) and (min-height:560px){
+  .wrap:fullscreen{padding:6px 12px 8px;overflow:hidden}
+  .wrap:fullscreen>.fszoom{display:flex;flex-direction:column;gap:5px;height:100%;min-height:0}
+  .wrap:fullscreen>.fszoom>*{flex:none;margin:0}
+  .wrap:fullscreen>.fszoom>.row{order:1;gap:4px 10px;font-size:.84rem}
+  .wrap:fullscreen>.fszoom>.grpnav,.wrap:fullscreen>.fszoom>nav{order:0}
+  .wrap:fullscreen>.fszoom>.stage{order:4;padding:6px 8px}
+  .wrap:fullscreen>.fszoom>.stage:has(#main){order:2;flex:1 1 0;min-height:0;display:flex;flex-direction:column}
+  .wrap:fullscreen>.fszoom>#status{order:3;font-size:.92rem;padding:4px 12px;min-height:0}
+  .wrap:fullscreen #main{flex:1 1 0;min-height:0;height:auto!important}
+  .wrap:fullscreen #tl{flex:none}
+  .wrap:fullscreen #pt{height:clamp(110px,17vh,190px)!important}
+  .wrap:fullscreen #disp{height:clamp(90px,12vh,130px)!important}
+  .wrap:fullscreen .stage .lab{margin-bottom:2px}
+  .wrap:fullscreen .stage:has(#pt),.wrap:fullscreen #dispbox{padding-left:205px;padding-right:150px}     /* 左下、右下角有固定的按鈕 */
+  .wrap:fullscreen .btn,.wrap:fullscreen .seg button{min-height:32px;font-size:.84rem;padding-top:0;padding-bottom:0}
+  .wrap:fullscreen button.big{font-size:.9rem;padding:0 14px}
+  .wrap:fullscreen .key{font-size:.76rem;margin-top:2px!important}
+}
 </style>
 <!-- pwa -->
 <link rel="manifest" href="../manifest.webmanifest">
@@ -167,6 +187,8 @@ button.big{font-size:16px;padding:8px 18px}
   let MW,MH,TW,TH,PW,PH,DW,DH;
   function resize(){ [MW,MH]=fit(main,mx); [TW,TH]=fit(tl,tx); [PW,PH]=fit(pt,px); [DW,DH]=fit(dispC,dx); }
   addEventListener('resize', ()=>{ resize(); });
+  /* 全螢幕時畫布的高度由版面決定（flex），大小一變就重新量 */
+  if(window.ResizeObserver){let rz=0;const ro=new ResizeObserver(()=>{cancelAnimationFrame(rz);rz=requestAnimationFrame(()=>resize());});['main','pt','disp'].forEach(i=>{const c=document.getElementById(i);c&&ro.observe(c);});}
 
   const X0 = 40;                   // x of the wave source (left end) on canvas
   const A = () => +$('amp').value, L = () => +$('lam').value;

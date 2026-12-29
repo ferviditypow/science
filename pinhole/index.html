@@ -51,6 +51,30 @@ hr{border:0;border-top:1px solid var(--line);margin:0}
 .formula{font-size:.9rem;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:10px 12px;overflow-x:auto;white-space:nowrap}
 .notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
 .note{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px;display:grid;gap:8px;align-content:start;font-size:inherit;color:inherit}
+/* 全螢幕（電腦、教室螢幕）：條件排在最上面，下面左邊是側視圖、右邊是屏幕上的像，整個畫面不用捲 */
+@media (min-width:900px) and (min-height:560px){
+  .wrap:fullscreen{padding:6px 12px 8px;overflow:hidden}
+  .wrap:fullscreen>.fszoom{display:grid;grid-template-columns:minmax(0,2.15fr) minmax(300px,1fr);grid-template-rows:auto auto minmax(0,1fr);gap:6px;height:100%;min-height:0}
+  .wrap:fullscreen .benchbar{grid-column:1/-1;grid-row:1;padding:3px 8px;margin:0}
+  .wrap:fullscreen .seg.mode button{font-size:.86rem;min-height:32px;padding:0 12px}
+  .wrap:fullscreen .grid{display:contents}
+  .wrap:fullscreen .grid>.panel:nth-child(2){grid-column:1/-1;grid-row:2;display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;padding:5px 10px;margin:0;font-size:.84rem}
+  .wrap:fullscreen .grid>.panel:nth-child(2)>h2,.wrap:fullscreen .grid>.panel:nth-child(2)>hr{display:none}
+  .wrap:fullscreen .ctl:not([hidden]){display:flex;align-items:center;gap:6px}
+  .wrap:fullscreen .ctl:has(input[type=range]):not([hidden]){flex:1 1 270px;max-width:400px}
+  .wrap:fullscreen .ctl-row{gap:6px;font-size:.84rem;white-space:nowrap;flex:none}
+  .wrap:fullscreen .ctl-row output{font-size:.84rem;min-width:3.6em;text-align:right}
+  .wrap:fullscreen .ctl input[type=range]{flex:1;min-width:80px;height:22px}
+  .wrap:fullscreen .label{font-size:.76rem;letter-spacing:0;white-space:nowrap}
+  .wrap:fullscreen .grid .btn,.wrap:fullscreen .grid .seg button{min-height:32px;font-size:.84rem;padding-top:0;padding-bottom:0}
+  .wrap:fullscreen section.bench{grid-column:1;grid-row:3;min-height:0;display:flex;flex-direction:column;margin:0}
+  .wrap:fullscreen .side-wrap{flex:1;min-height:0;aspect-ratio:auto}
+  .wrap:fullscreen .bench-foot{padding:5px 10px 5px 205px;font-size:.78rem}      /* 左下角有固定的按鈕 */
+  .wrap:fullscreen .grid>.panel:nth-child(1){grid-column:2;grid-row:3;min-height:0;overflow:auto;padding:8px 10px 96px;gap:8px;margin:0;align-content:start}   /* 右下角有固定的按鈕 */
+  .wrap:fullscreen .scr-wrap{max-width:min(100%,calc(100vh - 430px));min-width:200px}
+  .wrap:fullscreen .formula{font-size:.8rem;padding:6px 8px;white-space:normal}
+  .wrap:fullscreen .readout{font-size:.84rem;gap:3px 12px;padding-right:140px}
+}
 </style>
 
 <!-- pwa -->
@@ -288,6 +312,10 @@ function fit(){
   scr.width=Math.round(Q*dpr);scr.height=Math.round(Q*dpr);
 }
 new ResizeObserver(fit).observe(side);new ResizeObserver(fit).observe(scr);
+/* 全螢幕時把數據搬到「屏幕上的像」下面（條件那一排只留控制項），離開全螢幕再搬回去 */
+{const ro=document.getElementById('readout'),home=ro.parentElement,scrP=document.querySelector('.grid>.panel');
+ const mv=()=>{const big=!!document.fullscreenElement&&innerWidth>=900&&innerHeight>=560,to=big?scrP:home;if(ro.parentElement!==to)to.appendChild(ro);};
+ document.addEventListener('fullscreenchange',mv);addEventListener('resize',mv);}
 const X=x=>ox+x*scale,Y=y=>oy-y*scale;
 
 function dim(x1,x2,y,label){

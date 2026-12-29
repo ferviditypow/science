@@ -52,6 +52,30 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--lens); outl
 .chip.virtual { border-style: dashed; border-color: var(--img); color: var(--img); }
 .chip.flip { border-color: var(--flag); color: var(--flag); }
 .region { margin: 0; font-weight: 500; }
+/* 放在透鏡頁的框裡、而且透鏡頁進了全螢幕（html.fsin，由外面那一頁設定）：控制項在上、圖用滿、數據一行在下，不用捲 */
+html.fsin, html.fsin body { height: 100%; margin: 0; padding: 0; overflow: hidden; }
+html.fsin .wrap { max-width: none; height: 100vh; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+html.fsin header, html.fsin .foldbtn, html.fsin .note, html.fsin .notes { display: none !important; }
+html.fsin .below { display: contents; }
+html.fsin .bench { order: 2; flex: 1; min-height: 0; }
+html.fsin .bench svg { height: 100%; }
+html.fsin .card { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; padding: 5px 10px; font-size: .84rem; }
+html.fsin .card[aria-label="控制"] { order: 1; }
+html.fsin .card[aria-label="數據"] { order: 3; gap: 2px 16px; min-height: 40px; padding-left: 205px; padding-right: 150px; }
+html.fsin .card h2 { display: none; }
+html.fsin .card > div:not([hidden]):not(.verdict) { display: flex !important; flex-wrap: wrap; align-items: center; gap: 4px 8px !important; }
+html.fsin .slider-row { display: flex !important; align-items: center; gap: 6px; flex: 1 1 250px; max-width: 360px; flex-wrap: nowrap !important; }
+html.fsin .slider-row .top { flex: none; gap: 6px; }
+html.fsin .slider-row output { font-size: .88rem; min-width: 4.8em; text-align: right; }
+html.fsin input[type="range"] { flex: 1; min-width: 90px; height: 22px; }
+html.fsin .rays label { gap: 5px; }
+html.fsin .swatch { width: 16px; }
+html.fsin .btn, html.fsin .seg button, html.fsin .tog { min-height: 32px; font-size: .84rem; padding-top: 0; padding-bottom: 0; }
+html.fsin .region { font-size: .92rem; }
+html.fsin dl { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px; margin: 0; }
+html.fsin dl dt { color: var(--muted); margin: 0; }
+html.fsin dl dd { margin: 0 12px 0 0; font-family: var(--f-mono); }
+html.fsin .verdict { margin: 0 0 0 auto; padding: 2px 10px; border: 0; background: none; }
 </style>
 </head>
 <body>
