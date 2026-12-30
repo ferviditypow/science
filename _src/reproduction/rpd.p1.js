@@ -1,4 +1,4 @@
-const BENCH=['f2','f3','a2','a3'];const B=KIT.benches(BENCH,[]);const {DRAW,TICK,UI,kick}=B;const CF={lab:true,ov:1};
+const BENCH=['n2','n3','f2','f3','a2','a3'];const B=KIT.benches(BENCH,[]);const {DRAW,TICK,UI,kick}=B;const CF={lab:true,ov:1};
 /* 左右兩排名稱，自動排開不重疊。L：{t, q:[畫面 x, y], sd:0 左 1 右, c} */
 function lab2(g,a,L,xl,xr,top,bot){const f=fs();for(const sd of[0,1]){const it=L.filter(o=>o.sd===sd).sort((p,q)=>p.q[1]-q.q[1]),gp=f*2.2;let y=top-gp;it.forEach(o=>{o.y=Math.max(y+gp,o.q[1]);y=o.y;});let lim=bot;for(let i=it.length-1;i>=0;i--){it[i].y=Math.min(it[i].y,lim);lim=it[i].y-gp;}it.forEach(o=>{const x=sd?xr:xl;lead(g,x+(sd?-f*.5:f*.5),o.y,o.q[0],o.q[1],o.c||INK);tx(g,o.t,x,o.y,{align:sd?'left':'right',col:o.c||INK,size:a.nar?.92:1.1,w:700,pill:'rgba(6,20,40,.62)'});});}}
 const cols=(a,s)=>{const f=fs();return a.nar?[f*5.6,a.W-f*5.6]:[Math.max(f*9,a.W/2-s*6.2),Math.min(a.W-f*9,a.W/2+s*6.2)];};

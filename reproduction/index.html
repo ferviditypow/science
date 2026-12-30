@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>生殖：花與果實、動物的生殖（平面版與 3D 版）</title>
-<meta name="description" content="一朵花怎麼變成果實；青蛙、雞、人的精子和卵在哪裡相遇、胚胎在哪裡長大，一步一步看。">
+<title>生殖：無性生殖、花與果實、動物的生殖（平面版與 3D 版）</title>
+<meta name="description" content="六種無性生殖；一朵花怎麼變成果實；青蛙、雞、人的精子和卵在哪裡相遇、胚胎在哪裡長大，一步一步看。">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="自然科模擬動畫">
-<meta property="og:title" content="生殖：花與果實、動物的生殖（平面版與 3D 版）">
-<meta property="og:description" content="一朵花怎麼變成果實；青蛙、雞、人的精子和卵在哪裡相遇、胚胎在哪裡長大，一步一步看。">
+<meta property="og:title" content="生殖：無性生殖、花與果實、動物的生殖（平面版與 3D 版）">
+<meta property="og:description" content="六種無性生殖；一朵花怎麼變成果實；青蛙、雞、人的精子和卵在哪裡相遇、胚胎在哪裡長大，一步一步看。">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700;800&family=Noto+Serif+TC:wght@700;900&display=swap">
 <link rel="stylesheet" href="../shared/ui.css">
 <link rel="stylesheet" href="../shared/kit.css">
@@ -43,9 +43,17 @@
   </header>
   <nav class="panel benchbar" aria-label="實驗台">
     <span class="tlabel">實驗台</span>
-    <span class="seg" id="benchSeg" role="group"><button data-v="f2" aria-pressed="true"><span class="n">1</span>花與果實　平面版</button><button data-v="f3" aria-pressed="false"><span class="n">2</span>花與果實　3D 版</button><button data-v="a2" aria-pressed="false"><span class="n">3</span>動物的生殖　平面版</button><button data-v="a3" aria-pressed="false"><span class="n">4</span>動物的生殖　3D 版</button></span>
+    <span class="seg" id="benchSeg" role="group"><button data-v="n2" aria-pressed="true"><span class="n">1</span>無性生殖　平面版</button><button data-v="n3" aria-pressed="false"><span class="n">2</span>無性生殖　3D 版</button><button data-v="f2" aria-pressed="false"><span class="n">3</span>花與果實　平面版</button><button data-v="f3" aria-pressed="false"><span class="n">4</span>花與果實　3D 版</button><button data-v="a2" aria-pressed="false"><span class="n">5</span>動物的生殖　平面版</button><button data-v="a3" aria-pressed="false"><span class="n">6</span>動物的生殖　3D 版</button></span>
   </nav>
-  <section class="bench" id="b-f2">
+  <section class="bench" id="b-n2">
+    <section class="panel"><div class="toolbar"><button class="btn" id="eBk">◀ 上一步</button><button class="btn primary" id="eNx">下一步</button><button class="btn" id="eRe">⟲ 重來</button><span class="tlabel">速度</span><span class="seg" id="eV"><button data-v="0.4" aria-pressed="false">慢</button><button data-v="1" aria-pressed="true">正常</button><button data-v="2.5" aria-pressed="false">快</button></span><label class="tog"><input type="checkbox" class="txtTog" checked> 顯示文字</label><button class="btn" id="eHome">⟲ 畫面還原</button></div><div class="toolbar"><span class="tlabel">方式</span><span class="seg" id="eAx"><button data-v="fis" aria-pressed="true">分裂</button><button data-v="bud" aria-pressed="false">出芽</button><button data-v="frag" aria-pressed="false">斷裂</button><button data-v="spo" aria-pressed="false">孢子</button><button data-v="veg" aria-pressed="false">營養器官</button><button data-v="tis" aria-pressed="false">組織培養</button></span><label class="tog"><input type="checkbox" id="eLb" checked> 標示名稱</label></div></section>
+    <section class="panel pic"><div class="cbox three3d stage3" id="stgE"><canvas id="cvE" aria-label="無性生殖平面圖"></canvas></div></section>
+    <div class="verdict" id="eSay"></div>
+  </section><section class="bench" id="b-n3" hidden>
+    <section class="panel"><div class="toolbar"><button class="btn" id="fBk">◀ 上一步</button><button class="btn primary" id="fNx">下一步</button><button class="btn" id="fRe">⟲ 重來</button><span class="tlabel">速度</span><span class="seg" id="fV"><button data-v="0.4" aria-pressed="false">慢</button><button data-v="1" aria-pressed="true">正常</button><button data-v="2.5" aria-pressed="false">快</button></span><label class="tog"><input type="checkbox" class="txtTog" checked> 顯示文字</label></div><div class="toolbar"><span class="tlabel">方式</span><span class="seg" id="fAx"><button data-v="fis" aria-pressed="true">分裂</button><button data-v="bud" aria-pressed="false">出芽</button><button data-v="frag" aria-pressed="false">斷裂</button><button data-v="spo" aria-pressed="false">孢子</button><button data-v="veg" aria-pressed="false">營養器官</button><button data-v="tis" aria-pressed="false">組織培養</button></span><label class="tog"><input type="checkbox" id="fLb" checked> 標示名稱</label></div></section>
+    <section class="panel pic"><div class="cbox three3d stage3" id="stgF"><canvas id="cvF" aria-label="無性生殖立體圖"></canvas><canvas class="hud" id="hudF" aria-hidden="true"></canvas></div></section>
+    <div class="verdict" id="fSay"></div>
+  </section><section class="bench" id="b-f2" hidden>
     <section class="panel"><div class="toolbar"><button class="btn" id="aBk">◀ 上一步</button><button class="btn primary" id="aNx">下一步</button><button class="btn" id="aRe">⟲ 重來</button><span class="tlabel">速度</span><span class="seg" id="aV"><button data-v="0.4" aria-pressed="false">慢</button><button data-v="1" aria-pressed="true">正常</button><button data-v="2.5" aria-pressed="false">快</button></span><label class="tog"><input type="checkbox" class="txtTog" checked> 顯示文字</label><button class="btn" id="aHome">⟲ 畫面還原</button></div><div class="toolbar"><span class="tlabel">子房裡的胚珠</span><span class="seg" id="aOv"><button data-v="1" aria-pressed="true">1 個（桃子、芒果）</button><button data-v="4" aria-pressed="false">很多個（番石榴、木瓜）</button></span><label class="tog"><input type="checkbox" id="aLb" checked> 標示名稱</label></div></section>
     <section class="panel pic"><div class="cbox three3d stage3" id="stgA"><canvas id="cvA" aria-label="花的構造與受精平面圖"></canvas></div></section>
     <div class="verdict" id="aSay"></div>
@@ -62,7 +70,8 @@
     <section class="panel pic"><div class="cbox three3d stage3" id="stgD"><canvas id="cvD" aria-label="動物的受精與胚胎發育立體圖"></canvas><canvas class="hud" id="hudD" aria-hidden="true"></canvas></div></section>
     <div class="verdict" id="dSay"></div>
   </section>
-  <section class="panel box wide"><h3>常常弄混的三件事</h3><div class="tbw"><table class="tb"><tr><th></th><th>是什麼</th><th>地點</th></tr><tr><td><b>授粉</b></td><td>花粉落到雌蕊的柱頭上</td><td>柱頭</td></tr><tr><td><b>受精</b></td><td>精細胞和卵細胞結合，變成受精卵</td><td>子房裡的胚珠</td></tr><tr><td><b>結果</b></td><td>子房 → 果實；胚珠 → 種子；受精卵 → 胚</td><td>子房</td></tr></table></div></section>
+  <section class="panel box wide"><h3>無性生殖和有性生殖</h3><div class="tbw"><table class="tb"><tr><th></th><th>無性生殖</th><th>有性生殖</th></tr><tr><td>配子（精子、卵）結合</td><td>不需要</td><td>需要（受精）</td></tr><tr><td>用到的分裂</td><td>只有細胞分裂</td><td>減數分裂（產生配子）＋細胞分裂（長大）</td></tr><tr><td>子代和親代</td><td>遺傳物質一樣，特徵一樣</td><td>遺傳物質來自雙親，特徵有差異</td></tr><tr><td>好處</td><td>速度快，好的特徵可以保留</td><td>子代有差異，環境改變時比較有機會存活</td></tr><tr><td>例子</td><td>分裂、出芽、斷裂、孢子、營養器官繁殖、組織培養</td><td>開花結果、動物的精卵結合</td></tr></table></div></section>
+<section class="panel box wide"><h3>常常弄混的三件事</h3><div class="tbw"><table class="tb"><tr><th></th><th>是什麼</th><th>地點</th></tr><tr><td><b>授粉</b></td><td>花粉落到雌蕊的柱頭上</td><td>柱頭</td></tr><tr><td><b>受精</b></td><td>精細胞和卵細胞結合，變成受精卵</td><td>子房裡的胚珠</td></tr><tr><td><b>結果</b></td><td>子房 → 果實；胚珠 → 種子；受精卵 → 胚</td><td>子房</td></tr></table></div></section>
 <section class="panel box wide"><h3>動物的受精方式</h3><div class="tbw"><table class="tb"><tr><th></th><th>體外受精</th><th>體內受精</th></tr><tr><td>精子和卵在哪裡相遇</td><td>體外（水中）</td><td>雌性體內（要交配）</td></tr><tr><td>卵的數量</td><td>很多（受精機會低）</td><td>少（受精機會高）</td></tr><tr><td>例子</td><td>大部分魚類、兩生類（青蛙）</td><td>昆蟲、爬蟲類、鳥類、哺乳類</td></tr></table></div></section>
 <section class="panel box wide"><h3>胚胎在哪裡長大</h3><div class="tbw"><table class="tb"><tr><th></th><th>卵生</th><th>胎生</th></tr><tr><td>發育的地方</td><td>母體外（卵裡面）</td><td>母體內（子宮）</td></tr><tr><td>養分來源</td><td>卵黃（卵比較大）</td><td>母體，經過胎盤和臍帶（卵很小）</td></tr><tr><td>例子</td><td>魚、青蛙、蛇、龜、鳥、昆蟲</td><td>大部分哺乳類（人、牛、鯨、蝙蝠）</td></tr><tr><td>注意</td><td colspan="2">胎生一定是體內受精；卵生可能是體外受精（青蛙），也可能是體內受精（雞）</td></tr></table></div></section>
 <section class="panel box wide"><h3>誰幫忙傳花粉</h3><div class="tbw"><table class="tb"><tr><th></th><th>靠昆蟲、鳥（蟲媒花）</th><th>靠風（風媒花）</th></tr><tr><td>花的樣子</td><td>花瓣大、顏色鮮豔，有香味或花蜜</td><td>花小、不鮮豔，沒有香味和花蜜</td></tr><tr><td>花粉</td><td>比較少，表面黏黏的或有刺，容易沾在昆蟲身上</td><td>很多、又小又輕，容易被風吹走</td></tr><tr><td>例子</td><td>百合、玫瑰、油菜花</td><td>稻、玉米、松樹</td></tr></table></div></section>
@@ -135,7 +144,7 @@ const duo2=(id,Z,w,h,f,hbf)=>{const cv=$(id),n=(cv.clientWidth||900)<620,{g,W,H}
   g.strokeStyle='rgba(160,200,240,.28)';g.lineWidth=1.4;g.beginPath();if(n){g.moveTo(z0,top+hh-z0*.4);g.lineTo(W-z0,top+hh-z0*.4);}else{g.moveTo(W/2,z0*1.2);g.lineTo(W/2,bot);}g.stroke();return{g,a,cv,hb,n};};
 const one2=(id,Z,W0,H0,W1,H1,top=1,rt=1.45,qz)=>{const cv=$(id),n=(cv.clientWidth||900)<620,{g,W,H}=KIT.fit(cv,n?(TXT.on?rt:rt-.3):.55,380,KIT.hmax(980,n)),a={W,H,nar:n};DP=Math.min(3,(cv.width/W)||1);setF(a);const f=fs(),hb=qz?f*(n?9:5):hbOf(a),v=fitV(a,Z,n?W1:W0,n?H1:H0,f*(n?6:top),H-hb-f*.3),s=v.s,cx=v.ox+(n?W1:W0)/2*s,cy=v.oy+(n?H1:H0)/2*s;return{g,a,cv,hb,n,s,f,Q:(x,y)=>[cx+x*s,cy-y*s]};};
 /* 酵素：一團珠子排成 C 形 */const ENZ=Array.from({length:46},(_,i)=>{const a=.75+(TAU-1.5)*((i*.618034)%1),r=.72+.5*h01(i,8);return[Math.cos(a)*r,Math.sin(a)*r,(h01(i,9)-.5)*1.1,.2+.1*h01(i,3),i%3];}),EC3=['#ff9f5a','#ffbd80','#f0803a'];
-const BENCH=['f2','f3','a2','a3'];const B=KIT.benches(BENCH,[]);const {DRAW,TICK,UI,kick}=B;const CF={lab:true,ov:1};
+const BENCH=['n2','n3','f2','f3','a2','a3'];const B=KIT.benches(BENCH,[]);const {DRAW,TICK,UI,kick}=B;const CF={lab:true,ov:1};
 /* 左右兩排名稱，自動排開不重疊。L：{t, q:[畫面 x, y], sd:0 左 1 右, c} */
 function lab2(g,a,L,xl,xr,top,bot){const f=fs();for(const sd of[0,1]){const it=L.filter(o=>o.sd===sd).sort((p,q)=>p.q[1]-q.q[1]),gp=f*2.2;let y=top-gp;it.forEach(o=>{o.y=Math.max(y+gp,o.q[1]);y=o.y;});let lim=bot;for(let i=it.length-1;i>=0;i--){it[i].y=Math.min(it[i].y,lim);lim=it[i].y-gp;}it.forEach(o=>{const x=sd?xr:xl;lead(g,x+(sd?-f*.5:f*.5),o.y,o.q[0],o.q[1],o.c||INK);tx(g,o.t,x,o.y,{align:sd?'left':'right',col:o.c||INK,size:a.nar?.92:1.1,w:700,pill:'rgba(6,20,40,.62)'});});}}
 const cols=(a,s)=>{const f=fs();return a.nar?[f*5.6,a.W-f*5.6]:[Math.max(f*9,a.W/2-s*6.2),Math.min(a.W-f*9,a.W/2+s*6.2)];};
@@ -331,9 +340,71 @@ UI.a3=()=>{if(!SA3){SA3=new Ani();RA3=new Runner(SA3,STA,KEYA,()=>sync());RA3.bi
 DRAW.a3=()=>{if(!SA3||!VD.ready())return;const S=SA3,i=RA3.i;VD.set('a'+CF.an,mkA);const st=VD.st;VD.cam([15.5,-4.3,4.3,10.6,3.4],[.1,.18,1],false);ani3(S,VD.G);const g=st.draw();if(!g)return;const a=st.A,f=(setF(a),fs()),hb=hbOf(a),n=a.nar;DP=Math.min(3,a.d);
   if(CF.lab){const L=[];({frog:frog2,hen:hen2,man:man2})[CF.an](NOG,a,S,(x,y)=>[x,y],1,L);const[xl,xr]=cols3(a);lab2(g,a,L.map(([t,x,y,sd,c])=>({t,q:st.pj(V(x,y,.1)),sd,c})),xl,xr,f*(n?7.5:6.6),a.H-hb-f*1.6);}
   title(g,'3D 版',ANN[CF.an]+'：'+(i>=0?STA()[i].n:'精子和卵在哪裡相遇'),{nar:n});if(TXT.on)strip(g,a,st.cv,hb,STA(),i,i>=0?STA()[i].eq:'受精：一個精子＋一個卵 → 受精卵',LGA);};
-function sync(){RF2.ui(['a'],DF_);if(RF3)RF3.ui(['b'],DF_);RA2.ui(['c'],DA_);if(RA3)RA3.ui(['d'],DA_);for(const p of'ab')segSet($(p+'Ov'),String(CF.ov));for(const p of'cd')segSet($(p+'An'),CF.an);for(const p of'abcd')$(p+'Lb').checked=CF.lab;}
-RF2.bind(['a']);RA2.bind(['c']);for(const p of'abcd')$(p+'Lb').onchange=e=>{CF.lab=e.target.checked;sync();kick();};for(const p of'ab')segOn($(p+'Ov'),v=>{CF.ov=+v;TB=null;RF2.reset();if(RF3)RF3.reset();sync();kick();});
-for(const p of'cd')segOn($(p+'An'),v=>{CF.an=v;RA2.reset();if(RA3)RA3.reset();sync();kick();});
+/* ============ 無性生殖：六種方式。平面版和 3D 版共用同一份「形狀清單」（axShape） ============ */
+CF.ax='fis';
+class Asx{constructor(){this.reset();}reset(){Object.assign(this,{a:0,b:0,c:0,go:'',t:0});}step(dt){this.t+=dt;const g=this.go;if(g)this[g]=Math.min(1,this[g]+dt/4.2);}}
+const KEYN=['a','b','c','go'],AXN={fis:'分裂生殖',bud:'出芽生殖',frag:'斷裂生殖',spo:'孢子繁殖',veg:'營養器官繁殖',tis:'組織培養'};
+const AXT={fis:[['遺傳物質複製','草履蟲、變形蟲、細菌只有一個細胞。先把<b>遺傳物質複製</b>一份。'],['細胞一分為二','細胞從中間凹進去，分成兩個。這就是一次<b>細胞分裂</b>。'],['變成兩個新個體','兩個新個體大小差不多，遺傳物質和原來<b>完全一樣</b>。']],
+  bud:[['長出芽體','酵母菌（還有水螅）的身上先鼓出一個小小的<b>芽體</b>，細胞核也複製一份。'],['芽體長大','其中一個細胞核移進芽體。芽體慢慢長大，但還連在親代身上。'],['芽體脫離','芽體夠大就<b>脫離</b>，成為新個體。剛脫離時<b>比親代小</b>，遺傳物質和親代一樣。']],
+  frag:[['身體斷成兩段','渦蟲、海星的身體被外力<b>斷成幾段</b>。'],['長出缺少的部分','每一段靠<b>細胞分裂</b>，把缺少的部分長回來。'],['變成兩個新個體','每一段都變成完整的新個體。（壁虎斷掉的尾巴不會變成新壁虎，那只是再生，不算生殖。）']],
+  spo:[['孢子囊破裂','黴菌、香菇的<b>孢子囊</b>成熟後破裂，放出很多又小又輕的<b>孢子</b>。'],['孢子飄散','孢子隨風飄散。落在溫暖、潮溼、有養分的地方才能發芽，大部分都到不了。'],['長出新的黴菌','孢子發芽長出<b>菌絲</b>，變成新的黴菌，再長出孢子囊。']],
+  veg:[['長出新芽','植物的<b>根、莖、葉</b>是營養器官。番薯的塊根、馬鈴薯塊莖上的<b>芽眼</b>、落地生根的<b>葉緣</b>，都會長出新芽。'],['長出根和葉','新芽靠原來器官裡儲存的養分，長出自己的根和葉。'],['變成新植株','長成獨立的新植株，花色、果實等特徵和親代<b>一樣</b>，好的品種可以這樣保留下來。']],
+  tis:[['切下一小塊組織','從親代植物身上切下<b>一小塊組織</b>（例如蘭花的芽）。'],['放進培養基','放進<b>無菌</b>的培養基，裡面有養分和刺激生長的<b>激素</b>。組織靠細胞分裂長成一團細胞。'],['長成許多新植株','把這團細胞分開培養，可以<b>很快得到很多</b>和親代一樣的植株，但<b>不會產生新品種</b>。']]};
+const EQN0='無性生殖：不需要配子結合，只靠細胞分裂',STN=()=>AXT[CF.ax].map(([n,say],i)=>({n,go:S=>{S.go='abc'[i];},ok:S=>S['abc'[i]]>=1,dl:.5,say,eq:i<2?EQN0:'子代的遺傳物質和親代一樣 → 特徵也一樣'}));
+const DN_='沒有精子和卵，也能產生下一代。先選一種方式，再按「下一步」。',LGN=()=>({fis:[['#4a6fb0','細胞核（遺傳物質）']],bud:[['#4a6fb0','細胞核（遺傳物質）']],frag:[['#d9b78e','新長出來的部分']],spo:[['#3a3f46','孢子']],veg:[['#6fbf55','新芽'],['#e8d8b8','根']],tis:[['#b5dc7a','培養出來的細胞'],['#e7c98a','培養基']]})[CF.ax];
+const AXV_={fis:[1.75,0,1.25],bud:[1.5,.1,1.5],frag:[1.55,0,1.15],spo:[1.15,.7,1],veg:[1.15,.35,.92],tis:[1.15,.5,.92]},AXV=n=>{const v=AXV_[CF.ax];return[n?v[2]:v[0],v[1]];};const SN2=new Asx();let SN3,RN3;const RN2=new Runner(SN2,STN,KEYN,()=>sync());
+/* 回傳 D：橢圓 {x,y,rx,ry,c,r 旋轉,o 透明度,z 往前,rz 厚度}、線段 {p:[x1,y1,x2,y2],w,c,z}；T：[字,x,y,顏色] */
+function axShape(S){const k=CF.ax,a=sm(0,1,S.a),b=sm(0,1,S.b),c=sm(0,1,S.c),D=[],T=[],t=S.t,NU='#4a6fb0',LF='#4f9c44',RT='#e8d8b8',e=(x,y,rx,ry,col,o)=>D.push(Object.assign({x,y,rx,ry,c:col},o)),s=(x1,y1,x2,y2,w,col,z)=>D.push({p:[x1,y1,x2,y2],w,c:col,z});
+  if(k==='fis'){const d=1.25*b+1.3*c,rx=lerp(lerp(2.3,1.45,b),1.9,c),ry=lerp(lerp(.95,.8,b),.9,c),no=Math.max(.45*a,d*.95),Q=d>0?[-1,1]:[1];
+    for(const q of Q)for(let i=0;i<26;i++){const an=i/26*TAU+(q>0?0:.12),w=Math.sin(t*6+i)*.14,bx=q*d+Math.cos(an)*rx,by=Math.sin(an)*ry;s(bx,by,bx+Math.cos(an+w)*.25,by+Math.sin(an+w)*.25,.03,'#bfeee0');}
+    for(const q of Q)e(q*d,0,rx,ry,'#7fcfb8',{o:.55,rz:ry*.8});for(const q of(no>0?[-1,1]:[1]))e(q*no,0,.42,.36,NU);
+    T.push(c>.8?['新個體',-d,1.55,GOLD]:['草履蟲（只有一個細胞）',0,1.6]);if(c>.8)T.push(['新個體',d,1.55,GOLD]);if(a>.3&&b<=0)T.push(['遺傳物質複製成兩份',0,-1.6,'#9fc0ff']);}
+  if(k==='bud'){const M=[-.9,-.3],dx=Math.cos(.6),dy=Math.sin(.6),rb=lerp(lerp(0,.62,a),1,b)*(1+.22*c),off=1.5+rb*.55+1.3*c,B_=[M[0]+dx*off,M[1]+dy*off];
+    if(rb>0)e(B_[0],B_[1],rb,rb*.92,'#f0d9a0',{o:.6});e(M[0],M[1],1.6,1.45,'#f0d9a0',{o:.6});e(M[0]-.2*a,M[1]-.1*a,.42,.38,NU);if(a>0)e(lerp(M[0]+.25*a,B_[0],b),lerp(M[1]+.15*a,B_[1],b),.42*lerp(1,.8,b),.38*lerp(1,.8,b),NU);
+    T.push(['酵母菌（親代）',M[0],M[1]-1.95]);if(a>.5)T.push(c>.8?['新個體（比親代小）',B_[0],B_[1]+rb+.45,GOLD]:['芽體',B_[0]+.1,B_[1]+rb+.45]);}
+  if(k==='frag'){const BD='#8a6a4a',NW=mixC('#d9b78e',BD,c),sep=1.7*a+.3*c,F={rz:.26},head=(x,sc,col)=>{if(sc<=.02)return;e(x,0,.6*sc,.62*sc,col,F);for(const q of[-1,1]){e(x+.3*sc,q*.52*sc,.3*sc,.11*sc,col,{r:-q*.75,rz:.16*sc});e(x-.08*sc,q*.19*sc,.1*sc,.1*sc,'#ffffff',{z:.27,rz:.03});e(x-.06*sc,q*.15*sc,.05*sc,.05*sc,'#111111',{z:.3,rz:.02});}};
+    if(a<=0){e(0,0,2.4,.5,BD,F);head(-2.4,1,BD);T.push(['渦蟲',0,1.35]);}
+    else{const xa=-1.2-sep,xb=1.2+sep;if(b>0)e(xa+1.25+.42*b,0,.72*b,.43*b,NW,F);e(xa,0,1.3,.5,BD,F);head(xa-1.2,1,BD);if(b>0)head(xb-1.25-.3*b,b,NW);e(xb,0,1.3,.5,BD,F);if(a<1)s(0,-1.1,0,1.1,.05,'#ff6a5a',.3);
+      if(b<=0)T.push(['從這裡斷開',0,1.6,'#ff9a8a']);if(b>.3&&c<.5)T.push(['新長出來的尾',xa+1.9,-1.15,'#e9c9a0'],['新長出來的頭',xb-1.7,1.25,'#e9c9a0']);if(c>.8)T.push(['新個體',xa,1.35,GOLD],['新個體',xb,1.35,GOLD]);}}
+  if(k==='spo'){const by=-2.3,ST=[[-4.4,1.9],[-3.6,2.4],[-2.8,2],[-2,1.6]],NS=[[1.7,1.7],[2.7,2.2],[3.6,1.9],[4.6,1.5]],q=a*.3+b*.7;for(const x of[-3.2,3.2])e(x,by-.4,2.8,.5,'#d9a45a',{rz:1.2});
+    for(let i=0;i<5;i++)s(-5+i*.8,by+.12,-4.3+i*.8,by+.1+.08*Math.sin(i),.04,'#f2f2ee',.4);ST.forEach(([x,h])=>{s(x,by+.1,x+.1,by+h,.05,'#e9e9e2',.4);e(x+.1,by+h+.2,lerp(.36,.2,a),lerp(.36,.2,a),mixC('#3a3f46','#8a8f96',a),{z:.4});});
+    if(a>0)for(let i=0;i<44;i++){const st=ST[i%4],h=h01(i,3),ok=i%5<3,sx=st[0]+.1,sy=by+st[1]+.2,lx=ok?1.1+h01(i,5)*4.2:4+h*5,ly=ok?by+.18:3+h*3,qq=Math.min(1,q*(1+.3*h)),r=.075*(ok?1-c:1-sm(.6,1,qq));if(r>.004)e(lerp(sx,lx,qq),lerp(sy,ly,qq)+(ok?Math.sin(Math.PI*qq)*(1+h*1.6):0),r,r,'#3a3f46',{z:.4+ (h-.5)*.8});}
+    if(c>0){for(let i=0;i<5;i++)s(1.4+i*.8,by+.12,2.1+i*.8,by+.1+.08*Math.sin(i),.04*c,'#f2f2ee',.4);NS.forEach(([x,h])=>{s(x,by+.1,x+.1*c,by+h*c,.05,'#e9e9e2',.4);const r=.33*sm(.5,1,c);if(r>.01)e(x+.1,by+h*c+.2,r,r,'#3a3f46',{z:.4});});}
+    T.push(['麵包上的黴菌',-3.2,by+3.35]);if(a<=0)T.push(['孢子囊',-1.1,by+2.0]);if(a>.4&&c<.3)T.push(['孢子',.2,by+3.2,SUB]);if(c>.8)T.push(['新的黴菌',3.1,by+3.2,GOLD]);}
+  if(k==='veg'){const g1=a*.35+b*.65,SH='#6fbf55',shoot=(x,y,dx,h,z)=>{if(h<=0)return;s(x,y,x+dx,y+h,.07,SH,z);if(b>0)for(const q of[-1,1]){e(x+dx+q*.3*b,y+h+.08,.36*b,.17*b,LF,{r:q*.5,rz:.04,z});if(c>0)e(x+dx*.6+q*.28*c,y+h*.6,.3*c,.14*c,LF,{r:q*.4,rz:.04,z});}};
+    for(const x of[-4.6,0,4.6])e(x,-2.6,2.05,.3,'#6b4f33',{rz:1.1});
+    for(let i=0;i<4;i++)s(-5.4+i*.5,-1.95,-5.5+i*.55,-1.95-.6*b,.03,RT);e(-4.6,-1.75,1.5*(1-.12*c),.6*(1-.12*c),'#b0506a',{r:.1});[-.7,0,.7].forEach((dx,i)=>shoot(-4.6+dx,-1.3,dx*.25,1.9*g1*(1-.15*i),.3));
+    for(let i=0;i<4;i++)s(-.6+i*.4,-2.25,-.7+i*.45,-2.25-.35*b,.03,RT);e(0,-1.6,1.25*(1-.1*c),.85*(1-.1*c),'#c9a56a');[[-.6,-1.1],[.1,-.85],[.7,-1.2],[-.1,-1.7],[.6,-1.8]].forEach(([x,y])=>e(x,y,.09,.06,'#7a5a30',{z:.72,rz:.03}));shoot(-.6,-1.1,-.15,1.7*g1,.6);shoot(.1,-.85,.1,2*g1,.7);
+    e(4.6,-1.3,1.75,.72,LF,{rz:.06});s(2.95,-1.3,6.25,-1.3,.04,'#2f6b2c',.08);for(let i=0;i<8;i++){const an=(i+.5)/8*TAU,x=4.6+Math.cos(an)*1.72,y0=-1.3+Math.sin(an)*.7,y=y0+(Math.sin(an)<0?(-2.25-y0)*c:0);if(g1<=0)continue;for(const q of[-1,1])e(x+q*.13*g1,y+.1*g1+.04,.17*g1,.09*g1,'#8fd46a',{r:q*.7,rz:.03,z:.12});if(b>0)for(const q of[-1,1])s(x,y,x+q*.08,y-.22*b,.02,RT,.12);}
+    T.push(['根：番薯',-4.6,2.35],['莖：馬鈴薯（從芽眼發芽）',0,2.9],['葉：落地生根（從葉緣發芽）',4.6,2.35]);if(c>.8)T.push(['小芽掉到土裡，長成新植株',4.6,-3.25,GOLD]);}
+  if(k==='tis'){const FX=[-1.4,1.7,3.7,5.7],flask=(x,sc)=>{e(x,-1.95,.82*sc,.36*sc,'#e7c98a',{rz:.8*sc});e(x,-1.5,sc,1.1*sc,'#cfe6ff',{o:.28,rz:sc});e(x,-.05*sc-.1,.34*sc,.55*sc,'#cfe6ff',{o:.28,rz:.34*sc});};
+    e(-5.2,-2.4,.8,.55,'#a0623a',{rz:.7});s(-5.2,-2,-5.1,1.2,.08,'#5aa84a');for(const[q,y]of[[-1,-1.5],[1,-1.2],[-1,-.7]])e(-5.2+q*.75,y,.8,.2,LF,{r:q*.35,rz:.05});for(let i=0;i<5;i++){const an=i/5*TAU+.3;e(-5.1+Math.cos(an)*.38,1.45+Math.sin(an)*.38,.36,.2,'#e88ac0',{r:an,rz:.05});}e(-5.1,1.45,.14,.14,'#ffd84a',{z:.1});
+    flask(-1.4,1.15);if(a>0&&b<.5)e(lerp(-4.5,-1.4,a),lerp(-1.2,-1.7,a)+Math.sin(Math.PI*a)*1.6,.14,.12,'#8fd46a',{z:.2});
+    if(b>0)for(let i=0;i<6;i++){const an=i/6*TAU,r=.22*b*(1-c*.6),z=.17*b*(1-.5*c)+.05;e(-1.4+Math.cos(an)*r,-1.62+Math.sin(an)*r*.6,z,z*.9,'#b5dc7a',{z:.2});}
+    if(c>0)for(let j=1;j<4;j++){const x=FX[j],h=1.1*c;flask(x,.85);s(x,-1.75,x,-1.75+h,.05,'#6fbf55',.2);for(const q of[-1,1])e(x+q*.25*c,-1.75+h*.75,.3*c,.12*c,LF,{r:q*.6,rz:.04,z:.2});e(x,-1.75+h+.05,.2*c,.1*c,LF,{rz:.04,z:.2});}
+    T.push(['親代（蘭花）',-5.2,2.35]);if(a>.2&&b<=0)T.push(['切下一小塊組織',-3,1.1,'#bfe89a']);if(b>.3&&c<=.2)T.push(['無菌的培養基（有養分和激素）',-1.4,-3.05,'#f0dcae']);if(c>.8)T.push(['很多棵一模一樣的新植株',3.7,.75,GOLD]);}
+  return{D,T};}
+function ax2(g,a,S,P,u,n){const{D,T}=axShape(S);g.lineCap='round';for(const o of D){g.globalAlpha=o.o??1;if(o.p){g.strokeStyle=o.c;g.lineWidth=Math.max(1,o.w*u);g.beginPath();g.moveTo(...P(o.p[0],o.p[1]));g.lineTo(...P(o.p[2],o.p[3]));g.stroke();}
+    else{const p=P(o.x,o.y),rx=Math.max(.3,o.rx*u),ry=Math.max(.3,o.ry*u);g.beginPath();g.ellipse(p[0],p[1],rx,ry,-(o.r||0),0,TAU);const w=g.createRadialGradient(p[0]-rx*.3,p[1]-ry*.35,0,p[0],p[1],Math.max(rx,ry));w.addColorStop(0,mixC(o.c,'#ffffff',.38));w.addColorStop(1,o.c);g.fillStyle=w;g.fill();if(rx>2){g.strokeStyle=mixC(o.c,'#000000',.45);g.lineWidth=Math.max(.6,u*.025);g.stroke();}}}
+  g.globalAlpha=1;if(CF.lab)for(const[t,x,y,c]of T){const p=P(x,y);tag(g,t,p[0],p[1],{size:n?.85:1.05,col:c||INK});}}
+const ZE=panZ($('cvE'),$('eHome'));
+DRAW.n2=()=>{const S=SN2,i=RN2.i,{g,a,cv,hb,n,s,f,Q}=one2('cvE',ZE,15,8.6,12.6,9.4,1.6,1.5);{const[k,yo]=AXV(n);ax2(g,a,S,(x,y)=>Q(x*k,(y+yo)*k),s*k,n);}title(g,'平面版',AXN[CF.ax]+(i>=0?'：'+STN()[i].n:''),{nar:n});if(TXT.on)strip(g,a,cv,hb,STN(),i,i>=0?STN()[i].eq:EQN0,LGN());};
+UI.n2=()=>{ZE.reset();sync();};TICK.n2=dt=>RN2.tick(dt);
+/* ---- 無性生殖 3D 版：把同一份形狀清單變成立體的橢球和圓柱 ---- */
+const VF=new View3('F');
+class Inst{constructor(geo,mat,n){this.m=new THREE.InstancedMesh(geo,mat,n);this.m.frustumCulled=false;this.M=new THREE.Matrix4();this.c=new THREE.Color();this.n=n;this.i=0;this.m.setColorAt(0,this.c.set('#ffffff'));}
+  begin(){this.i=0;return this;}add(pos,q,scl,col){if(this.i>=this.n)return;this.M.compose(pos,q,scl);this.m.setMatrixAt(this.i,this.M);this.m.setColorAt(this.i,this.c.set(col));this.i++;}end(){this.m.count=this.i;this.m.instanceMatrix.needsUpdate=true;if(this.m.instanceColor)this.m.instanceColor.needsUpdate=true;}}
+function mkN(){const g=new THREE.Group(),G={g},sp=new THREE.SphereGeometry(1,28,20);G.op=new Inst(sp,std({color:0xffffff,roughness:.55}),460);G.tr=new Inst(sp,std({color:0xffffff,roughness:.25,transparent:true,opacity:.42,depthWrite:false}),40);G.tr.m.renderOrder=5;G.sg=new Inst(new THREE.CylinderGeometry(1,1,1,10),std({color:0xffffff,roughness:.6}),460);g.add(G.op.m,G.tr.m,G.sg.m);return G;}
+function ax3(S,G){const{D}=axShape(S),op=G.op.begin(),tr=G.tr.begin(),sg=G.sg.begin(),Y=V(0,1,0),QI=new THREE.Quaternion();let k=0;for(const o of D){k++;const z=(o.z||0)+k*.0015;
+    if(o.p){const p=V(o.p[0],o.p[1],z),q=V(o.p[2],o.p[3],z),d=q.clone().sub(p),len=d.length();if(len<1e-4||o.w<.002)continue;sg.add(p.add(q).multiplyScalar(.5),new THREE.Quaternion().setFromUnitVectors(Y,d.normalize()),V(o.w/2,len,o.w/2),o.c);}
+    else{if(o.rx<.004||o.ry<.004)continue;((o.o??1)<1?tr:op).add(V(o.x,o.y,z),o.r?QZ(o.r):QI,V(o.rx,o.ry,Math.max(.01,o.rz??Math.min(o.rx,o.ry))),o.c);}}op.end();tr.end();sg.end();}
+UI.n3=()=>{if(!SN3){SN3=new Asx();RN3=new Runner(SN3,STN,KEYN,()=>sync());RN3.bind(['f']);}VF.init();sync();kick();};TICK.n3=dt=>{RN3.tick(dt);VF.st.tick(dt);return true;};
+DRAW.n3=()=>{if(!SN3||!VF.ready())return;const S=SN3,i=RN3.i;VF.set('n',mkN);const st=VF.st;{const[k,yo]=AXV(st.A&&st.A.nar);VF.cam([15/k,-4.2/k-yo,4.2/k-yo,12.6/k,3.4],[.1,.22,1],false);}ax3(S,VF.G);const g=st.draw();if(!g)return;const a=st.A,f=(setF(a),fs()),hb=hbOf(a),n=a.nar;DP=Math.min(3,a.d);
+  if(CF.lab)for(const[t,x,y,c]of axShape(S).T){const p=st.pj(V(x,y,.3));tag(g,t,p[0],p[1],{size:n?.85:1.05,col:c||INK});}
+  title(g,'3D 版',AXN[CF.ax]+(i>=0?'：'+STN()[i].n:''),{nar:n});if(TXT.on)strip(g,a,st.cv,hb,STN(),i,i>=0?STN()[i].eq:EQN0,LGN());};
+function sync(){RF2.ui(['a'],DF_);if(RF3)RF3.ui(['b'],DF_);RA2.ui(['c'],DA_);if(RA3)RA3.ui(['d'],DA_);RN2.ui(['e'],DN_);if(RN3)RN3.ui(['f'],DN_);for(const p of'ab')segSet($(p+'Ov'),String(CF.ov));for(const p of'cd')segSet($(p+'An'),CF.an);for(const p of'ef')segSet($(p+'Ax'),CF.ax);for(const p of'abcdef')$(p+'Lb').checked=CF.lab;}
+RF2.bind(['a']);RA2.bind(['c']);RN2.bind(['e']);for(const p of'abcdef')$(p+'Lb').onchange=e=>{CF.lab=e.target.checked;sync();kick();};for(const p of'ab')segOn($(p+'Ov'),v=>{CF.ov=+v;TB=null;RF2.reset();if(RF3)RF3.reset();sync();kick();});
+for(const p of'cd')segOn($(p+'An'),v=>{CF.an=v;RA2.reset();if(RA3)RA3.reset();sync();kick();});for(const p of'ef')segOn($(p+'Ax'),v=>{CF.ax=v;RN2.reset();if(RN3)RN3.reset();sync();kick();});
 B.start();
 
 </script>
