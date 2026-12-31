@@ -238,7 +238,7 @@ dl.fk dd{margin:0;font-family:var(--f-mono);font-weight:600;text-align:right}
 // ================= 共用 =================
 const $=id=>document.getElementById(id);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),TAU=Math.PI*2,D2R=Math.PI/180;
-const DPR=()=>Math.min((window.devicePixelRatio||1)*((window.visualViewport&&visualViewport.scale)||1),3);   // 兩指放大頁面時也要重畫，否則畫布會糊
+const DPR=()=>Math.min((window.devicePixelRatio||1)*((window.visualViewport&&visualViewport.scale)||1)*(window.__fsK?__fsK():1),3);   // 兩指放大頁面時也要重畫，否則畫布會糊
 const C={};
 function readColors(){const s=getComputedStyle(document.documentElement);
   ['bg','panel','ink','muted','line','accent','accent-soft','blue','green','red','purple','dark','dark2','tube','lyman','balmer','paschen','ghost'].forEach(k=>C[k]=s.getPropertyValue('--'+k).trim());}
@@ -789,7 +789,8 @@ DRAW.figs=()=>{buildFigs();const one=figOne();if($('figList').classList.contains
   FIGS.forEach((f,i)=>{const cv=$('fg-'+f.k);if(!cv)return;cv._usesFit=true;if(one&&i!==FGI)return;
   let w=Math.min(cv.parentElement.clientWidth-16||f.W,f.W*1.2);
   if(one){const bx=cv.parentElement,aw=bx.clientWidth-16,ah=innerHeight-bx.getBoundingClientRect().top-34;w=Math.max(200,Math.min(aw,ah*f.W/f.H));}
-  const h=w*f.H/f.W,d=Math.min(3,(devicePixelRatio||1));
+  /* 正在放大看：尺寸不變，只提高解析度 */if(document.fullscreenElement&&window.__fsZoom&&__fsZoom.s>1&&cv._w)w=cv._w;cv._w=w;
+  const h=w*f.H/f.W,d=Math.min(3,(devicePixelRatio||1)*(window.__fsK?__fsK():1));
   if(cv.width!==Math.round(w*d)){cv.width=Math.round(w*d);cv.height=Math.round(h*d);cv.style.width=w+'px';cv.style.height=h+'px';}
   const g=cv.getContext('2d');g.setTransform(d*w/f.W,0,0,d*w/f.W,0,0);f.draw(g,f.W,f.H);});};
 UI.figs=()=>{buildFigs();figNav();};

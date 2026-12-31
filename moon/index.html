@@ -315,7 +315,7 @@ function eclipse(t){
 }
 
 // ---------- canvases ----------
-const dpr=()=>Math.min(window.devicePixelRatio||1,2.5);
+const dpr=()=>Math.min(window.devicePixelRatio||1,2.5)*(window.__fsK?__fsK():1);
 function mk(id,ratio,maxH,minH){const c=$(id);return{c,ctx:c.getContext('2d'),W:0,H:0,ratio,maxH,minH:minH||0};}
 const CV={top:mk('top',.9,640,300),sky:mk('sky',.6,420,200),phase:mk('phase',1,170),lSide:mk('lSide',.4,440,300),lFace:mk('lFace',.82,380,250),lView:mk('lView',.82,380,250),lOrbit:mk('lOrbit',.55,360,230),tide:mk('tide',.32,260,180)};
 function size(o){const w=o.c.clientWidth;if(!w)return false;let h=Math.max(o.minH,Math.min(o.maxH,Math.round(w*o.ratio)));if(window.FSK)h=FSK(o.c,h);
@@ -341,7 +341,7 @@ function drawPhase(ctx,x,y,r,e,a,opt={}){
 }
 // moon disk shaded by earth's shadow, per pixel. sc = px per degree; (sx,sy) = shadow centre on screen
 function drawEclMoon(ctx,mx,my,rpx,sc,sx,sy,E){
-  const r=dpr(), N=Math.ceil(2*rpx*r)+2, off=document.createElement('canvas');off.width=off.height=N;
+  const r=Math.min(dpr(),2.5), N=Math.ceil(2*rpx*r)+2, off=document.createElement('canvas');off.width=off.height=N;
   const oc=off.getContext('2d'), img=oc.createImageData(N,N), d=img.data, half=N/2;
   for(let j=0;j<N;j++)for(let i=0;i<N;i++){
     const dx=(i+.5-half)/r, dy=(j+.5-half)/r, rr=Math.hypot(dx,dy); if(rr>rpx+.6) continue;

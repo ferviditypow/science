@@ -156,7 +156,7 @@ const vess=(g,v,part)=>{const P=part?v.Lm:v.W,c=!HS.tint?'244,214,204':v.o?'226,
 /* [鍵, 代號, x, y, 哪一邊, 顏色] */
 const LAB=[['ao','b',148,40,0,CR],['svc','d',78,62,0,CB],['RA','丁',94,178,0,CB],['tri','',113,219,0,CV],['RV','丙',142,258,0,CB],['ivc','',56,274,0,CB],['pa','c',212,76,1,CB],['pv','a',300,91,1,CR],['LA','甲',240,138,1,CR],['sl','',189,164,1,CV],['mit','',226,191,1,CV],['LV','乙',224,240,1,CR]];
 const Z2={k:1,x:0,y:0},G2={ox:0,oy:0,s:1};let L2=[];segOn($('fBw'),v=>{HS.bw=v==='1';segSet($('fBw'),v);kick();});
-/* 平面版：拖曳移動、兩指或滾輪縮放 */KIT.pan($('cvF'),Z2,$('fHome'),kick,{max:5});
+/* 平面版：拖曳移動、兩指或滾輪縮放 */KIT.pan($('cvF'),Z2,$('fHome'),kick);
 const inP=(P,x,y)=>{let o=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const[a,b]=P[i],[c,d]=P[j];if((b>y)!==(d>y)&&x<(c-a)*(y-b)/(d-b)+a)o=!o;}return o;},nearL=(P,x,y)=>{let m=1e9;for(let i=1;i<P.length;i++){const[a,b]=P[i-1],[c,d]=P[i],l=(c-a)**2+(d-b)**2,t=clamp(((x-a)*(c-a)+(y-b)*(d-b))/l,0,1);m=Math.min(m,Math.hypot(x-a-t*(c-a),y-b-t*(d-b)));}return m;};
 const hit2=(px,py)=>{const f=fs();for(const o of L2)if(o.ly!=null&&Math.abs(o.ly-py)<f&&(o.sd?px>o.lx-f&&px<o.lx+f*6:px<o.lx+f&&px>o.lx-f*6))return o.k;const x=(px-G2.ox)/G2.s,y=(py-G2.oy)/G2.s;for(const k in HVAL)if(Math.hypot(x-HVAL[k].c[0],y-HVAL[k].c[1])<HVAL[k].h*.9)return HVAL[k].ty==='sl'?'sl':k;for(const[k,v]of[['pa','pa'],['ao','ao'],['svc','svc'],['ivc','ivc'],['pv1','pv'],['pv2','pv']])if(nearL(SEG[k].S,x,y)<VES[k].w/2+2&&!(k==='ao'&&y>170)&&!(k==='pa'&&y>172))return v;
   for(const k of['RA','LA','RV','LV'])if(inP(HG[k],x,y))return k;if(HS.lung){for(const[k,v]of[['pab','pa'],['pal','pa'],['pvl','pv']])if(nearL(SEG[k].S,x,y)<9)return v;if(inP(LUNG.R,x,y)||inP(LUNG.L,x,y))return'lung';}if(x>168&&x<190&&y>185&&y<300)return'sep';return'';};

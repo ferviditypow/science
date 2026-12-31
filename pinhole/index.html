@@ -305,14 +305,14 @@ const scr=$('#scr'),qc=scr.getContext('2d');
 const ref=$('#ref'),rc=ref.getContext('2d');
 let dpr=1,SW=0,SH=0,scale=1,ox=0,oy=0,Q=0;
 function fit(){
-  dpr=Math.min(2,window.devicePixelRatio||1);
-  const r=side.getBoundingClientRect();SW=r.width;SH=r.height;
+  dpr=Math.min(2,window.devicePixelRatio||1)*(window.__fsK?__fsK():1);
+  SW=side.clientWidth;SH=side.clientHeight;
   side.width=Math.round(SW*dpr);side.height=Math.round(SH*dpr);
   scale=Math.min(SW/118,SH/54);ox=SW/2-48*scale;oy=SH/2;
-  const q=scr.getBoundingClientRect();Q=q.width;
+  Q=scr.clientWidth;
   scr.width=Math.round(Q*dpr);scr.height=Math.round(Q*dpr);
 }
-new ResizeObserver(fit).observe(side);new ResizeObserver(fit).observe(scr);
+new ResizeObserver(fit).observe(side);new ResizeObserver(fit).observe(scr);addEventListener('resize',fit);
 /* 全螢幕時把數據搬到「屏幕上的像」下面（條件那一排只留控制項），離開全螢幕再搬回去 */
 {const ro=document.getElementById('readout'),home=ro.parentElement,scrP=document.querySelector('.grid>.panel');
  const mv=()=>{const big=!!document.fullscreenElement&&innerWidth>=900&&innerHeight>=560,to=big?scrP:home;if(ro.parentElement!==to)to.appendChild(ro);};

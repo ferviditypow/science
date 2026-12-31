@@ -21,9 +21,9 @@ const sdUI=()=>{[['cKL',0],['cKR',1]].forEach(([id,j])=>{$(id).value=SD[j].k;$(i
     ppu=()=>{const a=st3.pj(V(0,0,0)),b=st3.pj(V(0,1,0));return Math.hypot(a[0]-b[0],a[1]-b[1])||1;},stop=e=>{e.stopImmediatePropagation();};
   cv.addEventListener('pointerdown',e=>{if(!on())return;stop(e);if(!P.size)side=sideOf(e);P.set(e.pointerId,xy(e));try{cv.setPointerCapture(e.pointerId);}catch(_){}pin=0;},true);
   cv.addEventListener('pointermove',e=>{if(!on()||!P.has(e.pointerId))return;stop(e);const p0=P.get(e.pointerId),p=xy(e),o=SD[side];P.set(e.pointerId,p);
-    if(P.size>=2){const[a,b]=[...P.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pin)o.k=clamp(o.k*d/pin,.4,2.4);pin=d;sdUI();}else{const u=ppu();o.dx+=(p[0]-p0[0])/u;o.dy-=(p[1]-p0[1])/u;}kick();},true);
+    if(P.size>=2){const[a,b]=[...P.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pin)o.k=clamp(o.k*d/pin,.4,8);pin=d;sdUI();}else{const u=ppu();o.dx+=(p[0]-p0[0])/u;o.dy-=(p[1]-p0[1])/u;}kick();},true);
   const up=e=>{if(!P.has(e.pointerId))return;if(on())stop(e);P.delete(e.pointerId);pin=0;};cv.addEventListener('pointerup',up,true);cv.addEventListener('pointercancel',up,true);
-  cv.addEventListener('wheel',e=>{if(!on())return;stop(e);e.preventDefault();const o=SD[sideOf(e)];o.k=clamp(o.k*Math.exp(-KIT.wheel(e)*.0016),.4,2.4);sdUI();kick();},{capture:true,passive:false});
+  cv.addEventListener('wheel',e=>{if(!on())return;stop(e);e.preventDefault();const o=SD[sideOf(e)];o.k=clamp(o.k*Math.exp(-KIT.wheel(e)*.0016),.4,8);sdUI();kick();},{capture:true,passive:false});
   cv.addEventListener('dblclick',e=>{if(!on())return;stop(e);sdHome(sideOf(e));},true);}
 const cam3=now=>{if(!st3)return;const a=st3.A,c=S3.m==='cmp',ph=c?(S3.to>=6.5?1:0):(S3.q&&S3.q.q[0]==='mei'&&S3.q.q[1]>=7?1:0);setF(a);const f=fs();S3.ph=ph;S3.asp=a.W/a.H;S3.cm=S3.m;
   if(a.nar){st3.o.nar=TXT.on||!c?2.1:1.35;st3.go(c?nC(st3,[-.02,.1,1],0,-3.4,4.1,5.4,.11,TXT.on?.47:.9,[0,0]):nC(st3,[-.02,.1,1],0,-3.6,3.6,9.4,.11,.5,[0,0]),now);}

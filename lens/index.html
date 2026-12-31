@@ -958,7 +958,7 @@ render();
   const col = n => getComputedStyle(document.documentElement).getPropertyValue('--' + n).trim();
   function size() {
     const w = cv.parentElement.clientWidth - 20; const h = Math.round(Math.max(240, Math.min(380, w * 0.34)));
-    const d = devicePixelRatio || 1; if (w === W && h === H) return; W = w; H = h; cv.width = w * d; cv.height = h * d; cv.style.height = h + 'px';
+    const d = (devicePixelRatio || 1)*(window.__fsK?__fsK():1); if (w === W && h === H && cv._d === d) return; W = w; H = h; cv._d = d; cv.width = w * d; cv.height = h * d; cv.style.height = h + 'px';
     cv.getContext('2d').setTransform(d, 0, 0, d, 0, 0);
   }
   // 細透鏡光線追跡：u' = u − y/f
@@ -983,6 +983,7 @@ render();
     const q = 1 / (1 / f - inv);
     return { camera, f, q, u, need, K, scr: D };
   }
+  addEventListener('resize', () => draw());
   function draw() {
     if ($('paneEye').hidden) return;
     size(); const g = cv.getContext('2d'); const ink = col('ink'), muted = col('muted'), line = col('line'), acc = col('accent'), ray = col('ray1'), lensC = col('lens'), img = col('img');

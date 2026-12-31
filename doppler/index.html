@@ -485,7 +485,7 @@ new MutationObserver(readColors).observe(document.documentElement,{attributes:tr
 
 /* ---------- 尺寸 ---------- */
 function resize(){
-  dpr = Math.min(2, window.devicePixelRatio || 1);
+  dpr = Math.min(2, window.devicePixelRatio || 1)*(window.__fsK?__fsK():1);
   W = cv.parentElement.clientWidth;
   H = Math.round(W < 560 ? W * 0.78 : Math.min(470, Math.max(300, W * 0.42)));
   if (window.FSK) H = FSK(cv, H);
@@ -1193,7 +1193,7 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { re
 new MutationObserver(() => { readC(); redrawAll(); }).observe(document.documentElement, {attributes:true, attributeFilter:['data-theme']});
 
 function fit(cv, h){
-  const dpr = Math.min(2, devicePixelRatio || 1), w = cv.parentElement.clientWidth - (cv.parentElement.classList.contains('cbox') ? 20 : 0);
+  const dpr = Math.min(2, devicePixelRatio || 1)*(window.__fsK?__fsK():1), w = cv.parentElement.clientWidth - (cv.parentElement.classList.contains('cbox') ? 20 : 0);
   if (w <= 0) return null;
   let hh = typeof h === 'function' ? h(w) : h;
   if (window.FSK) hh = FSK(cv, hh);

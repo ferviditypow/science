@@ -260,7 +260,7 @@ import * as THREE from 'three';
 import {OrbitControls} from '../vendor/three/OrbitControls.js';
 const $=id=>document.getElementById(id);
 const rad=d=>d*Math.PI/180, deg=r=>r*180/Math.PI, clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), mod=(a,n)=>((a%n)+n)%n, lerp=(a,b,f)=>a+(b-a)*f;
-const dpr=()=>Math.min(window.devicePixelRatio||1,2);
+const dpr=()=>Math.min(window.devicePixelRatio||1,2)*(window.__fsK?__fsK():1);
 const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const FONT=(s,w)=>`${w||500} ${s}px "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif`;
 function mk(id,ratio,maxH,minH){return{c:$(id),ctx:$(id).getContext('2d'),W:0,H:0,ratio,maxH,minH:minH||0};}
@@ -437,7 +437,7 @@ function loop3(now){const dt=lastT?Math.min(.1,(now-lastT)/1000):0;lastT=now;
   else if(S.view==='focus'){const T=bodyPos(S.sel,S.t);cam.position.add(T.clone().sub(prevT));ctrl.target.copy(T);prevT.copy(T);}
   ctrl.update();renderer.render(scene,cam);labels();requestAnimationFrame(loop3);}
 function resize3(){const r=$('view3').getBoundingClientRect();VW=Math.max(1,r.width);VH=Math.max(1,r.height);renderer.setSize(VW,VH,false);cam.aspect=VW/VH;cam.updateProjectionMatrix();}
-new ResizeObserver(resize3).observe($('view3'));
+new ResizeObserver(resize3).observe($('view3'));addEventListener('resize',()=>render());
 $('fs').addEventListener('click',()=>{if(document.fullscreenElement)document.exitFullscreen();else(stage.requestFullscreen||stage.webkitRequestFullscreen).call(stage);});
 document.addEventListener('fullscreenchange',()=>{$('fs').textContent=document.fullscreenElement?'✕ 離開全螢幕':'⛶ 全螢幕';resize3();});
 // picking

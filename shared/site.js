@@ -125,8 +125,12 @@ header .eyebrow b{color:var(--ink)}
     background:var(--panel);color:var(--ink);font-size:.84rem;font-weight:500;box-shadow:0 2px 10px rgba(0,0,0,.14);cursor:pointer;opacity:.62}
   .stepbar button[aria-pressed="true"]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
   .stepbar button:hover{opacity:1}
-  .fszoom{transform-origin:0 0;will-change:transform}
-  html[data-fsz="1"] #inkCv{will-change:transform}
+  .fszoom{transform-origin:0 0}
+  html[data-fslive="1"] .fszoom{will-change:transform}
+  :fullscreen .fszoom canvas,:fullscreen .fszoom svg{touch-action:none!important}
+  html[data-fsz="1"] .fszoom{cursor:grab}
+  html[data-fsz="1"] .fszoom :not(canvas):not(iframe){touch-action:none}
+  html[data-fslive="1"] #inkCv{will-change:transform}
   .fsz11{position:fixed;right:152px;bottom:106px;z-index:61;padding:8px 12px;min-height:40px;display:none;
     border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--ink);
     font:500 .84rem/1 var(--f-body);box-shadow:0 2px 10px rgba(0,0,0,.14);cursor:pointer}
@@ -452,6 +456,8 @@ header .eyebrow b{color:var(--ink)}
       window.__fsBig = best;
       if (!best) {   // 這一台沒有畫布（週期表、卡片、內嵌頁…）：放大指定的那一塊，沒有指定就整台
         const see = e => e.getClientRects().length && !e.closest('[hidden]');
+        const fr = [...document.querySelectorAll('iframe')].find(e => see(e) && e.clientWidth > 300);
+        if (fr && !fr.closest('section.bench')) return document.querySelector('.wrap');      // 內嵌的那一頁（透鏡立體視角）
         const bn = [...document.querySelectorAll('section.bench')].find(see);
         return [...(bn || document).querySelectorAll('[data-fspanel]')].find(see) || bn || document.querySelector('canvas,svg') && fsTarget(document.querySelector('canvas:not(#inkCv)') || document.body) || document.querySelector('.wrap'); }
       // 較早做的五個頁面（透鏡、針孔、橫波…）畫布不在面板裡，控制項散在頁面各處，
@@ -469,18 +475,22 @@ header .eyebrow b{color:var(--ink)}
     const Z = { s: 1, tx: 0, ty: 0, wrap: null, pts: new Map(), d0: 0, s0: 1, mx: 0, my: 0, tx0: 0, ty0: 0 };
     window.__fsZoom = Z;                                   // 手寫層要用同一組變換才會對齊
     const SKIP = '.stepbar,.touchbtn,.fsfix,.fsz11,.fabtog,.fsMoreBtn,.fsDrawer,#inkCv,#inkGo,#inkBar';
+    const ZMAX = 12;                                       // 最多放大到 12 倍
     Z.ix = 0; Z.iy = 0; Z.is = 1;                          // 墨水層上一次「真的重畫」時的變換
     let zq = 0;
     function zApply(now) {                                 // now=true：立刻套用（手勢結束、重設）
       if (!Z.wrap) return;
       if (!now) { if (zq) return; zq = (window.__rafRaw || requestAnimationFrame)(() => { zq = 0; zApply(true); }); return; }
       const one = Z.s === 1 && !Z.tx && !Z.ty;
+      if (!one) { const [ox, oy] = zOrg(); Z.wrap.style.transformOrigin = `${-ox}px ${-oy}px`; }
       Z.wrap.style.transform = one ? '' : `translate(${Z.tx}px,${Z.ty}px) scale(${Z.s})`;
       const fe = document.fullscreenElement, ov = one ? '' : 'hidden';
       if (fe && fe.style.overflow !== ov) fe.style.overflow = ov;
       const fz = one ? '' : '1';
       if (document.documentElement.dataset.fsz !== fz) document.documentElement.dataset.fsz = fz;
       const ink = document.getElementById('inkCv');
+      const lv = Z.live ? '1' : '';
+      if (document.documentElement.dataset.fslive !== lv) document.documentElement.dataset.fslive = lv;
       if (Z.live) {                                        // 手勢進行中：墨水層只套 CSS 變換，不重畫
         if (ink) { const k = Z.s / Z.is;
           ink.style.transform = `translate(${Z.tx - k * Z.ix}px,${Z.ty - k * Z.iy}px) scale(${k})`;
@@ -491,7 +501,24 @@ header .eyebrow b{color:var(--ink)}
         if (window.__inkRedraw) window.__inkRedraw();
       }
     }
-    function zReset() { Z.s = 1; Z.tx = 0; Z.ty = 0; Z.live = false; zApply(true); }
+    function zReset() { Z.s = 1; Z.tx = 0; Z.ty = 0; Z.live = false; zApply(true); zSharp(); }
+    /* 停手後把畫布用新倍率重畫一次（共用 fit 的頁面會依 __fsZoom.s 提高解析度），線條和字才會清楚 */
+    let zst = 0, zsl = 1;
+    function zSharp() { clearTimeout(zst); zst = setTimeout(() => {
+      if (Z.live || Z.s === zsl) return; zsl = Z.s; if (Z.used) dispatchEvent(new Event('resize'));
+      Z.wrap && Z.wrap.querySelectorAll('iframe').forEach(f => { try { f.contentWindow.dispatchEvent(new Event('resize')); } catch (x) {} }); }, 160); }
+    /* 各頁算畫布解析度時乘上這個數；整個螢幕的像素總數有上限，動畫才不會變慢 */
+    window.__fsK = () => { Z.used = true; if (!document.fullscreenElement || Z.s === 1) return 1;
+      return Math.max(1, Math.min(Z.s, Math.sqrt(16e6 / (innerWidth * innerHeight)) / (devicePixelRatio || 1))); };
+    /* 以畫面上的 (x,y) 為中心縮放 k 倍 */
+    function zAt(x, y, k) { const s = Math.min(ZMAX, Math.max(1, Z.s * k)), r = s / Z.s;
+      Z.tx = x - (x - Z.tx) * r; Z.ty = y - (y - Z.ty) * r; Z.s = s; zClamp(); }
+    /* 內容不會被拖到完全看不見 */
+    function zClamp() { if (Z.s === 1) { Z.tx = 0; Z.ty = 0; return; }
+      const m = 160, [ox, oy] = zOrg(), l = ox * Z.s, t = oy * Z.s, w = Z.wrap.offsetWidth * Z.s, h = Z.wrap.offsetHeight * Z.s;
+      Z.tx = Math.min(innerWidth - m - l, Math.max(m - w - l, Z.tx)); Z.ty = Math.min(innerHeight - m - t, Math.max(m - h - t, Z.ty)); }
+    /* 內容沒放大時在螢幕上的位置；變換的原點放在螢幕左上角，手指下的點才不會滑掉，手寫的字也才對得齊 */
+    function zOrg() { const f = document.fullscreenElement; return [Z.wrap.offsetLeft - (f ? f.scrollLeft : 0), Z.wrap.offsetTop - (f ? f.scrollTop : 0)]; }
     function zWrap(fe) {                                   // 把內容包進一層，浮動按鈕留在外面才不會跟著縮放
       if (!fe || Z.wrap) return;
       const w = document.createElement('div'); w.className = 'fszoom';
@@ -510,10 +537,8 @@ header .eyebrow b{color:var(--ink)}
     }
     const zOn = e => {
       if (!document.fullscreenElement || e.pointerType === 'mouse') return;
-      // 3D 畫面（OrbitControls）自己要用雙指縮放旋轉，不要搶
-      const t = e.target;
-      if (t && t.closest && (t.closest('.three3d') || (t.tagName === 'CANVAS' &&
-          getComputedStyle(t).touchAction === 'none'))) return;
+      if (Z.pts.size === 0) Z.own = own3(e.target);         // 自己會縮放的圖（3D、平面拖曳縮放）不要搶
+      if (Z.own) return;
       Z.pts.set(e.pointerId, [e.clientX, e.clientY]);
       if (Z.pts.size === 2) {
         const [a, b] = [...Z.pts.values()];
@@ -531,24 +556,69 @@ header .eyebrow b{color:var(--ink)}
       const [a, b] = [...Z.pts.values()];
       const d = Math.hypot(a[0] - b[0], a[1] - b[1]) || 1;
       const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2;
-      const s = Math.min(4, Math.max(1, Z.s0 * d / Z.d0));
+      const s = Math.min(ZMAX, Math.max(1, Z.s0 * d / Z.d0));
       // 讓兩指中點下的那一點固定不動，再加上中點自己的位移＝平移
       Z.tx = mx - (Z.mx - Z.tx0) * (s / Z.s0);
       Z.ty = my - (Z.my - Z.ty0) * (s / Z.s0);
       Z.s = s;
-      if (s === 1) { Z.tx = 0; Z.ty = 0; }
+      zClamp();
       zApply();
     };
     const zEnd = () => {
       if (!Z.live) return;
       Z.live = false; window.__rafHold = false;
-      zApply(true);
+      zApply(true); zSharp();
       if (window.__rafResume) window.__rafResume();
     };
     const zOff = e => { Z.pts.delete(e.pointerId); if (Z.pts.size < 2) zEnd(); };
     ['pointerdown'].forEach(t => document.addEventListener(t, zOn, true));
     document.addEventListener('pointermove', zMove, true);
     ['pointerup', 'pointercancel'].forEach(t => document.addEventListener(t, zOff, true));
+    /* 觸控：兩指時不要讓瀏覽器自己捲動或縮放，不然手勢會一直被中斷（一頓一頓） */
+/* 這張圖自己會不會縮放：送一個「滾 0 格」的滾輪給它，有接（preventDefault）就是會。
+       以前用 touch-action 猜，有些圖只是要拖東西，結果兩指在上面完全沒反應 */
+    let zProbe = false;
+    const own3 = t => { if (!t || !t.closest) return false;
+      const box = t.closest('.three3d,.stage3'), cv = t.closest('canvas') || (box && box.querySelector('canvas')); if (!cv) return false;
+      const p = new WheelEvent('wheel', { deltaY: 0, ctrlKey: true, bubbles: true, cancelable: true, clientX: innerWidth / 2, clientY: innerHeight / 2 });
+      zProbe = true; try { cv.dispatchEvent(p); } catch (x) {} zProbe = false; return p.defaultPrevented; };
+    const zTouch = e => { if (document.fullscreenElement && e.cancelable && (Z.live || (PN.id != null && e.type === 'touchmove') || (e.touches.length > 1 && !Z.own))) e.preventDefault(); };
+    /* 放大之後：在空白或文字、表格上拖曳＝移動畫面（畫布和滑桿照原本的用途） */
+    const PN = { id: null, on: false, x: 0, y: 0, tx: 0, ty: 0, eat: 0 };
+    const panOk = t => t && t.closest && Z.wrap && Z.wrap.contains(t) && !t.closest('canvas,svg,input,select,textarea,.three3d');
+    const pnGo = e => Object.assign(PN, { id: e.pointerId, on: false, x: e.clientX, y: e.clientY, tx: Z.tx, ty: Z.ty });
+    const pnNo = e => Z.s === 1 || !document.fullscreenElement || Z.pts.size > 1;
+    document.addEventListener('pointerdown', e => { PN.id = null; if (pnNo(e)) return;
+      if (e.button === 1 && Z.wrap && Z.wrap.contains(e.target)) { e.preventDefault(); return pnGo(e); }        // 滑鼠中鍵拖曳：在哪裡都能移動畫面
+      if (e.button === 0 && panOk(e.target)) pnGo(e); }, true);
+    /* 圖上：頁面自己沒有要拖的東西（沒有抓住指標），就當成移動畫面 */
+    addEventListener('pointerdown', e => { if (PN.id != null || e.button !== 0 || e.defaultPrevented || pnNo(e)) return;
+      const c = e.target.closest && e.target.closest('canvas,svg'); if (!c || !Z.wrap || !Z.wrap.contains(c) || own3(c)) return;
+      for (let n = e.target; n && n !== Z.wrap; n = n.parentElement) if (n.hasPointerCapture && n.hasPointerCapture(e.pointerId)) return;
+      pnGo(e); });
+    document.addEventListener('pointermove', e => { if (PN.id !== e.pointerId) return;
+      if (Z.pts.size > 1) { PN.id = null; PN.on = false; return; }
+      const dx = e.clientX - PN.x, dy = e.clientY - PN.y; if (!PN.on && Math.hypot(dx, dy) < 8) return;
+      if (!PN.on) { PN.on = true; Z.live = true; window.__rafHold = true; }
+      Z.tx = PN.tx + dx; Z.ty = PN.ty + dy; zClamp(); zApply(); e.preventDefault(); e.stopPropagation(); }, true);
+    ['pointerup', 'pointercancel'].forEach(t => document.addEventListener(t, e => { if (PN.id !== e.pointerId) return;
+      PN.id = null; if (PN.on) { PN.on = false; PN.eat = performance.now(); zEnd(); } }, true));
+    document.addEventListener('click', e => { if (PN.eat && performance.now() - PN.eat < 350) { e.preventDefault(); e.stopPropagation(); } PN.eat = 0; }, true);
+    ['touchstart', 'touchmove'].forEach(t => document.addEventListener(t, zTouch, { capture: true, passive: false }));
+    /* 滑鼠滾輪／觸控板：在全螢幕裡直接滾就能放大縮小；畫布自己會用滾輪的照原本 */
+    let zwt = 0;
+    document.addEventListener('wheel', e => {
+      const fe = document.fullscreenElement;
+      if (zProbe || !fe || !Z.wrap || e.defaultPrevented || !Z.wrap.contains(e.target)) return;
+      if (!e.ctrlKey && Z.s === 1 && fe.scrollHeight > fe.clientHeight + 60) return;      // 內容比螢幕長：滾輪留給捲動
+      e.preventDefault();
+      const d = e.deltaMode === 1 ? e.deltaY * 33 : e.deltaY;
+      const s0 = Z.s;
+      zAt(e.clientX, e.clientY, Math.exp(-Math.max(-120, Math.min(120, d)) * (e.ctrlKey && Math.abs(d) < 40 ? .01 : .0018)));
+      if (Z.s === s0) return;
+      Z.live = true; window.__rafHold = true; zApply();
+      clearTimeout(zwt); zwt = setTimeout(zEnd, 140);
+    }, { passive: false });
     const z11 = document.createElement('button');
     z11.className = 'fsz11'; z11.type = 'button'; z11.textContent = '↺ 1:1';
     z11.title = '回到原來的大小'; z11.addEventListener('click', zReset);

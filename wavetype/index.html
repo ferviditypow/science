@@ -187,7 +187,7 @@ button.big{font-size:16px;padding:8px 18px}
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', readColors);
   new MutationObserver(readColors).observe(document.documentElement, {attributes:true, attributeFilter:['data-theme']});
 
-  function fit(c, ctx){ const r = c.getBoundingClientRect(), d = devicePixelRatio || 1;
+  function fit(c, ctx){ const r = {width:c.clientWidth, height:c.clientHeight}, d = (devicePixelRatio || 1)*(window.__fsK?__fsK():1);
     c.width = r.width*d; c.height = r.height*d; ctx.setTransform(d,0,0,d,0,0); return [r.width, r.height]; }
   let MW,MH,TW,TH,PW,PH,DW,DH;
   function resize(){ [MW,MH]=fit(main,mx); [TW,TH]=fit(tl,tx); [PW,PH]=fit(pt,px); [DW,DH]=fit(dispC,dx); }

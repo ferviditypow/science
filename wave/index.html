@@ -216,7 +216,7 @@
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', readColors);
   new MutationObserver(readColors).observe(document.documentElement, {attributes:true, attributeFilter:['data-theme']});
 
-  function fit(c, ctx, h0){ const d = Math.min(2, devicePixelRatio || 1), w = c.clientWidth; if (!w) return [0, 0];
+  function fit(c, ctx, h0){ const d = Math.min(2, devicePixelRatio || 1)*(window.__fsK?__fsK():1), w = c.clientWidth; if (!w) return [0, 0];
     const h = window.FSK ? FSK(c, h0(w)) : h0(w); c.style.height = h + 'px';
     c.width = Math.round(w*d); c.height = Math.round(h*d); ctx.setTransform(d,0,0,d,0,0); return [w, h]; }
   let SW, SH, TW, TH;
@@ -376,7 +376,7 @@
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', readColors);
   new MutationObserver(readColors).observe(document.documentElement, {attributes:true, attributeFilter:['data-theme']});
 
-  function fit(c, ctx, h0){ const d = Math.min(2, devicePixelRatio || 1), w = c.clientWidth; if (!w) return [0, 0];
+  function fit(c, ctx, h0){ const d = Math.min(2, devicePixelRatio || 1)*(window.__fsK?__fsK():1), w = c.clientWidth; if (!w) return [0, 0];
     const h = window.FSK ? FSK(c, h0(w)) : h0(w); c.style.height = h + 'px';
     c.width = Math.round(w*d); c.height = Math.round(h*d); ctx.setTransform(d,0,0,d,0,0); return [w, h]; }
   let TW, TH, SW, SH, cell = 3, img, off, offx;

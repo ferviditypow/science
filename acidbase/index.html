@@ -251,7 +251,7 @@ function readColors(){const s=getComputedStyle(document.documentElement);
 readColors();
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{readColors();kick();});
 new MutationObserver(()=>{readColors();kick();}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
-const DPR=()=>Math.min(3,(devicePixelRatio||1)*((window.visualViewport&&visualViewport.scale)||1));
+const DPR=()=>Math.min(3,(devicePixelRatio||1)*((window.visualViewport&&visualViewport.scale)||1)*(window.__fsK?__fsK():1));
 function fit(cv,ratio,minH,maxH){const w=cv.parentElement.clientWidth,dpr=DPR();
   let h=Math.round(clamp(w*ratio,minH,maxH));if(window.FSK)h=FSK(cv,h);
   if(Math.abs((cv._w||0)-w)>2||Math.abs((cv._h||0)-h)>2){cv._w=w;cv._h=h;
