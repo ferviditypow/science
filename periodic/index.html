@@ -78,7 +78,7 @@
       </div>
       <div class="ptwrap"><div class="pt" id="pt"></div></div>
       <div class="legend" id="tLg"></div>
-      <p class="hint">點任何一個元素看數值，同族與同週期的元素會用橘框標出來。這裡只放第 1～5 週期（原子序 1～54）。A 族是典型元素，B 族是過渡元素（第 8、9、10 族合稱 VIIIB）。</p>
+      <p class="hint">點任何一個元素看數值，同族與同週期的元素會用橘框標出來。這裡只放第 1～5 週期（原子序 1～54）。A 族是典型元素，B 族是過渡元素（第 8、9、10 族合稱 8B）。</p>
     </section>
     <div class="verdict" id="tSay"></div>
     <div class="grid2 wide">
@@ -221,11 +221,12 @@ const PROP={r:{n:'原子半徑',u:'pm',a:RAD,d:0},ie:{n:'第一游離能',u:'kJ/
 
 /* ============ 1 週期表上的趨勢 ============ */
 /* A／B 族舊式編號：A 族＝典型（主族）元素，B 族＝過渡元素 */
-const ABG={1:'IA',2:'IIA',3:'IIIB',4:'IVB',5:'VB',6:'VIB',7:'VIIB',8:'VIIIB',9:'VIIIB',10:'VIIIB',11:'IB',12:'IIB',13:'IIIA',14:'IVA',15:'VA',16:'VIA',17:'VIIA',18:'VIIIA'};
+const ABG={1:'1A',2:'2A',3:'3B',4:'4B',5:'5B',6:'6B',7:'7B',8:'8B',9:'8B',10:'8B',11:'1B',12:'2B',13:'3A',14:'4A',15:'5A',16:'6A',17:'7A',18:'8A'};
 const T={ab:(()=>{let v=true;try{v=localStorage.getItem('pt-ab')!=='0';}catch(e){}return v;})(),p:'r',z:11,g:0,geo:null};
-function ptBuild(){let h='<span></span>';for(let g=1;g<=18;g++)h+=`<span class="gh">${g}<span class="ab${ABG[g].endsWith('B')?' b':''}">${ABG[g]}</span></span>`;
+/* 族的編號寫在那一行最上面的元素正上方 */
+function ptBuild(){const top=g=>g===1||g===18?1:g===2||g>12?2:4,gh=g=>`<span class="gh">${g}<span class="ab${ABG[g].endsWith('B')?' b':''}">${ABG[g]}</span></span>`;let h='<span></span>';for(let g=1;g<=18;g++)h+=top(g)===1?gh(g):'<span></span>';
   for(let p=1;p<=5;p++){h+=`<span class="ph">${p}</span>`;for(let g=1;g<=18;g++){const z=SYM.findIndex((_,i)=>per(i+1)===p&&grp(i+1)===g)+1;
-      h+=z?`<button class="el" data-z="${z}"><i></i><span class="z">${z}</span><span class="s">${SYM[z-1]}</span><span class="v"></span></button>`:'<span></span>';}}
+      h+=z?`<button class="el" data-z="${z}"><i></i><span class="z">${z}</span><span class="s">${SYM[z-1]}</span><span class="v"></span></button>`:top(g)===p+1||(p===3&&top(g)===4)?gh(g):'<span></span>';}}
   $('pt').innerHTML=h;}
 function ptPaint(){const P=PROP[T.p];let mn=1e9,mx=-1e9;if(P)P.a.forEach(v=>{if(v!=null){mn=Math.min(mn,v);mx=Math.max(mx,v);}});
   $('pt').querySelectorAll('.el').forEach(b=>{const z=+b.dataset.z,i=b.querySelector('i'),v=b.querySelector('.v');let bg='var(--panel)',tx='',na=false;i.style.width=i.style.height='0';

@@ -326,7 +326,7 @@ table.pt2 td:first-child{font-weight:700;text-align:left}
     <section class="panel ptpanel" id="tPanel" data-fspanel="1">
       <div class="ptwrap"><div class="ptable" id="ptable"></div></div>
       <div class="leg" id="tLeg"></div>
-      <p class="hint">直的一行叫「族」（共 18 族），數字下面是 A／B 族的寫法：A 族是典型元素，B 族是過渡元素（第 8、9、10 族合稱 VIIIB）。橫的一列叫「週期」。每一格：上方是原子序，中間是元素符號和中文名稱，最下面是原子量。鑭系（57～71）和錒系（89～103）太多放不下，拉到最下面另外排。</p>
+      <p class="hint">直的一行叫「族」（共 18 族），數字下面是 A／B 族的寫法：A 族是典型元素，B 族是過渡元素（第 8、9、10 族合稱 8B）。橫的一列叫「週期」。每一格：上方是原子序，中間是元素符號和中文名稱，最下面是原子量。鑭系（57～71）和錒系（89～103）太多放不下，拉到最下面另外排。</p>
     </section>
     <div class="grid2">
       <section class="panel box"><div class="ecard" id="tCard"></div></section>
@@ -831,11 +831,11 @@ DRAW.model=()=>{const cv=$('cvM'),g=cv.getContext('2d'),{W,H}=fit(cv,.70,300,500
 // 3 週期表
 // ======================================================================
 /* A／B 族舊式編號：A 族＝典型（主族）元素，B 族＝過渡元素 */
-const ABG={1:'IA',2:'IIA',3:'IIIB',4:'IVB',5:'VB',6:'VIB',7:'VIIB',8:'VIIIB',9:'VIIIB',10:'VIIIB',11:'IB',12:'IIB',13:'IIIA',14:'IVA',15:'VA',16:'VIA',17:'VIIA',18:'VIIIA'};
+const ABG={1:'1A',2:'2A',3:'3B',4:'4B',5:'5B',6:'6B',7:'7B',8:'8B',9:'8B',10:'8B',11:'1B',12:'2B',13:'3A',14:'4A',15:'5A',16:'6A',17:'7A',18:'8A'};
 const T={ab:(()=>{let v=true;try{v=localStorage.getItem('pt-ab')!=='0';}catch(e){}return v;})(),mode:'kind',sel:11,same:true,name:true,zy:true,mass:true,dir:'c2s',ok:0,n:0,cur:null};
 (function(){const box=$('ptable');let h='';
   const GH={1:'鹼金屬',2:'鹼土金屬',17:'鹵素',18:'鈍氣'};
-  for(let gI=1;gI<=18;gI++)h+='<div class="gh" style="grid-row:1;grid-column:'+gI+'"><b>'+gI+'</b><span class="ab'+(ABG[gI].endsWith('B')?' b':'')+'">'+ABG[gI]+'</span>'+(GH[gI]?'<small>'+GH[gI]+'</small>':'')+'</div>';
+  for(let gI=1;gI<=18;gI++)h+='<div class="gh" style="grid-row:'+(gI===1||gI===18?1:gI===2||gI>12?2:4)+';grid-column:'+gI+'"><b>'+gI+'</b><span class="ab'+(ABG[gI].endsWith('B')?' b':'')+'">'+ABG[gI]+'</span>'+(GH[gI]?'<small>'+GH[gI]+'</small>':'')+'</div>';
   h+='<div class="fnote" style="grid-row:7;grid-column:3">57–71<br>鑭系</div><div class="fnote" style="grid-row:8;grid-column:3">89–103<br>錒系</div>';
   h+='<div class="frow" style="grid-row:10;grid-column:1/3">鑭系</div><div class="frow" style="grid-row:11;grid-column:1/3">錒系</div><div class="fgap" style="grid-row:9;grid-column:1/19"></div>';
   for(let z=1;z<=118;z++){const [r,c]=gridPos(z),e=ELS[z];
