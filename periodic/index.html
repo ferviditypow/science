@@ -18,6 +18,8 @@
 :root[data-theme="dark"]{--pc:#ff6b6b;--ec:#74c0fc;--m1:#22344d;--m2:#243d24;--m3:#4a3320;--o1:#1d3a52;--o2:#34451a;--o3:#55381a;--hl:#ff922b}
 .ptwrap{overflow-x:auto;padding:2px 2px 8px}
 .pt{display:grid;grid-template-columns:22px repeat(18,minmax(40px,1fr));gap:3px;min-width:800px}
+.pt .ab{display:block;font:700 .74rem var(--f-mono);color:var(--blue)}.pt .ab.b{color:var(--accent)}.pt.noAB .ab{display:none}
+.pt .gh{flex-direction:column;align-items:center!important;justify-content:flex-end!important;line-height:1.2}
 .pt .gh,.pt .ph{font:500 .72rem var(--f-mono);color:var(--muted);display:flex;align-items:flex-end;justify-content:center}
 .pt .ph{align-items:center}
 .el{position:relative;aspect-ratio:1/1.02;border:1.5px solid transparent;border-radius:6px;background:var(--panel);color:var(--ink);cursor:pointer;padding:0;overflow:hidden;
@@ -72,10 +74,11 @@
           <button data-v="r" aria-pressed="true">原子半徑</button><button data-v="ie">第一游離能</button><button data-v="en">電負度</button>
           <button data-v="kind">金屬／非金屬</button><button data-v="val">價電子數</button><button data-v="ox">氧化物的酸鹼性</button>
         </span>
+        <label class="tog"><input type="checkbox" id="tAB" checked> 顯示 A／B 族</label>
       </div>
       <div class="ptwrap"><div class="pt" id="pt"></div></div>
       <div class="legend" id="tLg"></div>
-      <p class="hint">點任何一個元素看數值，同族與同週期的元素會用橘框標出來。這裡只放第 1～5 週期（原子序 1～54）。</p>
+      <p class="hint">點任何一個元素看數值，同族與同週期的元素會用橘框標出來。這裡只放第 1～5 週期（原子序 1～54）。A 族是典型元素，B 族是過渡元素（第 8、9、10 族合稱 VIIIB）。</p>
     </section>
     <div class="verdict" id="tSay"></div>
     <div class="grid2 wide">
@@ -217,8 +220,10 @@ const oxide=z=>OXB.has(z)?'鹼性':OXM.has(z)?'兩性':OXA.has(z)?'酸性':null;
 const PROP={r:{n:'原子半徑',u:'pm',a:RAD,d:0},ie:{n:'第一游離能',u:'kJ/mol',a:IE1,d:0},en:{n:'電負度',u:'',a:EN,d:2}};
 
 /* ============ 1 週期表上的趨勢 ============ */
-const T={p:'r',z:11,g:0,geo:null};
-function ptBuild(){let h='<span></span>';for(let g=1;g<=18;g++)h+=`<span class="gh">${g}</span>`;
+/* A／B 族舊式編號：A 族＝典型（主族）元素，B 族＝過渡元素 */
+const ABG={1:'IA',2:'IIA',3:'IIIB',4:'IVB',5:'VB',6:'VIB',7:'VIIB',8:'VIIIB',9:'VIIIB',10:'VIIIB',11:'IB',12:'IIB',13:'IIIA',14:'IVA',15:'VA',16:'VIA',17:'VIIA',18:'VIIIA'};
+const T={ab:(()=>{let v=true;try{v=localStorage.getItem('pt-ab')!=='0';}catch(e){}return v;})(),p:'r',z:11,g:0,geo:null};
+function ptBuild(){let h='<span></span>';for(let g=1;g<=18;g++)h+=`<span class="gh">${g}<span class="ab${ABG[g].endsWith('B')?' b':''}">${ABG[g]}</span></span>`;
   for(let p=1;p<=5;p++){h+=`<span class="ph">${p}</span>`;for(let g=1;g<=18;g++){const z=SYM.findIndex((_,i)=>per(i+1)===p&&grp(i+1)===g)+1;
       h+=z?`<button class="el" data-z="${z}"><i></i><span class="z">${z}</span><span class="s">${SYM[z-1]}</span><span class="v"></span></button>`:'<span></span>';}}
   $('pt').innerHTML=h;}
@@ -236,9 +241,9 @@ function ptPaint(){const P=PROP[T.p];let mn=1e9,mx=-1e9;if(P)P.a.forEach(v=>{if(
     :T.p==='ox'?'<span><b style="background:var(--o1);border-radius:3px"></b>鹼性</span><span><b style="background:var(--o2);border-radius:3px"></b>兩性</span><span><b style="background:var(--o3);border-radius:3px"></b>酸性</span><span>— 這裡不標（過渡金屬的氧化物酸鹼性會隨氧化數改變）</span>'
     :T.p==='val'?'<span>主族元素的價電子數＝族數的個位數（第 1、2 族就是 1、2；第 13～18 族是 3～8，He 是 2）。過渡元素不標。</span>'
     :`<span>顏色越深（${T.p==='r'?'圓越大':'數字越大'}）＝${P.n}越大${P.u?'，單位 '+P.u:''}</span>`;}
-function tUI(){ptPaint();const z=T.z,g=grp(z),p=per(z),P=PROP[T.p];
+function tUI(){ptPaint();const z=T.z,g=grp(z),p=per(z),P=PROP[T.p],gn=[T.ab?ABG[g]:'',z!==1&&GN[g]||''].filter(Boolean).join('，');$('pt').classList.toggle('noAB',!T.ab);$('tAB').checked=T.ab;
   $('tName').innerHTML=`<span style="font-family:var(--f-mono);color:var(--muted);font-size:.9rem">${z}</span>　${SYM[z-1]}　${NAME[z-1]}`;
-  const rows=[['位置',`第 ${p} 週期、第 ${g} 族${GN[g]&&z!==1?'（'+GN[g]+'）':''}`],['類別',kind(z)],['價電子數',val(z)==null?'（過渡元素）':val(z)+' 個'],
+  const rows=[['位置',`第 ${p} 週期、第 ${g} 族${gn?'（'+gn+'）':''}`],['類別',kind(z)],['價電子數',val(z)==null?'（過渡元素）':val(z)+' 個'],
     ['原子半徑',RAD[z-1]+' pm'],['第一游離能',IE1[z-1]+' kJ/mol'],['電負度',EN[z-1]==null?'—':EN[z-1].toFixed(2)],['氧化物',oxide(z)||'—']];
   $('tKV').innerHTML=rows.map(([k,v])=>`<dt>${k}</dt><dd style="font-family:var(--f-body)">${v}</dd>`).join('');
   $('tNote').textContent=z===31?'鎵的半徑比上面的鋁略小，是少數例外（多了一排 3d 電子，對原子核的遮蔽效果較差）。':z===1?'氫雖然排在第 1 族，但它是非金屬，不屬於鹼金屬。':([2,10,18,36,54].includes(z)?'鈍氣的半徑量法和其他元素不同，和左邊的鹵素比較時不必在意大小順序。':'');
@@ -251,6 +256,7 @@ function tUI(){ptPaint();const z=T.z,g=grp(z),p=per(z),P=PROP[T.p];
   else s='同一週期由左到右，氧化物由<b>鹼性 → 兩性 → 酸性</b>：例如第 3 週期 Na₂O、MgO（鹼性）→ Al₂O₃（兩性）→ SiO₂、P₄O₁₀、SO₃、Cl₂O₇（酸性，越右邊酸性越強）。';
   $('tSay').innerHTML=s;}
 segOn($('tProp'),v=>{T.p=v;segSet($('tProp'),v);tUI();kick();});
+$('tAB').onchange=e=>{T.ab=e.target.checked;try{localStorage.setItem('pt-ab',T.ab?'1':'0');}catch(_){}tUI();};
 segOn($('tGrp'),v=>{T.g=+v;segSet($('tGrp'),v);kick();});
 DRAW.table=()=>{const {g,W,H}=fit($('cvT'),.44,240,460),P=PROP[T.p];
   if(!P){text(g,'這個項目是分類，沒有數值可以畫圖，請看上面的週期表。',W/2,H/2,{col:C.muted,size:14,align:'center'});T.geo=null;return;}

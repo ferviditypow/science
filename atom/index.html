@@ -75,6 +75,7 @@ table.pt2 td:first-child{font-weight:700;text-align:left}
 .ptable{display:grid;grid-template-columns:repeat(18,minmax(44px,1fr));gap:3px;min-width:860px}
 .ptable .gh{font-family:var(--f-mono);font-size:.8rem;color:var(--muted);text-align:center;align-self:end;line-height:1.1;padding-bottom:2px}
 .ptable .gh small{display:block;font:600 .66rem var(--f-body);color:var(--ink)}
+.ptable .ab{display:block;font:700 .74rem var(--f-mono);color:var(--blue)}.ptable .ab.b{color:var(--accent)}.ptable.noAB .ab{display:none}
 .ptable .fnote{border:1.5px dashed var(--line);border-radius:6px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:.72rem;color:var(--muted);line-height:1.2}
 .ptable .frow{display:flex;align-items:center;justify-content:flex-end;padding-right:8px;font-weight:700;color:var(--muted)}
 .ptable .fgap{height:8px}
@@ -318,13 +319,14 @@ table.pt2 td:first-child{font-weight:700;text-align:left}
         <label class="tog"><input type="checkbox" id="tName" checked> 顯示中文名稱</label>
         <label class="tog"><input type="checkbox" id="tZy" checked> 顯示注音</label>
         <label class="tog"><input type="checkbox" id="tMass" checked> 顯示原子量</label>
+        <label class="tog"><input type="checkbox" id="tAB" checked> 顯示 A／B 族</label>
         <button class="btn" id="tFS" title="全螢幕看週期表">⛶ 全螢幕</button>
       </div>
     </section>
     <section class="panel ptpanel" id="tPanel" data-fspanel="1">
       <div class="ptwrap"><div class="ptable" id="ptable"></div></div>
       <div class="leg" id="tLeg"></div>
-      <p class="hint">直的一行叫「族」（共 18 族），橫的一列叫「週期」。每一格：上方是原子序，中間是元素符號和中文名稱，最下面是原子量。鑭系（57～71）和錒系（89～103）太多放不下，拉到最下面另外排。</p>
+      <p class="hint">直的一行叫「族」（共 18 族），數字下面是 A／B 族的寫法：A 族是典型元素，B 族是過渡元素（第 8、9、10 族合稱 VIIIB）。橫的一列叫「週期」。每一格：上方是原子序，中間是元素符號和中文名稱，最下面是原子量。鑭系（57～71）和錒系（89～103）太多放不下，拉到最下面另外排。</p>
     </section>
     <div class="grid2">
       <section class="panel box"><div class="ecard" id="tCard"></div></section>
@@ -828,10 +830,12 @@ DRAW.model=()=>{const cv=$('cvM'),g=cv.getContext('2d'),{W,H}=fit(cv,.70,300,500
 // ======================================================================
 // 3 週期表
 // ======================================================================
-const T={mode:'kind',sel:11,same:true,name:true,zy:true,mass:true,dir:'c2s',ok:0,n:0,cur:null};
+/* A／B 族舊式編號：A 族＝典型（主族）元素，B 族＝過渡元素 */
+const ABG={1:'IA',2:'IIA',3:'IIIB',4:'IVB',5:'VB',6:'VIB',7:'VIIB',8:'VIIIB',9:'VIIIB',10:'VIIIB',11:'IB',12:'IIB',13:'IIIA',14:'IVA',15:'VA',16:'VIA',17:'VIIA',18:'VIIIA'};
+const T={ab:(()=>{let v=true;try{v=localStorage.getItem('pt-ab')!=='0';}catch(e){}return v;})(),mode:'kind',sel:11,same:true,name:true,zy:true,mass:true,dir:'c2s',ok:0,n:0,cur:null};
 (function(){const box=$('ptable');let h='';
   const GH={1:'鹼金屬',2:'鹼土金屬',17:'鹵素',18:'鈍氣'};
-  for(let gI=1;gI<=18;gI++)h+='<div class="gh" style="grid-row:1;grid-column:'+gI+'"><b>'+gI+'</b>'+(GH[gI]?'<small>'+GH[gI]+'</small>':'')+'</div>';
+  for(let gI=1;gI<=18;gI++)h+='<div class="gh" style="grid-row:1;grid-column:'+gI+'"><b>'+gI+'</b><span class="ab'+(ABG[gI].endsWith('B')?' b':'')+'">'+ABG[gI]+'</span>'+(GH[gI]?'<small>'+GH[gI]+'</small>':'')+'</div>';
   h+='<div class="fnote" style="grid-row:7;grid-column:3">57–71<br>鑭系</div><div class="fnote" style="grid-row:8;grid-column:3">89–103<br>錒系</div>';
   h+='<div class="frow" style="grid-row:10;grid-column:1/3">鑭系</div><div class="frow" style="grid-row:11;grid-column:1/3">錒系</div><div class="fgap" style="grid-row:9;grid-column:1/19"></div>';
   for(let z=1;z<=118;z++){const [r,c]=gridPos(z),e=ELS[z];
@@ -856,20 +860,20 @@ UI.table=()=>{segSet($('tMode'),T.mode);const [sp,sg]=ptPos(T.sel);
     b.style.background=tColor(z);b.querySelector('.hd').style.background=tHead(z);b.setAttribute('aria-pressed',String(z===T.sel));
     b.classList.toggle('same',T.same&&z!==T.sel&&(fSel?isF(z)&&Math.abs(z-T.sel)<20:(!isF(z)&&(p===sp||gI===sg))));
     b.classList.toggle('dim',T.mode==='group'&&(isF(z)||!((gI===1&&z!==1)||gI===2||gI===17||gI===18)));});
-  const pt=$('ptable');pt.classList.toggle('noName',!T.name);pt.classList.toggle('noZy',!T.zy);pt.classList.toggle('noMass',!T.mass);
+  const pt=$('ptable');pt.classList.toggle('noName',!T.name);pt.classList.toggle('noZy',!T.zy);pt.classList.toggle('noMass',!T.mass);pt.classList.toggle('noAB',!T.ab);$('tAB').checked=T.ab;const ab=T.ab&&!isF(T.sel)?ABG[sg]:'';
   ['tName','tZy','tMass'].forEach((id,i)=>$(id).checked=[T.name,T.zy,T.mass][i]);$('tZy').disabled=!T.name;
   $('tLeg').innerHTML=T.mode==='kind'?'<span><i style="background:var(--metal)"></i>金屬</span><span><i style="background:var(--nonmetal)"></i>非金屬</span><span><i style="background:var(--semi)"></i>類金屬（性質介於兩者之間）</span>'
     :T.mode==='state'?'<span><i style="background:var(--solid)"></i>固體</span><span><i style="background:var(--liq)"></i>液體（只有溴和汞）</span><span><i style="background:var(--gas)"></i>氣體</span>'
     :'<span><i style="background:var(--g1)"></i>第 1 族 鹼金屬（不含氫）</span><span><i style="background:var(--g2)"></i>第 2 族 鹼土金屬</span><span><i style="background:var(--g17)"></i>第 17 族 鹵素</span><span><i style="background:var(--g18)"></i>第 18 族 鈍氣</span>';
   const e=ELS[T.sel],gn=(sg===1&&T.sel===1)?'':GNAME[sg]||'',sh=T.sel<=20?shells(T.sel).join('、'):'';
   $('tCard').innerHTML='<div class="big" style="background:'+tColor(T.sel)+'"><span class="z">'+T.sel+'</span><span class="s">'+e[0]+'</span><span class="c">'+e[1]+zyHTML(T.sel)+'</span></div>'
-    +'<dl class="fk"><dt>原子序</dt><dd>'+T.sel+'</dd><dt>原子量</dt><dd>'+MASS[T.sel]+(MASS[T.sel][0]==='['?'（放射性元素，寫最穩定同位素的質量數）':'')+'</dd><dt>位置</dt><dd>第 '+sp+' 週期'+(isF(T.sel)?'、'+(T.sel<72?'鑭系':'錒系'):'、第 '+sg+' 族'+(gn?'（'+gn+'）':''))+'</dd>'
+    +'<dl class="fk"><dt>原子序</dt><dd>'+T.sel+'</dd><dt>原子量</dt><dd>'+MASS[T.sel]+(MASS[T.sel][0]==='['?'（放射性元素，寫最穩定同位素的質量數）':'')+'</dd><dt>位置</dt><dd>第 '+sp+' 週期'+(isF(T.sel)?'、'+(T.sel<72?'鑭系':'錒系'):'、第 '+sg+' 族'+(ab||gn?'（'+[ab,gn].filter(Boolean).join('，')+'）':''))+'</dd>'
     +'<dt>類別</dt><dd>'+KIND[e[2]]+'</dd><dt>常溫下</dt><dd>'+STATE[e[3]]+'</dd>'+(sh?'<dt>電子排列</dt><dd>'+sh+'</dd>':'')
     +(USE[e[0]]?'<dt>認識它</dt><dd style="font-weight:500;text-align:left">'+USE[e[0]]+'</dd>':'')+'</dl>';
   const grp=Object.keys(ELS).map(Number).filter(z=>ptPos(z)[1]===sg&&z!==T.sel).map(z=>ELS[z][1]);
   const per=Object.keys(ELS).map(Number).filter(z=>ptPos(z)[0]===sp&&z!==T.sel).map(z=>ELS[z][1]);
   if(isF(T.sel)){$('tSay').innerHTML='<b>'+e[1]+'</b>屬於'+(T.sel<72?'<b>鑭系</b>（57～71）':'<b>錒系</b>（89～103）')+'：這 15 個元素本來都擠在第 '+sp+' 週期第 3 族那一格，因為太多放不下，週期表把它們拉出來排在最下面。'+(T.sel>=89?'錒系元素都有放射性，鈾（U）是核能發電的燃料。':'鑭系是「稀土元素」的一部分，用在強力磁鐵、螢幕發光材料。');return;}
-  $('tSay').innerHTML='<b>'+e[1]+'</b>在第 '+sp+' 週期、第 '+sg+' 族。<b>同族</b>（同一直行）的有：'+grp.join('、')+' —— 同族元素最外層電子數相同，化學性質相似'
+  $('tSay').innerHTML='<b>'+e[1]+'</b>在第 '+sp+' 週期、第 '+sg+' 族'+(ab?'（'+ab+' 族）':'')+'。<b>同族</b>（同一直行）的有：'+grp.join('、')+' —— 同族元素最外層電子數相同，化學性質相似'
     +(sg===1&&T.sel===1?'（氫雖然排在第 1 族，但它是非金屬氣體，不算鹼金屬）':'')+'。<b>同週期</b>（同一橫列）的有：'+per.slice(0,10).join('、')+(per.length>10?'…':'')+'，由左到右原子序一個一個增加，性質逐漸由金屬變成非金屬。';
 };
 segOn($('tMode'),v=>{T.mode=v;UI.table();});
@@ -878,6 +882,7 @@ $('tName').addEventListener('change',e=>{T.name=e.target.checked;UI.table();});
 document.addEventListener('fullscreenchange',()=>{$('tFS').textContent=document.fullscreenElement===$('tPanel')?'✕ 離開全螢幕':'⛶ 全螢幕';});
 $('tFS').addEventListener('click',()=>{const pnl=$('tPanel');if(document.fullscreenElement)document.exitFullscreen();else pnl.requestFullscreen&&pnl.requestFullscreen().catch(()=>{});});
 $('tZy').addEventListener('change',e=>{T.zy=e.target.checked;UI.table();});
+$('tAB').addEventListener('change',e=>{T.ab=e.target.checked;try{localStorage.setItem('pt-ab',T.ab?'1':'0');}catch(_){}UI.table();});
 $('tMass').addEventListener('change',e=>{T.mass=e.target.checked;UI.table();});
 const QPOOL=['H','He','C','N','O','F','Ne','Na','Mg','Al','Si','P','S','Cl','Ar','K','Ca','Mn','Fe','Co','Ni','Cu','Zn','Br','Ag','Sn','I','Ba','Pt','Au','Hg','Pb'];
 function qNew(){const a=pick(QPOOL.filter(s=>s!==(T.cur&&T.cur.a)));
